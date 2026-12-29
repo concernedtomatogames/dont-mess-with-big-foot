@@ -1,0 +1,313 @@
+# To-do: Don't Mess With Big Foot
+
+The full implementation plan for [GDD.md](GDD.md). The GDD says what the game is; this file says what is built and what
+comes next. If they disagree, the GDD wins and this file gets fixed.
+
+**Status:** Phase 1 in progress.
+
+## How to use this file
+
+1. Take the first unchecked feature in the current phase, unless Santiago asks for another one.
+2. Build it, then run every check its tags ask for (see below).
+3. Mark it `[x]` and add a **Done** line under it. **Never delete or rewrite a finished feature.** If it changes later,
+   add another dated line under it.
+4. Commit the feature, its evidence and this file together. Start the commit message with the feature number, for
+   example `1.4: Add photographer movement`.
+
+A feature that is started but not finished stays `[ ]` with a **Partial** line saying what is missing. New work gets a
+new number at the end of its phase; numbers are never reused.
+
+```text
+- [x] **1.4 Photographer movement** `V` `N`: walk, sprint, crouch, jump.
+  - Done 2027-01-10. Tests: 6 edit mode, scenario `move` passed. Shots: `Screenshots/1.4-crouch.png`
+  - Changed 2027-02-02. Sprint speed 5 to 5.5 m/s after playtest.
+```
+
+### Tags: what each feature must pass
+
+| Tag | Meaning | Required before marking it done |
+| --- | --- | --- |
+| `V` | Something visible changes | **1 or 2 screenshots** taken from the running game and looked at by the agent. See the rule below. |
+| `L` | Rules or math | Edit mode tests |
+| `N` | Shared between players | The two-instance sync test passes |
+| `P` | Could cost frame time | Frame time measured in a build on Ultra, 1920x1080. Must stay under 33 ms. |
+
+Every feature, whatever its tags, also needs a clean compile, no new errors in the log, and an automatic playtest of the
+scenario it belongs to, once 1.3 exists.
+
+### Screenshot rule
+
+- Take **one** screenshot per visual feature. Take a **second** only if one can't show it: a before and after, two
+  states, or what the host and the client each see.
+- The agent must open the image and compare it with the GDD or the reference image. If it looks wrong, the feature is
+  not done.
+- Save it as `Screenshots/<number>-<what>.png`, at most 1280 px wide. The folder is outside `Assets` so Unity doesn't
+  import it.
+- When a feature changes, replace its old screenshots instead of piling up new ones.
+
+## How the agent playtests
+
+Everything runs from the command line, with no person at the keyboard. Features 1.2 to 1.5 build this.
+
+### Solo playtest
+
+A development build starts with a scenario name. A bot plays it through a **virtual gamepad or keyboard**, so it goes
+through the same input code as a person.
+
+```text
+Tools/playtest.ps1 -Scenario photo-and-bank
+```
+
+A scenario is a list of steps (go to, look at, press, wait until) with expected results. The run ends with exit code 0
+or 1 and leaves a folder with `result.json`, the player log, the frame times and the requested screenshots. Each
+scenario has a time limit, so a stuck bot fails instead of hanging.
+
+### Two-instance sync test
+
+The same build runs twice on one computer, as host and client, connected over `127.0.0.1`. No account, Relay or
+internet is needed, so it works offline and gives repeatable results.
+
+```text
+Tools/playtest.ps1 -Scenario photo-and-bank -Players 2 -Latency 100 -Loss 2
+```
+
+```mermaid
+flowchart LR
+    script["playtest.ps1"] --> host["Host + bot A"]
+    script --> client["Client + bot B"]
+    host <-->|"127.0.0.1, simulated latency and loss"| client
+    host --> hostlog["host.jsonl + screenshot"]
+    client --> clientlog["client.jsonl + screenshot"]
+    hostlog --> compare["Compare by server tick"]
+    clientlog --> compare
+    compare --> result["Pass or fail, first difference"]
+```
+
+1. **Record.** Five times per second, on the same server ticks, each instance writes what it believes: the position and
+   state of every networked object, the clock, the proof meter, and who holds which photo. It also logs every event
+   (photo taken, hit, dropped, banked) with its server tick.
+2. **Compare.** The script lines both files up by server tick and checks three kinds of data:
+
+   | Data | Must match | First limits, to tune |
+   | --- | --- | --- |
+   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for interpolation delay | 95% of samples within 0.3 m, none over 1.5 m |
+   | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host |
+   | Events | Same events, each exactly once | None missing or duplicated |
+
+3. **Look.** Both instances take a screenshot on the same server tick. The two are joined side by side, so the agent can
+   see that both players see the same moment.
+4. **Prove the test works.** A `-BreakSync` option makes the client ignore some updates. The comparison **must fail**
+   with it. A sync test that can't fail proves nothing.
+
+Each `N` feature runs twice: with a perfect connection, and with 100 ms latency and 2% packet loss. From Phase 2 on, the
+end of each phase also runs with 6 instances at the lowest quality, plus a client that joins late and one that drops
+out.
+
+Relay, Lobby and voice need Unity's servers, so the local test can't cover them. They get a separate online check
+(1.21, 3.16), and voice also needs real people with microphones.
+
+### End of every phase
+
+The last features of each phase are gates: the full automatic playtest, a performance check in a build, and a playtest
+with real people. The bots can tell if the game works. Only people can tell if it's fun.
+
+---
+
+## Phase 1: Core loop, two players online
+
+Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo, and run?*
+
+### Foundations
+
+- [ ] **1.1 Bigfoot character** `V`: a clay Bigfoot that matches `Assets/REFERENCES`, with a skeleton that plays the
+  existing animations, as a prefab.
+- [ ] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
+  GameObjects packages, and a script that runs all tests from the command line.
+- [ ] **1.3 Solo playtest tool** `V`: `Tools/playtest.ps1`, development build script, scenario runner, virtual input
+  bot, screenshots, frame times, pass or fail result.
+- [ ] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
+  player, handle a player leaving, end the match if the host leaves.
+- [ ] **1.5 Two-instance sync test** `N` `V`: recorder, comparison, simulated latency and loss, side-by-side screenshot,
+  `-BreakSync` proven to fail.
+- [ ] **1.6 Gray-box forest** `V` `P`: van at the edge, cabin block in the center, path, trees, rocks, bushes, a pit with
+  a ramp, lake area, navigation mesh for Bigfoot.
+
+### Photographer
+
+- [ ] **1.7 Movement** `N` `V`: first person walk, sprint, crouch and jump; keyboard and gamepad from the GDD's control
+  table; always slower than Bigfoot; other players see a simple body.
+- [ ] **1.8 Camera in hand and viewfinder** `V` `P`: raise and lower the Polaroid, zoom, rule-of-thirds grid, vignette,
+  sprint shake, 1 second lens close after each shot.
+- [ ] **1.9 Photo capture** `V` `P`: grab the frame already on screen at the click, without the HUD and without rendering
+  the scene twice.
+- [ ] **1.10 Photo scoring** `L`: activity, visibility, framing, closeness, stability and repeat multipliers, and stars.
+  Tests include both GDD examples: 30 and 1,097 points. Values live in one editable asset.
+- [ ] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
+  frame, and which body parts show.
+- [ ] **1.12 Score feedback** `V`: bonuses slam in one by one, penalties in red, total counts up, shutter sound.
+- [ ] **1.13 Photos in the hand** `N` `V`: carry up to three, visible to everyone, with stars and points; send the image
+  compressed; a fourth photo drops the worst one.
+- [ ] **1.14 Drop, swap and pick up photos** `N` `V`: choose which photo to drop, and take one from the ground.
+
+### Bigfoot
+
+- [ ] **1.15 Animations** `N` `V`: idle, walk, run, throw and celebrate, driven by the host and blended smoothly. Feet
+  don't slide noticeably.
+- [ ] **1.16 Senses** `L`: vision cone blocked by trees, rocks and bushes; hearing for footsteps and the shutter.
+- [ ] **1.17 Behavior** `L` `N`: wander, suspicious, chase, throw and celebrate, following the GDD's state diagram. Runs
+  only on the host.
+- [ ] **1.18 Plain yogurt** `N` `V`: aimed throw, splash, 3 second stun, third person tumble, photos scatter, yogurt on
+  the lens until wiped, 3 seconds of protection after standing up.
+
+### Loop
+
+- [ ] **1.19 Van and proof meter** `N` `V`: bank photos at the van, meter for the whole group, a simple win screen when it
+  fills.
+- [ ] **1.20 Minimal menu** `V`: host, join, quit, mouse sensitivity and volume.
+- [ ] **1.21 Play over the internet**: Relay and Lobby through the Multiplayer Services package, join with a code.
+  Needs Santiago to link the project to Unity Cloud. Online check: two instances connect through Relay.
+
+### Phase 1 gate
+
+- [ ] **1.22 Full core loop playtest** `N` `V`: two bots start, find Bigfoot, photograph him, get hit, recover photos, bank
+  them and win. Passes 10 times in a row, with and without simulated latency.
+- [ ] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
+- [ ] **1.24 Playtest with people**: at least two people play, with notes on whether it is fun. Decides if Phase 2 starts
+  or Phase 1 changes.
+
+---
+
+## Phase 2: Full match
+
+Goal: a complete match, from arriving in the van to the newspaper.
+
+- [ ] **2.1 Match clock** `L` `N`: 6 a.m. to 3 a.m. in 12 minutes, run by the host.
+- [ ] **2.2 Day and night** `V` `P`: sun, sky, light and ambient color through morning, afternoon and night.
+- [ ] **2.3 Wristwatch** `V`: the only clock the player has.
+- [ ] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
+- [ ] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
+- [ ] **2.6 Flash** `N` `V`: turns on and off, lights the night photo up to its range, small yellow light on the camera,
+  reveals the player to Bigfoot.
+- [ ] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
+- [ ] **2.8 Proof target** `L`: 1,500 points plus 750 for each extra player.
+- [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
+  three special yogurts at his machine.
+- [ ] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
+- [ ] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
+- [ ] **2.12 Bigfoot shreds photos** `N` `V`: picks up photos from the ground with both hands and destroys them.
+- [ ] **2.13 Pits** `N` `V`: trap players and Bigfoot for a moment; ramp to walk out.
+- [ ] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
+- [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
+  him; one player aboard is enough.
+- [ ] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. Blocked by open question 1 for the 3 a.m. case.
+- [ ] **2.17 Newspaper** `N` `V`: win and loss front pages with the best photo or the most embarrassing stun, photographer's
+  name, and ranking.
+- [ ] **2.18 English and Spanish** `L` `V`: every text in one table per language; a test fails if a key is missing in
+  either.
+- [ ] **2.19 Settings menu** `V`: quality, resolution, volume, sensitivity, language, controls page.
+
+### Phase 2 gate
+
+- [ ] **2.20 Full match playtest** `N` `V`: bots play a whole match to a win and another to a loss, with a sped-up clock and
+  once at normal speed. Also with 6 instances, a late join and a dropped client.
+- [ ] **2.21 Performance check** `P`: day, night and finale on Ultra.
+- [ ] **2.22 Playtest with people**: balance toward photographers winning about 40% of matches.
+
+---
+
+## Phase 3: Personality
+
+Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
+
+- [ ] **3.1 Daily routine** `L` `N`: picks activities by time and place, goes back to them after every interruption.
+- [ ] **3.2 Watering plants** `N` `V`
+- [ ] **3.3 Making yogurt** `N` `V`: visible steps at the machine.
+- [ ] **3.4 Watching TV** `N` `V`: couch, glowing screen; players can turn the TV on to lure him.
+- [ ] **3.5 Dancing and sleeping** `N` `V`: rare activities, worth the most.
+- [ ] **3.6 His dog** `N` `V`: follows him, barks at photographers, gets petted.
+- [ ] **3.7 Bigfoot's face** `V`: blinks, looks at things, and has angry, happy and surprised expressions.
+- [ ] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile.
+- [ ] **3.9 Squeaky toy** `N` `V`
+- [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
+- [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
+- [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
+- [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red to purple, grass, rocks, bushes, lake
+  and boat.
+- [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
+- [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
+- [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
+  with real people.
+- [ ] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots
+  can send fake volumes, so this part is tested automatically.
+- [ ] **3.18 Sound and music**: footsteps that shake the screen, calm and chase music, printing, stamping, ambience.
+- [ ] **3.19 1970s scrapbook interface** `V`: paper, tape, stamps, palette, Lilita One and Patrick Hand on every screen.
+- [ ] **3.20 Final viewfinder and lens effects** `V` `P`: color aberration, sun flare, yogurt on the lens, simpler on lower
+  quality levels.
+
+### Phase 3 gate
+
+- [ ] **3.21 Full match playtest** `N` `V`: bots see every activity and use every distraction; 6 instances.
+- [ ] **3.22 Performance check** `P`: the final forest on all four quality levels.
+- [ ] **3.23 Playtest with people**: with voice on.
+
+---
+
+## Phase 4: Progression
+
+Goal: reasons to come back.
+
+- [ ] **4.1 Save files** `L`: player progress on each computer and group progress on the host's, with a version number and
+  protection against damaged files.
+- [ ] **4.2 Albums** `L` `V`: the seven GDD albums; a banked photo counts for whoever took it, even if a teammate delivered
+  it.
+- [ ] **4.3 Cameras** `L` `N` `V`: Zoom, Steady and Night, each with its strength and weakness.
+- [ ] **4.4 Cosmetics** `N` `V`: outfits, camera models, camera skins and stun animations, visible to everyone.
+- [ ] **4.5 Studio** `N` `V`: the cabin lobby where players change outfits, choose cameras, see albums and leave in the van.
+- [ ] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
+- [ ] **4.7 Match to studio loop** `N` `V`: newspaper, back to the studio, play again without restarting.
+- [ ] **4.8 Level choice** `N` `V`: choose among the levels the group has unlocked.
+
+### Phase 4 gate
+
+- [ ] **4.9 Progression playtest** `N` `V`: bots play three matches in a row, finish an album, unlock a camera, restart the
+  game and still have everything.
+- [ ] **4.10 Playtest with people**
+
+---
+
+## Phase 5: Levels
+
+Goal: five levels, each harder than the last.
+
+- [ ] **5.1 Level settings** `L` `N`: each level is one asset with its weather, start time and proof target; finishing one
+  unlocks the next.
+- [ ] **5.2 Heavy rain** `N` `V` `P`: drops on the lens, and hides footsteps for players and Bigfoot.
+- [ ] **5.3 Heavy fog** `N` `V` `P`: shortens everyone's sight, including Bigfoot's.
+- [ ] **5.4 Late start** `N` `V`: begins at sunset.
+- [ ] **5.5 Night storm** `N` `V` `P`: rain, fog and darkness together. The most expensive level, so it sets the limit.
+
+### Phase 5 gate
+
+- [ ] **5.6 Playtest of every level** `N` `V`
+- [ ] **5.7 Final performance check** `P`: every level, on all four quality levels.
+- [ ] **5.8 Playtest with people**: difficulty curve across all levels.
+- [ ] **5.9 Release build**: no test tools, bots or console commands included.
+
+---
+
+## Later, not in the first version
+
+Kept here so the ideas aren't lost. Don't build them without asking.
+
+- [ ] A player controls Bigfoot, with his own upgrades and cosmetics
+- [ ] Backup camera, if playtests show one is needed
+- [ ] Photo chests around the map as extra banking points
+- [ ] New maps
+- [ ] Interactive boat
+
+## Open questions for Santiago
+
+1. What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Blocks 2.16.
+2. What is the dog's name? Needed by 3.6.
+3. The GDD describes Bigfoot as light orange-brown, but the reference images are a darker reddish brown. 1.1 follows the
+   images. Is that right?

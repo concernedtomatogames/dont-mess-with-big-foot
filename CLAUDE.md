@@ -9,6 +9,11 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 - Never attribute Claude in commits or pull requests: no `Co-Authored-By`, no "Generated with" lines.
 - Always commit after implementing a feature.
 - Commit every asset together with its `.meta` file.
+- `TO-DO.md` is the implementation plan. Read its "How to use this file" section before building a feature, and update it
+  in the same commit. Mark finished features as done; never delete them.
+- Every feature with something to see needs 1 or 2 screenshots from the running game, no more, saved in `Screenshots/`.
+  Look at them before calling the feature done.
+- Every feature shared between players must pass the two-instance sync test described in `TO-DO.md`.
 
 ## Git
 

@@ -1,0 +1,75 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Pp]rofilerCaptures/
+/CodeCoverage/
+/Assets/StreamingAssets/aa.meta
+/Assets/StreamingAssets/aa/*
+/Assets/AddressableAssetsData/*/*.bin*
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+InitTestScene*.unity*
+sysinfo.txt
+mono_crash.*
+
+# Build outputs
+*.apk
+*.aab
+*.app
+*.unitypackage
+*.unitypackage.meta
+crashlytics-build.properties
+
+# IDEs and generated project files
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.pdb.meta
+*.mdb
+*.mdb.meta
+*.opendb
+*.VC.db
+*.tmp
+
+# Art tool backups
+*.blend1
+*.blend1.meta
+*.blend2
+*.blend2.meta
+
+# Secrets
+.env
+.env.*
+*.keystore
+*.jks
+
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+[Dd]esktop.ini

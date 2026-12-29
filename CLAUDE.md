@@ -14,6 +14,10 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 - Every feature with something to see needs 1 or 2 screenshots from the running game, no more, saved in `Screenshots/`.
   Look at them before calling the feature done.
 - Every feature shared between players must pass the two-instance sync test described in `TO-DO.md`.
+- Every 3D object in the game must exist as a `.blend` file that can be edited later in Blender, even if a headless
+  Python script creates it. Don't build models from Unity primitives or from meshes generated in C#.
+- Each 3D object should ideally be a single Blender object with a single mesh. Its parts can be loose, unconnected
+  islands (a hand that doesn't touch the arm is fine), but not separate objects for the face, the head or the hands.
 
 ## Git
 

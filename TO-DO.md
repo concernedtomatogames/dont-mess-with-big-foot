@@ -119,8 +119,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Foundations
 
-- [ ] **1.1 Bigfoot character** `V`: a clay Bigfoot that matches `Assets/REFERENCES`, with a skeleton that plays the
+- [x] **1.1 Bigfoot character** `V`: a clay Bigfoot that matches `Assets/REFERENCES`, with a skeleton that plays the
   existing animations, as a prefab.
+  - Done 2026-12-29. `Assets/Prefabs/BigFoot.prefab`: 3 m tall, 30,580 triangles, one material, 2048 px textures,
+    Humanoid skeleton. Rebuilt by `ArtSource/BigFoot/build_bigfoot.py`. Shots: `Screenshots/1.1-bigfoot-idle.png` and
+    `Screenshots/1.1-bigfoot-animations.png`, rendered in the Unity editor because 1.3 doesn't exist yet.
 - [ ] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
   GameObjects packages, and a script that runs all tests from the command line.
 - [ ] **1.3 Solo playtest tool** `V`: `Tools/playtest.ps1`, development build script, scenario runner, virtual input
@@ -152,7 +155,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 ### Bigfoot
 
 - [ ] **1.15 Animations** `N` `V`: idle, walk, run, throw and celebrate, driven by the host and blended smoothly. Feet
-  don't slide noticeably.
+  don't slide noticeably. Fix what 1.1 showed: his thumbs sink into his belly while idle, and his feet sink into the
+  ground in some clips, because the animations were made for a slimmer body.
 - [ ] **1.16 Senses** `L`: vision cone blocked by trees, rocks and bushes; hearing for footsteps and the shutter.
 - [ ] **1.17 Behavior** `L` `N`: wander, suspicious, chase, throw and celebrate, following the GDD's state diagram. Runs
   only on the host.

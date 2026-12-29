@@ -1,0 +1,15 @@
+{
+    "name": "DontMess.Game",
+    "rootNamespace": "DontMess",
+    "references": [
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}

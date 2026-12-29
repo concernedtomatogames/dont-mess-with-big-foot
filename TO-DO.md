@@ -124,8 +124,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Done 2026-12-29. `Assets/Prefabs/BigFoot.prefab`: 3 m tall, 30,580 triangles, one material, 2048 px textures,
     Humanoid skeleton. Rebuilt by `ArtSource/BigFoot/build_bigfoot.py`. Shots: `Screenshots/1.1-bigfoot-idle.png` and
     `Screenshots/1.1-bigfoot-animations.png`, rendered in the Unity editor because 1.3 doesn't exist yet.
-- [ ] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
+- [x] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
   GameObjects packages, and a script that runs all tests from the command line.
+  - Done 2026-12-29. `Tools/run-tests.ps1` runs edit mode and play mode tests in one Unity launch; add `-Build` to also
+    make the playtest build. Netcode for GameObjects is 3.2.1, the version Unity 6.7 ships with. It brings Entities along,
+    which the game doesn't use, so its worlds are turned off and a test checks that they stay off. Tests: 8 edit mode, 1
+    play mode.
 - [ ] **1.3 Solo playtest tool** `V`: `Tools/playtest.ps1`, development build script, scenario runner, virtual input
   bot, screenshots, frame times, pass or fail result.
 - [ ] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per

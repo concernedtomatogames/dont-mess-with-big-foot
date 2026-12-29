@@ -1,0 +1,20 @@
+{
+    "name": "DontMess.Tests.PlayMode",
+    "rootNamespace": "DontMess.Tests",
+    "references": [
+        "DontMess.Game",
+        "Unity.Entities",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

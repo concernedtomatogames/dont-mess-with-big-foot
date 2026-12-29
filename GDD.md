@@ -1,0 +1,463 @@
+# Don’t Mess With Big Foot: game design document
+
+Last updated: December 29, 2026
+
+## Overview
+
+1 to 6 friends play photographers who have one day to prove Bigfoot exists. Bigfoot is faster, stronger, and armed with a yogurt machine. The photographers can’t fight back: they can only sneak, distract him, run, and take one more photo than they should.
+
+|  |  |
+| --- | --- |
+| Genre | Online co-op action comedy, first person |
+| Players | 1 to 6 photographers against an AI Bigfoot; best with 4 to 6 |
+| Match length | 10 to 15 minutes, one full day from 6 a.m. to 3 a.m. |
+| Setting | A bright, colorful forest with a day-night cycle, in a pre-digital era |
+| Engine | Unity 6.7 LTS with URP |
+| Languages | English and Spanish |
+
+Four ideas decide every design argument:
+
+- **One more photo.** Greed is the engine. The best shots are the most dangerous ones, and a photo is worth nothing until it reaches the van.
+- **Scared, then laughing.** Bigfoot is a real threat, but every defeat is a joke. Nobody dies; they get covered in yogurt.
+- **Bigfoot has a life.** He waters plants, watches TV, and pets his dog. Catching him being ordinary is the prize.
+- **Everything is physical.** Photos are paper in your hand, damage is cracks on the camera, and time is on your wristwatch.
+
+Numbers and details marked *proposed* are first guesses to tune in playtests.
+
+## Player goals
+
+Each goal feeds the next: a good shot fills the proof meter, a won match fills albums, and full albums unlock cameras and cosmetics.
+
+| Horizon | Goal | What the player is thinking |
+| --- | --- | --- |
+| Short: seconds | Get the shot, escape, pick up dropped photos, save a teammate | “He’s petting the dog. If I crawl a little closer…” |
+| Medium: one match | Fill the proof meter before 3 a.m. and take the best photo of the group | “We need one more great photo, and I have two shots left.” |
+| Long: many sessions | Complete every album, unlock every camera and outfit, beat the hardest level, cover the studio walls | “I still need him dancing to finish this album.” |
+
+## Match flow
+
+A match is one trip to the forest, from the studio to the front page of the newspaper.
+
+1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players change outfits, pick a camera, look at albums and the best photos on the walls, and choose a level.
+2. **Van.** Everyone gets in and arrives at the edge of the forest at 6 a.m.
+3. **Hunt.** Players find Bigfoot, photograph him, and escape.
+4. **Bank.** Photos count only when delivered to the van, which also refills film.
+5. **Finale.** When the proof meter fills, Bigfoot goes berserk with his giant yogurt, and at least one player must escape in the van.
+6. **Newspaper.** The front page shows the result, and the group returns to the studio.
+
+### The day
+
+At a 12-minute match (*proposed*), one in-game hour lasts about 34 seconds.
+
+| Phase | In-game time | Real time | What changes |
+| --- | --- | --- | --- |
+| Morning | 6 a.m. to noon | about 3.5 min | Scouting. Bigfoot is relaxed and has only plain yogurt. |
+| Afternoon | Noon to 7 p.m. | 4 min | The hunt. Sticky yogurt unlocks, and low sun causes lens flare. |
+| Night | 7 p.m. to 3 a.m. | about 4.5 min | Chaos. Explosive yogurt unlocks. Photos need the flash, which gives you away. |
+
+### Winning and losing
+
+- **Photographers win** by filling the proof meter and getting at least one player away in the van.
+- **Bigfoot wins** at 3 a.m. if the meter isn’t full.
+- **Bigfoot also wins** if every camera is broken, no repairs remain, and no photos are left to bank.
+
+Photographers win or lose together, but the newspaper ranks who took the best photo, so there is always a little rivalry. Bigfoot should win slightly more often: aim for photographers winning about 40% of matches (*proposed*).
+
+### The finale
+
+One survivor is enough. A player must reach the van and hold out for the 15 seconds it takes to start, while its noise draws Bigfoot and his giant yogurt.
+
+When the van leaves, everyone wins, including players left behind. Those players only lose the photos in their hands, so there is still a good reason to get aboard.
+
+## Photographers
+
+A photographer carries a camera in one hand and printed photos in the other. They have no weapons and are always slower than Bigfoot.
+
+### Controls
+
+Keyboard and gamepad are both supported from the first build. The gamepad column is *proposed*.
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move and look | WASD, mouse | Sticks |
+| Sprint | Shift | Press left stick |
+| Crouch | Ctrl | B |
+| Jump | Space | A |
+| Raise camera | Hold right click | Hold LT |
+| Take photo | Left click, camera raised | RT, camera raised |
+| Zoom | Mouse wheel, camera raised | LB / RB, camera raised |
+| Flash on or off | F | Y |
+| Interact, pick up, bank | E | X |
+| Choose distraction | 1 to 3 | LB / RB, camera lowered |
+| Throw distraction | Left click, camera lowered | RT, camera lowered |
+| Look at photos | Tab | D-pad up |
+| Drop or swap a photo | While looking at photos: mouse wheel to choose, left click to drop | While looking at photos: LB / RB to choose, RT to drop |
+| Wipe the lens | R | D-pad down |
+
+### Taking a photo
+
+- Players walk with the camera in hand. Holding right click raises it to the eye, and the whole view becomes the viewfinder.
+- The photo is captured at the exact moment of the click. The lens then closes and reopens for 1 second before it can shoot again.
+- The score appears immediately, with every bonus and penalty listed.
+- Players can sprint with the camera raised, with heavy shake and blur.
+- The shutter is audible by day, and the flash is visible at night. Every photo risks giving you away.
+
+### Film and photos
+
+Film limits how many attempts you get. Your hand limits how many photos you keep.
+
+- Each camera holds 10 to 15 shots, refilled only at the van.
+- A photographer can carry three photos, fanned out in the free hand and visible to everyone.
+- Every photo shows 1 to 5 stars on its front, with the exact points in smaller print, so its value is clear at a glance.
+- With a full hand, the newest photo replaces the worst one by default. The extra photo falls to the ground.
+- Players can choose a different photo to drop at any time, or swap one for a photo on the ground. On the walk back to the van, a lucky encounter can still improve the set.
+- A stun scatters all carried photos. Anyone can pick them up and bank them, if they get there before Bigfoot shreds them.
+
+### Getting hit
+
+- The view switches to third person so you see your floppy body fly, then returns to first person when you stand up.
+- Yogurt stays on the lens until you wipe it.
+- Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos.
+- A player with a broken camera can still carry photos and distract Bigfoot. The van offers each player one slow repair per match.
+- After standing up, players can’t be stunned again for 3 seconds (*proposed*), so nobody gets stuck on the floor.
+
+### Escaping
+
+Nobody outruns Bigfoot. Players break line of sight, hide in bushes, lure him into a pit, or throw a distraction. Selecting a distraction tucks the photos away.
+
+| Distraction | Effect (*proposed*) |
+| --- | --- |
+| Squeaky toy | Noise pulls him, and his dog, to where it lands |
+| Banana | He slips if he steps on it, and so do your friends |
+| Cardboard Bigfoot | He stops to admire or argue with it |
+| Dog treat | Befriends the dog so it stops barking at you |
+
+Players can also sneak into the cabin and turn on his TV, which draws him back to the couch.
+
+## Photo scoring
+
+One great photo is worth more than dozens of panicked ones, so waiting for the right moment is always a real gamble. Bigfoot’s activity sets the base points, and everything about the shot multiplies them.
+
+```math
+\text{Proof points} = \text{activity} \times \text{visibility} \times \text{framing} \times \text{closeness} \times \text{stability} \times \text{conditions} \times \text{repeat}
+```
+
+All values below are *proposed*.
+
+### Activity points
+
+| What Bigfoot is doing | Points |
+| --- | --- |
+| Walking or standing | 100 |
+| Running or chasing you | 150 |
+| Gathering ingredients | 200 |
+| Celebrating a hit, or stuck in a pit | 250 |
+| Watering plants | 300 |
+| Watching TV | 350 |
+| Making yogurt | 400 |
+| Petting his dog | 450 |
+| Sleeping or dancing (rare) | 500 |
+
+### Multipliers
+
+| Aspect | On-screen label | Multiplier |
+| --- | --- | --- |
+| Centered, with at least 80% of his body visible | BULLSEYE! | ×1.5 |
+| Placed on the rule-of-thirds grid | RULE OF THIRDS! | ×1.5 |
+| Fills a good part of the frame | CLOSE-UP! | up to ×1.3 |
+| Taken while crouching | STEADY HANDS! | ×1.25 |
+| Only part of his body visible | CUT OFF | ×0.5 |
+| Only a hand or a foot visible | IS THAT A FOOT? | ×0.1 |
+| Taken while jumping | SHAKY | ×0.5 |
+| Taken while sprinting | BLURRY | ×0.4 |
+| Sun directly in the lens | SUN FLARE | ×0.6 |
+| Through a window | WINDOW GLARE | ×0.4 |
+| At night, beyond the flash range | TOO DARK | ×0.1 |
+| Same activity already banked | SEEN IT | ×0.7, then ×0.5 |
+
+Bullseye and rule of thirds never apply together.
+
+### Two examples
+
+- **Panic shot:** he is chasing you, half out of frame, while you sprint. 150 × 0.5 × 0.4 = **30 points**.
+- **Dream shot:** he is petting his dog, close, on the grid, and you are crouching. 450 × 1.5 × 1.3 × 1.25 = **1,097 points**.
+
+### Feedback
+
+The score lands right after the click as a fast, crunchy list. Bonuses slam in one by one with a stamp sound, penalties appear in red, and the total counts up. The printed photo then shows its stars and points, but the proof meter moves only when it is banked.
+
+| Stars | Proof points (*proposed*) |
+| --- | --- |
+| 1 | Under 100 |
+| 2 | 100 to 249 |
+| 3 | 250 to 499 |
+| 4 | 500 to 899 |
+| 5 | 900 or more |
+
+### Proof target
+
+On the first level the target is 1,500 points for one player, plus 750 for each extra player (*proposed*). Four players need 3,750, or roughly four great photos.
+
+## Bigfoot
+
+Bigfoot is a huge, furry, light orange-brown gentleman who walks upright and only wants a quiet day at home. He is much faster than the photographers and jumps far higher. In the first version he is always controlled by AI.
+
+### How he behaves
+
+Bigfoot always drifts back to his daily routine, where the best photos are.
+
+```mermaid
+flowchart LR
+    routine["Daily routine&lt;br/&gt;best photos"]
+    suspicious["Suspicious&lt;br/&gt;sniffs and searches"]
+    chase["Chase&lt;br/&gt;faster than you"]
+    throw["Throw yogurt&lt;br/&gt;best type he carries"]
+    celebrate["Celebrate&lt;br/&gt;your chance to run"]
+    routine --&gt;|hears a noise| suspicious
+    suspicious --&gt;|finds nothing| routine
+    suspicious --&gt;|spots someone| chase
+    chase --&gt;|loses sight| suspicious
+    chase --&gt;|in range| throw
+    throw --&gt;|misses| chase
+    throw --&gt;|hits| celebrate
+    celebrate --&gt;|done gloating| routine
+```
+
+A distraction pulls him out of a search or a chase. After a hit he always stops to celebrate, which gives the victim time to escape and everyone else a photo.
+
+When he finds a photo on the ground, he leans down, grabs it with both hands and shreds it. That photo is gone for good, so every dropped photo becomes a race.
+
+### How he notices you
+
+- **Sight:** a vision cone, blocked by trees, rocks and bushes. Fog and darkness shorten it.
+- **Sound:** sprinting is loud, walking is moderate, and crouching is nearly silent. The camera shutter carries too.
+- **Voice:** he hears players talking on voice chat and heads for the loudest one. Louder voices carry farther: about 8 m for normal talking and 25 m for shouting (*proposed*). Beyond that he hears nothing, so distant players can chat freely.
+- **Flash:** at night it reveals your exact position.
+- **His dog:** a small, cute alarm that barks at photographers. A dog treat makes a friend of it.
+
+### His day
+
+He moves between activities all over the map, so players learn his habits without being able to predict him exactly.
+
+| Activity | Where | When (*proposed*) |
+| --- | --- | --- |
+| Waters plants | Garden by the cabin | Morning |
+| Pets his dog | Anywhere outdoors | Morning and afternoon |
+| Gathers ingredients | Forest | All day |
+| Makes yogurt | Cabin | After gathering |
+| Watches TV on the couch | Cabin | Afternoon and night |
+| Dances | Lake shore | Rare, at sunset |
+| Sleeps | Couch or under a tree | Rare, any time |
+
+### Yogurt
+
+The yogurt machine stays in the cabin, and he carries a limited supply. Special yogurts unlock as time passes.
+
+| Yogurt | Unlocks | Effect (*proposed*) |
+| --- | --- | --- |
+| Plain | From the start | 3-second stun, covers the lens. Never runs out. |
+| Sticky | Noon | 3-second stun, and leaves a puddle that slows anyone in it |
+| Explosive | Nightfall | 5-second stun, launches everyone near the blast |
+| Giant | Finale only | Huge blast that sends the whole group flying |
+
+### Ingredients
+
+Berries, honey and mushrooms are easy to find around the forest. One of each makes a batch of three special yogurts (*proposed*). Ingredients exist to get him out of the cabin, never to leave him helpless, which is why plain yogurt is unlimited.
+
+### Scary and funny at once
+
+Thumping footsteps shake the screen as he gets closer, and chase music kicks in when he sees you. Then he slips on a banana, poses for a second, or stops to argue with a cardboard cutout.
+
+## The forest
+
+The forest is one beautiful, well-lit map with Bigfoot’s cabin at its center and the van at its edge. The walk between them is where the tension lives.
+
+```text
+ Red and yellow trees  --------------------  Blue and purple trees
++-----------------------------------------------------------------+
+|                                                                 |
+|                 Rocks                        ~~~~~~~~~~~~       |
+|                                             ~    Lake    ~      |
+|    Pit                                       ~~~~~~~~~~~~       |
+|                      +-----------------+                        |
+|                      | Bigfoot's cabin |                        |
+|            Rock      +-----------------+              Pit       |
+|                               :                                 |
+|               Pit             :               Rocks             |
+|                               :                                 |
+|                       [ Van and spawn ]                         |
++-------------------------------|---------------------------------+
+                                | road
+  [ Studio (lobby) ]------------+
+```
+
+The cabin’s position is fixed by the design. Everything else on this sketch is a *proposed* layout.
+
+### Places
+
+- **Bigfoot’s cabin:** a tiny, rustic cabin of chopped logs, with a TV, a couch and a very noticeable yogurt machine. Photos through its windows work, but glare keeps their score low.
+- **Van:** the only place to bank photos, refill film and repair a camera.
+- **Pits:** deep enough to trap you for a moment, with a ramp on one side to walk out. Bigfoot can fall in too.
+- **Rocks and bushes:** big rocks block his view and his throws, small rocks get in your way, and bushes hide you.
+- **Lake:** entering the water stuns you. You respawn on the shore, with your photos scattered around you. The boat is only decoration for now.
+
+### Color
+
+The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient from red and yellow through green to blue and purple, visible from far away.
+
+The gradient also helps navigation: players can shout “he’s in the purple trees!” and everyone knows where to look.
+
+## Progression
+
+Albums are the long-term goal. They unlock cosmetics and cameras, which change how you play and how you look but never make the proof meter fill faster by themselves.
+
+### Albums
+
+An album is a set of 3 to 5 specific photos. A photo counts for the player who took it once it is banked, even if a teammate delivered it. The first albums are easy, and later ones ask for rare moments.
+
+These albums are *proposed*.
+
+| Album | Photos needed | Reward |
+| --- | --- | --- |
+| Morning Jog | 3 of Bigfoot running | Simple hat |
+| Green Thumb | 3 of him watering plants | Gardener outfit |
+| Splash Zone | 3 of him celebrating a hit | Yogurt-stained camera skin |
+| Best Friends | 3 of him petting his dog, one of them a bullseye | Steady camera |
+| Couch Potato | 4 of him watching TV, one of them at night | Zoom camera |
+| Night Shift | 4 different activities at night | Night camera |
+| Secret Life | 5: dancing, sleeping, making yogurt, petting the dog, stuck in a pit | Golden camera skin |
+
+### Cameras
+
+Cameras are sidegrades: every strength has a cost. The table’s values are *proposed*, except that the Zoom camera’s 10 shots are decided.
+
+| Camera | Zoom | Film | Strength | Weakness |
+| --- | --- | --- | --- | --- |
+| Standard | Medium | 15 | Good at everything | Best at nothing |
+| Zoom | High | 10 | Great framing from far away | Frequent trips to the van |
+| Steady | Low | 15 | Smaller penalty for shooting while running | You must get close |
+| Night | Medium | 12 | Longer flash range | The flash is seen from farther away |
+
+### Levels
+
+Every level uses the same forest with harder conditions and a higher proof target. Finishing one unlocks the next. The order and targets are *proposed*.
+
+| Level | Condition | What gets harder | Proof target |
+| --- | --- | --- | --- |
+| 1 | Clear day | Nothing, this is the learning level | ×1 |
+| 2 | Heavy rain | Drops on the lens; the rain hides footsteps, yours and his | ×1.2 |
+| 3 | Heavy fog | You must get very close to see him | ×1.4 |
+| 4 | Late start | The match begins at sunset, so most photos need the flash | ×1.6 |
+| 5 | Night storm | Rain, fog and darkness together | ×2 |
+
+### Customization
+
+Players can change their outfit, camera model, camera skin and stun animation. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
+
+### The studio
+
+The studio walls fill with the group’s best photos, turning the lobby into a shared memory of past matches.
+
+### What is saved, and where
+
+| Saved on the host’s computer | Saved on each player’s computer |
+| --- | --- |
+| The group’s studio and wall photos | Album progress |
+| Levels unlocked by the group | Unlocked cameras and cosmetics |
+
+A player who starts a new game, alone or with other friends, keeps everything they have unlocked.
+
+## Look, sound and UI
+
+The game feels like a 1970s scrapbook: paper, tape, stamps and handwritten notes. Nothing looks modern, which is also why photos must be carried by hand.
+
+### On screen
+
+The HUD is almost empty. Only the proof meter and the distraction slots stay on screen.
+
+| Information | Where the player sees it |
+| --- | --- |
+| Film left | Counter on the camera body |
+| Camera damage | Cracks on the camera |
+| Time | Wristwatch and the sky |
+| Flash on | Small yellow light on the camera; an icon in the viewfinder |
+| Photos carried | The real photos in your hand, each with 1 to 5 stars |
+
+### Viewfinder
+
+Raising the camera shows a rule-of-thirds grid, a vignette, color aberration at the edges, the zoom level, film left and the flash icon. Looking straight at the sun puts a flare across the middle of the view.
+
+### Palette
+
+| Color | Hex | Use |
+| --- | --- | --- |
+| Cream | #FFF3DC | Paper and backgrounds |
+| Dark brown | #3B2A20 | Text and outlines |
+| Bigfoot orange | #E8843C | Bigfoot, buttons and highlights |
+| Forest teal | #2F7F79 | Secondary elements |
+| Yogurt pink | #F7A8C4 | Yogurt only, so pink always means danger |
+
+Score penalties use a strong red that appears nowhere else in the UI.
+
+### Fonts
+
+Lilita One for chunky titles and score bonuses. Patrick Hand for notes, menus and body text.
+
+### Newspaper
+
+Every match ends on a front page.
+
+- **Win:** “BIGFOOT IS REAL!” with the group’s best photo and the photographer’s name.
+- **Loss:** “HIKERS FOUND COVERED IN YOGURT” with a picture of the most embarrassing stun.
+
+### Sound
+
+- **Proximity voice chat** is a core feature. Voices fade with distance, so a friend’s scream trails off as they fly away. Bigfoot listens too, so whispering matters.
+- Bigfoot’s footsteps tell players how close he is before they see him.
+- Music is calm while exploring and turns frantic during a chase.
+- The shutter, print and score sounds should feel mechanical and satisfying.
+
+## Technical
+
+One player hosts the match, and friends join through Unity’s services. There is no dedicated server and no Photon.
+
+- **Networking:** Netcode for GameObjects with Relay and Lobby. If the host leaves, the match ends.
+- **Authority:** the host runs Bigfoot, the clock, the proof meter and the ingredients.
+- **Photos:** each photo is taken and scored on the photographer’s computer, then sent to the others as a small compressed image so everyone can see it in their hand. Copying the frame already on screen avoids rendering the scene twice (*proposed*).
+- **Voice:** proximity chat, with Unity Vivox as the *proposed* service.
+- **Bigfoot’s hearing:** each player’s computer measures its own microphone volume and sends only that number to the host, which steers Bigfoot. A microphone calibration in the settings keeps loud and quiet headsets fair.
+- **Input:** the new Input System, with keyboard and gamepad mapped from the first build.
+- **Languages:** all text lives in one easy-to-edit table per language, with Unity’s Localization package *proposed*. No words are painted into images, including newspaper headlines.
+
+### Performance
+
+The target is about 30 fps on Ultra at 1920×1080 on an Intel Iris Xe, which leaves 33 ms per frame. The project’s stress scene already takes 27 ms on Ultra, so the forest needs care from the start.
+
+- Viewfinder effects, sun flare and weather run at full quality on Ultra and get simpler on lower settings.
+- Fog, rain and yogurt on the lens cover large parts of the screen, which is the most expensive thing for this hardware. Test each one in a build before polishing it.
+- Single-color trees can share materials, which keeps a dense forest affordable.
+
+## Scope
+
+The first playable should answer one question: is it fun to sneak up on Bigfoot, take a photo, and run?
+
+### Build order (*proposed*)
+
+1. **Core loop, two players online:** movement, camera, scoring, Bigfoot walking, chasing and throwing plain yogurt, a van to bank photos, and a gray-box forest.
+2. **Full match:** day-night cycle, proof target, film, camera damage, all yogurts, ingredients, finale and newspaper.
+3. **Personality:** Bigfoot’s activities, his dog, distractions, proximity voice and the real forest.
+4. **Progression:** albums, cameras, cosmetics, studio and saves.
+5. **Levels:** rain, fog, late start and night storm.
+
+### Later, not in the first version
+
+- A player controlling Bigfoot, with his own upgrades and cosmetics
+- A backup camera, if playtests show one is needed
+- Photo chests around the map as extra banking points
+- New maps
+- An interactive boat
+
+### Open questions
+
+- [ ] What happens if 3 a.m. arrives after the proof meter is full but before the van leaves?
+- [ ] What is the dog’s name?

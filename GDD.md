@@ -208,19 +208,19 @@ Bigfoot always drifts back to his daily routine, where the best photos are.
 
 ```mermaid
 flowchart LR
-    routine["Daily routine&lt;br/&gt;best photos"]
-    suspicious["Suspicious&lt;br/&gt;sniffs and searches"]
-    chase["Chase&lt;br/&gt;faster than you"]
-    throw["Throw yogurt&lt;br/&gt;best type he carries"]
-    celebrate["Celebrate&lt;br/&gt;your chance to run"]
-    routine --&gt;|hears a noise| suspicious
-    suspicious --&gt;|finds nothing| routine
-    suspicious --&gt;|spots someone| chase
-    chase --&gt;|loses sight| suspicious
-    chase --&gt;|in range| throw
-    throw --&gt;|misses| chase
-    throw --&gt;|hits| celebrate
-    celebrate --&gt;|done gloating| routine
+    routine["Daily routine<br/>best photos"]
+    suspicious["Suspicious<br/>sniffs and searches"]
+    chase["Chase<br/>faster than you"]
+    throw["Throw yogurt<br/>best type he carries"]
+    celebrate["Celebrate<br/>your chance to run"]
+    routine -->|hears a noise| suspicious
+    suspicious -->|finds nothing| routine
+    suspicious -->|spots someone| chase
+    chase -->|loses sight| suspicious
+    chase -->|in range| throw
+    throw -->|misses| chase
+    throw -->|hits| celebrate
+    celebrate -->|done gloating| routine
 ```
 
 A distraction pulls him out of a search or a chase. After a hit he always stops to celebrate, which gives the victim time to escape and everyone else a photo.

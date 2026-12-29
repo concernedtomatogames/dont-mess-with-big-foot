@@ -4,6 +4,8 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 
 ## Rules
 
+- Commit author and committer must always be `concernedtomatogames`, never Santiago's personal identity. It is set in
+  this repo's local git config; in a fresh clone, set `user.name` and `user.email` locally before the first commit.
 - Never attribute Claude in commits or pull requests: no `Co-Authored-By`, no "Generated with" lines.
 - Always commit after implementing a feature.
 - Commit every asset together with its `.meta` file.

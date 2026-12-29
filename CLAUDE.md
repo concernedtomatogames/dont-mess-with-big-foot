@@ -10,8 +10,11 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 
 ## Git
 
-- Remote: `git@github.com-tomato:concernedtomatogames/dont-mess-with-big-foot.git`. Keep the
-  `github.com-tomato` SSH alias; plain `github.com` logs in with a different account.
+- Remote: `git@github.com-tomato:concernedtomatogames/dont-mess-with-big-foot.git`
+- Always authenticate to the remote over SSH with the `github.com-tomato` host alias (defined in `~/.ssh/config`),
+  which logs in as `concernedtomatogames`. Never use HTTPS or plain `github.com`: they use a different account.
+- To check access: `ssh -T git@github.com-tomato` should greet `concernedtomatogames`.
+- If a GitHub URL is given as `https://github.com/concernedtomatogames/...`, rewrite it to the alias form.
 - Binary assets go through Git LFS (see `.gitattributes`).
 
 ## Performance target

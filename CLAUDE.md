@@ -24,3 +24,6 @@ Every feature has to fit in that 33 ms frame.
 - The opaque texture is off in every level. Turning it on costs an extra full-screen copy.
 - iGPUs are limited by memory bandwidth: avoid overdraw, large transparent effects and extra full-screen passes.
 - Measure in a build, not in the editor.
+
+Baseline before any game content (build, 1080p, stress scene with 2,500 primitives, 6 extra lights, 2 of them with shadows):
+Ultra 27 ms, High 22 ms, Medium 12 ms, Low 10 ms.

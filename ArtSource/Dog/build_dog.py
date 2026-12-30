@@ -42,7 +42,7 @@ def option(name, default):
 OUT = os.path.abspath(option("--out", os.path.join(HERE, "..", "..", "Assets", "Meshes", "Characters")))
 SIZE = int(option("--size", 2048))
 CACHE = option("--cache", None)     # a folder that keeps the slow remeshing between two builds of the same shape
-QUADS = 5200
+QUADS = 2450    # enough for twelve around a leg, so it bends well; ears and muzzle get four times as many
 START = time.time()
 
 BODY, BAG, TONGUE, NOSE, LOCKS, EYE, TAG, ROPE, PLAIN = range(9)
@@ -197,7 +197,7 @@ def open_mouth(obj):
     log("mouth:", count, "points around the opening")
 
 
-def finer(obj, where):
+def finer(obj, where, field):
     """Splits every quad of a place in four, so that its outline is round."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -206,15 +206,29 @@ def finer(obj, where):
     bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     fresh = [p for p in bm.verts if where(np.array([p.co[:]]))[0]]
-    for p, at in zip(fresh, project(ds.body, np.array([p.co[:] for p in fresh]), 5)):
-        p.co = at
+    # Spread the points evenly, or the thin rim of an ear gets folds.
+    for step in range(6):
+        middle = np.array([np.mean([e.other_vert(p).co[:] for e in p.link_edges], axis=0) for p in fresh])
+        now = np.array([p.co[:] for p in fresh])
+        for p, at in zip(fresh, project(field, now * 0.5 + middle * 0.5 if step < 5 else now, 3)):
+            p.co = at
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
 
 
+def check_nothing_is_missing(obj, most=0.006):
+    """QuadriFlow sometimes cuts off the tip of a thin part, depending on the number of quads."""
+    points, _ = extract(ds.body, (-0.15, -0.36, -0.01), (0.18, 0.27, 0.57), 0.006)
+    tree = BVHTree.FromPolygons(coordinates(obj).tolist(), [tuple(f.vertices) for f in obj.data.polygons])
+    far = np.array([tree.find_nearest(Vector(p))[3] for p in points])
+    log("the mesh is at most %.1f mm away from the shape" % (far.max() * 1000))
+    if far.max() > most:
+        raise ValueError("a part is missing near %s: try another number of QUADS" % np.round(points[far.argmax()], 3))
+
+
 def tongue_mesh():
-    rows, around = 6, 8
+    rows, around = 4, 6
     points, faces = [], []
     for i in range(rows + 1):
         t = i / rows
@@ -554,7 +568,7 @@ def neck_circle(count, center=ds.COLLAR_AT, above=0.0035):
     return points, ways
 
 
-def collar_mesh(count=44, around=8):
+def collar_mesh(count=32, around=5):
     """The rope. With two points around it is a flat band."""
     radius = 0.0052
     points, ways = neck_circle(44)
@@ -638,7 +652,7 @@ def tag_mesh(top, way, segments=32, simple=False):
         return [lid]
     # A small ring holds it.
     rings, faces, hold = [], [], middle + up * (radius + 0.0022) + out * thick * 0.4
-    big, small, n, m = 0.0052, 0.0011, 14, 5
+    big, small, n, m = 0.0052, 0.0011, 10, 3
     for k in range(n):
         a = 2 * math.pi * k / n
         spoke = up * math.cos(a) + normalize(out + across * 0.35) * math.sin(a)
@@ -697,7 +711,7 @@ def lock(root, flow, length, width, thick, lift, cell, bend=0.0, rows=(0.0, 0.22
     return points, faces, st[[i for f in faces for i in f]]
 
 
-def hair(share=1.0, wider=1.0, rows=(0.0, 0.22, 0.48, 0.76), chest=True, loose=True):
+def hair(share=1.0, wider=1.0, rows=(0.0, 0.30, 0.66), chest=True, loose=True):
     """A few pointed strands where the photo has combed clay, and even fewer loose hairs where it has them.
     share: how many of the strands of the cheeks stay."""
     made, rng, budget = [], np.random.default_rng(5), 0.0
@@ -755,9 +769,9 @@ def front_point(px):
 # Triangles of the skin and of the nose, if the mouth can open, and the rest: rings and segments of the eyes, points along
 # and around the collar, segments of the tag and if only its front stays, and the hair.
 LEVELS = [
-    dict(skin=4100, nose=110, mouth=True, eyes=(2, 12), collar=(22, 5), tag=(16, False),
+    dict(skin=2600, nose=80, mouth=True, eyes=(2, 12), collar=(24, 4), tag=(16, False),
          hair=dict(share=0.62, wider=1.35, rows=(0.0, 0.45), loose=False)),
-    dict(skin=1220, nose=40, mouth=False, eyes=(2, 8), collar=(16, 3), tag=(10, False),
+    dict(skin=980, nose=36, mouth=False, eyes=(2, 8), collar=(16, 3), tag=(10, False),
          hair=dict(share=0.32, wider=1.9, rows=(0.0,), chest=False, loose=False)),
     dict(skin=310, nose=12, mouth=False, eyes=(1, 6), collar=(12, 2), tag=(6, True), hair=None),
     dict(skin=112, nose=None, mouth=False, eyes=(1, 4), collar=(8, 2), tag=(4, True), hair=None),
@@ -931,9 +945,16 @@ def main():
     if os.path.exists(target) and "--replace" not in ARGS:
         raise SystemExit(target + " already exists. Add --replace to lose what is in it.")
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    skin = quad_mesh("Skin", ds.body, (-0.15, -0.36, -0.01), (0.18, 0.27, 0.57), 0.0032, QUADS, BODY)
-    nose = quad_mesh("Nose", ds.nose, (-0.022, -0.334, 0.455), (0.022, -0.295, 0.489), 0.0011, 170, NOSE)
-    finer(skin, lambda p: ((ds.ears(p) < 0.004) & (np.abs(p[:, 0]) > 0.046) & (p[:, 2] > 0.45)) | (p[:, 1] < -0.272))
+    # Few polygons can't follow the thin rims of the ears, so the ears start as fat lumps.
+    skin = quad_mesh("Skin", lambda p: ds.body(p, -1), (-0.15, -0.36, -0.01), (0.18, 0.27, 0.57), 0.0032, QUADS, BODY)
+    nose = quad_mesh("Nose", ds.nose, (-0.022, -0.334, 0.455), (0.022, -0.295, 0.489), 0.0011, 110, NOSE)
+    finer(skin, lambda p: ((ds.ears(p, -1) < 0.004) & (np.abs(p[:, 0]) > 0.046) & (p[:, 2] > 0.45)) | (p[:, 1] < -0.272), lambda p: ds.body(p, -1))
+    # Now flatten them and press the hollows into them, little by little.
+    points = coordinates(skin)
+    for hollow in np.linspace(-0.95, 1, 40):
+        points = project(lambda p: ds.body(p, hollow), points, 2)
+    skin.data.vertices.foreach_set("co", points.ravel())
+    check_nothing_is_missing(skin)
     open_mouth(skin)
     charts(skin)
     # The back of the nose is inside the head.

@@ -23,7 +23,7 @@ namespace DontMess.Tests
             Assert.AreEqual(5, levels.Length);
             int[] triangles = levels.Select(level => Mesh(level).triangles.Length / 3).ToArray();
             string all = string.Join(", ", triangles);
-            Assert.LessOrEqual(triangles[0], 15000, all);
+            Assert.LessOrEqual(triangles[0], 8000, all);
             Assert.LessOrEqual(triangles[4], 200, all);
             for (int i = 1; i < levels.Length; i++)
             {

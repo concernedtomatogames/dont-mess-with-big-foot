@@ -382,6 +382,9 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     share the material and the textures. With a 60 degree view on Ultra they change at about 4, 9, 18 and 35 m; the heights
     are in `BlendImport.cs`. The mouth can open on the first two. Tests: 3 new, 90 edit mode in total. Shot:
     `Screenshots/3.26-dog-levels.png`, from up close and at the size each one has on a 1080p screen when it appears.
+  - Changed 2026-12-30: Santiago found 14,582 triangles too many. The dog was meshed again with fewer, even quads that bend
+    well, so the levels now have 7,810, 3,405, 1,312, 402 and 164 triangles. The mesh is at most 5.6 mm away from the
+    shape; the build script stops if it is more than 6 mm.
 
 ---
 

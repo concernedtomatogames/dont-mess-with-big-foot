@@ -158,13 +158,16 @@ class Ear:
         q = p - self.root
         return q @ self.long, q @ self.wide, q @ self.out
 
-    def __call__(self, p):
+    def __call__(self, p, hollow=1.0):
+        """hollow: 1 for the whole scoop, 0 for the lump before it, -1 for a lump more than twice as thick."""
+        fat, hollow = self.thick * (1 + 1.3 * max(0, -hollow)), max(0, hollow)
         a, b, c = self.local(p)
         # The tip bends forward.
         q = np.column_stack([a, b, c - self.curl * np.clip(a / 0.1, 0, 1.4) ** 2])
-        lump = union(0.008, *(ellipsoid(q, (x, y, 0), (rx, ry, self.thick)) for x, y, rx, ry in self.lumps))
+        lump = union(0.008, *(ellipsoid(q, (x, y, 0), (rx, ry, fat)) for x, y, rx, ry in self.lumps))
         scoop = union(0.004, *(ellipsoid(q, (x - 0.002, y, self.thick * 1.25), (rx - 0.0085, ry - 0.0075, self.thick * 1.10)) for x, y, rx, ry in self.lumps))
-        return subtract(0.007, lump, scoop)
+        cut = subtract(0.007, lump, scoop) if hollow else lump
+        return lump + (cut - lump) * hollow
 
 
 # The photo shows two different ears: the right one is round and cupped, the left one is longer and stands up.
@@ -173,8 +176,8 @@ LEFT_EAR = Ear((0.038, -0.168, 0.490), (0.131, -0.196, 0.514), (0.10, -1, -0.12)
                [(0.040, 0.001, 0.050, 0.034), (0.079, 0.003, 0.043, 0.026)], 0.0112, 0.012)
 
 
-def ears(p):
-    return np.minimum(RIGHT_EAR(p), LEFT_EAR(p))
+def ears(p, hollow=1.0):
+    return np.minimum(RIGHT_EAR(p, hollow), LEFT_EAR(p, hollow))
 
 
 def cheeks(p):
@@ -182,13 +185,13 @@ def cheeks(p):
     return capsule(mirrored(p), (0.052, -0.167, 0.480), (0.051, -0.165, 0.400), 0.022, 0.016)
 
 
-def body(p):
+def body(p, hollow=1.0):
     """The whole dog without the nose, the eyes and the hair."""
     d = union(0.030, torso(p), hind_legs(p))
     d = union(0.030, d, front_legs(p))
     d = union(0.030, d, skull(p))
     d = union(0.020, d, cheeks(p))
-    d = union(0.014, d, ears(p))
+    d = union(0.014, d, ears(p, hollow))
     t, along = tail(p)
     # Only the first half of the tail melts into the body.
     d = np.where(along < 0.5, union(0.028, d, t), np.minimum(d, t))

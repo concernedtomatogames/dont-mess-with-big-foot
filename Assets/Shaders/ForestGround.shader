@@ -1,5 +1,6 @@
 // Grass and dirt, tiled by position in the world so they stay sharp on a map of any size. The mesh says where the dirt is
-// in its first UV: above 0.5 is dirt, and the value falls slowly around it so the shader can draw a clean edge.
+// in its first UV: above 0.5 is dirt, and the value falls slowly around it so the shader can draw a clean edge. The second
+// number is 1 where water makes the sand wet, and -1 on the bare rock of the cliff and the mountain.
 Shader "Dont Mess/Forest Ground"
 {
     Properties
@@ -9,9 +10,11 @@ Shader "Dont Mess/Forest Ground"
         [NoScaleOffset] _DirtMap("Dirt", 2D) = "white" {}
         [NoScaleOffset] _DirtBumpMap("Dirt Normal", 2D) = "bump" {}
         _PatchColor("Lighter Grass Patches", Color) = (0.66, 0.7, 0.3, 1)
+        _RockColor("Rock", Color) = (0.61, 0.58, 0.55, 1)
+        _SnowColor("Snow", Color) = (0.95, 0.96, 0.98, 1)
+        _SnowHeight("Height Where the Snow Starts", Float) = 58
 
         // Set by ForestBuilder.
-        [HideInInspector] _Lake("Middle and Half Size of the Lake", Vector) = (0, 0, 1, 1)
         [HideInInspector] _WaterLevel("Water Level", Float) = -100
         [HideInInspector] _BaseColor("Color", Color) = (1, 1, 1, 1)
         [HideInInspector] _Cutoff("Cutoff", Float) = 0
@@ -48,7 +51,9 @@ Shader "Dont Mess/Forest Ground"
             TEXTURE2D(_DirtMap);
             TEXTURE2D(_DirtBumpMap);
             half4 _PatchColor;
-            float4 _Lake;
+            half4 _RockColor;
+            half4 _SnowColor;
+            float _SnowHeight;
             float _WaterLevel;
 
             float Random(float2 cell)
@@ -91,19 +96,26 @@ Shader "Dont Mess/Forest Ground"
                 half share = smoothstep(0.495, 0.505, edge);
                 // The side of the grass is in its own shade, and the earth below it is damp.
                 half rim = smoothstep(0.455, 0.5, edge) * (1 - share) * 0.38 + share * (1 - smoothstep(0.5, 0.58, edge)) * 0.32;
-                // The waves of the lake keep the sand wet a little above the water. The pits are lower, but far from it.
+                // The waves keep the sand wet a little above the water. The pits are lower, but far from it.
                 half damp = 1 - smoothstep(0.07, 0.15, input.positionWS.y - _WaterLevel + (small - 0.5) * 0.05);
-                damp *= step(length((at - _Lake.xy) / _Lake.zw), 1.25);
+                damp *= step(0.5, input.uv.y);
                 rim = max(rim, damp * 0.34);
                 half3 bump = lerp(grassBump, dirtBump, share);
 
-                input.normalWS = normalize(input.normalWS + half3(bump.x, 0, bump.y) * 0.55);
+                half rock = smoothstep(0.42, 0.52, -input.uv.y + (small - 0.5) * 0.35);
+                // Rock has flat plates, like the loose ones.
+                half3 plate = normalize(cross(ddy(input.positionWS), ddx(input.positionWS)));
+                plate *= sign(dot(plate, input.normalWS) + 1e-4);
+                input.normalWS = normalize(lerp(input.normalWS + half3(bump.x, 0, bump.y) * 0.55, plate, rock));
+                half3 stone = _RockColor.rgb * lerp(0.62, 1.0, saturate(plate.y * 0.8 + 0.35)) * lerp(0.92, 1.06, wide);
+                half snow = smoothstep(0.0, 1.5, input.positionWS.y - _SnowHeight + (wide - 0.5) * 22) * smoothstep(0.34, 0.42, plate.y);
+                stone = lerp(stone, _SnowColor.rgb, snow);
                 InputData inputData;
                 InitializeInputData(input, half3(0, 0, 1), inputData);
                 InitializeBakedGIData(input, inputData);
 
                 SurfaceData surface = (SurfaceData)0;
-                surface.albedo = lerp(grass, dirt, share) * (1 - rim);
+                surface.albedo = lerp(lerp(grass, dirt, share) * (1 - rim), stone, rock);
                 surface.alpha = 1;
                 surface.occlusion = 1;
                 surface.normalTS = half3(0, 0, 1);

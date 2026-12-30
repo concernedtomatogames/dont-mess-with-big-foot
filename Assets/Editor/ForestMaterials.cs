@@ -24,6 +24,8 @@ namespace DontMess.Editor
 
         public Material Ground { get; }
         public Material Water { get; }
+        public Material River { get; }
+        public Material TreeImages { get; }
         public Material Grass { get; }
         public Material TanCap { get; }
 
@@ -32,7 +34,12 @@ namespace DontMess.Editor
             Leaves = Palette.trees.Select((color, i) => Shaded("Leaves" + i, color)).ToArray();
             Grass = Plain("Grass", Palette.grass, 0.1f);
             TanCap = Plain("TanCap", Palette.tan, 0.3f);
-            Water = BuildWater();
+            Water = BuildWater("Water");
+            River = BuildWater("River");
+            // It gets dark in a shorter distance, because it is narrower, and it runs to the south.
+            River.SetFloat("_DeepAt", 6f);
+            River.SetVector("_Flow", new Vector4(0f, -0.9f));
+            TreeImages = Get("TreeImages", "Dont Mess/Forest Tree Image");
             Ground = BuildGround();
             byModelMaterial = new Dictionary<string, Material>
             {
@@ -100,12 +107,14 @@ namespace DontMess.Editor
             material.SetTexture("_DirtMap", Texture("Dirt"));
             material.SetTexture("_DirtBumpMap", Texture("Dirt_Normal"));
             material.SetColor("_PatchColor", ForestPalette.Parse(Palette.grassLight));
+            material.SetColor("_RockColor", ForestPalette.Parse(Palette.rock));
+            material.SetColor("_SnowColor", ForestPalette.Parse(Palette.snow));
             return material;
         }
 
-        Material BuildWater()
+        Material BuildWater(string name)
         {
-            Material material = Get("Water", "Dont Mess/Forest Water");
+            Material material = Get(name, "Dont Mess/Forest Water");
             material.SetTexture("_FoamMap", Texture("Water_Mask"));
             material.SetTexture("_RippleMap", Texture("Water_Normal"));
             material.SetColor("_Shallow", ForestPalette.Parse(Palette.waterShallow));
@@ -130,7 +139,7 @@ namespace DontMess.Editor
             return material;
         }
 
-        static Texture2D Texture(string name)
+        public static Texture2D Texture(string name)
         {
             string path = Textures + "Autumn_" + name + ".png";
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);

@@ -274,30 +274,43 @@ The forest is one beautiful, well-lit map with Bigfoot’s cabin at its center a
 
 ```text
  Red to yellow trees  -----  Green trees  -----  Blue to magenta trees
-+-----------------------------------------------------------------+
-|                                                                 |
-|                 Rocks                        ~~~~~~~~~~~~       |
-|                                             ~    Lake    ~      |
-|    Pit                                       ~~~~~~~~~~~~       |
-|                      +-----------------+                        |
-|                      | Bigfoot's cabin |                        |
-|            Rock      +-----------------+              Pit       |
-|                               :                                 |
-|               Pit             :               Rocks             |
-|                               :                                 |
-|                       [ Van and spawn ]                         |
-+-------------------------------|---------------------------------+
-                                | road
-  [ Studio (lobby) ]------------+
+
+        /\      /\  /\    The mountain    /\   /\      /\
+   ____/  \____/  \/  \__________________/  \_/  \____/  \____
+  |                                                         |  ~ |
+ T|                  Rocks             ~~~~~~~~~            | ~  |
+ h|     Landmark                      ~   Lake  ~           |  ~ | T
+ e|                                    ~~~~~~~~~            | ~  | h
+  |            Pit       +-----------------+                |  ~ | e
+ c|                      | Bigfoot's cabin |       Pit      | ~  |
+ l|       Rocks          +-----------------+                |  ~ | r
+ i|                        Landmark :                       | ~  | i
+ f|                  Pit            :        Rocks          |  ~ | v
+ f|                                 :                       | ~  | e
+  |        Landmark                 :          Landmark     |  ~ | r
+  |                         [ Van and spawn ]               | ~  |
+  +--------- players turn around ---|-----------------------+----+
+                                    | road
+  [ Studio (lobby) ]----------------+
 ```
 
-The cabin’s position is fixed by the design. Everything else on this sketch is a *proposed* layout.
+The forest is about 270 m wide and 250 m deep. The cabin’s position is fixed by the design. Everything else on this sketch is a *proposed* layout.
+
+### Limits
+
+The forest has no visible wall. Each side ends in something nobody would try to cross, and the trees go on behind it.
+
+- **North:** a very high mountain, impossible to climb.
+- **West:** a very steep cliff, with a valley far below.
+- **East:** a wide river.
+- **South:** the road the van came from. Whoever walks out that way thinks “I can’t leave yet. I still have to prove that Bigfoot exists!”, turns around and walks back into the forest.
 
 ### Places
 
 - **Bigfoot’s cabin:** a tiny, rustic cabin of chopped logs, with a TV, a couch and a very noticeable yogurt machine. Photos through its windows work, but glare keeps their score low.
 - **Van:** the only place to bank photos, refill film and repair a camera.
 - **Pits:** deep enough to trap you for a moment, with a ramp on one side to walk out. Bigfoot can fall in too.
+- **Landmarks:** standing stones, a giant stump, a ring of huge mushrooms, a pile of logs or a giant boulder, so players can say where they are. They are all over the forest, with more of them near the cabin, like the fallen logs and the big rocks.
 - **Rocks and bushes:** big rocks block his view and his throws, small rocks get in your way, and bushes hide you.
 - **Lake:** entering the water stuns you. You respawn on the shore, with your photos scattered around you. The boat is only decoration for now.
 
@@ -305,7 +318,7 @@ The cabin’s position is fixed by the design. Everything else on this sketch is
 
 The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient with green in the middle, around Bigfoot’s cabin. To the west it goes through yellow and orange to red, and to the east through turquoise and blue to magenta. It is visible from far away. The colors blend into each other: neighbors mix, and a few trees grow far from their own kind, so you see some red trees before you reach the red zone.
 
-The fog is the turquoise of the sky, and the grass is a darker version of the green trees. [palette.md](palette.md) lists every color.
+The fog is the turquoise of the sky, and it only starts far away, so everything around a player is clear. The grass is a darker version of the green trees. [palette.md](palette.md) lists every color.
 
 The gradient also helps navigation: players can shout “he’s in the red trees!” and everyone knows where to look.
 

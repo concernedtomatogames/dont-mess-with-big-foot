@@ -13,6 +13,7 @@ Shader "Dont Mess/Forest Water"
         _Foam("Foam", Color) = (0.98, 0.97, 0.92, 1)
         _ShallowAlpha("Opacity at the Shore", Range(0, 1)) = 0.56
         _DeepAlpha("Opacity in the Middle", Range(0, 1)) = 0.94
+        _Flow("Meters That It Flows in a Second", Vector) = (0, 0, 0, 0)
         _DeepAt("Meters From the Shore to the Darkest Blue", Float) = 9.5
         _ShoreWave("Height of the Waves at the Shore", Range(0, 0.1)) = 0.045
         _OpenWave("Height of the Waves in the Middle", Range(0, 0.1)) = 0.02
@@ -55,6 +56,7 @@ Shader "Dont Mess/Forest Water"
                 half4 _Foam;
                 float4 _Lake;
                 float4 _Boat;
+                float4 _Flow;
                 half _ShallowAlpha;
                 half _DeepAlpha;
                 half _DeepAt;
@@ -181,19 +183,21 @@ Shader "Dont Mess/Forest Water"
                 float deep = input.shore.x;
                 float away = input.shore.y;
                 float time = _Time.y;
+                // What floats on a river goes with it.
+                float2 floats = at - _Flow.xy * time;
                 float3 toCamera = _WorldSpaceCameraPos - input.positionWS;
                 float distance = length(toCamera);
                 float3 view = toCamera / distance;
 
-                half3 rippleA = UnpackNormal(SAMPLE_TEXTURE2D(_RippleMap, sampler_FoamMap, at / 5.3 + float2(0.021, 0.013) * time));
-                half3 rippleB = UnpackNormal(SAMPLE_TEXTURE2D(_RippleMap, sampler_FoamMap, at.yx / 3.1 + float2(-0.017, 0.024) * time));
+                half3 rippleA = UnpackNormal(SAMPLE_TEXTURE2D(_RippleMap, sampler_FoamMap, floats / 5.3 + float2(0.021, 0.013) * time));
+                half3 rippleB = UnpackNormal(SAMPLE_TEXTURE2D(_RippleMap, sampler_FoamMap, floats.yx / 3.1 + float2(-0.017, 0.024) * time));
                 half2 ripple = rippleA.xy + rippleB.yx;
                 float3 normal = normalize(float3(-input.slope.x - ripple.x * 0.16, 1, -input.slope.y - ripple.y * 0.16));
 
                 // The lace swims a little with the ripples, and the two layers never repeat together.
                 float2 swim = ripple * 0.035;
-                half3 foamA = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, at / 3.6 + swim + float2(0.012, -0.008) * time).rgb;
-                half3 foamB = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, at / 11.0 + swim * 0.5 + float2(-0.006, 0.009) * time).rgb;
+                half3 foamA = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, floats / 3.6 + swim + float2(0.012, -0.008) * time).rgb;
+                half3 foamB = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, floats / 11.0 + swim * 0.5 + float2(-0.006, 0.009) * time).rgb;
                 half lace = foamA.r;
                 half patches = foamB.g;
                 half small = foamB.b;
@@ -239,7 +243,7 @@ Shader "Dont Mess/Forest Water"
                 line1 *= smoothstep(0.46, 0.54, patches * 0.6 + foamA.b * 0.4);
                 foam = max(foam, line1 * smoothstep(0.12, 0.34, lace) * 0.9);
                 // White caps on the open water, longer across the wind, that last as long as their wave is high.
-                float2 wind = float2(dot(at, float2(0.86, 0.51)), dot(at, float2(-0.51, 0.86)));
+                float2 wind = float2(dot(floats, float2(0.86, 0.51)), dot(floats, float2(-0.51, 0.86)));
                 half gust = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, float2(wind.x / 4.5 + time * 0.02, wind.y / 12.0) + swim).b;
                 half high = sin(wind.x * 1.25 + time * 1.1 + patches * 4.0) * 0.5 + 0.5;
                 half cap = smoothstep(0.645, 0.70, gust * 0.55 + high * 0.33) * smoothstep(2.0, 4.0, away);

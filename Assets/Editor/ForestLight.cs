@@ -8,8 +8,11 @@ namespace DontMess.Editor
     /// <summary>The sky, the fog and the sun of a clear morning. TO-DO 2.2 makes them change during the day.</summary>
     public static class ForestLight
     {
-        /// <summary>At 20 m things keep 94% of their color, at 45 m 73% and at 80 m 38%.</summary>
-        const float FogDensity = 0.0125f;
+        /// <summary>Everything closer than this has its full color, in meters.</summary>
+        public const float FogStart = 60f;
+
+        /// <summary>From here on there is only fog, so nothing further is drawn.</summary>
+        public const float FogEnd = 205f;
 
         public static void Apply(ForestPalette palette)
         {
@@ -24,8 +27,10 @@ namespace DontMess.Editor
             // The same color on purpose. With any other, a line shows where the trees end and the sky starts.
             RenderSettings.fog = true;
             RenderSettings.fogColor = glow;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = FogDensity;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = FogStart;
+            RenderSettings.fogEndDistance = FogEnd;
+            Camera.main.farClipPlane = FogEnd + 2f;
 
             // Shadows take the colors around them: the sky from above and the grass from below.
             RenderSettings.ambientMode = AmbientMode.Trilight;

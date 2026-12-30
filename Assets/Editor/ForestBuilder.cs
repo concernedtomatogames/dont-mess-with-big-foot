@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 using Random = System.Random;
 
 namespace DontMess.Editor
@@ -20,18 +21,27 @@ namespace DontMess.Editor
         const string VanModel = "Assets/Meshes/Van.blend";
         const string NavMeshPath = "Assets/Scenes/Main/NavMesh.asset";
         const string GroundCoverPath = "Assets/Scenes/Main/GroundCover.asset";
-        const int Trees = 330;
-        const int Bushes = 110;
-        const int Stumps = 24;
-        const int MushroomGroups = 60;
-        const int GrassTufts = 11000;
-        const int PathStones = 420;
+        const string FarTreesPath = "Assets/Scenes/Main/FarTrees.asset";
+        const int Trees = 1020;
+        const int TreesOutside = 2100;
+        const int Bushes = 380;
+        const int Stumps = 60;
+        const int Logs = 60;
+        const int LoneRocks = 60;
+        const int MushroomGroups = 180;
+        const int GrassTufts = 34000;
+        const int PathStones = 900;
+        /// <summary>Trees further than this from the players are always images.</summary>
+        const float ModelsOutside = 55f;
+        /// <summary>Small things go away when they fill less than this part of the screen's height, on Medium.</summary>
+        const float SmallestOnScreen = 0.02f;
         const int LeavesUnderATree = 9;
 
         static readonly string[] TreeModels = { "TreeOrangeA", "TreeRedB", "TreeGoldC", "TreeOrangeD" };
 
         readonly ForestMaterials materials = new();
         readonly List<(Vector2 at, int hue)> planted = new();
+        readonly List<FarTreePlaces.Tree> farTrees = new();
         readonly ForestLayout layout = ForestLayout.Load();
         readonly Random random = new(1967);
         readonly List<(Vector2 at, float radius)> taken = new();
@@ -43,11 +53,15 @@ namespace DontMess.Editor
         public static void Build(Transform world)
         {
             var builder = new ForestBuilder(world);
-            builder.GroundAndLake();
+            builder.GroundAndWater();
             builder.Boat();
             builder.Fences();
+            builder.Landmarks();
             builder.Rocks();
+            builder.FallenLogs();
             builder.PlantTrees();
+            builder.PlantTreesOutside();
+            builder.ShowFarTrees();
             builder.PlantBushes();
             builder.Undergrowth();
             builder.CoverTheGround();
@@ -60,8 +74,8 @@ namespace DontMess.Editor
         /// <summary>The place on the map as a point on the ground of the open scene.</summary>
         public static Vector3 OnGround(Collider ground, Vector2 at)
         {
-            var down = new Ray(new Vector3(at.x, 50f, at.y), Vector3.down);
-            if (!ground.Raycast(down, out RaycastHit hit, 100f))
+            var down = new Ray(new Vector3(at.x, 150f, at.y), Vector3.down);
+            if (!ground.Raycast(down, out RaycastHit hit, 250f))
             {
                 throw new InvalidOperationException("There is no ground at " + at);
             }
@@ -71,13 +85,17 @@ namespace DontMess.Editor
 
         Vector3 OnGround(Vector2 at) => OnGround(ground, at);
 
-        void GroundAndLake()
+        void GroundAndWater()
         {
             GameObject soil = Place(world, Models + "Ground.blend", Vector3.zero);
             ground = soil.AddComponent<MeshCollider>();
             // The ground is the biggest thing in the shadow map and nothing is below it.
-            soil.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            soil.GetComponent<Renderer>().sharedMaterial = materials.Ground;
+            foreach (Renderer part in soil.GetComponentsInChildren<Renderer>())
+            {
+                part.shadowCastingMode = ShadowCastingMode.Off;
+                part.sharedMaterial = materials.Ground;
+            }
+
             Physics.SyncTransforms();
 
             GameObject lake = Place(world, Models + "Lake.blend", new Vector3(layout.lake.x, layout.waterLevel, layout.lake.y));
@@ -85,13 +103,19 @@ namespace DontMess.Editor
             lake.GetComponent<Renderer>().sharedMaterial = materials.Water;
             var shape = new Vector4(layout.lake.x, layout.lake.y, layout.lakeHalf.x, layout.lakeHalf.y);
             materials.Water.SetVector("_Lake", shape);
-            materials.Ground.SetVector("_Lake", shape);
             materials.Ground.SetFloat("_WaterLevel", layout.waterLevel);
             // Bigfoot walks around the lake, not across it.
             var area = lake.AddComponent<NavMeshModifierVolume>();
             area.area = NavMesh.GetAreaFromName("Not Walkable");
             area.center = Vector3.zero;
             area.size = new Vector3(layout.lakeHalf.x * 1.5f, 5f, layout.lakeHalf.y * 1.5f);
+
+            GameObject river = Place(world, Models + "River.blend", new Vector3(0f, layout.waterLevel, 0f));
+            river.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            river.GetComponent<Renderer>().sharedMaterial = materials.River;
+            // Very long, so that its waves always go to the sides. The boat is somewhere else.
+            materials.River.SetVector("_Lake", new Vector4(layout.river[0].x, 0f, layout.riverHalf, 5000f));
+            materials.River.SetVector("_Boat", new Vector4(9999f, 9999f, 0f, 1f));
         }
 
         /// <summary>Bigfoot's boat, with its bow on the sand and its stern in the water.</summary>
@@ -130,9 +154,9 @@ namespace DontMess.Editor
             foreach (Vector2 center in layout.rockGroups)
             {
                 // Big enough to hide someone standing, with small ones around that only get in the way.
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 6; i++)
                 {
-                    Rock(rocks, center + Scatter(7f), Between(1.4f, 2.4f), Between(2.4f, 3.6f));
+                    Rock(rocks, center + Scatter(7f), Between(1.4f, 2.6f), Between(2.4f, 4f));
                 }
 
                 for (int i = 0; i < 8; i++)
@@ -141,19 +165,163 @@ namespace DontMess.Editor
                 }
             }
 
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < LoneRocks; i++)
             {
-                Rock(rocks, Anywhere(4f), Between(1.2f, 1.9f), Between(2.1f, 3f));
+                Rock(rocks, NearTheCabinMoreOften(), Between(1.2f, 2.2f), Between(2.1f, 3.4f));
+            }
+
+            // A row of them along the cliff, so nobody runs into nothing.
+            for (float y = -layout.half.y; y < layout.half.y; y += Between(1.8f, 3.2f))
+            {
+                float radius = Between(0.6f, 1.2f);
+                PlaceRock(rocks, new Vector2(CliffEdge(y) + 1.4f, y), radius, Between(0.7f, 1.3f));
+            }
+        }
+
+        /// <summary>Where the ground starts to fall in the west.</summary>
+        float CliffEdge(float y)
+        {
+            float x = layout.cliff + 11f;
+            float level = OnGround(new Vector2(x, y)).y;
+            while (OnGround(new Vector2(x, y)).y > level - 3f)
+            {
+                x -= 0.25f;
+            }
+
+            return x;
+        }
+
+        /// <summary>Where the mountain gets too steep, in the north.</summary>
+        float MountainFoot(float x)
+        {
+            float y = layout.mountain - 9f;
+            float level = OnGround(new Vector2(x, y)).y;
+            while (OnGround(new Vector2(x, y)).y < level + 4f)
+            {
+                y += 0.25f;
+            }
+
+            return y;
+        }
+
+        /// <summary>One of three times close to his cabin, so there is always something to hide behind there.</summary>
+        Vector2 NearTheCabinMoreOften()
+        {
+            if (random.Next(3) > 0)
+            {
+                return Anywhere(4f);
+            }
+
+            float angle = Between(0f, 2f * Mathf.PI);
+            return layout.cabin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(13f, 42f);
+        }
+
+        void Landmarks()
+        {
+            Transform landmarks = Group("Landmarks");
+            foreach (ForestLayout.Landmark landmark in layout.landmarks)
+            {
+                Transform group = new GameObject(landmark.kind).transform;
+                group.SetParent(landmarks, false);
+                Vector2 at = landmark.at;
+                switch (landmark.kind)
+                {
+                    case "StandingStones":
+                        foreach ((float way, float radius, float height) in new[] { (20f, 1.3f, 6.2f), (140f, 1.1f, 4.8f), (265f, 1f, 3.7f) })
+                        {
+                            PlaceRock(group, at + Around(way, 2.7f), radius, height);
+                        }
+
+                        taken.Add((at, 5f));
+                        break;
+                    case "GiantBoulder":
+                        PlaceRock(group, at, 4.2f, 5.6f);
+                        PlaceRock(group, at + Around(75f, 5.2f), 1.3f, 1.8f);
+                        PlaceRock(group, at + Around(200f, 5.4f), 0.9f, 1.1f);
+                        taken.Add((at, 6.5f));
+                        break;
+                    case "GiantStump":
+                        GameObject stump = Place(group, ForestModels + "Stump.blend", OnGround(at) + Vector3.down * 0.3f);
+                        materials.Dress(stump);
+                        stump.transform.localRotation = AnyTurn();
+                        stump.transform.localScale = new Vector3(4.2f, 4.6f, 4.2f);
+                        stump.AddComponent<MeshCollider>();
+                        taken.Add((at, 5f));
+                        break;
+                    case "MushroomRing":
+                        for (int i = 0; i < 8; i++)
+                        {
+                            Vector3 foot = OnGround(at + Around(i * 45f + Between(-9f, 9f), Between(2.8f, 3.4f)));
+                            GameObject mushrooms = Place(group, ForestModels + "Mushrooms.blend", foot);
+                            materials.Dress(mushrooms, i % 3 == 1 ? materials.TanCap : null);
+                            mushrooms.transform.localRotation = AnyTurn();
+                            mushrooms.transform.localScale = Vector3.one * Between(2.2f, 4f);
+                            mushrooms.AddComponent<MeshCollider>();
+                        }
+
+                        taken.Add((at, 5f));
+                        break;
+                    case "LogPile":
+                        float turn = Between(0f, 180f);
+                        Vector3 middle = OnGround(at);
+                        Quaternion along = Quaternion.Euler(0f, turn, 0f);
+                        foreach ((float side, float up) in new[] { (-1.05f, 0f), (0f, 0f), (1.05f, 0f), (-0.52f, 0.82f), (0.52f, 0.82f), (0f, 1.62f) })
+                        {
+                            GameObject log = Place(group, ForestModels + "LogCut.blend", middle + along * new Vector3(Between(-0.25f, 0.25f), up, side));
+                            materials.Dress(log);
+                            log.transform.localRotation = along * Quaternion.Euler(0f, random.Next(2) * 180f, 0f);
+                            AddBox(log);
+                        }
+
+                        taken.Add((at, 4f));
+                        break;
+                    default:
+                        throw new ArgumentException("Unknown landmark in layout.json: " + landmark.kind);
+                }
+            }
+
+            static Vector2 Around(float way, float distance) =>
+                new Vector2(Mathf.Cos(way * Mathf.Deg2Rad), Mathf.Sin(way * Mathf.Deg2Rad)) * distance;
+        }
+
+        void FallenLogs()
+        {
+            Transform logs = Group("Logs");
+            int count = 0;
+            for (int attempt = 0; attempt < 5000 && count < Logs; attempt++)
+            {
+                Vector2 at = NearTheCabinMoreOften();
+                if (!Take(at, 3f, 0.4f, 2.4f))
+                {
+                    continue;
+                }
+
+                count++;
+                float way = Between(0f, 2f * Mathf.PI);
+                float size = Between(0.9f, 1.35f);
+                Vector2 half = new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * (2f * size);
+                // It lies on the ground at both ends.
+                (Vector3 from, Vector3 to) = (OnGround(at - half), OnGround(at + half));
+                GameObject log = Place(logs, ForestModels + (random.Next(3) > 0 ? "LogRoots" : "LogCut") + ".blend", (from + to) * 0.5f);
+                materials.Dress(log);
+                log.transform.localRotation = Quaternion.LookRotation(Vector3.Cross(to - from, Vector3.up), Vector3.up);
+                log.transform.localRotation = Quaternion.FromToRotation(log.transform.localRotation * Vector3.right, to - from) * log.transform.localRotation;
+                log.transform.localScale = Vector3.one * size;
+                var body = log.AddComponent<MeshCollider>();
+                body.sharedMesh = LastMesh(log);
             }
         }
 
         void Rock(Transform rocks, Vector2 at, float radius, float height)
         {
-            if (!Take(at, radius, 0.8f, radius))
+            if (Take(at, radius, 0.8f, radius))
             {
-                return;
+                PlaceRock(rocks, at, radius, height);
             }
+        }
 
+        void PlaceRock(Transform rocks, Vector2 at, float radius, float height)
+        {
             GameObject rock = Place(rocks, ForestModels + (random.Next(2) == 0 ? "RockA" : "RockB") + ".blend", OnGround(at));
             materials.Dress(rock);
             Bounds size = BestMesh(rock).bounds;
@@ -165,24 +333,21 @@ namespace DontMess.Editor
             body.convex = true;
         }
 
-        /// <summary>Along the road on both sides of the van, and in a few stretches of the path.</summary>
+        /// <summary>Along the road, and in a few stretches of the path.</summary>
         void Fences()
         {
             Transform fences = Group("Fences");
-            foreach (float side in new[] { -1f, 1f })
-            {
-                FenceLine(fences, new Vector2(side * 11f, layout.roadY + 3.4f), new Vector2(side, 0f), 6);
-            }
+            Line(layout.road, 1, 0.05f, 1f, 3.9f, 2);
+            Line(layout.road, 1, 0.05f, -1f, 3.9f, 2);
+            Line(layout.path, 1, 0.15f, 1f, 2.7f, 3);
+            Line(layout.path, 3, 0.2f, -1f, 2.7f, 3);
+            Line(layout.path, 5, 0.1f, 1f, 2.7f, 2);
+            Line(layout.path, 6, 0.1f, -1f, 2.7f, 2);
 
-            Vector2[] path = layout.path;
-            FenceLine(fences, Beside(2, 0.15f, 1f), (path[3] - path[2]).normalized, 2);
-            FenceLine(fences, Beside(4, 0.1f, -1f), (path[5] - path[4]).normalized, 2);
-            FenceLine(fences, Beside(5, 0.1f, 1f), (path[6] - path[5]).normalized, 2);
-
-            Vector2 Beside(int step, float share, float side)
+            void Line(Vector2[] way, int step, float share, float side, float distance, int count)
             {
-                Vector2 ahead = (path[step + 1] - path[step]).normalized;
-                return Vector2.Lerp(path[step], path[step + 1], share) + new Vector2(-ahead.y, ahead.x) * (side * 2.7f);
+                Vector2 ahead = (way[step + 1] - way[step]).normalized;
+                FenceLine(fences, Vector2.Lerp(way[step], way[step + 1], share) + new Vector2(-ahead.y, ahead.x) * (side * distance), ahead, count);
             }
         }
 
@@ -205,31 +370,103 @@ namespace DontMess.Editor
         void PlantTrees()
         {
             Transform trees = Group("Trees");
-            for (int attempt = 0; attempt < 20000 && planted.Count < Trees; attempt++)
+            for (int attempt = 0; attempt < 60000 && planted.Count < Trees; attempt++)
             {
-                // The rows past the edge hide the end of the world.
-                Vector2 at = Anywhere(1.5f - layout.edgeWidth);
-                bool outside = Mathf.Abs(at.x) > layout.half.x + 0.5f || Mathf.Abs(at.y) > layout.half.y + 0.5f;
-                if (!Take(at, 0.8f, outside ? 1f : 1.9f, outside ? 1.2f : 2f))
+                Vector2 at = Anywhere(1.5f);
+                if (at.y > layout.turnBack && Take(at, 0.8f, 1.9f, 2f))
+                {
+                    planted.Add((at, PlantTree(trees, at, true)));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Past the limits, as far as anyone can see: over the river, down in the valley and along the road. Nobody can touch
+        /// them, and the ones that are never close are only an image.
+        /// </summary>
+        void PlantTreesOutside()
+        {
+            Transform trees = Group("TreesOutside");
+            int count = 0;
+            for (int attempt = 0; attempt < 60000 && count < TreesOutside; attempt++)
+            {
+                Vector2 at = Anywhere(6f - layout.outer);
+                float away = Mathf.Max(Mathf.Abs(at.x) - layout.half.x, layout.turnBack - at.y);
+                // Fewer where they are only a shape in the fog.
+                if (away < 3f || at.y > layout.mountain || (away > ModelsOutside && random.Next(5) < 2) || !layout.IsFree(at, 0.8f)
+                    || !GroundAt(at, out RaycastHit ground) || ground.textureCoord.y < -0.1f || ground.normal.y < 0.85f || !Take(at, 0.8f, 1.6f, 2f))
                 {
                     continue;
                 }
 
-                int hue = HueAt(at);
-                planted.Add((at, hue));
-                GameObject tree = Place(trees, ForestModels + TreeModels[random.Next(TreeModels.Length)] + ".blend", OnGround(at) + Vector3.down * 0.06f);
-                materials.Dress(tree, materials.Leaves[hue]);
-                tree.transform.localRotation = AnyTurn();
-                float width = Between(0.82f, 1.15f);
-                tree.transform.localScale = new Vector3(width, width * Between(0.92f, 1.12f), width);
-                if (!outside)
-                {
-                    var trunk = tree.AddComponent<CapsuleCollider>();
-                    trunk.radius = 0.42f;
-                    trunk.height = 5f;
-                    trunk.center = new Vector3(0f, 2f, 0f);
-                }
+                count++;
+                PlantTree(away < ModelsOutside ? trees : null, at, false);
             }
+        }
+
+        /// <summary>Without a parent, it is only an image. Returns its color.</summary>
+        int PlantTree(Transform trees, Vector2 at, bool stops)
+        {
+            int hue = HueAt(at);
+            int model = random.Next(TreeModels.Length);
+            float width = Between(0.82f, 1.15f);
+            float height = width * Between(0.92f, 1.12f);
+            Quaternion turn = AnyTurn();
+            Vector3 foot = OnGround(at) + Vector3.down * 0.06f;
+            farTrees.Add(new FarTreePlaces.Tree
+            {
+                at = foot, turn = turn.eulerAngles.y, width = width, height = height, model = model, color = hue, hasModel = trees != null,
+            });
+            if (trees == null)
+            {
+                return hue;
+            }
+
+            GameObject tree = Place(trees, ForestModels + TreeModels[model] + ".blend", foot);
+            materials.Dress(tree, materials.Leaves[hue]);
+            tree.transform.localRotation = turn;
+            tree.transform.localScale = new Vector3(width, height, width);
+            if (stops)
+            {
+                var trunk = tree.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.42f;
+                trunk.height = 5f;
+                trunk.center = new Vector3(0f, 2f, 0f);
+            }
+
+            return hue;
+        }
+
+        void ShowFarTrees()
+        {
+            GameObject[] models = Array.ConvertAll(TreeModels, one => AssetDatabase.LoadAssetAtPath<GameObject>(ForestModels + one + ".blend"));
+            TreeImages.Bake(models);
+            materials.TreeImages.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TreeImages.ColorPath));
+            materials.TreeImages.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TreeImages.NormalPath));
+            materials.TreeImages.SetFloat("_Sides", TreeImages.Sides);
+            materials.TreeImages.SetFloat("_Models", models.Length);
+            materials.TreeImages.SetFloat("_Bottom", TreeImages.Bottom);
+            materials.TreeImages.SetFloat("_ModelHeight", BlendImport.TreeLevelHeights[^1]);
+
+            var places = ScriptableObject.CreateInstance<FarTreePlaces>();
+            places.material = materials.TreeImages;
+            places.imageSizes = Array.ConvertAll(models, one => TreeImages.SizeOf(BestMesh(one)));
+            places.modelSizes = Array.ConvertAll(models, one => one.GetComponent<LODGroup>().size);
+            places.colors = Array.ConvertAll(materials.Palette.trees, ForestPalette.Parse);
+            places.trees = farTrees.ToArray();
+            Save(places, FarTreesPath);
+
+            GameObject holder = Group("FarTrees").gameObject;
+            holder.SetActive(false);
+            Fields.Set(holder.AddComponent<FarTrees>(), "places", places);
+            holder.SetActive(true);
+        }
+
+        static void Save(Object asset, string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(asset, path);
         }
 
         /// <summary>
@@ -250,16 +487,16 @@ namespace DontMess.Editor
             float stray = (float)(dice.NextDouble() + dice.NextDouble() - 1.0) * mix;
             return Mathf.Clamp((int)((east + wander + stray) * materials.Leaves.Length), 0, materials.Leaves.Length - 1);
 
-            static float Wander(Vector2 at) => Mathf.PerlinNoise(at.x * 0.035f + 20f, at.y * 0.035f + 20f);
+            static float Wander(Vector2 at) => Mathf.PerlinNoise(at.x * 0.02f + 20f, at.y * 0.02f + 20f);
         }
 
         void PlantBushes()
         {
             Transform bushes = Group("Bushes");
             int count = 0;
-            for (int attempt = 0; attempt < 5000 && count < Bushes; attempt++)
+            for (int attempt = 0; attempt < 20000 && count < Bushes; attempt++)
             {
-                Vector2 at = Anywhere(3f);
+                Vector2 at = NearTheCabinMoreOften();
                 if (!Take(at, 0.3f, 0.9f, 1.2f))
                 {
                     continue;
@@ -281,7 +518,7 @@ namespace DontMess.Editor
         {
             Transform undergrowth = Group("Undergrowth");
             int stumps = 0;
-            for (int attempt = 0; attempt < 5000 && stumps < Stumps; attempt++)
+            for (int attempt = 0; attempt < 20000 && stumps < Stumps; attempt++)
             {
                 Vector2 at = Anywhere(4f);
                 if (!Take(at, 0.6f, 0.8f, 0.8f))
@@ -295,6 +532,7 @@ namespace DontMess.Editor
                 stump.transform.localRotation = AnyTurn();
                 stump.transform.localScale = Vector3.one * Between(0.9f, 1.3f);
                 AddBox(stump);
+                HideWhenSmall(stump);
             }
 
             // Mushrooms like the foot of a tree.
@@ -313,19 +551,20 @@ namespace DontMess.Editor
                 materials.Dress(mushrooms, random.Next(5) < 2 ? materials.TanCap : null);
                 mushrooms.transform.localRotation = AnyTurn();
                 mushrooms.transform.localScale = Vector3.one * Between(0.7f, 1.25f);
+                HideWhenSmall(mushrooms);
             }
         }
 
         void CoverTheGround()
         {
             var grass = new List<Vector4>();
-            float far = layout.edgeWidth - 1f;
+            const float far = 9f;
             for (int attempt = 0; attempt < GrassTufts * 4 && grass.Count < GrassTufts; attempt++)
             {
                 Vector2 at = Anywhere(-far);
                 // In clumps, with almost bare ground between them.
                 float clump = Mathf.PerlinNoise(at.x * 0.28f + 50f, at.y * 0.28f + 50f);
-                if (DirtAt(at) < 0.42f && Between(0.25f, 0.75f) < clump)
+                if (GroundAt(at, out RaycastHit hit) && hit.textureCoord.x < 0.42f && hit.textureCoord.y > -0.1f && Between(0.25f, 0.75f) < clump)
                 {
                     grass.Add(Spot(at));
                 }
@@ -343,7 +582,7 @@ namespace DontMess.Editor
                 {
                     float angle = Between(0f, 2f * Mathf.PI);
                     Vector2 at = tree + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(0.7f, 4.2f);
-                    if (Mathf.Abs(at.x) < layout.half.x + far && Mathf.Abs(at.y) < layout.half.y + far && layout.LakeShare(at) > 1.05f)
+                    if (layout.LakeShare(at) > 1.05f && LayoutIsDry(at))
                     {
                         leaves[hue].Add(Spot(at));
                     }
@@ -351,10 +590,10 @@ namespace DontMess.Editor
             }
 
             var stones = new List<Vector4>();
-            for (int attempt = 0; attempt < 60000 && stones.Count < PathStones; attempt++)
+            for (int attempt = 0; attempt < 120000 && stones.Count < PathStones; attempt++)
             {
                 Vector2 at = Anywhere(0f);
-                if (DirtAt(at) > 0.53f && layout.LakeShare(at) > 1.02f)
+                if (GroundAt(at, out RaycastHit hit) && hit.textureCoord.x > 0.53f && layout.LakeShare(at) > 1.02f && LayoutIsDry(at))
                 {
                     stones.Add(Spot(at));
                 }
@@ -372,14 +611,14 @@ namespace DontMess.Editor
 
             var places = ScriptableObject.CreateInstance<GroundCoverPlaces>();
             places.kinds = kinds.ToArray();
-            Directory.CreateDirectory(Path.GetDirectoryName(GroundCoverPath));
-            AssetDatabase.DeleteAsset(GroundCoverPath);
-            AssetDatabase.CreateAsset(places, GroundCoverPath);
+            Save(places, GroundCoverPath);
 
             GameObject holder = Group("GroundCover").gameObject;
             holder.SetActive(false);
             Fields.Set(holder.AddComponent<GroundCover>(), "places", places);
             holder.SetActive(true);
+
+            bool LayoutIsDry(Vector2 at) => ForestLayout.DistanceTo(layout.river, at) > layout.riverHalf + 0.3f;
 
             Vector4 Spot(Vector2 at)
             {
@@ -397,11 +636,11 @@ namespace DontMess.Editor
             };
         }
 
-        /// <summary>From 0 on the grass to 1 on the dirt, with the edge at 0.5. The ground model says it.</summary>
-        float DirtAt(Vector2 at)
-        {
-            return ground.Raycast(new Ray(new Vector3(at.x, 50f, at.y), Vector3.down), out RaycastHit hit, 100f) ? hit.textureCoord.x : 1f;
-        }
+        /// <summary>
+        /// The ground model says what it is made of in its texture coordinates: x goes from 0 on the grass to 1 on the dirt,
+        /// with the edge at 0.5, and y is -1 on bare rock.
+        /// </summary>
+        bool GroundAt(Vector2 at, out RaycastHit hit) => ground.Raycast(new Ray(new Vector3(at.x, 150f, at.y), Vector3.down), out hit, 250f);
 
         void Shuffle(List<Vector4> list)
         {
@@ -415,6 +654,14 @@ namespace DontMess.Editor
         static Mesh BestMesh(GameObject model) => model.GetComponentsInChildren<MeshFilter>()[0].sharedMesh;
 
         static Mesh LastMesh(GameObject model) => model.GetComponentsInChildren<MeshFilter>()[^1].sharedMesh;
+
+        /// <summary>For the models that have no levels of detail of their own.</summary>
+        static void HideWhenSmall(GameObject thing)
+        {
+            var group = thing.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(SmallestOnScreen, thing.GetComponentsInChildren<Renderer>()) });
+            group.RecalculateBounds();
+        }
 
         static BoxCollider AddBox(GameObject thing)
         {
@@ -449,21 +696,59 @@ namespace DontMess.Editor
             thing.AddComponent<BoxCollider>();
         }
 
+        /// <summary>
+        /// Walls that nobody sees, right where the mountain, the cliff and the river stop people anyway. In the south players
+        /// turn around long before the wall.
+        /// </summary>
         void Edges()
         {
             Transform edges = Group("Edges");
-            foreach (float side in new[] { -1f, 1f })
+            const float step = 6f;
+            (float west, float east) = (layout.cliff - 12f, layout.river[0].x + 14f);
+            (float south, float north) = (layout.turnBack - 14f, layout.mountain + 12f);
+            var foot = new List<Vector2>();
+            for (float x = west; x <= east; x += step)
             {
-                Wall(new Vector3(side * (layout.half.x + 0.5f), 5f, 0f), new Vector3(1f, 20f, layout.half.y * 2f + 2f));
-                Wall(new Vector3(0f, 5f, side * (layout.half.y + 0.5f)), new Vector3(layout.half.x * 2f + 2f, 20f, 1f));
+                foot.Add(new Vector2(x, MountainFoot(Mathf.Clamp(x, layout.cliff + 12f, layout.half.x + 4f)) + 0.5f));
             }
 
-            void Wall(Vector3 at, Vector3 size)
+            var cliff = new List<Vector2>();
+            var bank = new List<Vector2>();
+            for (float y = south - 6f; y <= north; y += step)
             {
-                var wall = new GameObject("Edge") { isStatic = true };
-                wall.transform.SetParent(edges, false);
-                wall.transform.localPosition = at;
-                wall.AddComponent<BoxCollider>().size = size;
+                cliff.Add(new Vector2(CliffEdge(Mathf.Clamp(y, south, layout.half.y - 4f)) + 0.6f, y));
+                // Up to the knees in the water.
+                bank.Add(new Vector2(Bank(y), y));
+            }
+
+            Wall(foot);
+            Wall(cliff);
+            Wall(bank);
+            Wall(new List<Vector2> { new(west, south), new(east, south) });
+
+            float Bank(float y)
+            {
+                float x = layout.half.x;
+                while (ForestLayout.DistanceTo(layout.river, new Vector2(x, y)) > layout.riverHalf - 0.6f)
+                {
+                    x += 0.25f;
+                }
+
+                return x;
+            }
+
+            void Wall(List<Vector2> line)
+            {
+                for (int i = 1; i < line.Count; i++)
+                {
+                    Vector2 way = line[i] - line[i - 1];
+                    Vector2 middle = (line[i] + line[i - 1]) * 0.5f;
+                    var wall = new GameObject("Edge") { isStatic = true };
+                    wall.transform.SetParent(edges, false);
+                    wall.transform.localPosition = new Vector3(middle.x, 5f, middle.y);
+                    wall.transform.localRotation = Quaternion.LookRotation(new Vector3(way.x, 0f, way.y));
+                    wall.AddComponent<BoxCollider>().size = new Vector3(0.6f, 24f, way.magnitude + 0.4f);
+                }
             }
         }
 
@@ -471,12 +756,13 @@ namespace DontMess.Editor
         {
             var surface = world.gameObject.AddComponent<NavMeshSurface>();
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.collectObjects = CollectObjects.Children;
+            // Only where players can be, not the mountain or the other side of the river.
+            surface.collectObjects = CollectObjects.Volume;
+            surface.center = new Vector3(0f, 3f, (layout.half.y + layout.turnBack) * 0.5f);
+            surface.size = new Vector3(layout.half.x * 2f, 30f, layout.half.y - layout.turnBack);
             surface.layerMask = 1 << Layers.World;
             surface.BuildNavMesh();
-            Directory.CreateDirectory(Path.GetDirectoryName(NavMeshPath));
-            AssetDatabase.DeleteAsset(NavMeshPath);
-            AssetDatabase.CreateAsset(surface.navMeshData, NavMeshPath);
+            Save(surface.navMeshData, NavMeshPath);
         }
 
         /// <summary>Reserves the place if nothing is there yet.</summary>
@@ -524,7 +810,8 @@ namespace DontMess.Editor
             }
 
             var thing = (GameObject)PrefabUtility.InstantiatePrefab(asset);
-            thing.isStatic = true;
+            // Unity would copy the mesh of every tree into one huge mesh, and there are too many.
+            GameObjectUtility.SetStaticEditorFlags(thing, (StaticEditorFlags)~0 & ~StaticEditorFlags.BatchingStatic);
             thing.transform.SetParent(parent, false);
             thing.transform.localPosition = at;
             return thing;

@@ -17,6 +17,9 @@ namespace DontMess.Playtest
         public int height;
         public string gpu;
         public FrameTimes frames;
+
+        /// <summary>When and where each frame over the budget of 33 ms happened, in order.</summary>
+        public List<string> slowFrames = new();
         public List<string> screenshots = new();
         public List<string> errors = new();
     }

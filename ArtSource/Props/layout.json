@@ -1,27 +1,63 @@
 {
-  "about": "Where everything is in the forest, from the sketch in GDD.md. North is +y, east is +x, in meters. Read by build_props.py (ground) and by ForestBuilder.cs in Unity (everything else).",
-  "half": { "x": 68, "y": 62 },
-  "edgeWidth": 9,
-  "roadY": -59,
-  "van": { "x": 0, "y": -55 },
-  "spawn": { "x": 0, "y": -48 },
-  "cabin": { "x": 0, "y": 6 },
+  "about": "Where everything is in the forest, from the sketch in GDD.md. North is +y, east is +x, in meters. Read by build_props.py (ground and water) and by ForestBuilder.cs in Unity (everything else). half is the area players can walk in. Its limits are a mountain in the north, a river in the east, a cliff in the west and the road in the south, where players turn around by themselves at turnBack.",
+  "half": { "x": 136, "y": 124 },
+  "outer": 215,
+  "van": { "x": 0, "y": -106 },
+  "spawn": { "x": 0, "y": -98 },
+  "cabin": { "x": 0, "y": 8 },
   "cabinHalf": { "x": 4.5, "y": 3.5 },
-  "lake": { "x": 37, "y": 34 },
+  "lake": { "x": 70, "y": 62 },
   "lakeHalf": { "x": 19, "y": 13 },
   "waterLevel": -0.35,
-  "boat": { "at": { "x": 23.7, "y": 26.3 }, "turn": 254 },
+  "boat": { "at": { "x": 56.7, "y": 54.3 }, "turn": 254 },
   "path": [
-    { "x": 0, "y": -52 }, { "x": -3, "y": -45 }, { "x": -9, "y": -37 }, { "x": -6, "y": -29 },
-    { "x": 3, "y": -22 }, { "x": 6, "y": -14 }, { "x": 2, "y": -6 }, { "x": 0, "y": 2 }
+    { "x": 0, "y": -103 }, { "x": -5, "y": -91 }, { "x": -16, "y": -76 }, { "x": -13, "y": -60 }, { "x": 3, "y": -46 },
+    { "x": 12, "y": -31 }, { "x": 6, "y": -15 }, { "x": 0, "y": -4 }, { "x": 0, "y": 4 }
   ],
+  "road": [
+    { "x": 0, "y": -107 }, { "x": 2, "y": -118 }, { "x": 7, "y": -135 }, { "x": 4, "y": -160 }, { "x": -9, "y": -190 },
+    { "x": -8, "y": -230 }, { "x": 6, "y": -280 }, { "x": 2, "y": -345 }
+  ],
+  "turnBack": -122,
+  "river": [
+    { "x": 152, "y": 150 }, { "x": 151, "y": 118 }, { "x": 155, "y": 88 }, { "x": 151, "y": 55 }, { "x": 156, "y": 22 },
+    { "x": 154, "y": -12 }, { "x": 150, "y": -44 }, { "x": 155, "y": -78 }, { "x": 153, "y": -112 }, { "x": 158, "y": -150 },
+    { "x": 170, "y": -200 }, { "x": 166, "y": -260 }, { "x": 178, "y": -345 }
+  ],
+  "riverHalf": 8,
+  "cliff": -141,
+  "cliffDepth": 34,
+  "mountain": 128,
   "pitDepth": 2.6,
   "pitRadius": 3,
   "rampLength": 7,
   "pits": [
-    { "center": { "x": -46, "y": 8 }, "ramp": { "x": 1, "y": 0 } },
-    { "center": { "x": 48, "y": -6 }, "ramp": { "x": -0.6, "y": -0.8 } },
-    { "center": { "x": -30, "y": -32 }, "ramp": { "x": 0, "y": 1 } }
+    { "center": { "x": -88, "y": 18 }, "ramp": { "x": 1, "y": 0 } },
+    { "center": { "x": 92, "y": -14 }, "ramp": { "x": -0.6, "y": -0.8 } },
+    { "center": { "x": -58, "y": -66 }, "ramp": { "x": 0, "y": 1 } },
+    { "center": { "x": -46, "y": 84 }, "ramp": { "x": 1, "y": 0 } },
+    { "center": { "x": 54, "y": -76 }, "ramp": { "x": 0, "y": 1 } },
+    { "center": { "x": -34, "y": 32 }, "ramp": { "x": 0, "y": -1 } }
   ],
-  "rockGroups": [ { "x": -10, "y": 42 }, { "x": -30, "y": -9 }, { "x": 28, "y": -32 } ]
+  "rockGroups": [
+    { "x": -24, "y": 4 }, { "x": 24, "y": -8 }, { "x": 18, "y": 34 }, { "x": -14, "y": 38 }, { "x": 38, "y": 14 }, { "x": -26, "y": -24 },
+    { "x": -20, "y": 98 }, { "x": -62, "y": -14 }, { "x": 58, "y": -50 }, { "x": -98, "y": 66 }, { "x": -106, "y": -48 },
+    { "x": 112, "y": 26 }, { "x": 104, "y": -72 }, { "x": 30, "y": 106 }, { "x": -40, "y": -100 }, { "x": -72, "y": 48 },
+    { "x": 112, "y": 102 }, { "x": 74, "y": 4 }
+  ],
+  "landmarks": [
+    { "kind": "StandingStones", "at": { "x": 32, "y": 30 } },
+    { "kind": "GiantStump", "at": { "x": -30, "y": 14 } },
+    { "kind": "LogPile", "at": { "x": 26, "y": -24 } },
+    { "kind": "MushroomRing", "at": { "x": -18, "y": -10 } },
+    { "kind": "GiantBoulder", "at": { "x": 4, "y": 36 } },
+    { "kind": "GiantBoulder", "at": { "x": -84, "y": -28 } },
+    { "kind": "StandingStones", "at": { "x": -112, "y": 8 } },
+    { "kind": "GiantStump", "at": { "x": 84, "y": -48 } },
+    { "kind": "MushroomRing", "at": { "x": 66, "y": 96 } },
+    { "kind": "LogPile", "at": { "x": -70, "y": -98 } },
+    { "kind": "GiantBoulder", "at": { "x": 116, "y": 66 } },
+    { "kind": "GiantStump", "at": { "x": -76, "y": 104 } },
+    { "kind": "StandingStones", "at": { "x": 44, "y": -102 } }
+  ]
 }

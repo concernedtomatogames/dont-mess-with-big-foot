@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: River
+  m_Shader: {fileID: 4800000, guid: 40053fc41f3c2b24bbe44fa3a386080e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FoamMap:
+        m_Texture: {fileID: 2800000, guid: d45ba047fd62ed84596da0994b68baa7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RippleMap:
+        m_Texture: {fileID: 2800000, guid: bc2880ee1db48d642b3b8571c2ac351f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _DeepAlpha: 0.94
+    - _DeepAt: 6
+    - _OpenWave: 0.02
+    - _ShallowAlpha: 0.56
+    - _ShoreWave: 0.045
+    m_Colors:
+    - _Boat: {r: 9999, g: 9999, b: 0, a: 1}
+    - _Deep: {r: 0.015686275, g: 0.28235295, b: 0.43529412, a: 1}
+    - _Flow: {r: 0, g: -0.9, b: 0, a: 0}
+    - _Foam: {r: 0.9843137, g: 0.96862745, b: 0.9254902, a: 1}
+    - _Lake: {r: 152, g: 0, b: 8, a: 5000}
+    - _Middle: {r: 0.07058824, g: 0.54901963, b: 0.74509805, a: 1}
+    - _Shallow: {r: 0.30980393, g: 0.7647059, b: 0.8509804, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

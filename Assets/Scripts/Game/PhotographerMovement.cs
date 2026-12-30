@@ -27,6 +27,8 @@ namespace DontMess
         const float GroundAcceleration = 28f;
         const float AirAcceleration = 8f;
         const float MaxPitch = 85f;
+        const float TurnBackSpeed = 170f;
+        const float ThoughtTime = 4f;
 
         readonly NetworkVariable<Stance> stance = new(writePerm: NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<float> pitch = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -35,6 +37,10 @@ namespace DontMess
         Vector3 velocity;
         float ownPitch;
         float yaw;
+        bool goingBack;
+
+        /// <summary>True while they walk back into the forest by themselves. See <see cref="ForestExit"/>.</summary>
+        public bool IsGoingBack => goingBack;
 
         public Stance Stance => stance.Value;
 
@@ -78,16 +84,47 @@ namespace DontMess
         {
             if (IsSpawned && IsOwner)
             {
+                CheckTheExit();
                 Look();
                 Walk();
             }
         }
 
+        void CheckTheExit()
+        {
+            ForestExit exit = ForestExit.Current;
+            if (exit == null)
+            {
+                goingBack = false;
+            }
+            else if (goingBack)
+            {
+                goingBack = !exit.IsBack(transform.position);
+            }
+            else if (exit.IsLeaving(transform.position))
+            {
+                goingBack = true;
+                if (Caption.Current != null)
+                {
+                    Caption.Current.Show(exit.Thought, ThoughtTime);
+                }
+            }
+        }
+
         void Look()
         {
-            Vector2 turn = Controls.LookDegrees(Time.deltaTime);
-            yaw += turn.x;
-            ownPitch = Mathf.Clamp(ownPitch - turn.y, -MaxPitch, MaxPitch);
+            if (goingBack)
+            {
+                yaw = Mathf.MoveTowardsAngle(yaw, ForestExit.Current.WayIn, TurnBackSpeed * Time.deltaTime);
+                ownPitch = Mathf.MoveTowards(ownPitch, 0f, TurnBackSpeed * Time.deltaTime);
+            }
+            else
+            {
+                Vector2 turn = Controls.LookDegrees(Time.deltaTime);
+                yaw += turn.x;
+                ownPitch = Mathf.Clamp(ownPitch - turn.y, -MaxPitch, MaxPitch);
+            }
+
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             // The others can't notice less than a degree.
             if (Mathf.Abs(pitch.Value - ownPitch) > 1f)
@@ -100,9 +137,15 @@ namespace DontMess
         {
             Vector2 wish = Vector2.ClampMagnitude(Controls.Move.ReadValue<Vector2>(), 1f);
             bool grounded = body.isGrounded;
-            bool crouching = Controls.Crouch.IsPressed() || (Stance == Stance.Crouching && !HasRoomToStand());
+            if (goingBack)
+            {
+                // First they turn, then they walk.
+                wish = Mathf.Abs(Mathf.DeltaAngle(yaw, ForestExit.Current.WayIn)) < 45f ? Vector2.up : Vector2.zero;
+            }
+
+            bool crouching = (Controls.Crouch.IsPressed() && !goingBack) || (Stance == Stance.Crouching && !HasRoomToStand());
             // Only forward: running backwards while looking at Bigfoot would be too good.
-            bool sprinting = !crouching && Controls.Sprint.IsPressed() && wish.y > 0.5f;
+            bool sprinting = !crouching && !goingBack && Controls.Sprint.IsPressed() && wish.y > 0.5f;
             SetHeight(crouching ? CrouchingHeight : StandingHeight);
 
             float speed = crouching ? Speeds.PhotographerCrouch : sprinting ? Speeds.PhotographerSprint : Speeds.PhotographerWalk;
@@ -117,7 +160,7 @@ namespace DontMess
                 vertical = -3f;
             }
 
-            if (grounded && !crouching && Controls.Jump.WasPressedThisFrame())
+            if (grounded && !crouching && !goingBack && Controls.Jump.WasPressedThisFrame())
             {
                 vertical = Mathf.Sqrt(-2f * Gravity * JumpHeight);
                 grounded = false;

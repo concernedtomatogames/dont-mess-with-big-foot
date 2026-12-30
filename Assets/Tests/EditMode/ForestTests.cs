@@ -71,16 +71,18 @@ namespace DontMess.Tests
             Assert.IsFalse(OnNavMesh(layout.lake, 3f, out _));
         }
 
-        [Test]
-        public void TheWaterKnowsHowDeepItIs()
+        [TestCase("Lake")]
+        [TestCase("River")]
+        public void TheWaterKnowsHowDeepItIs(string name)
         {
-            Mesh water = GameObject.Find("/World/Lake").GetComponent<MeshFilter>().sharedMesh;
+            Transform place = GameObject.Find("/World/" + name).transform;
+            Mesh water = place.GetComponent<MeshFilter>().sharedMesh;
             Vector3[] corners = water.vertices;
             Vector2[] shore = water.uv;
             Vector2 half = layout.lakeHalf;
             for (int i = 0; i < corners.Length; i += 7)
             {
-                Vector2 at = layout.lake + new Vector2(corners[i].x, corners[i].z);
+                Vector2 at = new Vector2(place.position.x + corners[i].x, place.position.z + corners[i].z);
                 Assert.AreEqual(layout.waterLevel - At(at).y, shore[i].x, 0.02f, "depth at " + at);
                 Assert.AreEqual(shore[i].x > 0f, shore[i].y > 0f, "side of the shore at " + at);
                 Assert.Less(Mathf.Abs(shore[i].y), half.y, "distance to the shore at " + at);
@@ -147,6 +149,103 @@ namespace DontMess.Tests
                     Assert.IsFalse(blocked, "Something is on the path at " + feet);
                 }
             }
+        }
+
+        [Test]
+        public void NobodyCanLeaveTheForest()
+        {
+            var middle = new Vector3(0f, 0f, -5f);
+            for (int degrees = 0; degrees < 360; degrees++)
+            {
+                Vector3 way = Quaternion.Euler(0f, degrees, 0f) * Vector3.forward;
+                // Low enough for someone who crouches in the river, and higher than anyone can jump.
+                foreach (float height in new[] { 0f, 5f, 12f })
+                {
+                    var ray = new Ray(middle + Vector3.up * height, way);
+                    bool closed = Physics.RaycastAll(ray, 260f, 1 << Layers.World).Any(hit => hit.collider.name == "Edge");
+                    Assert.IsTrue(closed, "a wall " + degrees + " degrees from north, " + height + " m high");
+                }
+            }
+        }
+
+        [Test]
+        public void PlayersTurnAroundBeforeTheEndOfTheRoad()
+        {
+            var exit = GameObject.Find("/World/ForestExit").GetComponent<ForestExit>();
+            Assert.IsFalse(exit.IsLeaving(At(layout.spawn)), "at the start");
+            Assert.IsFalse(exit.IsLeaving(At(layout.van - new Vector2(0f, 6f))), "behind the van");
+            Assert.IsTrue(exit.IsLeaving(At(new Vector2(4f, layout.turnBack - 1f))), "on the road out");
+            // Nothing they could get stuck on when they walk back.
+            for (float x = -layout.half.x + 3f; x < layout.half.x; x += 1.5f)
+            {
+                if (ForestLayout.DistanceTo(layout.road, new Vector2(x, layout.turnBack)) < 5f)
+                {
+                    // The fences next to the road.
+                    continue;
+                }
+
+                for (float z = -2.5f; z <= 3f; z += 0.5f)
+                {
+                    Vector3 feet = At(new Vector2(x, layout.turnBack + z));
+                    Assert.IsFalse(Physics.CheckCapsule(feet + Vector3.up * 0.9f, feet + Vector3.up * 1.4f, 0.3f, 1 << Layers.World,
+                        QueryTriggerInteraction.Ignore), "something at " + feet);
+                }
+            }
+        }
+
+        [Test]
+        public void EveryTreeHasItsImageInTheSamePlace()
+        {
+            var places = AssetDatabase.LoadAssetAtPath<FarTreePlaces>("Assets/Scenes/Main/FarTrees.asset");
+            var images = new HashSet<Vector2>(places.trees.Where(tree => tree.hasModel).Select(tree => new Vector2(tree.at.x, tree.at.z)));
+            int models = 0;
+            foreach (string group in new[] { "Trees", "TreesOutside" })
+            {
+                foreach (Transform tree in GameObject.Find("/World/" + group).transform)
+                {
+                    models++;
+                    Assert.IsTrue(images.Contains(new Vector2(tree.position.x, tree.position.z)), "image of the tree at " + tree.position);
+                }
+            }
+
+            Assert.AreEqual(images.Count, models);
+            Assert.Greater(places.trees.Length, models + 500, "trees that are only an image");
+            Assert.AreEqual(BlendImport.TreeLevelHeights[^1], places.material.GetFloat("_ModelHeight"), 1e-5f);
+        }
+
+        [Test]
+        public void OnlyTreesGoAwayWhileTheyAreStillBig()
+        {
+            int groups = 0;
+            foreach (LODGroup group in GameObject.Find("/World").GetComponentsInChildren<LODGroup>())
+            {
+                groups++;
+                bool isTree = group.transform.parent.name.StartsWith("Trees");
+                float last = group.GetLODs()[^1].screenRelativeTransitionHeight;
+                // Only trees have an image that takes over.
+                Assert.LessOrEqual(last, isTree ? BlendImport.TreeLevelHeights[^1] + 1e-4f : 0.0201f, group.transform.parent.name + "/" + group.name);
+            }
+
+            Assert.Greater(groups, 1000);
+        }
+
+        [Test]
+        public void TheChunksOfTheGroundAreTheWholeGround()
+        {
+            GameObject soil = GameObject.Find("/World/Ground");
+            Assert.IsFalse(soil.GetComponent<Renderer>().enabled, "the whole ground is only for the collider");
+            Mesh[] chunks = soil.GetComponentsInChildren<MeshFilter>().Where(one => one.gameObject != soil).Select(one => one.sharedMesh).ToArray();
+            Assert.Greater(chunks.Length, 100);
+            Assert.AreEqual(soil.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0), chunks.Sum(one => one.GetIndexCount(0)));
+        }
+
+        [Test]
+        public void NothingIsDrawnBehindTheFog()
+        {
+            Assert.AreEqual(FogMode.Linear, RenderSettings.fogMode);
+            Assert.GreaterOrEqual(Camera.main.farClipPlane, RenderSettings.fogEndDistance);
+            Assert.Less(Camera.main.farClipPlane, RenderSettings.fogEndDistance + 10f);
+            Assert.GreaterOrEqual(layout.outer, RenderSettings.fogEndDistance, "the world ends behind the fog");
         }
 
         [Test]

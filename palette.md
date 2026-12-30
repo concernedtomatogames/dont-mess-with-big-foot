@@ -81,8 +81,9 @@ dark wood around #4B2819. Compare with these when the cabin is painted.
 | `dirt` | #B07C50 | Path, road, pits and shore |
 | `dirtDark` | #865738 | Darker strokes |
 | `dirtLight` | #CB9C6C | Lighter strokes, and the cut of the stumps |
-| `rock` | #9C948C | Rocks, and the nails of the boat |
+| `rock` | #9C948C | Rocks, the cliff, the mountain, and the nails of the boat |
 | `stone` | #B48A63 | Flat stones on the path |
+| `snow` | #EEF4FA | The top of the mountain |
 
 ## Water
 

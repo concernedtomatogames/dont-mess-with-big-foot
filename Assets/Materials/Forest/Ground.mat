@@ -43,12 +43,15 @@ Material:
     m_Floats:
     - _Cull: 2
     - _Cutoff: 0
+    - _SnowHeight: 58
     - _WaterLevel: -0.35
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Lake: {r: 37, g: 34, b: 19, a: 13}
     - _PatchColor: {r: 0.37254903, g: 0.6392157, b: 0.20392157, a: 1}
+    - _RockColor: {r: 0.6117647, g: 0.5803922, b: 0.54901963, a: 1}
     - _ShadeColor: {r: 0.86, g: 0.93, b: 0.86, a: 1}
+    - _SnowColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
     - _WarmColor: {r: 1.08, g: 1.03, b: 0.92, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

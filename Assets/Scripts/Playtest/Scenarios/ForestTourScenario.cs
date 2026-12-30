@@ -9,13 +9,13 @@ namespace DontMess.Playtest
     public sealed class ForestTourScenario : Scenario
     {
         const float EyeHeight = 1.6f;
-        const float Speed = 7f;
+        const float Speed = 13f;
 
-        // Van, path, cabin, lake, north rocks, west pit, back to the van.
+        // Up the path to the cabin, the lake, the river, the foot of the mountain, the cliff, and back to the van.
         static readonly Vector2[] Route =
         {
-            new(0f, -48f), new(-9f, -37f), new(3f, -22f), new(5f, -12f), new(12f, 2f), new(20f, 22f), new(2f, 30f),
-            new(-20f, 30f), new(-38f, 8f), new(-22f, -20f),
+            new(0f, -98f), new(-15f, -76f), new(3f, -46f), new(11f, -31f), new(5f, -14f), new(12f, 2f), new(50f, 46f), new(88f, 42f),
+            new(134f, 30f), new(100f, 108f), new(10f, 116f), new(-90f, 100f), new(-130f, 40f), new(-110f, -30f), new(-20f, -88f),
         };
 
         public override float TimeLimit => 90f;
@@ -24,7 +24,7 @@ namespace DontMess.Playtest
         {
             Transform view = Camera.main.transform;
             Vector3 van = GameObject.Find("/World/Van").transform.position;
-            view.position = OnGround(new Vector2(6.5f, -49f)) + 0.4f * Vector3.up;
+            view.position = OnGround(new Vector2(7.5f, -99.5f)) + 0.4f * Vector3.up;
             view.LookAt(van + 0.9f * Vector3.up);
             // The game fades in from Unity's logo.
             yield return test.Wait(3f);
@@ -57,23 +57,43 @@ namespace DontMess.Playtest
                     yield return null;
                 }
 
-                if (i == 3)
+                if (i == 4)
                 {
                     yield return test.Shot("cabin");
                 }
             }
 
+            // The limits of the forest.
+            yield return Look(new Vector2(-10f, 78f), new Vector3(-14f, 34f, 170f), "mountain");
+            // From the air, because boulders hide the drop from the ground.
+            view.position = new Vector3(-158f, 12f, -70f);
+            view.LookAt(new Vector3(-140f, -10f, -10f));
+            yield return test.Wait(0.7f);
+            yield return test.Shot("cliff");
+            yield return Look(new Vector2(139f, -30f), new Vector3(158f, -2f, 20f), "river");
+            yield return Look(new Vector2(3f, -46f), new Vector3(-70f, 4f, -60f), "far");
+
             // From up there the fog would hide the map.
             RenderSettings.fog = false;
-            view.SetPositionAndRotation(new Vector3(0f, 85f, -88f), Quaternion.Euler(48f, 0f, 0f));
+            Camera.main.farClipPlane = 1000f;
+            view.SetPositionAndRotation(new Vector3(0f, 165f, -215f), Quaternion.Euler(42f, 0f, 0f));
             yield return null;
+            yield return test.Wait(0.7f);
             yield return test.Shot("map");
+
+            IEnumerator Look(Vector2 from, Vector3 at, string name)
+            {
+                view.position = OnGround(from);
+                view.LookAt(at);
+                yield return test.Wait(0.7f);
+                yield return test.Shot(name);
+            }
         }
 
         static Vector3 OnGround(Vector2 at)
         {
             // Trees and rocks may be in the way of the camera, so only the ground counts.
-            foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(at.x, 50f, at.y), Vector3.down, 100f, 1 << Layers.World))
+            foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(at.x, 150f, at.y), Vector3.down, 250f, 1 << Layers.World))
             {
                 if (hit.collider.name == "Ground")
                 {

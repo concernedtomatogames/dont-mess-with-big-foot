@@ -21,6 +21,7 @@ namespace DontMess.Playtest
         const string SharedShotMessage = "playtest.shot";
         // Loading and taking a screenshot are slow on purpose. They say nothing about how the game runs.
         const int FramesToSkipAfterHitch = 3;
+        const float FrameBudget = 33f;
 
         readonly PlaytestResult result = new();
         readonly List<float> frames = new(8192);
@@ -98,7 +99,13 @@ namespace DontMess.Playtest
             }
             else
             {
-                frames.Add(Time.unscaledDeltaTime * 1000f);
+                float milliseconds = Time.unscaledDeltaTime * 1000f;
+                frames.Add(milliseconds);
+                if (milliseconds > FrameBudget && result.slowFrames.Count < 200 && Camera.main != null)
+                {
+                    result.slowFrames.Add($"{milliseconds:0.0} ms at {Time.realtimeSinceStartup - startedAt:0.00} s, camera at "
+                        + $"{Camera.main.transform.position:0}, after shot {result.screenshots.Count}");
+                }
             }
 
             ListenForSharedShots();

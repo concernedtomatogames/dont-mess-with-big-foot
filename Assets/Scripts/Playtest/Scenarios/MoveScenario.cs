@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// Walks, sprints, crouches and jumps on the road, and measures each one. With more players, everyone does it side
+    /// Walks, sprints, crouches and jumps on the path, and measures each one. With more players, everyone does it side
     /// by side and then they look at each other.
     /// </summary>
     public sealed class MoveScenario : Scenario
@@ -19,10 +19,15 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => movement.Stance == Stance.Standing && Mathf.Abs(movement.Velocity.y) < 4f, 3f, "to stand");
 
             // Everyone has their own lane.
-            float lane = -58f - test.Player * 1.2f;
-            yield return test.GoTo(new Vector2(9f + test.Player, -52f));
-            yield return test.GoTo(new Vector2(11f, lane));
-            yield return test.LookAt(new Vector3(60f, eyes.position.y, lane));
+            var start = new Vector2(-4.6f, -91.2f);
+            Vector2 ahead = (new Vector2(-16f, -76f) - start).normalized;
+            Vector2 lane = start + new Vector2(ahead.y, -ahead.x) * (0.55f - test.Player * 1.1f);
+            // The one with the furthest lane goes first.
+            yield return test.Wait((test.Players - 1 - test.Player) * 1.5f);
+            yield return test.GoTo(new Vector2(-1f, -95f));
+            yield return test.GoTo(lane);
+            Vector2 end = lane + ahead * 60f;
+            yield return test.LookAt(new Vector3(end.x, eyes.position.y, end.y));
 
             var measured = new float[1];
             test.Bot.Move(Vector2.up);
@@ -60,7 +65,7 @@ namespace DontMess.Playtest
             if (test.Players > 1)
             {
                 // Meet, look at each other, and one crouches.
-                yield return test.GoTo(new Vector2(26f + test.Player * 3f, lane));
+                yield return test.GoTo(lane + ahead * (15f + test.Player * 2.5f));
                 yield return test.WaitUntil(
                     () => Photographer.All.All(one => one == Photographer.Local
                         || Vector3.Distance(one.transform.position, me.position) < 5f), 15f, "the others to come");
@@ -80,7 +85,7 @@ namespace DontMess.Playtest
             }
             else
             {
-                yield return test.Shot("road");
+                yield return test.Shot("path");
             }
         }
 

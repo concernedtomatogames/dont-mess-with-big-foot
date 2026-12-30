@@ -231,6 +231,57 @@ def stump():
     return [part]
 
 
+def lay_down(part, sink):
+    """Turns what stands up into something that lies along X on the ground, half sunk into it."""
+    for i, (point, normal) in enumerate(zip(part.points, part.normals)):
+        part.points[i], part.normals[i] = Vector((point.z, point.y, -point.x)), Vector((normal.z, normal.y, -normal.x))
+    # The roots may reach lower than the trunk, and those go into the ground.
+    lowest = min(p.z for p in part.points if p.x > 1.5)
+    length = max(p.x for p in part.points)
+    for point in part.points:
+        point.z -= lowest + sink
+        point.x -= length / 2
+    return part
+
+
+def fallen(height, radius, roots, bend, seed, stubs, sink):
+    """A tree on the ground: its trunk, a few broken branches, and the rings where it was cut or where it broke."""
+    def build():
+        trunk = Trunk(height, radius, roots, bend, top=0.82, seed=seed, root_height=0.7)
+
+        def end(part, ring, out, size, cut):
+            """Closes the open end of a trunk or a branch."""
+            count = len(ring)
+            corners = [part.vertex(p, out) for p in ring]
+            uvs = [(0.5 + size * math.cos(2 * math.pi * i / count), 0.5 + size * math.sin(2 * math.pi * i / count)) for i in range(count)]
+            part.face(corners, uvs, cut)
+
+        def level(sides, heights, limb):
+            part = Part()
+            trunk.add(part, sides, heights, "Autumn_Bark")
+            # The bark repeats after a while, and a trunk this long would show where.
+            most = max(v for face in part.uvs for _, v in face)
+            part.uvs = [[(u, v * min(0.97 / most, 1)) for u, v in face] for face in part.uvs]
+            skin = nearest_on(part, 0)
+            for z, way, long, thick in stubs if limb else ():
+                way = math.radians(way)
+                out = Vector((math.cos(way), math.sin(way), 0.35)).normalized()
+                start = trunk.middle(z)
+                points = [start + out * (radius * (t > 0) + long * t) + Vector((0, 0, .1 * t * t)) for t in (0, .3, .7, 1)]
+                add_branch(part, points, thick, thick * 0.7, "Autumn_Bark", limb, 3, skin)
+                end(part, part.points[-limb - 1:-1], out, 0.2, "Autumn_StumpRings")
+            around = trunk.angles(sides)[:-1]
+            # Under the roots there was only earth.
+            end(part, [trunk.point(a, heights[0]) for a in around], (0, 0, -1), *((0.02, "Autumn_Bark") if roots else (0.485, "Autumn_StumpRings")))
+            end(part, [trunk.point(a, heights[-1]) for a in around], (0, 0, 1), 0.485, "Autumn_StumpRings")
+            return lay_down(part, sink)
+
+        low = [0, .06, .14, .24, .38, .55, .75] if roots else [0, .55]
+        fine = [z for z in low + [1.1, 1.6, 2.2, 2.9, 3.6, 4.3, 5.0, 5.7] if z < height - 0.2] + [height]
+        return [level(30, fine, 8), level(12, fine[:-1:3] + [height], 0)]
+    return build
+
+
 def grass_tuft():
     part = Part()
     for i, (way, length, width, lean) in enumerate(((80, .42, .058, .22), (195, .31, .052, .60), (330, .33, .054, .55),
@@ -277,6 +328,10 @@ MODELS = {
                      ((-.1, .6, .35), (.6, .5, .5))], "Autumn_LeavesRed", 8),
     "RockA": rock((1.0, 0.85, 0.72), 26, 2, 0.08),
     "RockB": rock((0.8, 0.72, 0.95), 22, 6, 0.10),
+    # One torn out with its roots, and one that was sawn.
+    "LogRoots": fallen(6.2, 0.44, [(20, .75, 14), (100, .9, -12), (175, .7, 12), (250, .95, -14), (320, .7, 10)], (.35, .2), 3.4,
+                       [(2.6, 60, .55, .11), (3.9, 170, .7, .12), (4.9, 300, .45, .09)], 0.10),
+    "LogCut": fallen(4.4, 0.50, [], (.12, .1), 8.2, [(1.5, 110, .4, .12), (3.1, 215, .5, .10)], 0.09),
     "PathStone": path_stone, "Stump": stump, "GrassTuft": grass_tuft, "FallenLeaves": fallen_leaves,
     # Run paint_boat.py too after changing its shape: its texture follows it.
     "Boat": lambda: [boat.make()[0]],

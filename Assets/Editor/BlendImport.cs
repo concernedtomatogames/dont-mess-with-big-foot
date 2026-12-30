@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -8,10 +9,10 @@ namespace DontMess.Editor
     /// Imports every .blend file the same way, so its size and direction in Unity match what Blender shows: -Y there is
     /// forward here. Needs Blender installed.
     /// </summary>
-    sealed class BlendImport : AssetPostprocessor
+    public sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 9;
+        public override uint GetVersion() => 11;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
@@ -25,8 +26,24 @@ namespace DontMess.Editor
         /// </summary>
         static readonly float[] LevelHeights = { 0.75f, 0.24f };
 
+        /// <summary>
+        /// When things without an image go away, like rocks and bushes. On Ultra that is one of 1.5 m at 215 m, behind the fog.
+        /// </summary>
+        public const float SmallestHeight = 0.012f;
+
         /// <summary>The same for the dog, which has more levels because it is small and often far away.</summary>
         static readonly float[] DogLevelHeights = { 0.25f, 0.11f, 0.055f, 0.028f };
+
+        /// <summary>
+        /// The same for the trees of the forest. After the last one they go away, and their image takes over: see FarTrees.cs.
+        /// </summary>
+        public static readonly float[] TreeLevelHeights = { 0.75f, 0.24f, 0.15f };
+
+        /// <summary>Too big to draw whole. It keeps its mesh for the collider and gets a child for each part.</summary>
+        const string Ground = "Assets/Meshes/Environment/Ground.blend";
+
+        /// <summary>The side of each part of the ground, in meters.</summary>
+        const float ChunkSize = 48f;
 
         bool IsBlend => assetPath.EndsWith(".blend");
 
@@ -114,22 +131,70 @@ namespace DontMess.Editor
 
             if (model.TryGetComponent(out LODGroup group))
             {
-                SetLevels(group, assetPath == Dog ? DogLevelHeights : LevelHeights);
+                bool isTree = assetPath.StartsWith("Assets/Meshes/Environment/") && model.name.StartsWith("Tree");
+                bool isDog = assetPath == Dog;
+                float[] heights = isTree ? TreeLevelHeights : isDog ? DogLevelHeights : LevelHeights;
+                SetLevels(group, heights, isTree ? TreeLevelHeights[^1] : isDog ? 0.0001f : SmallestHeight);
+            }
+
+            if (assetPath == Ground)
+            {
+                Divide(model);
             }
         }
 
-        static void SetLevels(LODGroup group, float[] heights)
+        static void SetLevels(LODGroup group, float[] heights, float last)
         {
             LOD[] levels = group.GetLODs();
             for (int i = 0; i < levels.Length; i++)
             {
-                levels[i].screenRelativeTransitionHeight = i == levels.Length - 1 ? 0.0001f : heights[i];
+                levels[i].screenRelativeTransitionHeight = i == levels.Length - 1 ? last : heights[i];
             }
 
             group.SetLODs(levels);
             group.fadeMode = LODFadeMode.CrossFade;
             group.animateCrossFading = true;
             group.RecalculateBounds();
+        }
+
+        /// <summary>So that Unity can leave out the parts that the camera doesn't look at, and those behind the fog.</summary>
+        void Divide(GameObject model)
+        {
+            var whole = model.GetComponent<MeshRenderer>();
+            Mesh mesh = model.GetComponent<MeshFilter>().sharedMesh;
+            (Vector3[] corners, Vector3[] normals, Vector2[] uvs, int[] triangles) = (mesh.vertices, mesh.normals, mesh.uv, mesh.triangles);
+            var parts = new SortedDictionary<(int, int), List<int>>();
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                Vector3 middle = (corners[triangles[i]] + corners[triangles[i + 1]] + corners[triangles[i + 2]]) / 3f;
+                var key = (Mathf.FloorToInt(middle.x / ChunkSize), Mathf.FloorToInt(middle.z / ChunkSize));
+                if (!parts.TryGetValue(key, out List<int> own))
+                {
+                    parts[key] = own = new List<int>();
+                }
+
+                own.AddRange(new[] { triangles[i], triangles[i + 1], triangles[i + 2] });
+            }
+
+            foreach (((int x, int z), List<int> own) in parts)
+            {
+                int[] used = own.Distinct().ToArray();
+                Dictionary<int, int> places = used.Select((old, now) => (old, now)).ToDictionary(one => one.old, one => one.now);
+                var part = new Mesh { name = $"Ground_{x}_{z}" };
+                part.vertices = used.Select(one => corners[one]).ToArray();
+                part.normals = used.Select(one => normals[one]).ToArray();
+                part.uv = used.Select(one => uvs[one]).ToArray();
+                part.triangles = own.Select(one => places[one]).ToArray();
+                part.RecalculateBounds();
+                part.UploadMeshData(true);
+                context.AddObjectToAsset(part.name, part);
+                var child = new GameObject(part.name);
+                child.transform.SetParent(model.transform, false);
+                child.AddComponent<MeshFilter>().sharedMesh = part;
+                child.AddComponent<MeshRenderer>().sharedMaterials = whole.sharedMaterials;
+            }
+
+            whole.enabled = false;
         }
 
         /// <summary>Painted textures stay sharp up close and at low angles, like the ground seen from a player's eyes.</summary>
@@ -149,6 +214,15 @@ namespace DontMess.Editor
             importer.filterMode = FilterMode.Trilinear;
             importer.anisoLevel = 8;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            if (assetPath.Contains("TreeImages"))
+            {
+                // Without these, the edges of far trees turn dark and their crowns get thinner.
+                importer.alphaIsTransparency = true;
+                importer.mipMapsPreserveCoverage = true;
+                importer.alphaTestReferenceValue = 0.5f;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.anisoLevel = 1;
+            }
         }
 
         static void Turn(Mesh mesh, Matrix4x4 turn)

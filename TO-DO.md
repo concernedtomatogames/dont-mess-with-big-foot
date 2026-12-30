@@ -330,6 +330,8 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     is wide. 86 edit mode tests and 1 play mode. On Ultra at 1920x1080: `lake` average 15.5 ms, worst 20.0 ms. `forest-tour`
     passed, but Blender was rendering at the same time in every run: average 15.4 ms, worst 68.7 ms in the last one. Missing:
     measure `forest-tour` again with nothing else running.
+  - Changed 2026-12-30. The forest is a lot bigger and has less fog, see 3.27, which also has the new frame times. New
+    screenshots. Still missing: Santiago's opinion on it.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
   - To rework, asked by Santiago on 2026-12-30. The cabin is still the gray-box one from 1.6, in a flat brown of its own. It
     must use the wood of Bigfoot's boat (3.24): same colors, same painted look. The colors are under "Wood" in
@@ -360,6 +362,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     wisps of two or three thin hairs: five on the floor, far from each other, and one on the seat. 6,988 triangles.
     Average 10.1 ms, 95% under 13.7 ms, worst 32.8 ms.
   - Changed 2026-12-30. New screenshots, with the water of 3.25.
+  - Changed 2026-12-30. It moved with the lake to the bigger map of 3.27. New screenshots.
 - [x] **3.25 Living water** `V` `P`: the lake is a little transparent, darker blue where it is deeper, with foam on the shore,
   small waves that climb the sand, white caps and bubbles.
   - Done 2026-12-30. Santiago asked for it. `Assets/Shaders/ForestWater.shader` draws it. `Lake.blend` now has the same
@@ -371,6 +374,9 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     average 13.2 ms, 95% under 14.9 ms, worst 20.8 ms. The first run after the build was slower, with one frame of 105 ms,
     and the next two were not. On Low: average 5.8 ms. Scenario `forest-tour` passed: average 11.4 ms, worst 17.8 ms. Shots:
     `Screenshots/3.25-lake.png` and `Screenshots/3.25-lake-shore.png`
+  - Changed 2026-12-30. The lake has a new place in the bigger map of 3.27, and the river uses the same water, which flows.
+    The ground model now says where the sand is wet. Run `build_props.py -- Lake River --force` after any change to
+    `Ground.blend`. On Ultra at 1920x1080: average 15.4 ms, 95% under 17.2 ms, worst 32.6 ms. New screenshots.
 - [ ] **3.26 Yogurt, the model of the dog** `V`: from Santiago's reference, with a skeleton and the animations 3.6 and 3.12 need.
   - Partial 2026-12-30. `Assets/Meshes/Characters/dog.blend`: 57 cm long, 54 cm tall, one object, 14,582 triangles, one
     material, 2048 px textures with smoothness in the alpha channel. Made by `ArtSource/Dog/build_dog.py` after
@@ -385,6 +391,28 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-30: Santiago found 14,582 triangles too many. The dog was meshed again with fewer, even quads that bend
     well, so the levels now have 7,810, 3,405, 1,312, 402 and 164 triangles. The mesh is at most 5.6 mm away from the
     shape; the build script stops if it is more than 6 mm.
+- [x] **3.27 A bigger forest with natural limits** `V` `P`: twice as wide and deep, with a mountain, a cliff, a river and the
+  road at its sides, more landmarks, and less fog.
+  - Done 2026-12-30. Santiago asked for it. 272 x 248 m, with a mountain in the north, a 33 m cliff in the west, a river in
+    the east and the road in the south. Everything has its place in `ArtSource/Props/layout.json`. 13 landmarks, 72 logs, about 60
+    lone big rocks and 18 groups of rocks, with more of them near the cabin. Invisible walls stand where the mountain, the
+    cliff and the river stop people anyway.
+    To keep it fast: 3,120 trees, but only 1,450 have a model, which goes away at about 90 m on Ultra. Past that, each tree
+    is a flat image that turns to the camera (`FarTrees.cs`, and `TreeImages.cs` takes the pictures of the models from 8
+    sides). The ground is cut into chunks of 48 m when Unity imports it. The fog starts at 60 m instead of right in front of
+    the player, and ends at 205 m, where the camera stops drawing.
+    Tests: 100 edit mode and 1 play mode. Scenarios `forest-tour`, `lake`, `move` (1 and 2 players) and `bigfoot` passed. On
+    Ultra at 1920x1080, `forest-tour` three times with no other Unity or Blender running: average 14 ms, 95% under 16.9 ms,
+    worst 32.8, 123.9 and 32.6 ms. The slow frames of the second run were in the first 3 seconds, right after loading, with
+    the camera still. Runs now save when and where every frame over 33 ms happened, in `slowFrames` of `result.json`. Not
+    measured: the other quality levels, which 3.22 checks. Shots: `Screenshots/3.27-cliff.png` and
+    `Screenshots/3.27-mountain.png`, and the map in `Screenshots/3.13-map.png`.
+- [x] **3.28 Nobody leaves by the road** `V` `N`: whoever walks out thinks of Bigfoot, turns around and walks back.
+  - Done 2026-12-30. Santiago asked for it. 16 m south of the van the player says "I can't leave yet. I still have to prove
+    that Bigfoot exists!", turns to the forest and walks 3 m back, without control meanwhile. `ForestExit.cs` has the line and
+    the words. `Caption.cs` shows them on a strip of paper with a plain font, until 3.19 gives it the final look. New
+    scenario `exit`, passed with 1 player, and with 2 at 100 ms of latency and 2% loss: 95% of the positions within 0.11 m.
+    Shot: `Screenshots/3.28-turning-back.png`, with the host on the left and the client on the right.
 
 ---
 

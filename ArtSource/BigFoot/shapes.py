@@ -4,7 +4,6 @@ Proportions were measured from Assets/REFERENCES/clay_bigfoot_ref_front.jpeg, wi
 Blender axes: Z up, Bigfoot faces -Y, his left side is +X.
 """
 import functools
-import math
 
 import numpy as np
 import openvdb
@@ -117,15 +116,15 @@ def face_outline(p):
     """Distance in the XZ plane to the hairless part of the face; negative inside."""
     q = np.column_stack([p[:, 0], np.zeros(len(p)), p[:, 2]])
     return union(0.05,
-                 ellipsoid(q, (0, 0, 2.595), (0.190, 1, 0.225)),
+                 ellipsoid(q, (0, 0, 2.560), (0.196, 1, 0.232)),
                  ellipsoid(q, (0, 0, 2.490), (0.215, 1, 0.130)),
-                 ellipsoid(q, (0, 0, 2.335), (0.285, 1, 0.170)))
+                 ellipsoid(q, (0, 0, 2.350), (0.285, 1, 0.165)))
 
 
 def hair_shell(p):
     return union(0.16,
                  ellipsoid(p, (0, 0.05, 2.74), (0.235, 0.285, 0.265)),
-                 ellipsoid(p, (0, 0.03, 2.56), (0.345, 0.385, 0.33)),
+                 ellipsoid(p, (0, 0.00, 2.57), (0.345, 0.415, 0.33)),
                  ellipsoid(p, (0, 0.04, 2.30), (0.430, 0.420, 0.30)),
                  ellipsoid(p, (0, -0.20, 2.17), (0.31, 0.22, 0.15)))
 
@@ -138,10 +137,10 @@ def fur(p):
 
 # ---------------------------------------------------------------- skin
 
-# Round beads that rest on the skin. EYE_PROUD: how far their middle is in front of it, so no skin covers their outline.
-EYE_AT, EYE_RADIUS, EYE_PROUD = (0.080, 2.664), 0.036, 0.010
-# The middle line of a brow, from the nose outwards: x, z. High arches look astonished; high inner ends look tender.
-BROW = ((0.031, 2.757), (0.082, 2.803), (0.146, 2.722))
+# Measured in the reference: the visible disc is 0.39 of the distance between the eyes, and in profile it is almost flush
+# with the skin. So each eye is a slice of a bigger ball: a perfect circle that rises EYE_RISE out of a flat face. Its edge
+# is EYE_EDGE above the skin, so the few polygons of the skin can't cut into the circle.
+EYE_AT, EYE_RADIUS, EYE_RISE, EYE_EDGE = (0.080, 2.657), 0.032, 0.010, 0.003
 
 
 def mouth(t):
@@ -153,70 +152,73 @@ MOUTH_HALF = 0.225
 
 
 def nose(p):
-    """One broad ape nose: a bridge that starts just below the eyes and widens into a pad with a low wing on each side."""
+    """One broad pad below the eyes, with a low wing on each side. It has no bridge: between the eyes the face is flat."""
     return union(0.050,
-                 capsule(p, (0, -0.330, 2.655), (0, -0.405, 2.575), 0.022, 0.056),
-                 ellipsoid(p, (0, -0.425, 2.543), (0.095, 0.100, 0.056)),
-                 ellipsoid(mirrored(p), (0.090, -0.415, 2.520), (0.052, 0.080, 0.044)))
+                 ellipsoid(p, (0, -0.425, 2.560), (0.095, 0.100, 0.054)),
+                 ellipsoid(mirrored(p), (0.090, -0.415, 2.540), (0.052, 0.080, 0.045)))
+
+
+def flattened(p, middle, radii, front, lean, soft):
+    """An egg whose front is cut by a plane, with a round edge. front: y and z of a point of the plane, which leans back
+    (positive) or forward by some degrees."""
+    lean = np.radians(lean)
+    plane = (p - v(0, *front)) @ v(0, -np.cos(lean), np.sin(lean))
+    return -union(soft, -ellipsoid(p, middle, radii), -plane)
+
+
+# Fitted to the outline of clay_bigfoot_ref_left_side.jpeg: under the nose his mouth goes down almost straight.
+MUZZLE = ((0, -0.375, 2.360), (0.300, 0.242, 0.164), (-0.574, 2.400), -6.5, 0.083)
 
 
 def skull(p):
-    return union(0.05,
-                 ellipsoid(p, (0, -0.215, 2.590), (0.235, 0.170, 0.262)),
-                 ellipsoid(p, (0, -0.375, 2.330), (0.300, 0.245, 0.172)))
+    """The upper face is a flat, almost vertical plate with round edges. The muzzle below it has a flat front too."""
+    upper = flattened(p, (0, -0.215, 2.545), (0.236, 0.270, 0.268), (-0.388, 2.62), 8, 0.070)
+    return union(0.045, upper, flattened(p, *MUZZLE))
 
 
 @functools.cache
 def eye_seat():
-    """Where his left eye touches the skin, and the direction the skin faces there."""
+    """The point of the skin in the middle of his left eye, and the direction the skin faces there."""
     at = v(EYE_AT[0], -0.7, EYE_AT[1])
     for _ in range(90):
         at[1] += skull(at[None])[0] * 0.7
-    # Turned a little to the front, so the skin hides nothing of the eye.
-    return at, normalize(gradient(skull, at[None])[0] + v(0, -0.3, 0))
+    # Not turned sideways at all, because his right eye is a copy of the left one.
+    return at, normalize(gradient(skull, at[None])[0] * (0, 1, 1))
 
 
-def brow(p, width):
-    """How much the skin rises for the brows: 1 in the middle of each one, fading softly to its ends and sides."""
-    q = mirrored(p)[:, [0, 2]]
-    start, bend, end = np.array(BROW)
-    s = np.linspace(0, 1, 25)[:, None]
-    line = (1 - s) ** 2 * start + 2 * s * (1 - s) * bend + s ** 2 * end
-    rise = np.zeros(len(p))
-    for at, t in zip(line, s[:, 0]):
-        much = 0.25 + 0.75 * math.sin(math.pi * t) ** 0.6
-        rise = np.maximum(rise, much * np.exp(-np.sum((q - at) ** 2, axis=1) / width ** 2))
-    return rise * smoothstep(-0.20, -0.27, p[:, 1])
+def brow(p):
+    """How much the skin rises under the hair: one wide, soft swelling, a little higher above each eye, where a
+    shallow dip separates it from the flat skin around the eye."""
+    x, z = np.abs(p[:, 0]), p[:, 2]
+    middle = 2.760 + 0.014 * np.exp(-((x - 0.075) / 0.045) ** 2) - 0.030 * smoothstep(0.10, 0.19, x)
+    much = 0.60 + 0.40 * np.exp(-((x - 0.078) / 0.045) ** 2)
+    dip = 0.35 * np.exp(-((x - 0.076) / 0.036) ** 2 - ((z - 2.722) / 0.015) ** 2)
+    return (much * np.exp(-((z - middle) / 0.027) ** 2) - dip) * smoothstep(0.20, 0.12, x) * smoothstep(-0.20, -0.27, p[:, 1])
 
 
 def face_plain(p):
-    q = mirrored(p)
-    d = union(0.060, skull(p), nose(p))
-    # The skin around the eyes is flat: no sockets and no eyelids.
-    at, out = eye_seat()
-    flat = smoothstep(0.100, 0.034, np.hypot(q[:, 0] - at[0], q[:, 2] - at[2])) * smoothstep(-0.20, -0.27, p[:, 1])
-    d = d * (1 - flat) + ((q - at) @ out) * flat
-    return d - 0.017 * brow(p, 0.030)
+    # The nose melts into the muzzle below it, but ends before the flat skin of the eyes.
+    soft = 0.040 + 0.045 * smoothstep(2.560, 2.500, p[:, 2])
+    return union(soft, skull(p), nose(p)) - 0.020 * brow(p)
 
 
 def nostrils(p):
     """Slanted ovals, low on the nose, closer together at the bottom."""
-    q = mirrored(p) - v(0.060, -0.508, 2.528)
+    q = mirrored(p) - v(0.062, -0.508, 2.550)
     c, s = np.cos(np.radians(35)), np.sin(np.radians(35))
     q = np.column_stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s])
-    return ellipsoid(q, (0, 0, 0), (0.025, 0.045, 0.018))
+    return ellipsoid(q, (0, 0, 0), (0.025, 0.045, 0.021))
 
 
 def face(p):
-    """The face with the details that only exist in the textures: nostrils, smile lines and the
-    edges of the brows."""
+    """The face with the details that only exist in the textures: nostrils and smile lines."""
     q = mirrored(p)
     d = subtract(0.012, face_plain(p), nostrils(p))
     # The lips bulge a little and roll into the mouth.
     upper, lower = mouth(np.clip(p[:, 0] / MOUTH_HALF, -1, 1))
     gap = np.hypot(np.maximum(np.abs(p[:, 2] - (upper + lower) / 2) - (upper - lower) / 2, 0), np.maximum(q[:, 0] - MOUTH_HALF, 0))
     lip = (0.0045 * np.exp(-((gap - 0.022) / 0.014) ** 2) - 0.006 * smoothstep(0.020, 0, gap)) * (p[:, 1] < -0.40)
-    return d - lip - 0.014 * brow(p, 0.017)
+    return d - lip
 
 
 def ears(p):

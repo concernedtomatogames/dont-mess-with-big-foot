@@ -134,6 +134,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     raised brows for an astonished but tender face. The nose bridge now starts below the eyes, to keep the skin flat.
     19,616 triangles. Tests: 51 edit mode, 1 play mode. Scenario `bigfoot` passed. `Screenshots/1.1-bigfoot-animations.png`
     and the one of 1.26 still show the old face.
+  - Changed 2026-12-30. Santiago rejected that face: the eyes stuck out, there was a bump between them, and from the side the
+    mouth curved out too far. Measured on the reference and rebuilt: a flat upper face without a nose bridge, round eyes
+    almost flush with the skin, one soft brow swelling, a lower hairline and a flat mouth, within about 3 mm of the
+    outline of the side reference. 19,716, 9,720, 3,876 and 1,814 triangles. Tests: 51 edit mode, 1 play mode. Scenario
+    `bigfoot` passed on Ultra at 1920x1080: average 9.5 ms, 95% under 13.0 ms, worst 32.7 ms.
 - [x] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
   GameObjects packages, and a script that runs all tests from the command line.
   - Done 2026-12-29. `Tools/run-tests.ps1` runs edit mode and play mode tests in one Unity launch; add `-Build` to also

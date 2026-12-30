@@ -41,7 +41,7 @@ rng = np.random.default_rng(11)
 START = time.time()
 
 SKIN, BLUSH, LIP = "DDA173", "C8744A", "B06A4C"
-EYE, MOUTH = "1C0F0A", "2A0D09"
+EYE, MOUTH = "2B1711", "2A0D09"
 # From the darkest fur, on his head, to the lightest, on his belly.
 FUR = ["6B3416", "7A3F19", "874A1D", "965523", "A8632A", "B97236"]
 
@@ -220,20 +220,29 @@ def face_mesh():
 
 
 def eye_mesh(rings, segments):
-    """An eye: a perfect sphere without the back, which is inside the head."""
-    points, faces = [(0.0, -1.0, 0.0)], []
+    """An eye: a round slice of a ball that is almost completely inside the face, with a rim that goes further in.
+    Returns where each point is on the visible disc, whose radius is 1, the points and the faces."""
+    seat, out = sh.eye_seat()
+    side = normalize(np.cross(v(0, 0, 1), out))
+    up = np.cross(out, side)
+    dome = sh.EYE_RISE - sh.EYE_EDGE
+    ball = (sh.EYE_RADIUS ** 2 + dome ** 2) / (2 * dome)
+    places, heights, faces = [(0.0, 0.0)], [sh.EYE_RISE], []
     for n in range(1, rings + 1):
-        b = math.radians(125) * n / rings
+        r = min(1, n / (rings - 1))
+        height = sh.EYE_RISE - ball + math.sqrt(ball ** 2 - (r * sh.EYE_RADIUS) ** 2)
         for k in range(segments):
             a = 2 * math.pi * k / segments
-            points.append((math.sin(b) * math.cos(a), -math.cos(b), math.sin(b) * math.sin(a)))
+            places.append((r * math.cos(a), r * math.sin(a)))
+            heights.append(height if n < rings else -0.020)
     for k in range(segments):
         m = (k + 1) % segments
         faces.append((0, 1 + k, 1 + m))
         faces += [(1 + n * segments + k, 1 + (n + 1) * segments + k, 1 + (n + 1) * segments + m, 1 + n * segments + m)
                   for n in range(rings - 1)]
-    unit = np.array(points)
-    return unit, unit * sh.EYE_RADIUS + sh.eye_seat()[0] - v(0, sh.EYE_PROUD, 0), faces
+    places = np.array(places)
+    flat = places * sh.EYE_RADIUS
+    return places, seat + flat[:, :1] * side + flat[:, 1:] * up + np.array(heights)[:, None] * out, faces
 
 
 # ---------------------------------------------------------------- strands: the texture that every lock shares
@@ -451,6 +460,12 @@ def baked_locks(surface):
                  0.018 - 0.004 * b, shade_at(centers), turn=0.20)
 
 
+def fringe(p, length):
+    """Over the forehead the locks end just past the hairline, so they don't cover his brows."""
+    above = smoothstep(2.62, 2.72, p[:, 2]) * (p[:, 1] < -0.05)
+    return length * (1 - above) + np.minimum(length, np.maximum(sh.face_outline(p), 0.05) + 0.022) * above
+
+
 def ring(count, jitter=0.22):
     return (np.arange(count) + rng.uniform(-jitter, jitter, count)) * 2 * math.pi / count
 
@@ -470,7 +485,7 @@ def real_locks(surface):
     # Head. These hang from the head alone: following his shoulders, they would stick out when his arms go down.
     c = sh.scatter(surface, 0.094)
     c = c[(head_amount(c) >= 0.5) & ~on_skin(c, 0.075) & (c[:, 2] > 2.16)]
-    groups.append(Locks(sh.hair_shell, c, fur_flow(c) * (0.35, 0.35, 1) + v(0, 0, -0.5), 0.225, 0.050, 0.024, 0.026, shade_at(c),
+    groups.append(Locks(sh.hair_shell, c, fur_flow(c) * (0.35, 0.35, 1) + v(0, 0, -0.5), fringe(c, 0.225), 0.050, 0.024, 0.026, shade_at(c),
                         rng.uniform(0.1, 0.9, len(c)), True))
     # A tuft that stands up on the crown.
     a = ring(12)
@@ -497,7 +512,7 @@ def real_locks(surface):
         above = float(smoothstep(2.66, 2.80, p[2]))
         flow.append(v(side * (0.40 * above - 0.22 * (1 - above)), 0, -1.0))
     n = len(rim)
-    groups.append(Locks(sh.hair_shell, np.array(rim), np.array(flow), 0.180 + 0.035 * (np.array(rim)[:, 2] > 2.74), 0.046, 0.024, 0.022, 0.7,
+    groups.append(Locks(sh.hair_shell, np.array(rim), np.array(flow), fringe(np.array(rim), 0.180), 0.046, 0.024, 0.022, 0.7,
                         np.where(np.arange(n) % 2, 0.96, 0.75), True, 0.12))
     # The beard, in rows that hang free under the chin.
     hang = lambda p: sh.hair_shell(np.column_stack([p[:, 0], p[:, 1], np.maximum(p[:, 2], 2.17)]))
@@ -824,6 +839,10 @@ def bake(pairs, strands):
             if len(high.data.materials) > 1:
                 high.data.materials[1] = strand_material(kind == "EMIT", color, normal)
         for low, high, reach in pairs:
+            # The small locks only exist in the texture of the fur, so they must not leave a torn shade on the skin.
+            for _, other, _ in pairs:
+                if other and len(other.data.materials) > 1:
+                    other.hide_render = other is not high
             low.data.materials.clear()
             if high is None:    # it brings its own colors
                 own = paint_material(kind == "EMIT")
@@ -863,12 +882,12 @@ def spread(image, covered, background, steps=14):
 
 
 def eye_paint(place):
-    """Dark brown iris with a small round light reflected in it. place: x and z on the eye, from -1 to 1."""
+    """Dark brown iris with a small soft light reflected in it. place: x and z on the eye, from -1 to 1."""
     x, z = place[..., 0], place[..., 1]
     r = np.hypot(x, z)
     glow = (smoothstep(0.35, 0.8, r) * smoothstep(0.5, -0.6, z))[..., None]
     color = linear(EYE) * (1 - glow) + linear("4A2715") * glow
-    light = smoothstep(0.17, 0.12, np.hypot(x + 0.30, z - 0.36))[..., None]
+    light = 0.75 * smoothstep(0.24, 0.04, np.hypot(x + 0.28, z - 0.34))[..., None]
     return color * (1 - light) + linear("F2E8D8") * light
 
 
@@ -896,7 +915,7 @@ def finish(baked, strands, eye):
     place = np.stack([(where - middle) @ (across - middle) / ((across - middle) @ (across - middle)),
                       (where - middle) @ (upward - middle) / ((upward - middle) @ (upward - middle))], axis=-1)
     m = np.hypot(place[..., 0], place[..., 1]) < 1.22
-    color[m], normal[m], smooth[m] = eye_paint(place[m]), (0.5, 0.5, 1), 0.93
+    color[m], normal[m], smooth[m] = eye_paint(place[m]), (0.5, 0.5, 1), 0.80
     edge = (gx >= round(0.8 * SIZE)) | (gy >= round(0.8 * SIZE))
     color[edge], normal[edge], smooth[edge] = strands[0][edge], strands[1][edge], strands[2][edge]
     return color, normal, smooth
@@ -1048,8 +1067,8 @@ def main():
     parts["Ear"] = quad_mesh("Ear", sh.ears, (0.30, -0.20, 2.45), (0.50, 0.08, 2.80), 0.008, 130)
     parts["Hand"] = quad_mesh("Hand", sh.hands, (0.90, -0.50, 1.65), (1.95, 0.45, 2.32), 0.012, 760)
     parts["Foot"] = quad_mesh("Foot", sh.feet, (0.10, -0.70, -0.05), (1.10, 0.50, 0.75), 0.014, 560)
-    unit, points, faces = eye_mesh(6, 24)
-    parts["Eye"] = new_object("Eye", points, faces, uv=unit[:, [0, 2]])
+    places, points, faces = eye_mesh(4, 32)
+    parts["Eye"] = new_object("Eye", points, faces, uv=places)
     p = {n: coordinates(o) for n, o in parts.items()}
     # Faces that nobody can see: inside the fur, or fur inside the skin.
     without_faces(parts["Fur"], (sh.face_plain(p["Fur"]) < -0.03) | (sh.hands(p["Fur"]) < -0.02) | (sh.feet(p["Fur"]) < -0.02))
@@ -1067,7 +1086,7 @@ def main():
     layer = parts["Eye"].data.uv_layers["UVMap"].data
     corner = {l.vertex_index: np.array(layer[l.index].uv) for l in parts["Eye"].data.loops}
     # The eye was laid out from its front view, so three of its points say where that is.
-    fit = np.linalg.lstsq(np.column_stack([unit[list(corner)][:, [0, 2]], np.ones(len(corner))]), np.array(list(corner.values())), rcond=None)[0]
+    fit = np.linalg.lstsq(np.column_stack([places[list(corner)], np.ones(len(corner))]), np.array(list(corner.values())), rcond=None)[0]
     eye = fit[2], fit[2] + fit[0], fit[2] + fit[1]
     log("laid out")
 

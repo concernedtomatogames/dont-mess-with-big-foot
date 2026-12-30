@@ -91,6 +91,15 @@ namespace DontMess
             facts["camera"] = IsRaised ? "raised" : "lowered";
         }
 
+        public override void OnNetworkDespawn()
+        {
+            // The match can end with the camera at the eye.
+            if (IsOwner && Viewfinder.Current != null)
+            {
+                Viewfinder.Current.Show(0f, 1f, 1f);
+            }
+        }
+
         void Update()
         {
             if (!IsSpawned || !IsOwner)

@@ -267,7 +267,15 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     `-BreakSync`. `photos-late` now also checks the meter of whoever comes back. The bots of `photos-shared` got stuck on a
     tree, so they follow the path now. To change only the van, the meter and its interface, use Tools > Big Foot > Rebuild
     Proof Meter In Scene. Shots: `Screenshots/1.19-bank.png`, and `Screenshots/1.19-win.png`, what the host and the client see.
-- [ ] **1.20 Minimal menu** `V`: host, join, quit, mouse sensitivity and volume.
+- [x] **1.20 Minimal menu** `V`: host, join, quit, mouse sensitivity and volume.
+  - Done 2026-12-30. Everything works with the mouse, the keyboard or the gamepad. Escape or Start opens it during a match, which
+    goes on for everyone. Whoever hosts from the menu accepts players of the same network, and the pause page says the address
+    to give them. A match that ends by itself says why. The mouse is now locked to the window during a match, which nothing did
+    before. The sensitivity and the volume are saved on each computer; the bots always use the default ones. The menu isn't
+    there in the scenarios, unless they say `UsesMenu`. Tests: `MatchAddressTests`, 261 edit mode and 1 play mode in total.
+    Scenario `menu` passed with the gamepad and with the mouse, and with 2 players, one of whom leaves and joins again from the
+    menu. Not tested by the bots: writing the address with a real keyboard, and the locked mouse. To change only the menu, use
+    Tools > Big Foot > Rebuild Menu In Scene. Shots: `Screenshots/1.20-menu.png`, `Screenshots/1.20-pause.png`.
 - [ ] **1.21 Play over the internet**: Relay and Lobby through the Multiplayer Services package, join with a code.
   Needs Santiago to link the project to Unity Cloud. Online check: two instances connect through Relay.
 

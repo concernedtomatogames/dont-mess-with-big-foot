@@ -49,8 +49,32 @@ namespace DontMess.Editor
             BuildSession(spawn);
             BuildSpawner(home, FavoritePlaces(world, ground, layout));
             BuildProofMeter();
+            BuildMenu();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Only the menu, for the same reason as <see cref="RebuildProofMeter"/>.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Menu In Scene")]
+        public static void RebuildMenu()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildMenu();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void BuildMenu()
+        {
+            GameObject holder = Fresh("Menu");
+            // On the path, with the cabin on the right and the buttons over the trees on the left.
+            var ground = GameObject.Find("/World/Ground").GetComponent<Collider>();
+            // Not inside of the menu, because a canvas moves and scales what it holds.
+            Transform view = Fresh("MenuView").transform;
+            view.SetPositionAndRotation(
+                ForestBuilder.OnGround(ground, ForestLayout.Load().cabin + new Vector2(5f, -21f)) + 1.7f * Vector3.up,
+                Quaternion.Euler(-4f, -27f, 0f));
+            MenuInterface.Build(holder, GameObject.Find("/Session").GetComponent<Session>(), view);
         }
 
         /// <summary>

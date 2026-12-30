@@ -27,6 +27,7 @@ namespace DontMess.Playtest
         readonly List<float> frames = new(8192);
         readonly Stack<IEnumerator> steps = new();
         readonly Dictionary<string, int> sharedShots = new();
+        readonly List<string> expectedErrors = new();
 
         Scenario scenario;
         bool calmed;
@@ -81,8 +82,10 @@ namespace DontMess.Playtest
             startedAt = Time.realtimeSinceStartup;
             timeLimit = float.PositiveInfinity;
 
+            Preferences.UseDefaults();
             if (Scenario.All.TryGetValue(result.scenario, out scenario))
             {
+                PrepareMenu();
                 timeLimit = scenario.TimeLimit;
                 steps.Push(PlayThenPart());
                 StartCoroutine(Play());
@@ -115,6 +118,23 @@ namespace DontMess.Playtest
             if (Time.realtimeSinceStartup - startedAt > timeLimit)
             {
                 Finish("Out of time after " + timeLimit + " seconds");
+            }
+        }
+
+        void PrepareMenu()
+        {
+            if (Menu.Current == null)
+            {
+                return;
+            }
+
+            if (scenario.UsesMenu)
+            {
+                Menu.Current.StayOutOfTheWay();
+            }
+            else
+            {
+                Menu.Current.gameObject.SetActive(false);
             }
         }
 
@@ -194,6 +214,10 @@ namespace DontMess.Playtest
                 throw new CheckFailed("Expected: " + expected);
             }
         }
+
+        /// <summary>Netcode writes an error when it can't connect, also if the scenario wants exactly that.</summary>
+        /// <param name="start">How the message begins.</param>
+        public void ExpectError(string start) => expectedErrors.Add(start);
 
         public IEnumerator WaitUntil(Func<bool> condition, float seconds, string expected)
         {
@@ -307,6 +331,11 @@ namespace DontMess.Playtest
 
         void OnLog(string message, string stackTrace, LogType type)
         {
+            if (expectedErrors.Exists(message.StartsWith))
+            {
+                return;
+            }
+
             if (type is LogType.Error or LogType.Exception or LogType.Assert && result.errors.Count < 50)
             {
                 result.errors.Add(message);

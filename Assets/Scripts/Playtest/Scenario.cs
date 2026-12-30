@@ -12,6 +12,7 @@ namespace DontMess.Playtest
         public static readonly IReadOnlyDictionary<string, Scenario> All = new Dictionary<string, Scenario>
         {
             ["controls"] = new ControlsScenario(),
+            ["menu"] = new MenuScenario(),
             ["join"] = new JoinScenario(),
             ["circles"] = new CirclesScenario(),
             ["move"] = new MoveScenario(),
@@ -37,6 +38,9 @@ namespace DontMess.Playtest
         /// doesn't bother the bots.
         /// </summary>
         public virtual bool BigFootIsFree => false;
+
+        /// <summary>True if the bots play with the menu. Otherwise it isn't there.</summary>
+        public virtual bool UsesMenu => false;
 
         /// <summary>
         /// Yield null to wait a frame, or another IEnumerator to run it to the end. A failed check ends the scenario.

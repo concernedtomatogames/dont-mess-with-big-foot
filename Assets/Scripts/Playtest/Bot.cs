@@ -120,6 +120,16 @@ namespace DontMess.Playtest
             pointer.delta = Vector2.zero;
         }
 
+        /// <summary>Clicks on a point of the screen, in pixels from the bottom left. Only for keyboard and mouse.</summary>
+        public IEnumerator Click(Vector2 point)
+        {
+            pointer.position = point;
+            Send();
+            yield return null;
+            yield return null;
+            yield return Tap(BotButton.Primary);
+        }
+
         public void Press(BotButton button) => Set(button, true);
 
         public void Release(BotButton button) => Set(button, false);

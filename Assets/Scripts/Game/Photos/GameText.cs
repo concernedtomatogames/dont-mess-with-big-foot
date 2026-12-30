@@ -4,7 +4,7 @@ using System.Globalization;
 namespace DontMess
 {
     /// <summary>
-    /// The words of the camera and the photos, all in one place until TO-DO 2.18 moves every text to a table per language.
+    /// The words of the camera, the photos and the menu, all in one place until TO-DO 2.18 moves every text to a table per language.
     /// </summary>
     public static class GameText
     {
@@ -16,6 +16,37 @@ namespace DontMess
         public const string ProofMeter = "PROOF";
         public const string Win = "BIGFOOT IS REAL!";
         public const string KeepPlaying = "KEEP PLAYING";
+
+        // The menu.
+        public const string TitleStart = "DON'T MESS WITH";
+        public const string TitleEnd = "BIG FOOT";
+        public const string Host = "HOST A MATCH";
+        public const string Join = "JOIN A MATCH";
+        public const string Settings = "SETTINGS";
+        public const string Quit = "QUIT";
+        public const string Address = "Address";
+        public const string Connect = "JOIN";
+        public const string Back = "BACK";
+        public const string Cancel = "CANCEL";
+        public const string Connecting = "Looking for the match...";
+        public const string Sensitivity = "Sensitivity";
+        public const string Volume = "Volume";
+        public const string Leave = "LEAVE THE MATCH";
+        public const string BadAddress = "That is not an address. It looks like 192.168.0.12";
+        public const string CouldNotHost = "The match could not start. Is another one open on this computer?";
+
+        /// <summary>What the host tells their friends.</summary>
+        public static string JoinAt(string address) => "Friends join at " + address;
+
+        /// <summary>Why the last match ended, or nothing if they already know.</summary>
+        public static string Of(SessionEnd end) => end switch
+        {
+            SessionEnd.None or SessionEnd.Left => "",
+            SessionEnd.HostLeft => "The host left, so the match is over.",
+            SessionEnd.CouldNotConnect => "Nobody answers at that address.",
+            SessionEnd.Full => "That match is full.",
+            _ => throw new ArgumentOutOfRangeException(nameof(end), end, null),
+        };
 
         /// <summary>What the group delivered, for the win screen.</summary>
         public static string Proof(int photos, int points) => $"{photos} photos, {Number(points)} points of proof";

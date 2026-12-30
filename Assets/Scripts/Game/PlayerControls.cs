@@ -28,6 +28,7 @@ namespace DontMess
             Interact = map.FindAction("Interact", true);
             Photos = map.FindAction("Photos", true);
             WipeLens = map.FindAction("WipeLens", true);
+            Pause = map.FindAction("Pause", true);
         }
 
         public InputAction Move { get; }
@@ -42,11 +43,24 @@ namespace DontMess
         public InputAction Interact { get; }
         public InputAction Photos { get; }
         public InputAction WipeLens { get; }
-
-        /// <summary>Multiplies how much the view turns. 1 is the default.</summary>
-        public float Sensitivity { get; set; } = 1f;
+        /// <summary>Opens and closes the menu.</summary>
+        public InputAction Pause { get; }
 
         public void Enable() => map.Enable();
+
+        /// <summary>While the menu is open, every other button is for the menu. The match goes on for everyone.</summary>
+        public void SetPaused(bool paused)
+        {
+            if (paused)
+            {
+                map.Disable();
+                Pause.Enable();
+            }
+            else
+            {
+                map.Enable();
+            }
+        }
 
         public void Disable() => map.Disable();
 
@@ -72,7 +86,7 @@ namespace DontMess
             Vector2 stick = lookStick.ReadValue<Vector2>();
             // Small pushes aim finely and full pushes turn quickly.
             stick *= stick.magnitude;
-            return (look.ReadValue<Vector2>() * DegreesPerMousePixel + stick * (StickDegreesPerSecond * deltaTime)) * Sensitivity;
+            return (look.ReadValue<Vector2>() * DegreesPerMousePixel + stick * (StickDegreesPerSecond * deltaTime)) * Preferences.Sensitivity;
         }
     }
 }

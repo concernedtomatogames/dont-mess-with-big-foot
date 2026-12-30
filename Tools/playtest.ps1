@@ -92,10 +92,10 @@ for ($i = 0; $i -lt $Players; $i++) {
     $arguments = @(
         '-scenario', $Scenario, '-player', $i, '-players', $Players, '-device', $Device, '-quality', $Quality,
         '-out', "`"$own`"", '-logFile', "`"$own\player.log`"",
-        '-screen-fullscreen', '0', '-screen-width', $Width, '-screen-height', $Height
+        '-screen-fullscreen', '0', '-screen-width', $Width, '-screen-height', $Height, '-port', $port
     )
     if ($Players -gt 1) {
-        $arguments += @('-port', $port, '-latency', $Latency, '-loss', $Loss)
+        $arguments += @('-latency', $Latency, '-loss', $Loss)
         $arguments += if ($i -eq 0) { @('-host') } else { @('-join', '127.0.0.1') }
         if ($BreakSync) { $arguments += @('-breakSync', $BreakSync) }
     }

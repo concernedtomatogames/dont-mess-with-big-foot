@@ -47,6 +47,9 @@ namespace DontMess
         /// <summary>Why the last match ended.</summary>
         public SessionEnd End { get; private set; }
 
+        /// <summary>What friends write to join the match of this computer, or nothing if they can't.</summary>
+        public string HostAddress { get; private set; } = "";
+
         /// <summary>Raised on this computer when its match is over, whatever the reason. See <see cref="End"/>.</summary>
         public event Action Ended;
 
@@ -101,6 +104,8 @@ namespace DontMess
             End = SessionEnd.None;
             transport.SetConnectionData(true, LocalAddress, port, listenAddress);
             State = manager.StartHost() ? SessionStatus.Playing : SessionStatus.Offline;
+            string own = State == SessionStatus.Playing && listenAddress != LocalAddress ? MatchAddress.OfThisComputer() : "";
+            HostAddress = own.Length > 0 ? MatchAddress.Write(own, port) : "";
             return State == SessionStatus.Playing;
         }
 
@@ -190,6 +195,7 @@ namespace DontMess
             }
 
             State = SessionStatus.Offline;
+            HostAddress = "";
             Ended?.Invoke();
         }
     }

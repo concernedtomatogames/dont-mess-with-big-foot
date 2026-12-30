@@ -1,5 +1,5 @@
 {
-  "about": "The only colors of the forest. Read by forest_models.py and paint_textures.py here, and by ForestPalette.cs in Unity. They come from ArtSource/Forest/reference.png and from the characters: brick is the adventurer's sweater, orange is Bigfoot's fur, gold is the adventurer's collar, dirt and cream are both skins. Trees go from red in the west through gold to plum in the east, so players can still say where they are by color.",
+  "about": "The only colors of the forest. Read by forest_models.py and paint_textures.py here, and by ForestPalette.cs in Unity. They come from ArtSource/Forest/reference.png and from the characters: brick is the adventurer's sweater, orange is Bigfoot's fur, gold is the adventurer's collar, dirt and cream are both skins. The fur is Bigfoot's too, and pink is only for yogurt, because it means danger. Trees go from red in the west through gold to plum in the east, so players can still say where they are by color.",
   "trees": ["B5452B", "CC5A2C", "DC7A33", "E3A03C", "DDB242", "DB7850", "C05A56", "93505A"],
   "gold": "DDB242",
   "orange": "DC7A33",
@@ -12,6 +12,8 @@
   "cream": "EBDCBE",
   "tan": "DDB47C",
   "cap": "C4452F",
+  "yogurt": "F7A8C4",
+  "fur": ["874A1D", "A8632A", "B97236"],
   "grass": "5F7A3A",
   "grassDark": "476331",
   "grassLight": "879746",

@@ -45,6 +45,7 @@ namespace DontMess.Editor
         {
             var builder = new ForestBuilder(world);
             builder.GroundAndLake();
+            builder.Boat();
             builder.Fences();
             builder.Rocks();
             builder.PlantTrees();
@@ -88,6 +89,34 @@ namespace DontMess.Editor
             area.area = NavMesh.GetAreaFromName("Not Walkable");
             area.center = Vector3.zero;
             area.size = new Vector3(layout.lakeHalf.x * 1.5f, 5f, layout.lakeHalf.y * 1.5f);
+        }
+
+        /// <summary>Bigfoot's boat, with its bow on the sand and its stern in the water.</summary>
+        void Boat()
+        {
+            // From its middle to where each end rests, and how deep the stern lies. Any deeper and the lake would show inside.
+            const float reach = 1.7f;
+            const float depth = 0.13f;
+            float turn = layout.boat.turn * Mathf.Deg2Rad;
+            var ahead = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
+            Vector3 bow = OnGround(layout.boat.at + ahead * reach) + Vector3.down * 0.06f;
+            var stern = new Vector3(layout.boat.at.x - ahead.x * reach, WaterLevel - depth, layout.boat.at.y - ahead.y * reach);
+
+            GameObject boat = Place(world, ForestModels + "Boat.blend", (bow + stern) * 0.5f);
+            materials.Dress(boat);
+            // It leans a little, to the side of the oar that rests in the water.
+            boat.transform.localRotation = Quaternion.LookRotation(bow - stern) * Quaternion.Euler(0f, 0f, -2.5f);
+            // One box for the wide part and one for the bow. The oars don't stop anybody.
+            AddHullBox(new Vector3(0f, 0.42f, -0.45f), new Vector3(2.1f, 0.84f, 2.9f));
+            AddHullBox(new Vector3(0f, 0.5f, 1.55f), new Vector3(1.3f, 1f, 1.1f));
+            taken.Add((layout.boat.at, 2.5f));
+
+            void AddHullBox(Vector3 center, Vector3 size)
+            {
+                var box = boat.AddComponent<BoxCollider>();
+                box.center = center;
+                box.size = size;
+            }
         }
 
         void Rocks()

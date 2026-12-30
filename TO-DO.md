@@ -317,6 +317,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     blue of the GDD. 85 edit mode tests. Scenarios `move` (1 and 2 players), `bigfoot` and `forest-tour` passed. On Ultra
     at 1920x1080: average 12.5 ms, 95% under 16.3 ms, worst 32.8 ms. Shots: `Screenshots/3.13-forest.png` and
     `Screenshots/3.13-map.png`. Missing: the boat, and Santiago's opinion on the gradient.
+  - Changed 2026-12-30. The boat is done, see 3.24. Still missing: Santiago's opinion on the gradient.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
@@ -333,6 +334,13 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.21 Full match playtest** `N` `V`: bots see every activity and use every distraction; 6 instances.
 - [ ] **3.22 Performance check** `P`: the final forest on all four quality levels.
 - [ ] **3.23 Playtest with people**: with voice on.
+- [x] **3.24 Bigfoot's boat** `V` `P`: a small wooden rowing boat, half on the shore of the lake, with signs that it is his.
+  - Done 2026-12-30. Santiago asked for the model and chose the signs: his yogurt, tufts of his fur, a seat that sags and
+    cracks under him, and the shape of his feet worn into the floor. One mesh of 9,128 triangles with its own painted
+    texture. `ArtSource/Forest/boat.py` shapes it and `paint_boat.py` paints it. Its place is in `layout.json`. Only
+    decoration, as the GDD says: it blocks the way, but nobody can use it. Tests: 81 edit mode and 1 play mode. Scenarios
+    `bigfoot` and `forest-tour` passed. On Ultra at 1920x1080: average 11.2 ms, 95% under 14.6 ms, worst 32.9 ms. Shots:
+    `Screenshots/3.24-boat.png` and `Screenshots/3.24-boat-inside.png`
 
 ---
 

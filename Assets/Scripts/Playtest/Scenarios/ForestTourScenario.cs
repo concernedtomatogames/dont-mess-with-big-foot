@@ -30,6 +30,16 @@ namespace DontMess.Playtest
             yield return test.Wait(3f);
             yield return test.Shot("van");
 
+            Transform boat = GameObject.Find("/World/Boat").transform;
+            view.position = boat.TransformPoint(new Vector3(-2.6f, 0f, 3.1f)) + 2.0f * Vector3.up;
+            view.LookAt(boat.TransformPoint(new Vector3(0f, 0.4f, 0.1f)));
+            yield return test.Wait(0.5f);
+            yield return test.Shot("boat");
+            view.position = boat.TransformPoint(new Vector3(-0.75f, 0f, 2.1f)) + 2.1f * Vector3.up;
+            view.LookAt(boat.TransformPoint(new Vector3(0f, 0.3f, 0.2f)));
+            yield return test.Wait(0.5f);
+            yield return test.Shot("boat-inside");
+
             view.SetPositionAndRotation(OnGround(Route[0]), Quaternion.LookRotation(new Vector3(0f, 0f, 1f)));
             yield return test.Wait(0.5f);
 

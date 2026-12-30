@@ -1,5 +1,5 @@
 """Makes the models of the forest in the style of reference.png: four trees, two bushes, rocks, a stump, grass, fallen
-leaves and flat stones. It also gives the delivered fence and mushrooms the shared colors and rounder outlines.
+leaves, flat stones and Bigfoot's boat. It also gives the delivered fence and mushrooms the shared colors and rounder outlines.
 
 Run headless from the repository root:
   blender -b --factory-startup -P ArtSource/Forest/forest_models.py -- [NAME ...] [--force] [--to FOLDER]
@@ -17,6 +17,7 @@ from mathutils import Vector, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import boat  # noqa: E402
 from shapes import (Ball, Part, Trunk, add_balls, add_blade, add_branch, add_leaf, add_leaf_groups, leaf_spots,  # noqa: E402
                     nearest_on, smooth)
 
@@ -31,7 +32,8 @@ MATERIALS = {
     "Autumn_LeavesRed": ("red", 0.8, "LeafShade"), "Autumn_Rock": ("rock", 0.8, "LeafShade"),
     "Autumn_Stone": ("stone", 0.85, "LeafShade"), "Autumn_Bark": (None, 0.85, "Bark"), "Autumn_Wood": (None, 0.8, "Wood"),
     "Autumn_StumpRings": (None, 0.8, "StumpRings"), "Autumn_Grass": ("grass", 0.85, None),
-    "Autumn_Cream": ("cream", 0.6, None), "Autumn_Cap": ("cap", 0.5, None),
+    "Autumn_Cream": ("cream", 0.6, None), "Autumn_Cap": ("cap", 0.5, None), "Autumn_Boat": (None, 0.85, "Boat"),
+    "Autumn_Yogurt": ("yogurt", 0.35, None),
 }
 
 
@@ -276,6 +278,8 @@ MODELS = {
     "RockA": rock((1.0, 0.85, 0.72), 26, 2, 0.08),
     "RockB": rock((0.8, 0.72, 0.95), 22, 6, 0.10),
     "PathStone": path_stone, "Stump": stump, "GrassTuft": grass_tuft, "FallenLeaves": fallen_leaves,
+    # Run paint_boat.py too after changing its shape: its texture follows it.
+    "Boat": lambda: [boat.make()[0]],
     "Fence": lambda: delivered("Fence", True), "Mushrooms": lambda: delivered("Mushrooms", False),
 }
 

@@ -69,6 +69,25 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void TheBoatRestsOnTheSandWithItsSternInTheWater()
+        {
+            Transform boat = GameObject.Find("/World/Boat").transform;
+            float water = GameObject.Find("/World/Lake").transform.position.y;
+            Vector3 bow = boat.TransformPoint(new Vector3(0f, 0.08f, 1.7f));
+            Vector3 stern = boat.TransformPoint(new Vector3(0f, 0.04f, -1.7f));
+            Assert.AreEqual(At(new Vector2(bow.x, bow.z)).y, bow.y, 0.12f, "bow on the sand");
+            Assert.Less(stern.y, water, "stern in the water");
+            Assert.Less(At(new Vector2(stern.x, stern.z)).y, stern.y, "stern above the bottom of the lake");
+            float blade = boat.TransformPoint(new Vector3(2.35f, -0.03f, 0.42f)).y;
+            Assert.AreEqual(water, blade, 0.08f, "blade of the oar in the water");
+            // The water is a flat sheet, so it would show over the boards of the floor.
+            foreach (float side in new[] { -0.7f, 0.7f })
+            {
+                Assert.Greater(boat.TransformPoint(new Vector3(side, 0.22f, -1.6f)).y, water, "floor above the water");
+            }
+        }
+
+        [Test]
         public void ThePathIsClearForAPhotographer()
         {
             for (int i = 1; i < layout.path.Length; i++)
@@ -117,6 +136,7 @@ namespace DontMess.Tests
         [TestCase("BushRed")]
         [TestCase("RockA")]
         [TestCase("RockB")]
+        [TestCase("Boat")]
         public void NoFaceLooksInwards(string model)
         {
             string path = "Assets/Meshes/Environment/AutumnForest-new-meshes/" + model + ".blend";

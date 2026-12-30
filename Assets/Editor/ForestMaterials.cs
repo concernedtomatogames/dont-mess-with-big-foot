@@ -44,6 +44,8 @@ namespace DontMess.Editor
                 ["Autumn_Cream"] = Plain("Cream", Palette.cream, 0.3f),
                 ["Autumn_Cap"] = Plain("Cap", Palette.cap, 0.4f),
                 ["Autumn_Grass"] = Grass,
+                ["Autumn_Boat"] = Textured("Boat", 0.15f),
+                ["Autumn_Yogurt"] = Plain("Yogurt", Palette.yogurt, 0.6f),
             };
         }
 

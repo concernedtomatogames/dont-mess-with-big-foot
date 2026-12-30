@@ -17,6 +17,7 @@ namespace DontMess.Editor
         public string cream;
         public string tan;
         public string cap;
+        public string yogurt;
         public string grass;
         public string grassLight;
         public string rock;

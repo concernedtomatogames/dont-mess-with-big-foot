@@ -25,6 +25,7 @@ namespace DontMess.Editor
         public Vector2 cabinHalf;
         public Vector2 lake;
         public Vector2 lakeHalf;
+        public Mooring boat;
 
         /// <summary>From the van to the cabin door.</summary>
         public Vector2[] path;
@@ -40,6 +41,15 @@ namespace DontMess.Editor
 
             /// <summary>The direction of the way out.</summary>
             public Vector2 ramp;
+        }
+
+        [Serializable]
+        public struct Mooring
+        {
+            public Vector2 at;
+
+            /// <summary>Where the bow points, in degrees from north to east.</summary>
+            public float turn;
         }
 
         public static ForestLayout Load() => JsonUtility.FromJson<ForestLayout>(System.IO.File.ReadAllText(File));

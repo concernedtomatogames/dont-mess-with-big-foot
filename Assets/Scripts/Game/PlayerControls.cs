@@ -21,12 +21,25 @@ namespace DontMess
             Sprint = map.FindAction("Sprint", true);
             Crouch = map.FindAction("Crouch", true);
             Jump = map.FindAction("Jump", true);
+            RaiseCamera = map.FindAction("RaiseCamera", true);
+            Primary = map.FindAction("Primary", true);
+            Next = map.FindAction("Next", true);
+            Previous = map.FindAction("Previous", true);
+            Interact = map.FindAction("Interact", true);
+            Photos = map.FindAction("Photos", true);
         }
 
         public InputAction Move { get; }
         public InputAction Sprint { get; }
         public InputAction Crouch { get; }
         public InputAction Jump { get; }
+        public InputAction RaiseCamera { get; }
+        /// <summary>Takes a photo, or drops one while looking at them.</summary>
+        public InputAction Primary { get; }
+        public InputAction Next { get; }
+        public InputAction Previous { get; }
+        public InputAction Interact { get; }
+        public InputAction Photos { get; }
 
         /// <summary>Multiplies how much the view turns. 1 is the default.</summary>
         public float Sensitivity { get; set; } = 1f;
@@ -34,6 +47,22 @@ namespace DontMess
         public void Enable() => map.Enable();
 
         public void Disable() => map.Disable();
+
+        /// <summary>What is written on the button of an action, on the device the person used last.</summary>
+        public string NameOf(InputAction action)
+        {
+            bool gamepad = Gamepad.current != null && Gamepad.current.lastUpdateTime
+                >= System.Math.Max(Keyboard.current?.lastUpdateTime ?? 0d, Mouse.current?.lastUpdateTime ?? 0d);
+            foreach (InputControl control in action.controls)
+            {
+                if (control.device is Gamepad == gamepad)
+                {
+                    return (control.shortDisplayName ?? control.displayName).ToUpperInvariant();
+                }
+            }
+
+            return "";
+        }
 
         /// <summary>How much to turn in this frame, in degrees. X is right and Y is up.</summary>
         public Vector2 LookDegrees(float deltaTime)

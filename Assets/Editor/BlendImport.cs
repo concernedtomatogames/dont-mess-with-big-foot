@@ -12,7 +12,7 @@ namespace DontMess.Editor
     public sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 12;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
@@ -85,6 +85,13 @@ namespace DontMess.Editor
             {
                 // The files open with only the best level of detail in view, like Bigfoot's.
                 importer.importVisibility = false;
+            }
+
+            if (assetPath == CameraAssets.PolaroidPath)
+            {
+                // Its round parts are smooth and its edges are hard.
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.normalSmoothingAngle = 48f;
             }
 
             // Unity needs to read a mesh to make a collider from it at another size.

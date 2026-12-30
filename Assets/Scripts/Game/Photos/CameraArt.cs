@@ -1,0 +1,23 @@
+using UnityEngine;
+
+namespace DontMess
+{
+    /// <summary>The images, materials and sounds of the camera and its photos. Assets/Editor/CameraAssets.cs fills it in.</summary>
+    public sealed class CameraArt : ScriptableObject
+    {
+        [Header("Prints")]
+        public Material picture;
+        public Material ink;
+        public Material capture;
+        public Texture2D paper;
+        public Texture2D star;
+        public Texture2D starEmpty;
+        public Texture2D digits;
+
+        [Header("Sounds")]
+        public AudioClip shutter;
+        public AudioClip print;
+        public AudioClip paperSlide;
+        public AudioClip stamp;
+    }
+}

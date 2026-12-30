@@ -186,18 +186,41 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Done 2026-12-30. Scenario `move` passed in the bigger forest, alone on Ultra at 1920x1080 (average 13.7 ms, 95% under
     16.7 ms, worst 33.3 ms) and with 2 players, with a perfect and a bad connection. Shots: `Screenshots/1.7-first-person.png`
     and `Screenshots/1.7-standing-and-crouching.png`, what the host and the client see.
-- [ ] **1.8 Camera in hand and viewfinder** `V` `P`: raise and lower the Polaroid, zoom, rule-of-thirds grid, vignette,
+  - Changed 2026-12-30. The others are the Adventurer now, and not the simple body: they walk, run, crouch and look around.
+    `move` passed again with 2 players. New `Screenshots/1.7-standing-and-crouching.png`.
+- [x] **1.8 Camera in hand and viewfinder** `V` `P`: raise and lower the Polaroid, zoom, rule-of-thirds grid, vignette,
   sprint shake, 1 second lens close after each shot.
-- [ ] **1.9 Photo capture** `V` `P`: grab the frame already on screen at the click, without the HUD and without rendering
+  - Done 2026-12-30. In first person only the Polaroid and the photos show, without hands, on Santiago's request. Others see
+    the Adventurer raise the camera. The shutter's noise for Bigfoot comes with 1.16. Scenario `photo` passed on Ultra at
+    1920x1080, for 1.8 to 1.14 together: average 11.2 ms, 95% under 16.6 ms, worst 33.0 ms, no frame over the limit, photos
+    included. The last run, with one more photo: 18.5, 22.3 and 32.3 ms. Tests for all seven: 160 edit mode, 1 play mode.
+    Shots: `Screenshots/1.8-viewfinder.png`, `Screenshots/1.8-raised.png`.
+- [x] **1.9 Photo capture** `V` `P`: grab the frame already on screen at the click, without the HUD and without rendering
   the scene twice.
-- [ ] **1.10 Photo scoring** `L`: activity, visibility, framing, closeness, stability and repeat multipliers, and stars.
+  - Done 2026-12-30. The square is copied from the frame in one pass, smeared if they run or jump. The first build took black
+    photos because the shader didn't compile there, so `ShaderTests` compiles every shader, the playtest fails on the engine's
+    own errors, and scenarios check that a photo shows something. Shot: `Screenshots/1.9-photos.png`, the last one blurry.
+- [x] **1.10 Photo scoring** `L`: activity, visibility, framing, closeness, stability and repeat multipliers, and stars.
   Tests include both GDD examples: 30 and 1,097 points. Values live in one editable asset.
-- [ ] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
+  - Done 2026-12-30. `PhotoScore`, with its values in `Assets/Settings/PhotoRules.asset`. Tests: `PhotoScoreTests`.
+- [x] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
   frame, and which body parts show.
-- [ ] **1.12 Score feedback** `V`: bonuses slam in one by one, penalties in red, total counts up, shutter sound.
-- [ ] **1.13 Photos in the hand** `N` `V`: carry up to three, visible to everyone, with stars and points; send the image
+  - Done 2026-12-30. 90 points on Bigfoot's skin, each one tested against the frame and whatever is in front. Tests:
+    `BigFootBodyTests`. Known limit: tree crowns have no colliders, so leaves don't hide him. Shot:
+    `Screenshots/1.11-cut-off.png`.
+- [x] **1.12 Score feedback** `V`: bonuses slam in one by one, penalties in red, total counts up, shutter sound.
+  - Done 2026-12-30. Torn paper strips with a stamp sound, next to the photo while it develops. Shots:
+    `Screenshots/1.12-score.png`, and a penalty in `Screenshots/1.11-cut-off.png`.
+- [x] **1.13 Photos in the hand** `N` `V`: carry up to three, visible to everyone, with stars and points; send the image
   compressed; a fourth photo drops the worst one.
-- [ ] **1.14 Drop, swap and pick up photos** `N` `V`: choose which photo to drop, and take one from the ground.
+  - Done 2026-12-30. Images travel as JPG of 320 pixels. Scenario `photos-shared` passed with 2 players with a perfect and a bad
+    connection (12 events, 21 facts, nobody over 0.15 m), and failed as it must with each `-BreakSync`. Some runs failed while
+    the whole computer froze, both games at once; every calm one passed. `photos-late`: a player who comes back gets the images
+    they missed, on both connections. Known limit: the photos of a player who leaves are lost.
+    Shot: `Screenshots/1.13-everyone-sees.png`, what the host and the client see.
+- [x] **1.14 Drop, swap and pick up photos** `N` `V`: choose which photo to drop, and take one from the ground.
+  - Done 2026-12-30. Two players who reach for the same photo: only one gets it. `PhotoHand.ScatterAll` is ready for the yogurt.
+    Tested in `photo` and `photos-shared`. Shots: `Screenshots/1.14-choose.png`, `Screenshots/1.14-swap.png`.
 
 ### Bigfoot
 
@@ -254,6 +277,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     `ArtSource/Adventurer/rig.py` copies them to any character made on that body, and `poses.py` takes the pictures. Tests:
     9 new, 60 edit mode in total, 1 play mode. Still missing: Unity material, use in the game. Shot:
     `Screenshots/1.27-adventurer-poses.png`, T pose and dance, rendered in Blender because he isn't in the game yet.
+  - Partial 2026-12-30. He is in the game: Unity material, animated body (`PhotographerBody`) and a sweater with the color of each
+    player. Shots: `Screenshots/1.13-everyone-sees.png`, `Screenshots/1.8-raised.png`. Missing: levels of detail, blinking and
+    faces in the game, and Santiago's review.
 
 ---
 

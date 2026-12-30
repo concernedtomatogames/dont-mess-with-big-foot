@@ -9,7 +9,7 @@ namespace DontMess
     [AutoStaticsCleanup]
     public sealed partial class Photographer : NetworkBehaviour, IReportsFacts
     {
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
 
         // One for each place in the group. None is Bigfoot's brown or the pink that always means yogurt.
         static readonly Color[] Colors =
@@ -25,8 +25,8 @@ namespace DontMess
         static readonly List<Photographer> Everyone = new();
 
         [SerializeField] Renderer figure;
-        [Tooltip("Which of the figure's materials takes the player's color.")]
-        [SerializeField] int clothes;
+        [Tooltip("Gives their clothes the color of their place in the group.")]
+        [SerializeField] Material clothesPaint;
 
         readonly NetworkVariable<int> slot = new(-1);
 
@@ -81,8 +81,8 @@ namespace DontMess
             }
 
             var block = new MaterialPropertyBlock();
-            block.SetColor(BaseColor, Colors[Slot]);
-            figure.SetPropertyBlock(block, clothes);
+            block.SetTexture(BaseMap, ClothesPaint.For(clothesPaint, Slot, Colors[Slot]));
+            figure.SetPropertyBlock(block);
         }
     }
 }

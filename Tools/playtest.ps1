@@ -129,6 +129,10 @@ for ($i = 0; $i -lt $Players; $i++) {
         $result.quality, $result.width, $result.height, $result.gpu)
     if (-not $result.passed) { $failures += "player${i}: $($result.failure)" }
     foreach ($line in $result.errors) { Write-Host "    Error in log: $line" -ForegroundColor Red }
+    # The engine's own errors, like a shader that doesn't work, never get to the scripts.
+    foreach ($line in (Select-String -Path (Join-Path $own 'player.log') -Pattern '^ERROR: .*' | Select-Object -First 5)) {
+        $failures += "player${i}: $($line.Matches[0].Value)"
+    }
     foreach ($shot in $result.screenshots) {
         if (-not $shots.ContainsKey($shot)) { $shots[$shot] = @() }
         $shots[$shot] += Join-Path $own $shot

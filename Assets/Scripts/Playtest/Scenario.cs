@@ -19,6 +19,9 @@ namespace DontMess.Playtest
             ["bigfoot"] = new BigFootScenario(),
             ["lake"] = new LakeScenario(),
             ["exit"] = new ExitScenario(),
+            ["photo"] = new PhotoScenario(),
+            ["photos-shared"] = new SharedPhotosScenario(),
+            ["photos-late"] = new LatePhotosScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>

@@ -118,6 +118,7 @@ namespace DontMess.Editor
             var animator = instance.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
+            BigFootPoints.Fill(instance);
             PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
             Object.DestroyImmediate(instance);
         }

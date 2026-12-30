@@ -24,13 +24,16 @@ namespace DontMess.Playtest
         readonly List<IReportsFacts> reporters = new();
 
         StreamWriter file;
+        string path;
+        bool away;
         string breaks;
         int lastTick = -1;
         double connectedAt = -1;
 
         public void Begin(string folder, string whatToBreak)
         {
-            file = new StreamWriter(Path.Combine(folder, "sync.jsonl"));
+            path = Path.Combine(folder, "sync.jsonl");
+            file = new StreamWriter(path);
             breaks = whatToBreak;
             SyncEvents.Raised += OnEvent;
         }
@@ -46,7 +49,13 @@ namespace DontMess.Playtest
             NetworkManager manager = NetworkManager.Singleton;
             if (file == null || manager == null || !manager.IsConnectedClient || manager.ShutdownInProgress)
             {
+                away = connectedAt >= 0;
                 return;
+            }
+
+            if (away)
+            {
+                StartOver();
             }
 
             double time = manager.ServerTime.Time;
@@ -67,6 +76,18 @@ namespace DontMess.Playtest
 
             lastTick = manager.ServerTime.Tick;
             Record(manager, time);
+        }
+
+        // Back in the match. Nobody can know what happened while they were away, so only what comes now is compared.
+        void StartOver()
+        {
+            away = false;
+            file.Dispose();
+            file = new StreamWriter(path);
+            before.Clear();
+            frozen.Clear();
+            lastTick = -1;
+            connectedAt = -1;
         }
 
         bool IsBroken(NetworkManager manager, string what) =>

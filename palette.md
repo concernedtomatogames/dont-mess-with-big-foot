@@ -188,7 +188,7 @@ One for each place in the group, from `Assets/Scripts/Game/Photographer.cs`.
 
 ## Interface
 
-From the [GDD](GDD.md). Not built yet.
+From the [GDD](GDD.md). The viewfinder, the score and the prompts use the first two.
 
 | Name | Hex | Use |
 | --- | --- | --- |
@@ -197,3 +197,20 @@ From the [GDD](GDD.md). Not built yet.
 | Bigfoot orange | #E8843C | Bigfoot, buttons and highlights |
 | Forest teal | #2F7F79 | Secondary elements |
 | Yogurt pink | #F7A8C4 | Yogurt only |
+| Bonus | #D9691E | Multipliers and buttons on paper. Bigfoot orange, darker, to be readable on cream |
+| Penalty | #D3202A | Whatever takes points away |
+
+## Photos
+
+From `ArtSource/Interface/paint_interface.py` and `Assets/Scripts/Game/Photos/PhotoPrint.cs`.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Ink | #3B2A20 | The points under the picture |
+| Film | #38332C | The picture before it develops |
+
+## Adventurer
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Wool | #9A3C20 | His sweater in the texture. In the game it takes the player's color |

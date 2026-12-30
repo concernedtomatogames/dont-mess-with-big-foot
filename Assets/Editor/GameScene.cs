@@ -40,6 +40,9 @@ namespace DontMess.Editor
             exit.localPosition = new Vector3(0f, 0f, layout.turnBack);
 
             BuildCaption();
+            CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
+            CameraInterface.BuildScore(Fresh("ScoreFeedback"));
+            CameraInterface.BuildPrompt(Fresh("Prompt"));
             BuildSession(spawn);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -95,6 +98,9 @@ namespace DontMess.Editor
                 ConnectionApproval = true,
                 TickRate = 30,
             };
+            // Unity keeps this list up to date with every prefab that has a NetworkObject.
+            manager.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(
+                AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset"));
 
             var session = holder.AddComponent<Session>();
             Fields.Set(session, "spawnArea", spawn);

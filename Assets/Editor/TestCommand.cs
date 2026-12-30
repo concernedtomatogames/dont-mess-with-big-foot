@@ -25,6 +25,7 @@ namespace DontMess.Editor
             if (LaunchOptions.Current.Has("rebuildAssets"))
             {
                 BigFootCharacter.Rebuild();
+                CameraAssets.Rebuild();
                 PhotographerPrefab.Rebuild();
                 GameScene.Rebuild();
             }

@@ -21,6 +21,20 @@ namespace DontMess.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void Set(Object target, string field, float value)
+        {
+            var serialized = new SerializedObject(target);
+            Find(serialized, field).floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void Set(Object target, string field, UnityEngine.Color value)
+        {
+            var serialized = new SerializedObject(target);
+            Find(serialized, field).colorValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void Set(Object target, string field, params Object[] values)
         {
             var serialized = new SerializedObject(target);

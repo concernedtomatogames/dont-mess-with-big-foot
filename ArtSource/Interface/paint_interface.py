@@ -1,0 +1,191 @@
+"""Paints the paper, the stars and the print of the photos, and makes the sounds of the score.
+
+The colors are the ones of the interface in palette.md. No words in any image: only digits, which are the same in every
+language. Run from the repository root with Python, Pillow and NumPy:
+  python ArtSource/Interface/paint_interface.py
+"""
+import math
+import os
+import wave
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+OUT = os.path.join(ROOT, "Assets/Interface")
+SOUNDS = os.path.join(ROOT, "Assets/Sounds")
+CREAM, BROWN, ORANGE = (255, 243, 220), (59, 42, 32), (232, 132, 60)
+BIG = 4             # painted this many times larger, then reduced
+rng = np.random.default_rng(1974)
+
+
+def cloud(width, height, cell):
+    """Soft noise around 0, about -1 to 1."""
+    small = rng.normal(size=(max(2, height // cell + 2), max(2, width // cell + 2)))
+    small = (small - small.min()) / np.ptp(small) * 255
+    image = Image.fromarray(small.astype(np.uint8)).resize((width, height), Image.BICUBIC)
+    return np.asarray(image, float) / 127.5 - 1
+
+
+def paper(width, height, color, strength=1.0):
+    """Paper with fibers and faint stains."""
+    value = cloud(width, height, 90) * 3 + cloud(width, height, 22) * 1.6 + rng.normal(size=(height, width)) * 1.7
+    fibers = Image.new("L", (width, height), 0)
+    pen = ImageDraw.Draw(fibers)
+    for _ in range(width * height // 5000):
+        x, y, a = rng.uniform(0, width), rng.uniform(0, height), rng.uniform(0, math.pi)
+        length = rng.uniform(6, 22)
+        pen.line([x, y, x + math.cos(a) * length, y + math.sin(a) * length], fill=int(rng.uniform(60, 170)))
+    value -= np.asarray(fibers.filter(ImageFilter.GaussianBlur(0.6)), float) / 255 * 9
+    return np.clip(np.array(color, float) + value[..., None] * strength * np.array([1.0, 1.05, 1.2]), 0, 255)
+
+
+def rough_line(length, depth, tooth):
+    """How far a torn edge goes in, along its length."""
+    x = np.arange(length)
+    out = np.zeros(length)
+    for cell, share in ((tooth * 6, 0.5), (tooth * 2, 0.3), (tooth * 0.7, 0.2)):
+        knots = rng.uniform(0, 1, int(length / cell) + 3)
+        out += np.interp(x / cell, np.arange(len(knots)), knots) * share
+    return out * depth
+
+
+def save(rgb, alpha, name, size=None):
+    image = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+    if size:
+        image = image.resize(size, Image.LANCZOS)
+    image.save(os.path.join(OUT, name + ".png"))
+
+
+def strip():
+    """A strip of paper torn at both ends. Sliced: only its middle stretches."""
+    w, h = 640 * 2, 128 * 2
+    margin = 12 * 2
+    yy, xx = np.mgrid[0:h, 0:w]
+    left, right = margin + rough_line(h, 26, 9), w - margin - rough_line(h, 26, 9)
+    top, bottom = margin + rough_line(w, 4, 40), h - margin - rough_line(w, 4, 40)
+    inside = np.minimum.reduce([xx - left[:, None], right[:, None] - xx, yy - top[None], bottom[None] - yy])
+    alpha = np.clip(inside + 0.5, 0, 1)
+    rgb = paper(w, h, CREAM)
+    # A torn edge shows the white inside of the paper.
+    ends = np.minimum(xx - left[:, None], right[:, None] - xx)
+    torn = np.clip(1 - ends / 7, 0, 1)[..., None]
+    rgb = rgb * (1 - torn) + np.array([255, 252, 244]) * torn
+    rgb -= np.clip(1 - np.abs(ends - 9) / 3, 0, 1)[..., None] * 9
+    shadow = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))
+    shadow = np.asarray(ImageChops.offset(shadow, 2, 8), float) / 255 * 0.42
+    out = alpha + shadow * (1 - alpha)
+    rgb = (rgb * alpha[..., None] + np.array([40, 26, 18]) * (shadow * (1 - alpha))[..., None]) / np.maximum(out, 1e-4)[..., None]
+    save(rgb, out * 255, "Strip", (w // 2, h // 2))
+
+
+def star_shape(size, radius, inner=0.52, wobble=0.0, turn=0.0):
+    """A chubby star with round points."""
+    image = Image.new("L", (size, size), 0)
+    points = []
+    for i in range(10):
+        r = radius * (1 if i % 2 == 0 else inner) * (1 + rng.uniform(-wobble, wobble))
+        a = -math.pi / 2 + i * math.pi / 5 + turn
+        points.append((size / 2 + math.cos(a) * r, size / 2 + math.sin(a) * r))
+    ImageDraw.Draw(image).polygon(points, fill=255)
+    soft = image.filter(ImageFilter.GaussianBlur(size * 0.028))
+    return soft.point(lambda v: max(0, min(255, int((v - 110) * 9))))
+
+
+def grown(mask, pixels):
+    return mask.filter(ImageFilter.GaussianBlur(pixels)).point(lambda v: min(255, int(v * 12)) if v > 6 else 0)
+
+
+def stars():
+    s = 128 * BIG
+    body = star_shape(s, s * 0.40, wobble=0.02)
+    line = grown(body, s * 0.022)
+    b, l = np.asarray(body, float) / 255, np.asarray(line, float) / 255
+    yy = np.mgrid[0:s, 0:s][0] / s
+    fill = np.array([250, 176, 60]) * (1 - yy[..., None]) + np.array(ORANGE) * yy[..., None]
+    shine = np.asarray(ImageChops.offset(body, -int(s * 0.03), -int(s * 0.04)).filter(ImageFilter.GaussianBlur(s * 0.02)), float) / 255
+    fill = fill + (np.array([255, 226, 150]) - fill) * (np.clip(shine - 0.6, 0, 1) * (0.55 - yy).clip(0))[..., None] * 2.2
+    rgb = fill * b[..., None] + np.array(BROWN) * (1 - b[..., None])
+    save(rgb, l * 255, "Star", (128, 128))
+    hollow = np.clip(l - np.asarray(body.filter(ImageFilter.MinFilter(9)), float) / 255, 0, 1)
+    save(np.ones((s, s, 3)) * np.array([150, 130, 110]), hollow * 150, "StarEmpty", (128, 128))
+
+
+def digits():
+    """0 to 9 in a row, white, for the points written on each photo. Each one has a cell of the same size."""
+    cell, tall = 64 * BIG, 96 * BIG
+    font = ImageFont.truetype(os.path.join(ROOT, "Assets/Fonts/PatrickHand-Regular.ttf"), 88 * BIG)
+    sheet = Image.new("L", (cell * 10, tall), 0)
+    pen = ImageDraw.Draw(sheet)
+    for n in range(10):
+        pen.text((cell * (n + 0.5), tall * 0.52), str(n), font=font, fill=255, anchor="mm")
+    alpha = np.asarray(sheet, float)
+    save(np.ones((tall, cell * 10, 3)) * 255, alpha, "Digits", (640, 96))
+
+
+def print_paper():
+    """The front of a print, 88 x 107 mm. The picture goes in the square hole, which the game knows by the same numbers."""
+    w, h = 1024, 1245
+    scale = w / 88
+    rgb = paper(w, h, (249, 244, 232), 0.8)
+    yy, xx = np.mgrid[0:h, 0:w]
+    edge = np.minimum.reduce([xx, w - 1 - xx, yy, h - 1 - yy]) / scale
+    rgb -= (np.clip(1 - edge / 1.4, 0, 1) ** 2 * 20)[..., None]
+    x0, y0, side = 5.5 * scale, 7 * scale, 77 * scale
+    hole = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(hole).rounded_rectangle([x0, y0, x0 + side, y0 + side], radius=1.2 * scale, fill=255)
+    inside = np.asarray(hole, float) / 255
+    # The paper is a little higher than the picture, so it leaves a line of shade around it.
+    rim = np.asarray(hole.filter(ImageFilter.GaussianBlur(5)), float) / 255 * (1 - inside)
+    rgb -= (rim * 34)[..., None]
+    save(np.clip(rgb, 0, 255), (1 - inside) * 255, "PrintPaper", (512, 622))
+
+
+def sound(name, samples, peak):
+    samples = samples / np.abs(samples).max() * peak
+    with wave.open(os.path.join(SOUNDS, name + ".wav"), "wb") as file:
+        file.setnchannels(1)
+        file.setsampwidth(2)
+        file.setframerate(RATE)
+        file.writeframes((samples * 32767).astype("<i2").tobytes())
+
+
+def low(samples, hertz):
+    """One-pole low-pass filter."""
+    k = 1 - math.exp(-2 * math.pi * hertz / RATE)
+    out, last = np.empty_like(samples), 0.0
+    for i, value in enumerate(samples):
+        last += k * (value - last)
+        out[i] = last
+    return out
+
+
+def sounds():
+    t = np.arange(int(RATE * 0.22)) / RATE
+    noise = rng.normal(size=len(t))
+    # A rubber stamp on a wooden desk: a slap, then a thump.
+    thump = np.sin(2 * np.pi * (70 * t + 55 * (1 - np.exp(-t * 38)) / 38)) * np.exp(-t * 26)
+    slap = low(noise, 2600) * np.exp(-t * 95)
+    wood = np.sin(2 * np.pi * 310 * t) * np.exp(-t * 60) * 0.25
+    sound("stamp", thump + slap * 1.5 + wood, 0.85)
+    # The motor that pushes the print out.
+    t = np.arange(int(RATE * 0.75)) / RATE
+    turn = 2 * np.pi * np.cumsum(118 + 14 * np.minimum(t / 0.08, 1) - 10 * np.maximum(t - 0.55, 0)) / RATE
+    motor = np.sign(np.sin(turn)) * 0.35 + np.sin(turn * 3.02) * 0.4 + np.sin(turn * 7.1) * 0.22
+    motor = low(motor + rng.normal(size=len(t)) * 0.5, 2300) * (1 + 0.25 * np.sin(2 * np.pi * 27 * t))
+    shape = np.minimum(t / 0.03, 1) * np.clip((0.75 - t) / 0.12, 0, 1)
+    sound("print", motor * shape, 0.5)
+    # Paper against paper.
+    t = np.arange(int(RATE * 0.16)) / RATE
+    rub = rng.normal(size=len(t))
+    rub = low(rub, 5200) - low(rub, 900)
+    sound("paper", rub * np.sin(np.pi * np.clip(t / 0.16, 0, 1)) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t)), 0.5)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    strip()
+    stars()
+    digits()
+    print_paper()
+    sounds()

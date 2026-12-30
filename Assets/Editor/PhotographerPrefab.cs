@@ -1,16 +1,23 @@
 using System;
+using System.IO;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 
 namespace DontMess.Editor
 {
-    /// <summary>Builds the stand-in photographer. The final characters come with TO-DO 3.15.</summary>
+    /// <summary>
+    /// Builds the photographer: the Adventurer, with the camera and the photos. More characters and clothes come with TO-DO
+    /// 3.15 and 4.4.
+    /// </summary>
     public static class PhotographerPrefab
     {
         public const string Path = "Assets/Prefabs/Photographer.prefab";
-        const string ModelPath = "Assets/Meshes/Characters/Photographer/Photographer.blend";
+        const string ControllerPath = "Assets/Animations/Controllers/Photographer.controller";
+        // Made for people, so they work on any Humanoid.
+        const string Clips = "Assets/Animations/BigFoot/";
         const float Height = 1.75f;
         const float Radius = 0.3f;
 
@@ -19,15 +26,14 @@ namespace DontMess.Editor
         {
             var root = new GameObject("Photographer");
             root.AddComponent<NetworkObject>();
-            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CameraAssets.AdventurerPath));
             model.name = "Figure";
             model.transform.SetParent(root.transform, false);
-            var figure = model.GetComponentInChildren<Renderer>();
-            int clothes = Array.FindIndex(figure.sharedMaterials, one => one.name == "Cloth");
-            if (clothes < 0)
-            {
-                throw new InvalidOperationException(ModelPath + " has no material called Cloth");
-            }
+            var figure = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            HeldItems items = CameraAssets.AddItems(model.transform);
+            var animator = model.GetComponent<Animator>();
+            animator.runtimeAnimatorController = BuildController();
+            animator.applyRootMotion = false;
 
             var controller = root.AddComponent<CharacterController>();
             controller.height = Height;
@@ -47,21 +53,68 @@ namespace DontMess.Editor
 
             var photographer = root.AddComponent<Photographer>();
             Fields.Set(photographer, "figure", figure);
-            Fields.Set(photographer, "clothes", clothes);
+            Fields.Set(photographer, "clothesPaint", CameraAssets.Load<Material>(CameraAssets.ClothesMaterial));
 
             root.AddComponent<PhotographerMovement>();
-            var view = root.AddComponent<PhotographerView>();
-            Fields.Set(view, "body", Bone(model, "Body"));
-            Fields.Set(view, "head", Bone(model, "Head"));
+            var art = CameraAssets.Load<CameraArt>(CameraAssets.ArtPath);
+            var hand = root.AddComponent<PhotoHand>();
+            Fields.Set(hand, "art", art);
+            Fields.Set(hand, "droppedPhoto", CameraAssets.Load<GameObject>(CameraAssets.DroppedPath).GetComponent<NetworkObject>());
+            var cameraInHand = root.AddComponent<CameraInHand>();
+            Fields.Set(cameraInHand, "art", art);
+            Fields.Set(cameraInHand, "rules", CameraAssets.Load<PhotoRules>(CameraAssets.RulesPath));
+            root.AddComponent<PhotographerView>();
+            var body = root.AddComponent<PhotographerBody>();
+            Fields.Set(body, "animator", animator);
+            Fields.Set(body, "items", items);
+            Fields.Set(body, "walkClipSpeed", SpeedOf("walking", animator));
+            Fields.Set(body, "runClipSpeed", SpeedOf("run", animator));
+            Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
+                CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
             SetLayer(root, Layers.Photographer);
 
             PrefabUtility.SaveAsPrefabAsset(root, Path);
             UnityEngine.Object.DestroyImmediate(root);
         }
 
-        static Transform Bone(GameObject model, string name) =>
-            Array.Find(model.GetComponentsInChildren<Transform>(), one => one.name == name)
-            ?? throw new InvalidOperationException(ModelPath + " has no bone called " + name);
+        /// <summary>
+        /// Standing, walking and running, by Pace: 0, 1 and 2. Rate makes the legs go as fast as the ground, or backwards.
+        /// </summary>
+        static AnimatorController BuildController()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller != null)
+            {
+                return controller;
+            }
+
+            controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            controller.AddParameter("Pace", AnimatorControllerParameterType.Float);
+            controller.AddParameter("Rate", AnimatorControllerParameterType.Float);
+            AnimatorState moving = controller.CreateBlendTreeInController("Moving", out BlendTree tree);
+            moving.speedParameterActive = true;
+            moving.speedParameter = "Rate";
+            tree.blendParameter = "Pace";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(BigFootCharacter.LoadClip(Clips + "breathing.fbx"), 0f);
+            tree.AddChild(BigFootCharacter.LoadClip(Clips + "walking.fbx"), 1f);
+            tree.AddChild(BigFootCharacter.LoadClip(Clips + "run.fbx"), 2f);
+            return controller;
+        }
+
+        /// <summary>How fast a clip would move someone of this size, in meters per second.</summary>
+        static float SpeedOf(string clip, Animator animator)
+        {
+            Vector3 speed = BigFootCharacter.LoadClip(Clips + clip + ".fbx").averageSpeed;
+            float meters = new Vector2(speed.x, speed.z).magnitude * animator.humanScale;
+            if (meters < 0.3f)
+            {
+                throw new InvalidDataException(clip + ".fbx walks in place, so its speed is unknown: " + meters);
+            }
+
+            Debug.Log(clip + " moves at " + meters + " m/s");
+            return meters;
+        }
 
         static void SetLayer(GameObject root, int layer)
         {

@@ -5,34 +5,35 @@ using UnityEngine.Rendering;
 namespace DontMess
 {
     /// <summary>
-    /// What a photographer sees and how they are seen: the first person camera on their own computer, and a simple body
-    /// that crouches, bobs and looks around on everyone else's.
+    /// The eyes of the photographer: the first person camera on their own computer. See <see cref="PhotographerBody"/> for
+    /// how the others see them.
     /// </summary>
-    [RequireComponent(typeof(PhotographerMovement))]
+    [RequireComponent(typeof(PhotographerMovement), typeof(CameraInHand))]
     public sealed class PhotographerView : NetworkBehaviour
     {
         const float CrouchTime = 0.12f;
-        const float BobHeight = 0.05f;
-        const float StepsPerMeter = 0.55f;
+        const float BobHeight = 0.03f;
 
-        [Tooltip("The bone of everything from the feet up. It gets shorter when crouching.")]
-        [SerializeField] Transform body;
-        [SerializeField] Transform head;
+        /// <summary>How many steps they take in each meter.</summary>
+        public const float Steps = 0.55f;
 
         PhotographerMovement movement;
+        CameraInHand cameraInHand;
         Camera view;
         float eyes = PhotographerMovement.StandingEyes;
         float eyesSpeed;
-        float walked;
         Vector3 lastPosition;
-        Vector3 bodyRest;
-        Quaternion headRest;
+
+        /// <summary>How many meters they have walked. What they carry swings with it.</summary>
+        public float Walked { get; private set; }
+
+        /// <summary>From 0, standing, to 1, crouching.</summary>
+        public float Crouch => Mathf.InverseLerp(PhotographerMovement.StandingEyes, PhotographerMovement.CrouchingEyes, eyes);
 
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
-            bodyRest = body.localPosition;
-            headRest = Quaternion.Inverse(transform.rotation) * head.rotation;
+            cameraInHand = GetComponent<CameraInHand>();
         }
 
         public override void OnNetworkSpawn()
@@ -41,8 +42,10 @@ namespace DontMess
             if (IsOwner)
             {
                 view = Camera.main;
+                // What they carry is very close.
+                view.nearClipPlane = 0.05f;
                 // Their own body would block the view, but it must still cast a shadow.
-                foreach (Renderer part in GetComponentsInChildren<Renderer>())
+                foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
                 {
                     part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 }
@@ -64,21 +67,14 @@ namespace DontMess
             Vector3 step = transform.position - lastPosition;
             lastPosition = transform.position;
             step.y = 0f;
-            walked += step.magnitude;
-            float bob = Mathf.Abs(Mathf.Sin(walked * StepsPerMeter * Mathf.PI)) * BobHeight;
-
-            // Bones point along their Y. The head keeps its size.
-            float squash = eyes / PhotographerMovement.StandingEyes;
-            body.localScale = new Vector3(1f, squash, 1f);
-            body.localPosition = bodyRest + body.localRotation * Vector3.up * bob;
-            head.localScale = new Vector3(1f, 1f / squash, 1f);
-            head.rotation = transform.rotation * Quaternion.Euler(movement.Pitch * 0.7f, 0f, 0f) * headRest;
-
+            Walked += step.magnitude;
             if (view != null)
             {
+                float bob = Mathf.Abs(Mathf.Sin(Walked * Steps * Mathf.PI)) * BobHeight;
                 view.transform.SetPositionAndRotation(
-                    transform.position + Vector3.up * (eyes + bob * 0.6f),
-                    Quaternion.Euler(movement.Pitch, transform.eulerAngles.y, 0f));
+                    transform.position + Vector3.up * (eyes + bob),
+                    Quaternion.Euler(movement.Pitch, transform.eulerAngles.y, 0f) * Quaternion.Euler(cameraInHand.Shake));
+                view.fieldOfView = cameraInHand.FieldOfView;
             }
         }
     }

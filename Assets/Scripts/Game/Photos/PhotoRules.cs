@@ -1,0 +1,80 @@
+using System;
+using UnityEngine;
+
+namespace DontMess
+{
+    /// <summary>Every number of the scoring in GDD.md. Edit them in Assets/Settings/PhotoRules.asset.</summary>
+    [CreateAssetMenu(menuName = "Don't Mess/Photo Rules")]
+    public sealed class PhotoRules : ScriptableObject
+    {
+        [Serializable]
+        public struct ActivityPoints
+        {
+            public BigFootActivity activity;
+            public int points;
+        }
+
+        [Tooltip("What a photo is worth before the multipliers.")]
+        public ActivityPoints[] activities =
+        {
+            new() { activity = BigFootActivity.Standing, points = 100 },
+            new() { activity = BigFootActivity.Walking, points = 100 },
+            new() { activity = BigFootActivity.Running, points = 150 },
+            new() { activity = BigFootActivity.Chasing, points = 150 },
+            new() { activity = BigFootActivity.Gathering, points = 200 },
+            new() { activity = BigFootActivity.Celebrating, points = 250 },
+            new() { activity = BigFootActivity.InPit, points = 250 },
+            new() { activity = BigFootActivity.Watering, points = 300 },
+            new() { activity = BigFootActivity.WatchingTv, points = 350 },
+            new() { activity = BigFootActivity.MakingYogurt, points = 400 },
+            new() { activity = BigFootActivity.PettingDog, points = 450 },
+            new() { activity = BigFootActivity.Sleeping, points = 500 },
+            new() { activity = BigFootActivity.Dancing, points = 500 },
+        };
+
+        [Header("How much of his body shows, from 0 to 1")]
+        [Range(0f, 1f)] public float bullseyeNeeds = 0.8f;
+        [Range(0f, 1f)] public float cutOffBelow = 0.65f;
+        [Tooltip("With less than this, nobody could tell that it is him.")]
+        [Range(0f, 1f)] public float almostNothingBelow = 0.08f;
+        public float cutOff = 0.5f;
+        public float onlyAFoot = 0.1f;
+
+        [Header("Where he is in the photo, as a share of its side")]
+        public float bullseye = 1.5f;
+        [Range(0f, 0.5f)] public float bullseyeReach = 0.09f;
+        public float thirds = 1.5f;
+        [Range(0f, 0.5f)] public float thirdsReach = 0.065f;
+
+        [Header("How tall he is in the photo, as a share of its side")]
+        public float closeUp = 1.3f;
+        [Range(0f, 1f)] public float closeUpStarts = 0.4f;
+        [Range(0f, 1f)] public float closeUpComplete = 0.75f;
+
+        [Header("How steady the photographer is")]
+        public float crouching = 1.25f;
+        public float jumping = 0.5f;
+        public float sprinting = 0.4f;
+
+        [Header("The same activity again")]
+        [Tooltip("After banking it once, twice and so on. The last one stays.")]
+        public float[] repeats = { 0.7f, 0.5f };
+
+        [Header("Stars")]
+        [Tooltip("Points for 2, 3, 4 and 5 stars.")]
+        public int[] stars = { 100, 250, 500, 900 };
+
+        public int PointsOf(BigFootActivity activity)
+        {
+            foreach (ActivityPoints one in activities)
+            {
+                if (one.activity == activity)
+                {
+                    return one.points;
+                }
+            }
+
+            throw new ArgumentException("No points for " + activity, nameof(activity));
+        }
+    }
+}

@@ -14,6 +14,7 @@ namespace DontMess.Playtest
             ["controls"] = new ControlsScenario(),
             ["join"] = new JoinScenario(),
             ["circles"] = new CirclesScenario(),
+            ["forest-tour"] = new ForestTourScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>

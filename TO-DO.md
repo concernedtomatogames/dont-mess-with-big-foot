@@ -148,8 +148,13 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     with a bad one, 3 runs out of 3. The three `-BreakSync` modes fail for the right reason. The test found a real
     problem: with lost packets the host saw the others stutter, so positions are now sent unreliably. Shot:
     `Screenshots/1.5-host-and-client.png`
-- [ ] **1.6 Gray-box forest** `V` `P`: van at the edge, cabin block in the center, path, trees, rocks, bushes, a pit with
+- [x] **1.6 Gray-box forest** `V` `P`: van at the edge, cabin block in the center, path, trees, rocks, bushes, a pit with
   a ramp, lake area, navigation mesh for Bigfoot.
+  - Done 2026-12-29. 136 x 124 m with 430 trees, colored from red in the west to purple in the east. Models come from
+    `ArtSource/Props/build_props.py` and positions from `layout.json` next to it. Tests: 5 for the map (Bigfoot reaches
+    every place, pits have a way out, the lake isn't walkable) and one for each `.blend`, 43 edit mode in total. Scenario
+    `forest-tour` on Ultra at 1920x1080: average 9.0 ms, 95% under 10.4 ms, worst 13.2 ms. Shots:
+    `Screenshots/1.6-cabin.png` and `Screenshots/1.6-map.png`
 
 ### Photographer
 

@@ -19,12 +19,29 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Build For Playtests")]
         public static void Playtest()
         {
+            Build(BuildOptions.None);
+            File.WriteAllText(PlaytestFolder + "/build-time.txt", DateTime.UtcNow.ToString("o"));
+        }
+
+        /// <summary>
+        /// Only compiles the code into the build that is already there. Tools/build.ps1 does this first, in a launch of its
+        /// own, so the compilers and the shaders don't need memory at the same time.
+        /// </summary>
+        public static void PlaytestCode() => Build(BuildOptions.BuildScriptsOnly);
+
+        static void Build(BuildOptions options)
+        {
+            // Each import worker is another copy of Unity, of almost 1 GB, and a build only has a scene or two for them.
+            AssetDatabase.DesiredWorkerCount = 1;
+            AssetDatabase.ForceToDesiredWorkerCount();
+
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
                 locationPathName = PlaytestFolder + "/DontMess.exe",
                 target = BuildTarget.StandaloneWindows64,
                 extraScriptingDefines = new[] { "PLAYTEST" },
+                options = options,
             });
 
             if (report.summary.result != BuildResult.Succeeded)
@@ -32,7 +49,6 @@ namespace DontMess.Editor
                 throw new InvalidOperationException("Build failed: " + report.SummarizeErrors());
             }
 
-            File.WriteAllText(PlaytestFolder + "/build-time.txt", DateTime.UtcNow.ToString("o"));
             Debug.Log("Built in " + report.summary.totalTime);
         }
     }

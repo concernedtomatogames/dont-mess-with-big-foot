@@ -20,18 +20,18 @@ namespace DontMess.Editor
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Transform world = Fresh("World").transform;
 
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.SetParent(world, false);
-            ground.transform.localScale = new Vector3(12f, 1f, 12f);
-            ground.GetComponent<Renderer>().sharedMaterial = GrayBoxMaterials.Get("Grass", new Color(0.30f, 0.52f, 0.16f));
+            ForestBuilder.Build(world);
 
+            ForestLayout layout = ForestLayout.Load();
+            var ground = world.Find("Ground").GetComponent<Collider>();
             Transform spawn = new GameObject("Spawn").transform;
             spawn.SetParent(world, false);
-            spawn.localPosition = new Vector3(0f, 0f, -8f);
+            spawn.localPosition = ForestBuilder.OnGround(ground, layout.spawn);
 
+            // In front of his cabin. After the navigation mesh, which would have a hole where he stands.
             var bigFoot = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BigFootCharacter.PrefabPath));
             bigFoot.transform.SetParent(world, false);
+            bigFoot.transform.localPosition = ForestBuilder.OnGround(ground, layout.cabin + new Vector2(0f, -6f));
             bigFoot.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             BuildSession(spawn);

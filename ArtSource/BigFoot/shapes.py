@@ -146,23 +146,36 @@ def mouth(t):
 MOUTH_HALF = 0.225
 
 
+def nose(p):
+    """One broad ape nose: a bridge that starts between the eyes and widens into a pad with a low wing on each side."""
+    return union(0.050,
+                 capsule(p, (0, -0.340, 2.700), (0, -0.405, 2.580), 0.026, 0.056),
+                 ellipsoid(p, (0, -0.425, 2.543), (0.095, 0.100, 0.056)),
+                 ellipsoid(mirrored(p), (0.090, -0.415, 2.520), (0.052, 0.080, 0.044)))
+
+
 def face_plain(p):
     q = mirrored(p)
     d = union(0.05,
               ellipsoid(p, (0, -0.215, 2.590), (0.235, 0.170, 0.262)),
               ellipsoid(p, (0, -0.375, 2.330), (0.300, 0.245, 0.172)))
-    d = union(0.035, d, ellipsoid(q, (0.054, -0.435, 2.535), (0.078, 0.100, 0.062)))
+    d = union(0.060, d, nose(p))
     # Shallow sockets, so the eyes sit in the face instead of on it.
     return subtract(0.025, d, ellipsoid(q, (EYE_AT[0], -0.432, EYE_AT[1]), (0.046, 0.045, 0.048)))
 
 
-NOSTRIL = (0.052, -0.538, 2.540), (0.021, 0.045, 0.019)
+def nostrils(p):
+    """Slanted ovals, low on the nose, closer together at the bottom."""
+    q = mirrored(p) - v(0.060, -0.508, 2.528)
+    c, s = np.cos(np.radians(35)), np.sin(np.radians(35))
+    q = np.column_stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s])
+    return ellipsoid(q, (0, 0, 0), (0.025, 0.045, 0.018))
 
 
 def face(p):
     """The face with the details that only exist in the textures: nostrils, eyelids and smile lines."""
     q = mirrored(p)
-    d = subtract(0.012, face_plain(p), ellipsoid(q, *NOSTRIL))
+    d = subtract(0.012, face_plain(p), nostrils(p))
     x, z = EYE_AT
     ring = np.hypot((q[:, 0] - x) / 0.043, (q[:, 2] - z) / 0.045)
     lid = 0.0050 * np.exp(-((ring - 1.02) / 0.20) ** 2) * (p[:, 1] < -0.25)

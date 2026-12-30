@@ -535,7 +535,7 @@ def skin_paint(p, field):
     front = smoothstep(-0.20, -0.36, y)
     at = lambda cx, cz, rx, rz: np.exp(-(((q - cx) / rx) ** 2 + ((z - cz) / rz) ** 2))
     on_face = head & (q < 0.36)
-    warm = on_face * front * (0.55 * at(0.215, 2.445, 0.075, 0.050) + 0.42 * at(0.055, 2.545, 0.070, 0.045)
+    warm = on_face * front * (0.55 * at(0.215, 2.445, 0.075, 0.050) + 0.22 * at(0.0, 2.535, 0.150, 0.055)
                               + 0.18 * at(0.0, 2.24, 0.16, 0.05))
     warm = warm + (head & (q >= 0.36) & (q < 0.6)) * 0.40 * smoothstep(-0.08, -0.11, y)
     for i in range(4):      # fingertips and knuckles
@@ -554,7 +554,7 @@ def skin_paint(p, field):
     gap = np.hypot(np.maximum(np.maximum(z - upper, lower - z), 0), np.maximum(q - sh.MOUTH_HALF, 0) * 0.8)
     lip = (smoothstep(0.022, 0.002, gap) * on_face * front * 0.75)[:, None]
     color = color * (1 - lip) + linear(LIP) * lip
-    hole = smoothstep(0.012, -0.004, sh.ellipsoid(sh.mirrored(p), *sh.NOSTRIL))[:, None] * 0.85 * on_face[:, None]
+    hole = smoothstep(0.012, -0.004, sh.nostrils(p))[:, None] * 0.85 * on_face[:, None]
     color = color * (1 - hole) + linear(MOUTH) * hole
     return color * (1 + 0.050 * noise(p, 0.055) + 0.045 * noise(p, 0.020))[:, None]
 

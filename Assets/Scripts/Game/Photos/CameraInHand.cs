@@ -24,6 +24,7 @@ namespace DontMess
         readonly NetworkVariable<bool> raised = new(writePerm: NetworkVariableWritePermission.Owner);
 
         PhotographerMovement movement;
+        PhotographerStun stun;
         PhotoHand hand;
         float wantedZoom = 1f;
         float zoomSpeed;
@@ -81,6 +82,7 @@ namespace DontMess
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
+            stun = GetComponent<PhotographerStun>();
             hand = GetComponent<PhotoHand>();
         }
 
@@ -97,7 +99,7 @@ namespace DontMess
             }
 
             PlayerControls controls = movement.Controls;
-            bool wants = controls.RaiseCamera.IsPressed() && !movement.IsGoingBack;
+            bool wants = controls.RaiseCamera.IsPressed() && !movement.IsGoingBack && !stun.IsStunned;
             if (raised.Value != wants)
             {
                 raised.Value = wants;
@@ -175,6 +177,11 @@ namespace DontMess
         {
             Vector3 place = IsOwner ? Camera.main.transform.position : transform.position + Vector3.up * PhotographerMovement.StandingEyes;
             AudioSource.PlayClipAtPoint(art.shutter, place, 1f);
+            if (IsServer)
+            {
+                // Bigfoot lives on the host, so he hears it there.
+                Noises.Make(transform.position, Noises.Shutter);
+            }
         }
     }
 }

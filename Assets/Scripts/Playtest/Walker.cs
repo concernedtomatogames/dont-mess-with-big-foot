@@ -30,6 +30,15 @@ namespace DontMess.Playtest
             yield return null;
         }
 
+        /// <summary>Turns a bit towards the point in this frame.</summary>
+        /// <returns>How many degrees are left, to the side.</returns>
+        public static float TurnTo(this PlaytestRunner test, Vector3 point)
+        {
+            Vector2 left = DegreesTo(point);
+            Turn(test.Bot, left);
+            return left.x;
+        }
+
         /// <summary>Walks in a straight line and looks ahead. The way must be free.</summary>
         public static IEnumerator GoTo(this PlaytestRunner test, Vector2 place, bool sprint = false, float seconds = 20f)
         {

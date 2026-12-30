@@ -39,6 +39,19 @@ namespace DontMess
         /// <summary>The player's place in the group, from 0 to 5. It decides their color.</summary>
         public int Slot => slot.Value;
 
+        public PhotographerMovement Movement { get; private set; }
+
+        public PhotographerStun Stun { get; private set; }
+
+        /// <summary>The one that this computer of the match plays, or null.</summary>
+        public static Photographer Of(ulong clientId) => Everyone.Find(one => one.OwnerClientId == clientId);
+
+        void Awake()
+        {
+            Movement = GetComponent<PhotographerMovement>();
+            Stun = GetComponent<PhotographerStun>();
+        }
+
         public override void OnNetworkSpawn()
         {
             Everyone.Add(this);

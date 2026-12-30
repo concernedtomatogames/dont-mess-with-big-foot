@@ -10,6 +10,7 @@ namespace DontMess
         public const string PickUp = "PICK UP";
         public const string Swap = "SWAP";
         public const string Drop = "DROP";
+        public const string WipeLens = "WIPE THE LENS";
 
         public static string Of(ScoreReason reason) => reason switch
         {

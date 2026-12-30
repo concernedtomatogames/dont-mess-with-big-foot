@@ -8,6 +8,8 @@ namespace DontMess
         public const float PhotographerCrouch = 1.4f;
 
         public const float BigFootWalk = 2.2f;
+        /// <summary>When he goes to see what made that noise.</summary>
+        public const float BigFootSearch = 3f;
         public const float BigFootRun = 7.5f;
     }
 }

@@ -29,6 +29,7 @@ namespace DontMess
         PhotographerView body;
         CameraInHand cameraInHand;
         PhotoHand photos;
+        PhotographerStun stun;
         HeldItems items;
         Renderer[] parts;
         bool visible = true;
@@ -53,6 +54,7 @@ namespace DontMess
             body = GetComponent<PhotographerView>();
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
+            stun = GetComponent<PhotographerStun>();
         }
 
         public override void OnNetworkSpawn()
@@ -94,8 +96,8 @@ namespace DontMess
                 return;
             }
 
-            // With the camera at the eye, only the viewfinder shows.
-            SetVisible(!cameraInHand.IsAtTheEye);
+            // With the camera at the eye, only the viewfinder shows. While they tumble, they see themselves from outside.
+            SetVisible(!cameraInHand.IsAtTheEye && !stun.IsSeenFromOutside);
             float time = Time.deltaTime;
             looking = Mathf.MoveTowards(looking, photos.IsLooking ? 1f : 0f, time / 0.18f);
             holding = Mathf.MoveTowards(holding, photos.Count > 0 ? 1f : 0f, time / 0.25f);

@@ -27,6 +27,7 @@ namespace DontMess
             Previous = map.FindAction("Previous", true);
             Interact = map.FindAction("Interact", true);
             Photos = map.FindAction("Photos", true);
+            WipeLens = map.FindAction("WipeLens", true);
         }
 
         public InputAction Move { get; }
@@ -40,6 +41,7 @@ namespace DontMess
         public InputAction Previous { get; }
         public InputAction Interact { get; }
         public InputAction Photos { get; }
+        public InputAction WipeLens { get; }
 
         /// <summary>Multiplies how much the view turns. 1 is the default.</summary>
         public float Sensitivity { get; set; } = 1f;

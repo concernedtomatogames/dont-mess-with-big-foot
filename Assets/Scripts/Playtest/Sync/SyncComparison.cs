@@ -37,6 +37,9 @@ namespace DontMess.Playtest
         // Fewer samples than this can't tell a delay from an error.
         const int MinWindowSamples = 15;
         const double FactStep = 0.05;
+        // Nothing in the game moves this far, this fast, between two samples.
+        const float JumpDistance = 3f;
+        const float JumpSpeed = 40f;
         // Too few samples can't prove anything.
         const int MinSamples = 30;
 
@@ -63,7 +66,13 @@ namespace DontMess.Playtest
             foreach (string id in host.Moves.Keys.Intersect(client.Moves.Keys))
             {
                 List<(double time, Vector3 position)> truth = host.Moves[id];
-                List<(double time, Vector3 position)> seen = client.Moves[id].Where(one => one.time >= start && one.time <= end).ToList();
+                // A jump to another place arrives at once, without the delay of the moves. It has the same time to settle as a
+                // fact.
+                double[] jumps = Jumps(truth);
+                List<(double time, Vector3 position)> seen = client.Moves[id]
+                    .Where(one => one.time >= start && one.time <= end)
+                    .Where(one => !jumps.Any(jump => Math.Abs(one.time - jump) < SettleTime))
+                    .ToList();
 
                 (List<float> all, double usualDelay) = Closest(truth, seen, -MaxDelay, MaxDelay, DelayStep, MinSamples);
                 if (all == null)
@@ -114,6 +123,13 @@ namespace DontMess.Playtest
                 report.differences.Add("No object was recorded long enough on both computers");
             }
         }
+
+        static double[] Jumps(List<(double time, Vector3 position)> truth) =>
+            Enumerable.Range(1, Math.Max(truth.Count - 1, 0))
+                .Where(i => Vector3.Distance(truth[i - 1].position, truth[i].position)
+                    > Math.Max(JumpDistance, JumpSpeed * (truth[i].time - truth[i - 1].time)))
+                .Select(i => truth[i].time)
+                .ToArray();
 
         /// <summary>The delay that explains the differences best, and what is left of them. Null with too few samples.</summary>
         static (List<float> distances, double delay) Closest(

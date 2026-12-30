@@ -28,6 +28,8 @@ namespace DontMess.Playtest
         readonly Stack<IEnumerator> steps = new();
         readonly Dictionary<string, int> sharedShots = new();
 
+        Scenario scenario;
+        bool calmed;
         string folder;
         float startedAt;
         float timeLimit;
@@ -79,10 +81,10 @@ namespace DontMess.Playtest
             startedAt = Time.realtimeSinceStartup;
             timeLimit = float.PositiveInfinity;
 
-            if (Scenario.All.TryGetValue(result.scenario, out Scenario scenario))
+            if (Scenario.All.TryGetValue(result.scenario, out scenario))
             {
                 timeLimit = scenario.TimeLimit;
-                steps.Push(PlayThenPart(scenario));
+                steps.Push(PlayThenPart());
                 StartCoroutine(Play());
             }
             else
@@ -108,10 +110,20 @@ namespace DontMess.Playtest
                 }
             }
 
+            CalmBigFoot();
             ListenForSharedShots();
             if (Time.realtimeSinceStartup - startedAt > timeLimit)
             {
                 Finish("Out of time after " + timeLimit + " seconds");
+            }
+        }
+
+        void CalmBigFoot()
+        {
+            if (!calmed && scenario is { BigFootIsFree: false } && BigFoot.Current != null && BigFoot.Current.IsServer)
+            {
+                calmed = true;
+                BigFoot.Current.MakePuppet(true);
             }
         }
 
@@ -164,7 +176,7 @@ namespace DontMess.Playtest
         }
 
         // The clients go first. If the host closed the match early, the others couldn't finish.
-        IEnumerator PlayThenPart(Scenario scenario)
+        IEnumerator PlayThenPart()
         {
             yield return scenario.Run(this);
             NetworkManager manager = NetworkManager.Singleton;

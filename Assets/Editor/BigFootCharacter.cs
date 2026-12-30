@@ -1,7 +1,10 @@
 using System.IO;
+using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace DontMess.Editor
 {
@@ -18,7 +21,6 @@ namespace DontMess.Editor
         // How much of the screen's height he fills when each level of detail gives way to the next. The last one never
         // disappears. Quality multiplies his size by 2 on Ultra and by 0.7 on Low, so Ultra keeps the best one up to 13 m.
         static readonly float[] LodHeights = { 0.5f, 0.22f, 0.09f, 0.0001f };
-        const string IdlePath = "Assets/Animations/BigFoot/breathing.fbx";
         public const string PrefabPath = "Assets/Prefabs/BigFoot.prefab";
 
         [MenuItem("Tools/Big Foot/Rebuild Character")]
@@ -74,19 +76,63 @@ namespace DontMess.Editor
             importer.SaveAndReimport();
         }
 
+        /// <summary>One state for each thing he does. <see cref="BigFootAnimation"/> chooses it, so there are no transitions.</summary>
         static AnimatorController BuildController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            if (controller != null)
+            if (controller == null)
             {
-                return controller;
+                controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             }
 
-            // Only the idle for now. TO-DO 1.15 adds the rest of the states.
-            controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
-            AnimatorState idle = controller.layers[0].stateMachine.AddState("Idle");
-            idle.motion = LoadClip(IdlePath);
+            AnimatorStateMachine states = controller.layers[0].stateMachine;
+            foreach (ChildAnimatorState old in states.states)
+            {
+                states.RemoveState(old.state);
+            }
+
+            foreach (Object part in AssetDatabase.LoadAllAssetsAtPath(ControllerPath))
+            {
+                if (part is BlendTree)
+                {
+                    Object.DestroyImmediate(part, true);
+                }
+            }
+
+            controller.parameters = new[]
+            {
+                new AnimatorControllerParameter { name = BigFootAnimation.SpeedName, type = AnimatorControllerParameterType.Float },
+                new AnimatorControllerParameter { name = BigFootAnimation.RateName, type = AnimatorControllerParameterType.Float, defaultFloat = 1f },
+            };
+
+            states.defaultState = AddState(states, "Idle", BigFootClips.Load("Idle"));
+            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate" })
+            {
+                AddState(states, name, BigFootClips.Load(name));
+            }
+
+            var gaits = new BlendTree
+            {
+                name = "Gaits", blendType = BlendTreeType.Simple1D, blendParameter = BigFootAnimation.SpeedName, useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy,
+            };
+            AssetDatabase.AddObjectToAsset(gaits, controller);
+            gaits.AddChild(BigFootClips.Load("Stand"), 0f);
+            gaits.AddChild(BigFootClips.Load("Walk"), Speeds.BigFootWalk);
+            gaits.AddChild(BigFootClips.Load("Run"), Speeds.BigFootRun);
+            AnimatorState move = AddState(states, "Move", gaits);
+            move.speedParameterActive = true;
+            move.speedParameter = BigFootAnimation.RateName;
+            EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        static AnimatorState AddState(AnimatorStateMachine states, string name, Motion motion)
+        {
+            AnimatorState state = states.AddState(name);
+            state.motion = motion;
+            state.writeDefaultValues = true;
+            return state;
         }
 
         public static AnimationClip LoadClip(string path)
@@ -119,8 +165,78 @@ namespace DontMess.Editor
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
             BigFootPoints.Fill(instance);
+            // His head and feet follow what is around him, on top of the pose. He is only one.
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            AddBehavior(instance);
             PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
             Object.DestroyImmediate(instance);
+        }
+
+        static void AddBehavior(GameObject instance)
+        {
+            instance.AddComponent<NetworkObject>();
+            // Only the host moves him.
+            var sync = instance.AddComponent<NetworkTransform>();
+            sync.AuthorityMode = NetworkTransform.AuthorityModes.Server;
+            sync.UseUnreliableDeltas = true;
+            sync.SyncRotAngleX = false;
+            sync.SyncRotAngleZ = false;
+            sync.SyncScaleX = false;
+            sync.SyncScaleY = false;
+            sync.SyncScaleZ = false;
+
+            var agent = instance.AddComponent<NavMeshAgent>();
+            agent.radius = 0.8f;
+            agent.height = 3f;
+            agent.angularSpeed = 330f;
+            agent.stoppingDistance = 0.3f;
+            // The host turns it on.
+            agent.enabled = false;
+
+            var body = instance.AddComponent<CapsuleCollider>();
+            body.radius = 0.7f;
+            body.height = 2.9f;
+            body.center = new Vector3(0f, 1.45f, 0f);
+
+            var bigFoot = instance.AddComponent<BigFoot>();
+            Fields.Set(bigFoot, "yogurtPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(YogurtAssets.PrefabPath).GetComponent<Yogurt>());
+            var figure = instance.GetComponent<BigFootAnimation>();
+            Transform cup = PutCupInHand(instance);
+            Fields.Set(figure, "cup", cup.gameObject);
+            var serialized = new SerializedObject(figure);
+            serialized.FindProperty("releasePoint").vector3Value = FindReleasePoint(cup.localPosition);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            foreach (Transform one in instance.GetComponentsInChildren<Transform>())
+            {
+                one.gameObject.layer = Layers.BigFoot;
+            }
+        }
+
+        /// <summary>It stands on his open palm. In the pose of the model his arms are open and the palms look down.</summary>
+        static Transform PutCupInHand(GameObject instance)
+        {
+            Transform hand = instance.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
+            Transform cup = YogurtAssets.MakeCup("YogurtCup", instance.transform).transform;
+            cup.name = "Cup";
+            cup.SetPositionAndRotation(hand.position + new Vector3(0.17f, -0.07f, 0f), Quaternion.Euler(180f, 0f, 0f));
+            cup.SetParent(hand, true);
+            return cup;
+        }
+
+        /// <summary>Where the throw has his hand when he lets go, from his feet.</summary>
+        static Vector3 FindReleasePoint(Vector3 inHand)
+        {
+            var figure = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+            try
+            {
+                BigFootClips.Load("Throw").SampleAnimation(figure, BigFootMoves.ThrowRelease);
+                figure.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                return figure.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand).TransformPoint(inHand);
+            }
+            finally
+            {
+                Object.DestroyImmediate(figure);
+            }
         }
     }
 }

@@ -10,12 +10,14 @@ namespace DontMess
         Sprinting,
         Crouching,
         Airborne,
+        /// <summary>Covered in yogurt, flying or on the ground. See <see cref="PhotographerStun"/>.</summary>
+        Down,
     }
 
     /// <summary>
     /// Walks, sprints, crouches and jumps. The player's own computer decides where they are, and the others copy it.
     /// </summary>
-    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(CharacterController), typeof(PhotographerStun))]
     public sealed class PhotographerMovement : NetworkBehaviour, IReportsFacts
     {
         public const float StandingEyes = 1.6f;
@@ -29,11 +31,17 @@ namespace DontMess
         const float MaxPitch = 85f;
         const float TurnBackSpeed = 170f;
         const float ThoughtTime = 4f;
+        // How they fall when they are hit.
+        const float KnockSpeed = 6.5f;
+        const float KnockUp = 7f;
+        const float SlideFriction = 9f;
+        const float DownHeight = 0.7f;
 
         readonly NetworkVariable<Stance> stance = new(writePerm: NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<float> pitch = new(writePerm: NetworkVariableWritePermission.Owner);
 
         CharacterController body;
+        PhotographerStun stun;
         Vector3 velocity;
         float ownPitch;
         float yaw;
@@ -55,6 +63,7 @@ namespace DontMess
         void Awake()
         {
             body = GetComponent<CharacterController>();
+            stun = GetComponent<PhotographerStun>();
             body.enabled = false;
         }
 
@@ -82,12 +91,50 @@ namespace DontMess
 
         void Update()
         {
-            if (IsSpawned && IsOwner)
+            if (!IsSpawned || !IsOwner)
             {
-                CheckTheExit();
-                Look();
-                Walk();
+                return;
             }
+
+            if (stun.IsStunned)
+            {
+                goingBack = false;
+                Fall();
+                return;
+            }
+
+            CheckTheExit();
+            Look();
+            Walk();
+        }
+
+        /// <summary>Sends them flying. Only on the owner's computer.</summary>
+        /// <param name="direction">Flat, and one meter long.</param>
+        public void Knock(Vector3 direction)
+        {
+            velocity = direction * KnockSpeed + Vector3.up * KnockUp;
+            SetHeight(DownHeight);
+            stance.Value = Stance.Down;
+        }
+
+        void Fall()
+        {
+            var flat = new Vector3(velocity.x, 0f, velocity.z);
+            bool lands = body.isGrounded && velocity.y < 0f;
+            if (lands)
+            {
+                flat = Vector3.MoveTowards(flat, Vector3.zero, SlideFriction * Time.deltaTime);
+            }
+
+            // One small bounce.
+            float vertical = !lands ? velocity.y : velocity.y < -5f ? -0.3f * velocity.y : -3f;
+            vertical += Gravity * Time.deltaTime;
+            velocity = new Vector3(flat.x, vertical, flat.z);
+            body.Move(velocity * Time.deltaTime);
+            Vector3 real = body.velocity;
+            velocity.x = real.x;
+            velocity.z = real.z;
+            stance.Value = Stance.Down;
         }
 
         void CheckTheExit()
@@ -143,7 +190,7 @@ namespace DontMess
                 wish = Mathf.Abs(Mathf.DeltaAngle(yaw, ForestExit.Current.WayIn)) < 45f ? Vector2.up : Vector2.zero;
             }
 
-            bool crouching = (Controls.Crouch.IsPressed() && !goingBack) || (Stance == Stance.Crouching && !HasRoomToStand());
+            bool crouching = (Controls.Crouch.IsPressed() && !goingBack) || (Stance is Stance.Crouching or Stance.Down && !HasRoomToStand());
             // Only forward: running backwards while looking at Bigfoot would be too good.
             bool sprinting = !crouching && !goingBack && Controls.Sprint.IsPressed() && wish.y > 0.5f;
             SetHeight(crouching ? CrouchingHeight : StandingHeight);

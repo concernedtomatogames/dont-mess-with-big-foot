@@ -1,0 +1,368 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace DontMess
+{
+    /// <summary>
+    /// Bigfoot. The host's one perceives, decides and walks; the others copy his place and what he is doing. How that looks
+    /// is in <see cref="BigFootAnimation"/>.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent), typeof(BigFootAnimation))]
+    public sealed class BigFoot : NetworkBehaviour, IReportsFacts
+    {
+        const float SenseEvery = 0.1f;
+        const float RestShortest = 4f;
+        const float RestLongest = 9f;
+        const float TurnSpeed = 170f;
+        const float TurnSpeedAngry = 330f;
+        // A noise sounds the same to him for a while, so he doesn't turn at every step.
+        const float ListenPause = 0.6f;
+        // He aims at the chest of someone who stands.
+        const float Chest = 0.95f;
+        // Places closer than this are not worth the walk.
+        const float ShortestWalk = 14f;
+
+        /// <summary>What he does now, for everyone.</summary>
+        struct Doing : INetworkSerializeByMemcpy
+        {
+            public BigFootState State;
+            /// <summary>Server time.</summary>
+            public double StartedAt;
+            public ulong Target;
+            public bool HasTarget;
+        }
+
+        /// <summary>The one in the match, or null.</summary>
+        public static BigFoot Current { get; private set; }
+
+        [SerializeField] Yogurt yogurtPrefab;
+
+        readonly NetworkVariable<Doing> doing = new();
+        readonly NetworkVariable<Vector3> attention = new();
+        readonly List<Sighting> sightings = new();
+        readonly Dictionary<ulong, (Vector3 position, Vector3 velocity)> followed = new();
+        readonly List<Vector3> places = new();
+
+        NavMeshAgent agent;
+        BigFootMind mind;
+        BigFootAnimation figure;
+        float nextSense;
+        float nextListen;
+        float lastSense;
+        int thrown;
+        bool hasPath;
+        Vector3 wanted;
+
+        public BigFootState State => doing.Value.State;
+
+        /// <summary>Seconds since he started what he does now, on this computer's clock of the match.</summary>
+        public float Since => (float)(NetworkManager.ServerTime.Time - doing.Value.StartedAt);
+
+        /// <summary>What he looks at.</summary>
+        public Vector3 Attention => attention.Value;
+
+        /// <summary>Who he is after, or null.</summary>
+        public Photographer Target => doing.Value.HasTarget ? Photographer.Of(doing.Value.Target) : null;
+
+        /// <summary>How fast he goes, measured on this computer.</summary>
+        public float Speed => figure.Speed;
+
+        /// <summary>For playtests: he stays where he is and notices nobody. Only on the host.</summary>
+        public bool IsPuppet { get; private set; }
+
+        void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            figure = GetComponent<BigFootAnimation>();
+            agent.enabled = false;
+        }
+
+        /// <summary>The places he likes, before he is spawned.</summary>
+        public void Knows(IEnumerable<Vector3> favorites) => places.AddRange(favorites);
+
+        public override void OnNetworkSpawn()
+        {
+            Current = this;
+            if (!IsServer)
+            {
+                return;
+            }
+
+            agent.enabled = true;
+            agent.updateRotation = false;
+            attention.Value = transform.position + transform.forward * 5f;
+            mind = new BigFootMind(NextPlace, () => Random.Range(RestShortest, RestLongest));
+            mind.Released += ThrowYogurt;
+            Noises.Made += OnNoise;
+            lastSense = Time.time;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            Noises.Made -= OnNoise;
+            if (Current == this)
+            {
+                Current = null;
+            }
+        }
+
+        public void ReportFacts(Dictionary<string, string> facts)
+        {
+            facts["state"] = State.ToString();
+            facts["target"] = Target != null ? Target.Slot.ToString() : "nobody";
+        }
+
+        void Update()
+        {
+            if (!IsSpawned || !IsServer || IsPuppet)
+            {
+                return;
+            }
+
+            if (Time.time >= nextSense)
+            {
+                nextSense = Time.time + SenseEvery;
+                Sense();
+            }
+
+            mind.Think(Time.deltaTime, transform.position, HasArrived(), sightings);
+            Go();
+            Tell(mind.State, mind.HasTarget, mind.Target);
+        }
+
+        // --- What he perceives ---
+
+        void Sense()
+        {
+            float seconds = Mathf.Max(Time.time - lastSense, 0.01f);
+            lastSense = Time.time;
+            sightings.Clear();
+            Vector3 eyes = transform.position + Vector3.up * BigFootSenses.EyeHeight;
+            Vector3 looks = figure.Looks;
+            foreach (Photographer one in Photographer.All)
+            {
+                Vector3 feet = one.transform.position;
+                Vector3 velocity = followed.TryGetValue(one.OwnerClientId, out var before) ? (feet - before.position) / seconds : Vector3.zero;
+                // The network moves them in small jumps.
+                followed[one.OwnerClientId] = (feet, Vector3.Lerp(before.velocity, velocity, 0.5f));
+                if (!one.Stun.CanBeHit)
+                {
+                    continue;
+                }
+
+                Stance stance = one.Movement.Stance;
+                float speed = new Vector2(velocity.x, velocity.z).magnitude;
+                float steps = Noises.OfSteps(stance, speed);
+                if (steps > 0f)
+                {
+                    OnNoise(feet, steps);
+                }
+
+                float height = stance == Stance.Crouching ? PhotographerMovement.CrouchingEyes : PhotographerMovement.StandingEyes;
+                float share = BigFootSenses.ShareSeen(eyes, looks, feet, height);
+                float distance = Vector3.Distance(transform.position, feet);
+                sightings.Add(new Sighting
+                {
+                    Id = one.OwnerClientId,
+                    Position = feet,
+                    ShareSeen = share,
+                    Suspicion = BigFootSenses.Suspicion(share, distance, stance),
+                    CanHit = share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
+                        && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
+                });
+            }
+        }
+
+        void OnNoise(Vector3 place, float reach)
+        {
+            if (!IsPuppet && Time.time >= nextListen && BigFootSenses.Hears(transform.position, place, reach))
+            {
+                nextListen = Time.time + ListenPause;
+                mind.Hear(OnNavMesh(BigFootSenses.Guess(transform.position, place, Random.insideUnitCircle)));
+            }
+        }
+
+        bool FacesTo(Vector3 place, float degrees)
+        {
+            Vector3 way = place - transform.position;
+            way.y = 0f;
+            return Vector3.Angle(transform.forward, way) < degrees;
+        }
+
+        // --- Where he goes ---
+
+        void Go()
+        {
+            if (mind.Speed > 0f)
+            {
+                agent.isStopped = false;
+                agent.speed = mind.Speed;
+                bool runs = mind.Speed >= Speeds.BigFootRun;
+                agent.acceleration = runs ? 16f : 6f;
+                agent.autoBraking = !runs;
+                // Compared with what he wanted before, because the agent's own destination may be a bit off.
+                if (!hasPath || (wanted - mind.Goal).sqrMagnitude > 0.25f)
+                {
+                    wanted = mind.Goal;
+                    hasPath = agent.SetDestination(OnNavMesh(mind.Goal));
+                }
+            }
+            else
+            {
+                // Slides to a stop instead of freezing.
+                agent.isStopped = true;
+                agent.velocity = Vector3.MoveTowards(agent.velocity, Vector3.zero, 22f * Time.deltaTime);
+                hasPath = false;
+            }
+
+            Vector3 looksAt = mind.Goal;
+            Vector3 way = mind.Speed > 0f && agent.velocity.sqrMagnitude > 0.3f ? agent.velocity : looksAt - transform.position;
+            way.y = 0f;
+            // A rest is a rest: he doesn't turn to where he will go later.
+            bool turns = way.sqrMagnitude > 0.04f && (mind.State != BigFootState.Wander || mind.Speed > 0f);
+            if (turns && mind.State != BigFootState.Celebrate)
+            {
+                float speed = mind.State is BigFootState.Chase or BigFootState.Notice or BigFootState.Throw ? TurnSpeedAngry : TurnSpeed;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), speed * Time.deltaTime);
+            }
+
+            Vector3 interest = mind.State == BigFootState.Wander ? transform.position + transform.forward * 8f : looksAt;
+            if ((attention.Value - interest).sqrMagnitude > 0.09f)
+            {
+                attention.Value = interest;
+            }
+        }
+
+        bool HasArrived() => hasPath && !agent.pathPending && agent.remainingDistance < 1.2f;
+
+        Vector3 NextPlace()
+        {
+            if (places.Count == 0)
+            {
+                return transform.position;
+            }
+
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                Vector3 place = OnNavMesh(places[Random.Range(0, places.Count)] + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * 4f);
+                // Mostly not on the other side of the forest: whoever finds him wants to watch him for a while.
+                float distance = Vector3.Distance(place, transform.position);
+                if (distance > ShortestWalk && Random.value < Mathf.Lerp(1f, 0.15f, distance / 150f))
+                {
+                    return place;
+                }
+            }
+
+            return OnNavMesh(places[Random.Range(0, places.Count)]);
+        }
+
+        Vector3 OnNavMesh(Vector3 place)
+        {
+            foreach (float reach in new[] { 1.5f, 6f, 20f })
+            {
+                if (NavMesh.SamplePosition(place, out NavMeshHit hit, reach, NavMesh.AllAreas))
+                {
+                    return hit.position;
+                }
+            }
+
+            return transform.position;
+        }
+
+        // --- What he does ---
+
+        void Tell(BigFootState state, bool hasTarget, ulong target)
+        {
+            Doing now = doing.Value;
+            if (now.State != state || now.HasTarget != hasTarget || (hasTarget && now.Target != target))
+            {
+                bool isNew = now.State != state;
+                doing.Value = new Doing
+                {
+                    State = state,
+                    HasTarget = hasTarget,
+                    Target = hasTarget ? target : 0,
+                    StartedAt = isNew ? NetworkManager.ServerTime.Time : now.StartedAt,
+                };
+            }
+        }
+
+        Vector3 HandAtRelease() => transform.TransformPoint(figure.ReleasePoint);
+
+        /// <summary>Where someone will be when the yogurt gets there. He isn't perfect, so changing direction helps.</summary>
+        Vector3 Aim(Photographer who, float lead, Vector2 error)
+        {
+            Vector3 at = who.transform.position + Vector3.up * (who.Movement.Stance == Stance.Crouching ? 0.5f : Chest);
+            Vector3 velocity = followed.TryGetValue(who.OwnerClientId, out var one) ? one.velocity : Vector3.zero;
+            velocity.y = 0f;
+            float time = YogurtFlight.Duration(HandAtRelease(), at);
+            time = YogurtFlight.Duration(HandAtRelease(), at + velocity * (time * lead));
+            return at + velocity * (time * lead) + new Vector3(error.x, 0f, error.y);
+        }
+
+        void ThrowYogurt()
+        {
+            Photographer target = Photographer.Of(mind.Target);
+            if (target == null)
+            {
+                mind.Landed(false);
+                return;
+            }
+
+            Vector3 aim = Aim(target, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f);
+            Throw(aim);
+        }
+
+        void Throw(Vector3 aim)
+        {
+            Vector3 hand = HandAtRelease();
+            Yogurt yogurt = Instantiate(yogurtPrefab, hand, transform.rotation);
+            thrown++;
+            yogurt.Launch(thrown, hand, YogurtFlight.Velocity(hand, aim), NetworkManager.ServerTime.Time);
+            yogurt.Landed += mind.Landed;
+            yogurt.NetworkObject.Spawn(true);
+        }
+
+        // --- For playtests ---
+
+        /// <summary>
+        /// Takes his will away, or gives it back. A puppet only does what <see cref="Perform"/> says. Only on the host.
+        /// </summary>
+        public void MakePuppet(bool puppet)
+        {
+            IsPuppet = puppet;
+            agent.isStopped = puppet;
+            agent.updateRotation = false;
+            agent.velocity = Vector3.zero;
+            hasPath = false;
+        }
+
+        public void Perform(BigFootState state) => Tell(state, false, 0);
+
+        /// <summary>Walks or runs there, as a puppet.</summary>
+        public void WalkTo(Vector3 place, float speed)
+        {
+            agent.isStopped = false;
+            agent.speed = speed;
+            agent.acceleration = 16f;
+            agent.SetDestination(OnNavMesh(place));
+            agent.updateRotation = true;
+            agent.angularSpeed = TurnSpeedAngry;
+        }
+
+        /// <summary>Appears somewhere else.</summary>
+        public void PutAt(Vector3 place, float turn)
+        {
+            agent.updateRotation = false;
+            agent.Warp(OnNavMesh(place));
+            // Without this, the others would see him glide there.
+            GetComponent<NetworkTransform>().Teleport(transform.position, Quaternion.Euler(0f, turn, 0f), transform.localScale);
+            attention.Value = transform.position + transform.forward * 8f;
+        }
+
+        public void ThrowAt(Vector3 point) => Throw(point);
+    }
+}

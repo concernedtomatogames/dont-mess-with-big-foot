@@ -17,6 +17,10 @@ namespace DontMess.Playtest
             ["move"] = new MoveScenario(),
             ["forest-tour"] = new ForestTourScenario(),
             ["bigfoot"] = new BigFootScenario(),
+            ["bigfoot-moves"] = new BigFootMovesScenario(),
+            ["wander"] = new WanderScenario(),
+            ["yogurt"] = new YogurtScenario(),
+            ["chase"] = new ChaseScenario(),
             ["lake"] = new LakeScenario(),
             ["exit"] = new ExitScenario(),
             ["photo"] = new PhotoScenario(),
@@ -26,6 +30,12 @@ namespace DontMess.Playtest
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>
         public virtual float TimeLimit => 60f;
+
+        /// <summary>
+        /// True if Bigfoot lives his own life from the start. Otherwise he stays at his door and notices nobody, so he
+        /// doesn't bother the bots.
+        /// </summary>
+        public virtual bool BigFootIsFree => false;
 
         /// <summary>
         /// Yield null to wait a frame, or another IEnumerator to run it to the end. A failed check ends the scenario.

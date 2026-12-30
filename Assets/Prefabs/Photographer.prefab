@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3305321653923034810}
   - component: {fileID: 8876022460304480701}
   - component: {fileID: 6861215562265840265}
+  - component: {fileID: 2289003823946931333}
   - component: {fileID: 1627305717142716174}
   - component: {fileID: 9144347106721092210}
   - component: {fileID: 5371897565240300448}
@@ -159,6 +160,19 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   figure: {fileID: 7162410717003226971}
   clothesPaint: {fileID: 2100000, guid: 27ada5903bd3c4645a25ab00e4ca659a, type: 2}
+--- !u!114 &2289003823946931333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3359177352613976256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2085bb9a2ee9034419eeaac9620f871a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.PhotographerStun
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &1627305717142716174
 MonoBehaviour:
   m_ObjectHideFlags: 0

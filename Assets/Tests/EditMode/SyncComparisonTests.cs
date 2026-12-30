@@ -66,6 +66,26 @@ namespace DontMess.Tests
             Assert.IsTrue(report.passed, string.Join("\n", report.differences));
         }
 
+        // Bigfoot can be put somewhere else. That arrives at once, but his steps arrive with a delay.
+        [Test]
+        public void AJumpToAnotherPlaceDoesntHideTheDelayOfTheSteps()
+        {
+            static Vector3 After(double time, double jump) => Walk(time * 2) + (time < jump ? Vector3.zero : 80f * Vector3.right);
+
+            SyncReport report = SyncComparison.Compare(
+                Track(time => After(time, 5)), Track(time => After(time - 0.2, 4.8)));
+
+            Assert.IsTrue(report.passed, string.Join("\n", report.differences));
+        }
+
+        [Test]
+        public void FailsWhenAJumpNeverArrives()
+        {
+            AssertFails(
+                SyncComparison.Compare(Track(time => Walk(time) + (time < 5 ? Vector3.zero : 80f * Vector3.right)), Track(Walk)),
+                "Position of 1 Walker");
+        }
+
         [Test]
         public void FailsWhenTheDelayChangesALot()
         {

@@ -9,7 +9,14 @@ namespace DontMess.Playtest
         public override IEnumerator Run(PlaytestRunner test)
         {
             Camera camera = Camera.main;
-            Transform bigFoot = GameObject.Find("/World/BigFoot").transform;
+            yield return test.WaitForEveryone();
+            yield return test.WaitUntil(() => BigFoot.Current != null, 10f, "to see Bigfoot");
+            Transform bigFoot = BigFoot.Current.transform;
+            BigFoot.Current.MakePuppet(true);
+            Photographer.Local.GetComponent<PhotographerView>().enabled = false;
+            Transform home = GameObject.Find("/World/BigFootHome").transform;
+            BigFoot.Current.PutAt(home.position, home.eulerAngles.y);
+            yield return null;
             var group = bigFoot.GetComponent<LODGroup>();
             LOD[] levels = group.GetLODs();
             Vector3 middle = bigFoot.position + 1.5f * Vector3.up;

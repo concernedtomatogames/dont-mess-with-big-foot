@@ -34,6 +34,7 @@ namespace DontMess
         [SerializeField] float runClipSpeed = 3f;
 
         PhotographerMovement movement;
+        PhotographerStun stun;
         PhotographerView view;
         CameraInHand cameraInHand;
         PhotoHand photos;
@@ -50,6 +51,7 @@ namespace DontMess
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
+            stun = GetComponent<PhotographerStun>();
             view = GetComponent<PhotographerView>();
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
@@ -76,7 +78,8 @@ namespace DontMess
             lastPosition = transform.position;
             step.y = 0f;
             float now = Mathf.Min(step.magnitude / time, 12f) * (step.z < -0.3f * step.magnitude ? -1f : 1f);
-            speed = Mathf.Lerp(speed, now, 1f - Mathf.Exp(-Smooth * time));
+            // Nobody runs through the air.
+            speed = Mathf.Lerp(speed, stun.IsStunned ? 0f : now, 1f - Mathf.Exp(-Smooth * time));
 
             float fast = Mathf.Abs(speed);
             // Their walk is almost a run, because the clips take short steps.
@@ -92,7 +95,8 @@ namespace DontMess
 
         void LateUpdate()
         {
-            if (IsSpawned)
+            // While they tumble, PhotographerStun moves the body.
+            if (IsSpawned && !stun.IsStunned)
             {
                 Place(bones, items, view.Crouch, tuck, movement.Pitch, raising, looking, photos.Prints);
             }

@@ -93,7 +93,7 @@ flowchart LR
 
    | Data | Must match | First limits, to tune |
    | --- | --- | --- |
-   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m |
+   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. A jump to another place has 0.5 s to settle |
    | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host |
    | Events | Same events, each exactly once | None missing or duplicated |
 
@@ -228,14 +228,31 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Bigfoot
 
-- [ ] **1.15 Animations** `N` `V`: idle, walk, run, throw and celebrate, driven by the host and blended smoothly. Feet
+- [x] **1.15 Animations** `N` `V`: idle, walk, run, throw and celebrate, driven by the host and blended smoothly. Feet
   don't slide noticeably. Fix what 1.1 showed: his thumbs sink into his belly while idle, and his feet sink into the
   ground in some clips, because the animations were made for a slimmer body.
-- [ ] **1.16 Senses** `L`: vision cone blocked by trees, rocks and bushes; hearing for footsteps and the shutter.
-- [ ] **1.17 Behavior** `L` `N`: wander, suspicious, chase, throw and celebrate, following the GDD's state diagram. Runs
+  - Done 2026-12-30. `BigFootClips` makes the clips for his body: his thumbs stay out of his belly and his soles on the ground.
+    In the game, a foot stays where it landed until the clip lifts it, so it doesn't slide in curves or when the network moves him
+    unevenly (before this, it did on the other player's screen). Scenario `bigfoot-moves` passed with 1 and 2 players, with a
+    perfect and a bad connection, and failed as it must with `-BreakSync moves`. Tests: `BigFootClipsTests`. After a change in
+    the clips, use Tools > Big Foot > Rebuild Animations. Shots: `Screenshots/1.15-run.png`, `Screenshots/1.15-throw.png`.
+- [x] **1.16 Senses** `L`: vision cone blocked by trees, rocks and bushes; hearing for footsteps and the shutter.
+  - Done 2026-12-30. He sees 40 m ahead of him, 60 degrees to each side. He hears a shutter from 26 m, sprinting from 22, walking
+    from 9 and crouching from 1.5. The numbers are in `BigFootSenses` and `Noises`. Tests: `BigFootSensesTests`.
+- [x] **1.17 Behavior** `L` `N`: wander, suspicious, chase, throw and celebrate, following the GDD's state diagram. Runs
   only on the host.
-- [ ] **1.18 Plain yogurt** `N` `V`: aimed throw, splash, 3 second stun, third person tumble, photos scatter, yogurt on
+  - Done 2026-12-30. Tests: `BigFootMindTests`. Scenario `wander` passed with 1 player, and with 2 on a perfect and a bad
+    connection: he walks 80 to 100 m in 45 s and never gets stuck. With him in view, Ultra at 1080p takes 14.5 ms on average, 95% under 16.7 and 32.8 at worst.
+    Scenario `chase` measures how it feels to flee after a photo 12 m behind him. Whoever runs straight is hit after 5 s, by the
+    first throw. Whoever runs from side to side was hit after 5, 14 and 22 s, after 1, 3 and 5 throws. In the other scenarios he
+    stands still, unless they say `BigFootIsFree`.
+- [x] **1.18 Plain yogurt** `N` `V`: aimed throw, splash, 3 second stun, third person tumble, photos scatter, yogurt on
   the lens until wiped, 3 seconds of protection after standing up.
+  - Done 2026-12-30. Everyone calculates the same flight from the moment of the throw, and the host decides who is hit. Wipe the
+    lens with R or down on the D-pad. Scenario `yogurt` passed with 1 player, and with 2 on a perfect and a bad connection
+    (6 events), and failed as it must with `-BreakSync facts` and `events`. Tests: `YogurtTests`. The yogurt has its own small
+    shader, because Unity's for particles adds a quarter of an hour to a build.
+    Shots: `Screenshots/1.18-hit.png`, `Screenshots/1.18-lens.png`.
 
 ### Loop
 

@@ -27,6 +27,7 @@ namespace DontMess
         readonly List<PhotoPrint> prints = new();
         PhotographerMovement movement;
         CameraInHand cameraInHand;
+        PhotographerStun stun;
         uint taken;
 
         public int Count => carried.Count;
@@ -95,6 +96,7 @@ namespace DontMess
         {
             movement = GetComponent<PhotographerMovement>();
             cameraInHand = GetComponent<CameraInHand>();
+            stun = GetComponent<PhotographerStun>();
         }
 
         public override void OnNetworkSpawn()
@@ -166,6 +168,13 @@ namespace DontMess
             }
 
             PhotoAlbum.Update();
+            if (stun.IsStunned)
+            {
+                IsLooking = false;
+                InReach = null;
+                return;
+            }
+
             PlayerControls controls = movement.Controls;
             if (cameraInHand.IsRaised || carried.Count == 0)
             {

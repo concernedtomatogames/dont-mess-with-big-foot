@@ -205,6 +205,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Done 2026-12-30. `PhotoScore`, with its values in `Assets/Settings/PhotoRules.asset`. Tests: `PhotoScoreTests`.
   - Changed 2026-12-30. Santiago's call: a close photo was worth too little. Close-up goes up to x2 instead of x1.3, and a new
     danger bonus, up to x1.5, rewards being near him whatever the zoom. The GDD examples are now 30, 449 and 2,531 points.
+    Run together with 1.15 to 1.18: `photo` passed on Ultra at 1280x720, and `photos-shared` and `photos-late` with 2 players
+    on both connections. New shots for 1.11 and 1.12, with Bigfoot's pose from 1.15.
 - [x] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
   frame, and which body parts show.
   - Done 2026-12-30. 90 points on Bigfoot's skin, each one tested against the frame and whatever is in front. Tests:

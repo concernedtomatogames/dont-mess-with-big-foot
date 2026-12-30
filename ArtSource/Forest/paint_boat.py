@@ -190,8 +190,7 @@ def pot(strip, s, v):
 def fur(strip, s, v):
     """Strands that run together towards the tip, like on Bigfoot. See paint_strands in build_bigfoot.py."""
     t = np.clip(s / strip.length, 0, 1)
-    narrow = np.interp(t, [0, .14, .32, .55, .78, 1], [.62, .92, 1, .8, .46, .10])
-    across = (v / strip.height - .5) / narrow
+    across = v / strip.height - .5
     seed = strip.seed * 7
     u = across * .05 + .004 * lumps(s, v, 9, 9, seed)
     thick, fine = lumps(s, u, 3, 95, seed + 1), lumps(s, u, 5, 230, seed + 2)
@@ -199,7 +198,7 @@ def fur(strip, s, v):
     light = np.clip(.5 + .45 * thick + .25 * fine, 0, 1)
     base = FUR[strip.more["shade"]]
     paint = mix(base * (.72, .67, .62), np.minimum(base * (1.24, 1.26, 1.24), 1), light)
-    tone = (.74 + .26 * groove) * (.58 + .42 * step(0, .45, t)) * (1 + .16 * step(.5, 1, t))
+    tone = (.74 + .26 * groove) * (.80 + .20 * step(0, .45, t)) * (1 + .16 * step(.5, 1, t))
     return paint * tone[..., None], .5 * groove + .25 * thick
 
 

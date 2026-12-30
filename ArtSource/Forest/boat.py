@@ -1,4 +1,4 @@
-"""The shape of Bigfoot's rowing boat: thick planks, a seat that sags under him, his yogurt, and fur caught on the wood.
+"""The shape of Bigfoot's rowing boat: thick planks, a seat that sags under him, his yogurt, and a few loose hairs.
 
 Coordinates are Blender's, in meters: the bow looks to -Y and z is up. Every timber is flat with round edges, like the trees.
 Each one also has its own strip of the texture, measured in meters, which paint_boat.py paints. build() is used by both.
@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
 from shapes import Part
 
@@ -226,23 +227,26 @@ class Boat:
                 self.face([rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j]], strip,
                           [(lengths[i], low), (lengths[i], high), (lengths[i + 1], high), (lengths[i + 1], low)], material)
 
-    def lock(self, strip, root, way, up, length, width, droop):
-        """A pointed lock of fur, like the ones of Bigfoot."""
-        way, side = way.normalized(), way.cross(up).normalized()
-        up = side.cross(way)
-        rows, rings = 5, []
+    def hair(self, strip, wood, root, turn, length, width, curl):
+        """A thin strand of fur that lies on the wood. turn is its direction in degrees, and curl how much it bends."""
+        rows, rings, angle, spot = 7, [], math.radians(turn), Vector(root)
         for row in range(rows + 1):
             t = row / rows
-            wide = float(np.interp(t, [0, .14, .32, .55, .78, 1], [.62, .92, 1, .8, .46, .03])) * width / 2
-            spot = root + way * length * t + up * length * 0.10 * math.sin(math.pi * t) + Vector((0, 0, -1)) * droop * length * t * t
-            ring = [(spot - side * wide, -side + up * .5, 0.0), (spot + up * wide * .55, up, 0.5), (spot + side * wide, side + up * .5, 1.0),
-                    (spot - up * wide * .45, -up, 0.5)]
-            rings.append([(self.part.vertex(p, n), t, 0.5 + (v - 0.5) * wide * 2 / width) for p, n, v in ring])
+            way = Vector((math.cos(angle), math.sin(angle), 0))
+            side = Vector((-way.y, way.x, 0))
+            half = float(np.interp(t, [0, .15, .40, .70, 1], [.30, .85, 1, .72, .04])) * width / 2
+            hit = wood.ray_cast(spot + Vector((0, 0, .06)), Vector((0, 0, -1)), .10)[0]
+            # Stiff enough to cross the gap between two boards.
+            low = hit.z if hit else spot.z
+            ring = [(spot - side * half, -side * .6, 0.001), (spot, Vector(), width * .30), (spot + side * half, side * .6, 0.001)]
+            rings.append([(self.part.vertex((p.x, p.y, low + high), lean + Vector((0, 0, 1))), t * strip.length, strip.height * k / 2)
+                          for k, (p, lean, high) in enumerate(ring)])
+            spot = Vector((spot.x, spot.y, low)) + way * (length / rows)
+            angle += curl / rows * (1.6 - 1.2 * t)
         for a, b in zip(rings, rings[1:]):
-            for i in range(4):
-                j = (i + 1) % 4
-                ring = [a[i], a[j], b[j], b[i]]
-                self.face([one[0] for one in ring], strip, [(one[1] * strip.length, one[2] * strip.height) for one in ring])
+            for i in range(2):
+                ring = [a[i], a[i + 1], b[i + 1], b[i]]
+                self.face([one[0] for one in ring], strip, [one[1:] for one in ring])
 
 
 # ---------------------------------------------------------------- hull
@@ -519,35 +523,23 @@ def add_yogurt(boat):
 
 
 def add_fur(boat):
-    """Tufts of his fur, caught where he squeezes in and out."""
-    strips = [boat.strip("fur", .22, [(0, .10)], density=1.4, shade=i % 3, bevel=0) for i in range(6)]
-    rim = lambda t, side: flip(hull(1, t), side) + Vector((0, 0, .045))  # noqa: E731
-    out = lambda t, side: flip(outwards(1, t), side)  # noqa: E731
-    seat = SEAT[0] - .29
-    tufts = [
-        # On the rim next to his seat, on both sides, over the outside.
-        (rim(.10, 1) + out(.10, 1) * .02, out(.10, 1) + Vector((0, 0, .05)), Vector((0, 0, 1)), 19, .215, 1.0),
-        (rim(.30, -1) + out(.30, -1) * .01, out(.30, -1) + Vector((0, 0, .10)), Vector((0, 0, 1)), 16, .19, .95),
-        # On the broken edge of the seat.
-        (Vector((.13, seat + .02, SEAT[1] - sag(.13) + .004)), Vector((0.1, -1, .05)), Vector((0, 0, 1)), 15, .18, 1.0),
-        # On the rim at the bow, where he holds on to push it.
-        (rim(.86, 1) + out(.86, 1) * .02, out(.86, 1) + Vector((0, 0, .08)), Vector((0, 0, 1)), 14, .18, 1.0),
+    """A few loose hairs, far from each other: one small wisp on his seat and the rest on the floor."""
+    strips = [boat.strip("fur", .20, [(0, .03)], density=1.4, shade=i, bevel=0) for i in range(3)]
+    wood = BVHTree.FromPolygons(boat.part.points, boat.part.faces)
+    floor, seat = FLOOR + .01, SEAT[1] - SAG * .9
+    # Where, the direction in degrees, length, how much it bends, how many hairs and which of the colors.
+    wisps = [
+        ((-.05, SEAT[0] - .20, seat), 35, .17, .9, 3, 0),
+        # In front of the seat, between and beside his feet.
+        ((-.07, -.72, floor), 72, .24, .8, 3, 2), ((.36, -1.00, floor), 160, .20, -1.0, 2, 0), ((-.38, -1.20, floor), 20, .22, .9, 3, 2),
+        # Behind it.
+        ((.24, .72, floor), 200, .22, 1.0, 2, 2), ((-.36, 1.04, floor), 105, .19, -.9, 2, 1),
     ]
-    count = 0
-    for number, (root, way, up, many, length, droop) in enumerate(tufts):
-        way = way.normalized()
-        across = way.cross(up).normalized()
+    for number, (root, turn, length, curl, many, shade) in enumerate(wisps):
         for i in range(many):
-            # Two layers, the shorter one on top, like a small patch of his coat.
-            top = i >= math.ceil(many * .58)
-            row = i - math.ceil(many * .58) if top else i
-            spread = 2 * row / max((many - math.ceil(many * .58) if top else math.ceil(many * .58)) - 1, 1) - 1
             a, b = wobble(i * 1.7, number * 3.1), wobble(i * 2.9, number * 1.3 + 9)
-            direction = way + across * (spread * .62 + a * .35) + up * (.10 * top + .20 * b)
-            spot = root + across * spread * (.060 if top else .095) - way * .02 * top + up * (.012 * top + .004 * (i % 2))
-            size = length * (1 - .20 * abs(spread) + .30 * b) * (.80 if top else 1)
-            boat.lock(strips[count % 6], spot, direction, up, size, .080 + .030 * a, droop * (1 + .5 * a))
-            count += 1
+            spot = Vector(root) + Vector((.012 * a, .012 * b, 0))
+            boat.hair(strips[shade], wood, spot, turn + (i - (many - 1) / 2) * 13 + 14 * a, length * (1 - .16 * i + .2 * b), .0105, curl * (1 + .8 * b) - .25 * i)
 
 
 def foot_shade(x, y):

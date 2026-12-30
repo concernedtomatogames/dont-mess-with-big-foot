@@ -341,6 +341,9 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     decoration, as the GDD says: it blocks the way, but nobody can use it. Tests: 81 edit mode and 1 play mode. Scenarios
     `bigfoot` and `forest-tour` passed. On Ultra at 1920x1080: average 11.2 ms, 95% under 14.6 ms, worst 32.9 ms. Shots:
     `Screenshots/3.24-boat.png` and `Screenshots/3.24-boat-inside.png`
+  - Changed 2026-12-30. Santiago found that the tufts of fur looked like a hand stuck in the wood. Now there are only small
+    wisps of two or three thin hairs: five on the floor, far from each other, and one on the seat. 6,988 triangles.
+    Average 10.1 ms, 95% under 13.7 ms, worst 32.8 ms.
 
 ---
 

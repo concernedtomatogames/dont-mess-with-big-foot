@@ -233,7 +233,7 @@ When he finds a photo on the ground, he leans down, grabs it with both hands and
 - **Sound:** sprinting is loud, walking is moderate, and crouching is nearly silent. The camera shutter carries too.
 - **Voice:** he hears players talking on voice chat and heads for the loudest one. Louder voices carry farther: about 8 m for normal talking and 25 m for shouting (*proposed*). Beyond that he hears nothing, so distant players can chat freely.
 - **Flash:** at night it reveals your exact position.
-- **His dog:** a small, cute alarm that barks at photographers. A dog treat makes a friend of it.
+- **His dog, Yogurt:** a small, cute alarm that barks at photographers. A dog treat makes a friend of it.
 
 ### His day
 
@@ -462,4 +462,4 @@ The first playable should answer one question: is it fun to sneak up on Bigfoot,
 ### Open questions
 
 - [ ] What happens if 3 a.m. arrives after the proof meter is full but before the van leaves?
-- [ ] What is the dog’s name?
+- [x] What is the dog’s name? Yogurt.

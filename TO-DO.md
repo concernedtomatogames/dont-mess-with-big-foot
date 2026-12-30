@@ -371,6 +371,13 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     average 13.2 ms, 95% under 14.9 ms, worst 20.8 ms. The first run after the build was slower, with one frame of 105 ms,
     and the next two were not. On Low: average 5.8 ms. Scenario `forest-tour` passed: average 11.4 ms, worst 17.8 ms. Shots:
     `Screenshots/3.25-lake.png` and `Screenshots/3.25-lake-shore.png`
+- [ ] **3.26 Yogurt, the model of the dog** `V`: from Santiago's reference, with a skeleton and the animations 3.6 and 3.12 need.
+  - Partial 2026-12-30. `Assets/Meshes/Characters/dog.blend`: 57 cm long, 54 cm tall, one object, 14,582 triangles, one
+    material, 2048 px textures with smoothness in the alpha channel. Made by `ArtSource/Dog/build_dog.py` after
+    `ArtSource/Dog/reference.jpg`: 15 landmarks measured through the two cameras of the photo are 6 px off on average and 13
+    at worst, where 1 px is 1 mm. The mouth opens. Missing: Santiago's opinion, skeleton, expressions, animations, levels
+    of detail, Unity material, use in the game. Shots: `Screenshots/3.26-dog.png`, next to the reference, and
+    `Screenshots/3.26-dog-details.png`, rendered in Blender because the dog isn't in the game yet.
 
 ---
 
@@ -430,6 +437,6 @@ Kept here so the ideas aren't lost. Don't build them without asking.
 ## Open questions for Santiago
 
 1. What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Blocks 2.16.
-2. What is the dog's name? Needed by 3.6.
+2. What is the dog's name? Answered 2026-12-30: Yogurt.
 3. The GDD describes Bigfoot as light orange-brown, but the reference images are a darker reddish brown. 1.1 follows the
    images. Is that right?

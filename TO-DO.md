@@ -375,9 +375,13 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Partial 2026-12-30. `Assets/Meshes/Characters/dog.blend`: 57 cm long, 54 cm tall, one object, 14,582 triangles, one
     material, 2048 px textures with smoothness in the alpha channel. Made by `ArtSource/Dog/build_dog.py` after
     `ArtSource/Dog/reference.jpg`: 15 landmarks measured through the two cameras of the photo are 6 px off on average and 13
-    at worst, where 1 px is 1 mm. The mouth opens. Missing: Santiago's opinion, skeleton, expressions, animations, levels
-    of detail, Unity material, use in the game. Shots: `Screenshots/3.26-dog.png`, next to the reference, and
-    `Screenshots/3.26-dog-details.png`, rendered in Blender because the dog isn't in the game yet.
+    at worst, where 1 px is 1 mm. The mouth opens. Missing: skeleton, expressions, animations, Unity
+    material, use in the game. Shot: `Screenshots/3.26-dog.png`, next to the reference, rendered in Blender because the dog
+    isn't in the game yet.
+  - Changed 2026-12-30, on Santiago's request: five levels of detail, with 14,582, 4,975, 1,560, 395 and 164 triangles, that
+    share the material and the textures. With a 60 degree view on Ultra they change at about 4, 9, 18 and 35 m; the heights
+    are in `BlendImport.cs`. The mouth can open on the first two. Tests: 3 new, 90 edit mode in total. Shot:
+    `Screenshots/3.26-dog-levels.png`, from up close and at the size each one has on a 1080p screen when it appears.
 
 ---
 

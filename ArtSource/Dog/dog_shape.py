@@ -236,4 +236,4 @@ def side_point(px, x, camera=SIDE):
 
 
 # The collar goes around the neck on a plane across it.
-COLLAR_AXIS = normalize(v(0, -0.30, 0.95))
+COLLAR_AT, COLLAR_AXIS = v(0, -0.158, 0.366), normalize(v(0, -0.30, 0.95))

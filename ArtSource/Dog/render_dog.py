@@ -16,6 +16,9 @@ sys.dont_write_bytecode = True
 import dog_shape as ds  # noqa: E402
 
 OUT, *VIEWS = sys.argv[sys.argv.index("--") + 1:]
+# Other levels of detail: --levels 1234
+LEVELS = VIEWS.pop(VIEWS.index("--levels") + 1) if "--levels" in VIEWS else "0"
+VIEWS = [one for one in VIEWS if one != "--levels"]
 # Box of the photo in pixels and how much bigger it is drawn.
 PHOTO = {"side": (ds.SIDE, (640, 90, 1270, 690), 1.5), "front": (ds.FRONT, (130, 90, 490, 690), 1.5),
          "headside": (ds.SIDE, (1000, 95, 1260, 325), 4), "headfront": (ds.FRONT, (180, 100, 490, 330), 4),
@@ -55,7 +58,8 @@ def open_jaw(dog, angle=24):
 
 def main():
     scene = bpy.context.scene
-    dog = bpy.data.objects["Dog"]
+    dog = bpy.data.objects["Dog_LOD0"]
+    dogs = {o.name[-1]: o for o in bpy.data.objects}
     scene.world = bpy.data.worlds.new("World")
     scene.world.node_tree.nodes.clear()
     nodes = scene.world.node_tree.nodes
@@ -126,9 +130,12 @@ def main():
         cam.matrix_world = m
         cam.data.clip_start = 0.05
         scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = int(w * zoom), int(h * zoom), 100
-        scene.render.filepath = os.path.join(OUT, view + ".png")
-        bpy.ops.render.render(write_still=True)
-        print("took", view, flush=True)
+        for level in LEVELS:
+            for n, o in dogs.items():
+                o.hide_render = n != level
+            scene.render.filepath = os.path.join(OUT, view + level.strip("0") + ".png")
+            bpy.ops.render.render(write_still=True)
+            print("took", view, level, flush=True)
 
 
 main()

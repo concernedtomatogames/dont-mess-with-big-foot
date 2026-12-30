@@ -1,4 +1,4 @@
-"""Builds Yogurt, Bigfoot's dog: one mesh, one material and its textures, saved as a .blend. It has no skeleton yet.
+"""Builds Yogurt, Bigfoot's dog: five levels of detail, one material and its textures, saved as a .blend. No skeleton yet.
 
 Run headless from the repository root:
   blender -b --factory-startup -P ArtSource/Dog/build_dog.py -- [--out FOLDER] [--size PIXELS] [--cache FOLDER] [--replace]
@@ -7,7 +7,8 @@ The .blend is the original once somebody edits it, so an existing dog is only ov
 
 How the dog is made: a smooth clay surface from dog_shape.py, turned into even quads, with a cut for the mouth and a pocket
 behind it, so it can bark. Nose, eyes, tongue, collar, name tag and the hairs that stand out are islands of the same mesh.
-The colors and the relief are calculated for every pixel of the texture from its place on the dog, so they have no seams.
+The colors and the relief are calculated for every pixel of the texture from its place on the dog, so they have no seams. The levels of detail share the texture: only the shape gets simpler, and then
+every corner looks up its paint and its shading on the best level.
 """
 import hashlib
 import math
@@ -19,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,7 +43,6 @@ OUT = os.path.abspath(option("--out", os.path.join(HERE, "..", "..", "Assets", "
 SIZE = int(option("--size", 2048))
 CACHE = option("--cache", None)     # a folder that keeps the slow remeshing between two builds of the same shape
 QUADS = 5200
-rng = np.random.default_rng(5)
 START = time.time()
 
 BODY, BAG, TONGUE, NOSE, LOCKS, EYE, TAG, ROPE, PLAIN = range(9)
@@ -240,7 +242,7 @@ def charts(obj):
     n = read(mesh.polygons, "normal", 3).astype(float)
     side = (p[:, 0] > 0).astype(int)
     chart = 10 + side                                                     # body
-    chart[(p - v(0, -0.158, 0.366)) @ ds.COLLAR_AXIS > 0] += 2            # head: the seam is under the collar
+    chart[(p - ds.COLLAR_AT) @ ds.COLLAR_AXIS > 0] += 2            # head: the seam is under the collar
     outer = (n[:, 0] * np.sign(p[:, 0]) > 0).astype(int)
     front = (p[:, 2] < 0.185) & (p[:, 1] < -0.02)
     hind = (p[:, 2] < 0.175) & (p[:, 1] > 0.02)
@@ -503,9 +505,9 @@ def game_material(image):
 # Where his left eye looks: between straight ahead and the direction of the skin.
 EYE_OUT = normalize(v(0.58, -0.73, 0.34))
 
-def eye_meshes():
-    """Two slices of a ball, almost flush with the face, like Bigfoot's."""
-    objects, rings, segments = [], 3, 18
+def eye_meshes(rings=3, segments=18, on=None):
+    """Two slices of a ball, almost flush with the face, like Bigfoot's. on: a simpler skin that must not cover them."""
+    objects = []
     for side in (1, -1):
         way = ds.EYE_WAY * v(side, 1, 1)
         seat = ds.march(ds.body, ds.EYE_FROM * v(side, 1, 1), way)
@@ -516,27 +518,29 @@ def eye_meshes():
         ball = (ds.EYE_RADIUS ** 2 + dome ** 2) / (2 * dome)
         flat, high, faces = [(0.0, 0.0)], [ds.EYE_RISE], []
         for n in range(1, rings + 1):
-            r = min(1, n / (rings - 1))
+            r = min(1, n / max(1, rings - 1))
             for k in range(segments):
                 a = 2 * math.pi * k / segments
                 flat.append((r * math.cos(a), r * math.sin(a)))
-                high.append(ds.EYE_RISE - ball + math.sqrt(ball ** 2 - (r * ds.EYE_RADIUS) ** 2) if n < rings else -0.004)
+                high.append(ds.EYE_RISE - ball + math.sqrt(ball ** 2 - (r * ds.EYE_RADIUS) ** 2) if n < rings or rings == 1 else -0.004)
         for k in range(segments):
             m = (k + 1) % segments
             faces.append((0, 1 + k, 1 + m))
             faces += [(1 + n * segments + k, 1 + (n + 1) * segments + k, 1 + (n + 1) * segments + m, 1 + n * segments + m) for n in range(rings - 1)]
         flat = np.array(flat)
         grow = np.ones(len(flat))
-        grow[-segments:] = 1.12     # the rim goes into the face, so its paint is the edge of the eye
-        points = seat + (flat[:, :1] * across + flat[:, 1:] * up) * ds.EYE_RADIUS + np.array(high)[:, None] * out
+        grow[-segments:] = 1.12 if rings > 1 else 0.95     # the rim goes into the face, so its paint is the edge of the eye
+        points = seat + (flat[:, :1] * across + flat[:, 1:] * up) * ds.EYE_RADIUS * (1 if rings > 1 else 1.25) + np.array(high)[:, None] * out
+        if on:
+            hidden = [on.ray_cast(Vector(q + out * 0.03), Vector(-out), 0.03)[3] for q in (points[:-segments] if rings > 1 else points)]
+            points = points + out * max(0, *(0.0312 - d for d in hidden if d is not None), 0)
         st = 0.5 + 0.42 * flat * grow[:, None]
         uv = on_sheet(PLACES, EYE, st[[i for f in faces for i in f]])
         objects.append(new_object("Eye", points, faces, EYE, uv))
-        log("eye at", np.round(seat, 4), "looking", np.round(out, 2))
     return objects
 
 
-def neck_circle(count, center=v(0, -0.158, 0.366), above=0.0035):
+def neck_circle(count, center=ds.COLLAR_AT, above=0.0035):
     """Points around the neck where the collar goes, and the direction away from the neck in each."""
     axis = ds.COLLAR_AXIS
     front = normalize(v(0, -1, 0) - (v(0, -1, 0) @ axis) * axis)
@@ -550,35 +554,43 @@ def neck_circle(count, center=v(0, -0.158, 0.366), above=0.0035):
     return points, ways
 
 
-def collar_mesh():
-    count, around, radius = 44, 8, 0.0052
-    points, ways = neck_circle(count)
+def collar_mesh(count=44, around=8):
+    """The rope. With two points around it is a flat band."""
+    radius = 0.0052
+    points, ways = neck_circle(44)
+    # Fewer points of the same circle, further out so that the straight pieces between them don't cut into the neck.
+    where = np.arange(count) * 44 / count
+    low, part = where.astype(int), (where % 1)[:, None]
+    points, ways = (a[low] * (1 - part) + a[(low + 1) % 44] * part for a in (points, ways))
+    points = points + ways * 0.066 * (1 / math.cos(math.pi / count) - 1) * (count < 44)
     rings, uv, faces = [], [], []
     for k in range(count):
         for j in range(around):
-            a = 2 * math.pi * j / around
-            rings.append(points[k] + radius * (ways[k] * math.cos(a) + ds.COLLAR_AXIS * math.sin(a)))
+            a = 2 * math.pi * j / around if around > 2 else 0
+            high = math.sin(a) if around > 2 else j * 2 - 1
+            rings.append(points[k] + radius * (ways[k] * math.cos(a) * (1 if around > 3 else 0.7) + ds.COLLAR_AXIS * high))
     for k in range(count):
-        for j in range(around):
+        for j in range(around if around > 2 else 1):
             m, n = (k + 1) % count, (j + 1) % around
             face = [k * around + j, m * around + j, m * around + n, k * around + n]
-            s0, t0 = (k % 11) / 11, j / around
-            corner = [(s0, t0), (s0 + 1 / 11, t0), (s0 + 1 / 11, t0 + 1 / around), (s0, t0 + 1 / around)]
+            s0, t0, wide = (k * 44 / count % 11) / 11, j / around, min(4 / count, 1)
+            s0 = min(s0, 1 - wide)
+            corner = [(s0, t0), (s0 + wide, t0), (s0 + wide, t0 + 1 / around), (s0, t0 + 1 / around)]
             faces.append(face)
             uv += corner
     rings = np.array(rings)
     a, b, c = (rings[[f[i] for f in faces]] for i in range(3))
     out = np.cross(b - a, c - a)
-    centers = np.repeat(points, around, axis=0)
-    if np.einsum("ij,ij->i", out, a - centers).sum() < 0:
+    centers = np.repeat(points, around if around > 2 else 1, axis=0)
+    if np.einsum("ij,ij->i", out, (a + c) / 2 - centers).sum() < 0:
         uv = np.array(uv).reshape(-1, 4, 2)[:, ::-1].reshape(-1, 2)
         faces = [f[::-1] for f in faces]
     return new_object("Collar", rings, faces, ROPE, on_sheet(PLACES, ROPE, np.array(uv))), points[0], ways[0]
 
 
-def tag_mesh(top, way):
+def tag_mesh(top, way, segments=32, simple=False):
     """The lid of a yogurt, hanging by its tab from the collar."""
-    radius, thick, segments = 0.0205, 0.0026, 32
+    radius, thick = 0.0205, 0.0026
     # It rests on the chest, a little tilted like everything that hangs.
     ring = top + way * 0.0045 - v(0, 0, 0.0055)
     middle = ring - v(0, 0, radius + 0.0025)
@@ -594,8 +606,8 @@ def tag_mesh(top, way):
     outline = []
     for k in range(segments):
         a = 2 * math.pi * k / segments
-        r = radius * (1 + 0.018 * math.cos(16 * a))
-        tab = max(0, math.sin(a)) ** 40 * 0.0052
+        r = radius * (1 + 0.018 * math.cos(16 * a) * (segments == 32))
+        tab = max(0, math.sin(a)) ** 40 * 0.0052 * (segments >= 16)
         outline.append((r * math.cos(a), r * math.sin(a) + tab))
     outline = np.array(outline)
     points, st = [], []
@@ -607,7 +619,8 @@ def tag_mesh(top, way):
     st.append((0.5, 0.44))
     end = len(points) - 1
     # Seen from the front `across` goes to the right of the picture, so this order looks outwards.
-    faces = [(end, k, (k + 1) % segments) for k in range(segments)]
+    inner = 1 if simple else 0
+    faces = [(end, inner * segments + k, inner * segments + (k + 1) % segments) for k in range(segments)]
     for n in range(2):
         faces += [(n * segments + k, (n + 1) * segments + k, (n + 1) * segments + (k + 1) % segments, n * segments + (k + 1) % segments)
                   for k in range(segments)]
@@ -618,6 +631,11 @@ def tag_mesh(top, way):
     if np.cross(b - a, c - a) @ out < 0:
         faces = [f[::-1] for f in faces]
     lid = new_object("Tag", points, faces, TAG, on_sheet(PLACES, TAG, st[[i for f in faces for i in f]]))
+    if simple:      # only the front
+        bpy.data.objects.remove(lid)
+        lid = new_object("Tag", points, faces[:segments], TAG, on_sheet(PLACES, TAG, st[[i for f in faces[:segments] for i in f]]))
+    if segments < 32:
+        return [lid]
     # A small ring holds it.
     rings, faces, hold = [], [], middle + up * (radius + 0.0022) + out * thick * 0.4
     big, small, n, m = 0.0052, 0.0011, 14, 5
@@ -679,9 +697,10 @@ def lock(root, flow, length, width, thick, lift, cell, bend=0.0, rows=(0.0, 0.22
     return points, faces, st[[i for f in faces for i in f]]
 
 
-def hair():
-    """A few pointed strands where the photo has combed clay, and even fewer loose hairs where it has them."""
-    made = []
+def hair(share=1.0, wider=1.0, rows=(0.0, 0.22, 0.48, 0.76), chest=True, loose=True):
+    """A few pointed strands where the photo has combed clay, and even fewer loose hairs where it has them.
+    share: how many of the strands of the cheeks stay."""
+    made, rng, budget = [], np.random.default_rng(5), 0.0
     side = lambda px, x: ds.side_point(px, x)
     for s in (-1, 1):
         # Cheeks: from under the ear down to the neck. Pixels of the root, length, width, lift, cell.
@@ -690,18 +709,22 @@ def hair():
                 x = 1048 + (k + 0.5 * (row % 2) + rng.uniform(-0.25, 0.25)) * 68 / count
                 root = side((x, y + rng.uniform(-6, 6)), -0.055)
                 root[0] = abs(root[0]) * s
-                made.append(lock(root, (0.10 * s, 0.12 + rng.uniform(-0.13, 0.13), -1), length * rng.uniform(0.75, 1.15), rng.uniform(0.0085, 0.0125),
-                                 0.0036, lift * rng.uniform(0.6, 1.5), rng.integers(0, 4), rng.uniform(-0.09, 0.09)))
+                one = (root, (0.10 * s, 0.12 + rng.uniform(-0.13, 0.13), -1), length * rng.uniform(0.75, 1.15), rng.uniform(0.0085, 0.0125) * wider,
+                       0.0036, lift * rng.uniform(0.6, 1.5), rng.integers(0, 4), rng.uniform(-0.09, 0.09), rows)
+                budget += share
+                if budget >= 1 - 1e-6:
+                    budget -= 1
+                    made.append(lock(*one))
     # Chest: pixels of the photo from the front.
     for x, y, length, lift, lean in ((303, 372, 0.028, 0.0060, -0.1), (334, 368, 0.028, 0.0055, 0.1), (318, 388, 0.032, 0.0080, 0.0), (346, 396, 0.027, 0.0060, 0.15),
-                                     (292, 402, 0.026, 0.0060, -0.15), (332, 414, 0.028, 0.0085, 0.05), (308, 418, 0.030, 0.0085, -0.05), (350, 424, 0.022, 0.0060, 0.1)):
+                                     (292, 402, 0.026, 0.0060, -0.15), (332, 414, 0.028, 0.0085, 0.05), (308, 418, 0.030, 0.0085, -0.05), (350, 424, 0.022, 0.0060, 0.1)) if chest else ():
         root = front_point((x, y))
-        made.append(lock(root, (lean, 0, -1), length * 1.1, 0.0070, 0.0030, lift, 4 + rng.integers(0, 3), rng.uniform(-0.12, 0.12)))
+        made.append(lock(root, (lean, 0, -1), length * 1.1, 0.0070, 0.0030, lift, 4 + rng.integers(0, 3), rng.uniform(-0.12, 0.12), rows))
     # Loose hairs: thin, curved and far from each other.
     for root, flow, length, lift, bend in (
             (front_point((384, 322)), (0.5, 0, 0.6), 0.036, 0.020, 0.20), (front_point((396, 372)), (0.5, 0, -0.7), 0.034, 0.018, -0.2),
             (side((703, 392), -0.045), (0, 0.4, 0.9), 0.030, 0.016, 0.25), (side((965, 474), -0.030), (-0.2, 0.3, -0.6), 0.024, 0.014, 0.2),
-            (side((838, 262), -0.030), (0, -0.4, 0.8), 0.026, 0.015, -0.25), (side((1112, 138), -0.012), (-0.1, 0.8, 0.3), 0.024, 0.014, 0.3)):
+            (side((838, 262), -0.030), (0, -0.4, 0.8), 0.026, 0.015, -0.25), (side((1112, 138), -0.012), (-0.1, 0.8, 0.3), 0.024, 0.014, 0.3)) if loose else ():
         made.append(lock(root, flow, length, 0.0015, 0.0010, lift, 7, bend, rows=(0.0, 0.40, 0.75)))
     points, faces, uv, base = [], [], [], 0
     for p, f, st in made:
@@ -709,7 +732,6 @@ def hair():
         faces += [tuple(i + base for i in one) for one in f]
         uv.append(st)
         base += len(p)
-    log(len(made), "locks and hairs")
     return new_object("Hair", np.vstack(points), faces, LOCKS, on_sheet(PLACES, LOCKS, np.vstack(uv)))
 
 
@@ -726,6 +748,170 @@ def front_point(px):
         if abs(d) < 1e-5:
             break
     return eye + way * t
+
+
+# ---------------------------------------------------------------- levels of detail
+
+# Triangles of the skin and of the nose, if the mouth can open, and the rest: rings and segments of the eyes, points along
+# and around the collar, segments of the tag and if only its front stays, and the hair.
+LEVELS = [
+    dict(skin=4100, nose=110, mouth=True, eyes=(2, 12), collar=(22, 5), tag=(16, False),
+         hair=dict(share=0.62, wider=1.35, rows=(0.0, 0.45), loose=False)),
+    dict(skin=1220, nose=40, mouth=False, eyes=(2, 8), collar=(16, 3), tag=(10, False),
+         hair=dict(share=0.32, wider=1.9, rows=(0.0,), chest=False, loose=False)),
+    dict(skin=310, nose=12, mouth=False, eyes=(1, 6), collar=(12, 2), tag=(6, True), hair=None),
+    dict(skin=112, nose=None, mouth=False, eyes=(1, 4), collar=(8, 2), tag=(4, True), hair=None),
+]
+
+
+def pieces_of(obj, keep, name):
+    """A copy with only some of the parts."""
+    c = obj.copy()
+    c.data = obj.data.copy()
+    c.name = name
+    bpy.context.scene.collection.objects.link(c)
+    bm = bmesh.new()
+    bm.from_mesh(c.data)
+    part = bm.faces.layers.int["part"]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[part] not in keep], context="FACES")
+    if BAG not in keep:     # the lips touch: without the pocket the cut can close
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(c.data)
+    bm.free()
+    return c
+
+
+def simpler(obj, count, held=None):
+    """Fewer triangles for the same shape. held: points that have to stay."""
+    if held is not None:
+        group = obj.vertex_groups.new(name="Free")
+        group.add([int(i) for i in np.nonzero(~held)[0]], 1.0, "REPLACE")
+    m = obj.modifiers.new("Decimate", "DECIMATE")
+    m.ratio = min(1, count / triangles(obj))
+    m.use_collapse_triangulate = True
+    if held is not None:
+        m.vertex_group = "Free"
+    activate(obj)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    obj.vertex_groups.clear()
+    obj.data.polygons.foreach_set("use_smooth", np.ones(len(obj.data.polygons), dtype=bool))
+    return obj
+
+
+class Paint:
+    """Finds the texture and the shading of the best level at any place."""
+
+    def __init__(self, obj):
+        mesh = obj.data
+        mesh.calc_loop_triangles()
+        self.loops = read(mesh.loop_triangles, "loops", 3, np.int32)
+        owner = read(mesh.loop_triangles, "polygon_index", 1, np.int32)
+        part = read(mesh.attributes["part"].data, "value", 1, np.int32)[owner]
+        self.uv = read(mesh.uv_layers["UVMap"].data, "uv", 2).astype(float)
+        self.normal = read(mesh.corner_normals, "vector", 3).astype(float)
+        self.point = coordinates(obj)[read(mesh.loops, "vertex_index", 1, np.int32)]
+        # Pieces of the texture: triangles that share a corner of it.
+        keys = {}
+        parent = list(range(len(self.loops)))
+
+        def top(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for t, corners in enumerate(self.loops):
+            for c in corners:
+                key = (*np.round(self.uv[c], 6), *np.round(self.point[c], 6))
+                parent[top(t)] = top(keys.setdefault(key, t))
+        self.chart = np.array([top(t) for t in range(len(self.loops))])
+        self.part = part
+        self.trees = {}
+        self.all = {k: self.tree(np.nonzero(part == k)[0]) for k in np.unique(part)}
+
+    def tree(self, chosen):
+        corners = self.loops[chosen]
+        return BVHTree.FromPolygons(self.point[corners].reshape(-1, 3).tolist(), np.arange(len(corners) * 3).reshape(-1, 3).tolist()), chosen
+
+    def at(self, place, tree):
+        """Texture place and normal on the closest triangle of a tree."""
+        near, _, i, _ = tree[0].find_nearest(Vector(place))
+        t = tree[1][i]
+        a, b, c = self.point[self.loops[t]]
+        w = np.linalg.lstsq(np.column_stack([b - a, c - a]), np.array(near) - a, rcond=None)[0]
+        w = np.clip(np.array([1 - w.sum(), *w]), 0, 1)
+        w /= w.sum()
+        return w @ self.uv[self.loops[t]], w @ self.normal[self.loops[t]], t
+
+    def onto(self, obj):
+        """Paints a simpler skin. Each of its triangles stays inside one piece of the texture."""
+        mesh = obj.data
+        part = read(mesh.attributes["part"].data, "value", 1, np.int32)
+        p, layer = coordinates(obj), mesh.uv_layers["UVMap"].data
+        for f in mesh.polygons:
+            corners = p[list(f.vertices)]
+            inside = corners.mean(0) * 0.4 + corners * 0.6
+            votes = [self.chart[self.at(q, self.all[part[f.index]])[2]] for q in (corners.mean(0), corners.mean(0), *inside)]
+            chart = max(set(votes), key=votes.count)
+            if chart not in self.trees:
+                self.trees[chart] = self.tree(np.nonzero(self.chart == chart)[0])
+            for i, q in zip(f.loop_indices, corners):
+                layer[i].uv = self.at(q, self.trees[chart])[0]
+
+    def shade(self, obj):
+        """The normals of the best level, so a few triangles still look round."""
+        mesh = obj.data
+        part = read(mesh.attributes["part"].data, "value", 1, np.int32)
+        normals, p = read(mesh.corner_normals, "vector", 3).astype(float), coordinates(obj)
+        for f in mesh.polygons:
+            if part[f.index] in (BODY, NOSE):
+                for i, k in zip(f.loop_indices, f.vertices):
+                    n = self.at(p[k], self.all[part[f.index]])[1]
+                    normals[i] = normalize(n if n @ np.array(f.normal) > -0.2 else np.array(f.normal))
+        mesh.normals_split_custom_set(normals.tolist())
+
+
+def make_level(n, whole, paint_of, top, way):
+    """whole: skin, mouth, tongue and nose of the best level."""
+    plan = LEVELS[n - 1]
+    skin = pieces_of(whole, (BODY, BAG) if plan["mouth"] else (BODY,), "Skin")
+    held = None
+    if plan["mouth"]:
+        held = np.zeros(len(skin.data.vertices), dtype=bool)
+        part = read(skin.data.attributes["part"].data, "value", 1, np.int32)
+        touched = [set(), set()]
+        for f in skin.data.polygons:
+            touched[int(part[f.index] == BAG)].update(f.vertices)
+        held[list(touched[0] & touched[1])] = True
+    simpler(skin, plan["skin"], held)
+    if plan["nose"]:
+        nose = simpler(pieces_of(whole, (NOSE,), "Nose"), plan["nose"])
+    else:
+        around = [(-0.016, 0.004), (0, -0.013), (0.016, 0.004), (0, 0.012)]
+        nose = new_object("Nose", [ds.NOSE_AT - v(0, 0.013, 0)] + [ds.NOSE_AT + v(x, 0.003, z) for x, z in around],
+                          [(0, k + 1, (k + 1) % 4 + 1) for k in range(4)], NOSE)
+    # The texture changes pieces under the collar, so no triangle may reach across it.
+    bm = bmesh.new()
+    bm.from_mesh(skin.data)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=0.002, plane_co=ds.COLLAR_AT, plane_no=ds.COLLAR_AXIS)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(skin.data)
+    bm.free()
+    for one in (skin, nose):
+        paint_of.onto(one)
+    parts = [nose, collar_mesh(*plan["collar"])[0], *tag_mesh(top, way, *plan["tag"])]
+    cover = BVHTree.FromPolygons(coordinates(skin).tolist(), [tuple(f.vertices) for f in skin.data.polygons])
+    parts += eye_meshes(*plan["eyes"], on=cover)
+    if plan["mouth"]:
+        parts.append(simpler(pieces_of(whole, (TONGUE,), "Tongue"), 40))
+        paint_of.onto(parts[-1])
+    if plan["hair"]:
+        parts.append(hair(**plan["hair"]))
+    obj = joined(parts + [skin], "Dog_LOD%d" % n)
+    paint_of.shade(obj)
+    log(obj.name, triangles(obj), "triangles,", len(obj.data.vertices), "points")
+    return obj
 
 
 # ---------------------------------------------------------------- all together
@@ -769,20 +955,31 @@ def main():
     image, covered, flat = textures(skin)
     without_sheets(skin)
     collar, top, way = collar_mesh()
-    dog = joined([*eye_meshes(), collar, *tag_mesh(top, way), hair(), skin], "Dog")
+    whole = pieces_of(skin, (BODY, BAG, TONGUE, NOSE), "Whole")
+    whole.hide_render = True    # or it would shade the dog from the inside
+    dog = joined([*eye_meshes(), collar, *tag_mesh(top, way), hair(), skin], "Dog_LOD0")
     ao = shade(dog)
     ao = np.where(flat, 1, np.clip(ao * 1.10, 0, 1))[..., None]
     # Some of the shade goes into the color, so it survives on Low quality without SSAO.
     image[..., :3] *= v(0.42, 0.34, 0.28) + v(0.58, 0.66, 0.72) * ao
     image, covered = spread(image, covered)
     image[~covered] = (*paint.CLAY, 0.3, 0.5, 0.5, 1)
-    dog.data.materials.append(game_material(image))
-    points = coordinates(dog)
-    points[:, 2] -= ds.tip_drop(points)
-    dog.data.vertices.foreach_set("co", points.ravel())
-    dog.data.update()
-    log(triangles(dog), "triangles,", len(dog.data.vertices), "points, size", np.round(points.max(0) - points.min(0), 3))
-    for other in [o for o in bpy.data.objects if o is not dog]:
+    material = game_material(image)
+    paint_of = Paint(whole)
+    levels = [dog] + [make_level(n, whole, paint_of, top, way) for n in range(1, len(LEVELS) + 1)]
+    bpy.data.objects.remove(whole)
+    for n, one in enumerate(levels):
+        points = coordinates(one)
+        points[:, 2] -= ds.tip_drop(points)
+        one.data.vertices.foreach_set("co", points.ravel())
+        one.data.materials.clear()
+        one.data.materials.append(dog.data.materials[0] if n else material)
+        one.data.update()
+        # The file opens with only the best level in view.
+        one.hide_set(n > 0)
+        one.hide_render = n > 0
+    log(triangles(dog), "triangles,", len(dog.data.vertices), "points, size", np.round(coordinates(dog).max(0) - coordinates(dog).min(0), 3))
+    for other in [o for o in bpy.data.objects if o not in levels]:
         bpy.data.objects.remove(other)
     for image in dog.data.materials[0].node_tree.nodes:
         if image.type == "TEX_IMAGE":

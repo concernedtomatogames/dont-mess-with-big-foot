@@ -209,9 +209,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 - [ ] **1.27 Adventurer and shared body** `V`: the first real character, from Santiago's reference photo, on a body that
   every human character shares, so clothes and cosmetics fit them all.
   - Partial 2026-12-29. `BodyTemplate.blend` (9,400 triangles) and `Adventurer.blend` (14,908), both in
-    `Assets/Meshes/Characters/Photographer` and rebuilt by `ArtSource/Adventurer/build.py`. One mesh and one material each,
+    `Assets/Meshes/Characters/Photographer`, first made by `ArtSource/Adventurer/build.py`. One mesh and one material each,
     mouth open, shape keys Blink_L, Blink_R, MouthClosed, Fear and Calm. Missing: skeleton, Unity material, use in the game.
     Shot: `Screenshots/1.27-adventurer.png`, rendered in Blender because he isn't in the game yet.
+  - Changed 2026-12-29. Ready to bend: Santiago split the center loop of the trousers in two, and the template got the same
+    cut. Knees and elbows have more rows on the side that stretches. 9,566 and 14,944 triangles. The `.blend` files are the
+    originals from now on: edit them, don't rebuild them.
 
 ---
 

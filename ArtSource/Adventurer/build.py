@@ -1,4 +1,7 @@
-"""Builds the shared human body and the adventurer as .blend files, each one a single mesh with its textures.
+"""Made the first version of the shared human body and of the adventurer, each one a single mesh with its textures.
+
+The .blend files have been edited since, by hand and by the agent, so they are the originals now: edit them, don't rebuild
+them. This script won't replace a .blend that exists. Use --out to build somewhere else, for example for a new character.
 
 Run headless from the repository root, once per model:
   blender -b --factory-startup -P ArtSource/Adventurer/build.py -- template|adventurer [--out FOLDER] [--size PIXELS]
@@ -53,13 +56,15 @@ def main(args):
     kind = args[0]
     folder = os.path.abspath(args[args.index("--out") + 1] if "--out" in args else FOLDER)
     size = int(args[args.index("--size") + 1]) if "--size" in args else None
+    path = os.path.join(folder, KINDS[kind][0] + ".blend")
+    if os.path.exists(path):
+        sys.exit(path + " exists and may have been edited by hand. Choose another folder with --out.")
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj)
     bpy.context.preferences.filepaths.save_version = 0
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     load(kind, folder, size)
-    path = os.path.join(folder, KINDS[kind][0] + ".blend")
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=path)
     bpy.ops.file.make_paths_relative()

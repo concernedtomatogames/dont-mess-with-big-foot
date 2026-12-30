@@ -206,6 +206,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   in that file, as a single mesh.
 - [ ] **1.26 Bigfoot as a .blend file**: `build_bigfoot.py` only exports an FBX. Save the model, its skeleton and its
   materials as a `.blend` too, so he can be edited in Blender like every other model.
+- [ ] **1.27 Adventurer and shared body** `V`: the first real character, from Santiago's reference photo, on a body that
+  every human character shares, so clothes and cosmetics fit them all.
+  - Partial 2026-12-29. `BodyTemplate.blend` (9,400 triangles) and `Adventurer.blend` (14,908), both in
+    `Assets/Meshes/Characters/Photographer` and rebuilt by `ArtSource/Adventurer/build.py`. One mesh and one material each,
+    mouth open, shape keys Blink_L, Blink_R, MouthClosed, Fear and Calm. Missing: skeleton, Unity material, use in the game.
+    Shot: `Screenshots/1.27-adventurer.png`, rendered in Blender because he isn't in the game yet.
 
 ---
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -19,7 +20,9 @@ namespace DontMess.Tests
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Renderer[] parts = model.GetComponentsInChildren<Renderer>();
 
-            Assert.AreEqual(1, parts.Length, string.Join(", ", parts.Select(one => one.name)));
+            // Levels of detail are the same object again, called Name_LOD0, Name_LOD1 and so on.
+            string[] names = parts.Select(one => Regex.Replace(one.name, @"_LOD\d$", "")).Distinct().ToArray();
+            Assert.AreEqual(1, names.Length, string.Join(", ", names));
             Assert.Less(Vector3.Distance(parts[0].transform.lossyScale, Vector3.one), 0.001f, "scale");
             // A skinned mesh follows its bones, so its own rotation means nothing.
             if (parts[0] is SkinnedMeshRenderer)

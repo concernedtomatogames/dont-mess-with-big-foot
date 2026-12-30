@@ -50,11 +50,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -380713628490319386, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.1074886
+      value: -0.1074886
       objectReference: {fileID: 0}
     - target: {fileID: -380713628490319386, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.02540876
+      value: 0.02540876
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_Name
@@ -62,11 +62,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1359352669225871611, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.1074886
+      value: -0.1074886
       objectReference: {fileID: 0}
     - target: {fileID: 1359352669225871611, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.02540876
+      value: -0.02540876
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      propertyPath: m_LODs.Array.data[0].screenRelativeHeight
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      propertyPath: m_LODs.Array.data[1].screenRelativeHeight
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      propertyPath: m_LODs.Array.data[2].screenRelativeHeight
+      value: 0.09
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      propertyPath: m_LODs.Array.data[3].screenRelativeHeight
+      value: 0.0001
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       propertyPath: m_Controller

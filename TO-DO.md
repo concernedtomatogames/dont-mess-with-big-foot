@@ -124,6 +124,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Done 2026-12-29. `Assets/Prefabs/BigFoot.prefab`: 3 m tall, 30,580 triangles, one material, 2048 px textures,
     Humanoid skeleton. Rebuilt by `ArtSource/BigFoot/build_bigfoot.py`. Shots: `Screenshots/1.1-bigfoot-idle.png` and
     `Screenshots/1.1-bigfoot-animations.png`, rendered in the Unity editor because 1.3 doesn't exist yet.
+  - Changed 2026-12-30. Santiago said his fur looked like broken ceramic. The round petals are now pointed locks with
+    painted strands, like the adventurer's hair, over one continuous surface. The torn mouth, the bulging eyes and the
+    half buried ears are fixed. Same proportions, bones and animations. Scenario `bigfoot` takes the new idle shot.
 - [x] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
   GameObjects packages, and a script that runs all tests from the command line.
   - Done 2026-12-29. `Tools/run-tests.ps1` runs edit mode and play mode tests in one Unity launch; add `-Build` to also
@@ -204,8 +207,14 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 - [ ] **1.25 Van model** `V`: finish Santiago's block-out in `Assets/Meshes/Van.blend`, following the reference photo linked
   in that file, as a single mesh.
-- [ ] **1.26 Bigfoot as a .blend file**: `build_bigfoot.py` only exports an FBX. Save the model, its skeleton and its
+- [x] **1.26 Bigfoot as a .blend file**: `build_bigfoot.py` only exports an FBX. Save the model, its skeleton and its
   materials as a `.blend` too, so he can be edited in Blender like every other model.
+  - Done 2026-12-30, on Santiago's request. `BigFoot.blend` replaces the FBX, with the same GUID. First made by
+    `ArtSource/BigFoot/build_bigfoot.py`, which won't overwrite it without `--replace`. Four levels of detail, one mesh each,
+    sharing a skeleton, a material and a texture: 19,327, 9,521, 3,703 and 1,736 triangles. On Ultra the best one shows up
+    to 13 m. Tests: 3 new, 51 edit mode in total. Scenario `bigfoot` checks that each level takes its turn, on Ultra at
+    1920x1080: average 11.2 ms, 95% under 15.0 ms, worst 49.5 ms (12.6 ms in the run before). Shot:
+    `Screenshots/1.26-bigfoot-levels.png`, rendered in Blender to see them all from up close.
 - [ ] **1.27 Adventurer and shared body** `V`: the first real character, from Santiago's reference photo, on a body that
   every human character shares, so clothes and cosmetics fit them all.
   - Partial 2026-12-29. `BodyTemplate.blend` (9,400 triangles) and `Adventurer.blend` (14,908), both in

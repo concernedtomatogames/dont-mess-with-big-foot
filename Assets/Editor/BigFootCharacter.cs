@@ -12,9 +12,12 @@ namespace DontMess.Editor
     public static class BigFootCharacter
     {
         const string ModelFolder = "Assets/Meshes/Characters/BigFoot/";
-        const string ModelPath = ModelFolder + "BigFoot.fbx";
+        public const string ModelPath = ModelFolder + "BigFoot.blend";
         const string MaterialPath = ModelFolder + "BigFoot.mat";
         const string ControllerPath = "Assets/Animations/Controllers/BigFoot.controller";
+        // How much of the screen's height he fills when each level of detail gives way to the next. The last one never
+        // disappears. Quality multiplies his size by 2 on Ultra and by 0.7 on Low, so Ultra keeps the best one up to 13 m.
+        static readonly float[] LodHeights = { 0.5f, 0.22f, 0.09f, 0.0001f };
         const string IdlePath = "Assets/Animations/BigFoot/breathing.fbx";
         public const string PrefabPath = "Assets/Prefabs/BigFoot.prefab";
 
@@ -63,15 +66,9 @@ namespace DontMess.Editor
         static void ImportModel(Material material)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
-            importer.bakeAxisConversion = true;
-            importer.importAnimation = false;
-            importer.importCameras = false;
-            importer.importLights = false;
+            // BlendImport sets the rest.
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.CalculateMikk;
-            importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            importer.autoGenerateAvatarMappingIfUnspecified = true;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "BigFoot"), material);
             importer.SaveAndReimport();
@@ -110,6 +107,14 @@ namespace DontMess.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
             instance.name = "BigFoot";
+            var levels = instance.GetComponent<LODGroup>();
+            LOD[] lods = levels.GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+            {
+                lods[i].screenRelativeTransitionHeight = LodHeights[i];
+            }
+
+            levels.SetLODs(lods);
             var animator = instance.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;

@@ -1,0 +1,45 @@
+using System.Collections;
+using UnityEngine;
+
+namespace DontMess.Playtest
+{
+    /// <summary>Looks at Bigfoot from up close, then steps back until each of his levels of detail had its turn.</summary>
+    public sealed class BigFootScenario : Scenario
+    {
+        public override IEnumerator Run(PlaytestRunner test)
+        {
+            Camera camera = Camera.main;
+            Transform bigFoot = GameObject.Find("/World/BigFoot").transform;
+            var group = bigFoot.GetComponent<LODGroup>();
+            LOD[] levels = group.GetLODs();
+            Vector3 middle = bigFoot.position + 1.5f * Vector3.up;
+
+            Vector3 cabin = GameObject.Find("/World/Cabin").transform.position;
+            test.Check(Vector3.Dot(bigFoot.forward, (bigFoot.position - cabin).normalized) > 0.9f, "his back to the cabin");
+            camera.transform.position = bigFoot.position + bigFoot.TransformDirection(new Vector3(0.9f, 1.5f, 4.6f));
+            camera.transform.LookAt(middle);
+            // The game fades in from Unity's logo.
+            yield return test.Wait(3f);
+            yield return test.Shot("close");
+
+            float nearest = 1f;
+            for (int i = 0; i < levels.Length; i++)
+            {
+                // The middle of the range where this level should show.
+                float height = (nearest + Mathf.Max(levels[i].screenRelativeTransitionHeight, 0.03f)) / 2f;
+                nearest = levels[i].screenRelativeTransitionHeight;
+                float distance = group.size * QualitySettings.lodBias /
+                    (2f * height * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad));
+                camera.transform.position = middle + bigFoot.TransformDirection(new Vector3(0f, 0.45f, 0.9f).normalized) * distance;
+                camera.transform.LookAt(middle);
+                yield return test.Wait(0.5f);
+
+                for (int other = 0; other < levels.Length; other++)
+                {
+                    test.Check(levels[other].renderers[0].isVisible == (other == i),
+                        "only level " + i + " at " + distance.ToString("0") + " m, asked about level " + other);
+                }
+            }
+        }
+    }
+}

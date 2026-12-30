@@ -11,7 +11,7 @@ namespace DontMess.Editor
     sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         bool IsBlend => assetPath.EndsWith(".blend");
 
@@ -29,6 +29,17 @@ namespace DontMess.Editor
             importer.importLights = false;
             importer.importAnimation = false;
             // Without an animation type Unity throws the skeleton away.
+            if (assetPath == BigFootCharacter.ModelPath)
+            {
+                // The file opens with only his best level of detail in view. The game needs all of them.
+                importer.importVisibility = false;
+                // His animations are made for people.
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                importer.autoGenerateAvatarMappingIfUnspecified = true;
+                return;
+            }
+
             bool hasSkeleton = assetPath.Contains("/Characters/");
             importer.animationType = hasSkeleton ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
             importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;

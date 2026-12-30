@@ -353,6 +353,14 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.5 Dancing and sleeping** `N` `V`: rare activities, worth the most.
 - [ ] **3.6 His dog** `N` `V`: follows him, barks at photographers, gets petted.
 - [ ] **3.7 Bigfoot's face** `V`: blinks, looks at things, and has angry, happy and surprised expressions.
+  - Partial 2026-12-30, asked by Santiago. A mad face while he chases and throws, and his usual one the rest of the time, also
+    when he celebrates. He blinks every few seconds: his eyes disappear for a moment. Everyone sees the same blink. The faces
+    are the shape keys `Mad` and `Blink` of `BigFoot.blend`, on its four levels of detail, first made by
+    `ArtSource/BigFoot/expressions.py`. Tests: `BigFootFaceTests`, 237 edit mode and 1 play mode in total. Scenarios `bigfoot`,
+    `bigfoot-moves` (1 player, and 2 on a perfect and a bad connection) and `yogurt` (2 players) passed. `bigfoot` on Ultra
+    at 1920x1080: average 12.7 ms, 95% under 22.0 ms, worst 28.2 ms. The first run of the new build had one frame of 1,073 ms,
+    which didn't come back. Shots: `Screenshots/3.7-mad.png`, `Screenshots/3.7-blink.png`, and a new `1.15-throw.png`.
+    Missing: happy and surprised faces, and eyes that look at things.
 - [ ] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile.
 - [ ] **3.9 Squeaky toy** `N` `V`
 - [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.

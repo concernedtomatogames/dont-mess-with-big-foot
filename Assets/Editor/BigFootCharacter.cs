@@ -70,6 +70,8 @@ namespace DontMess.Editor
             var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
             // BlendImport sets the rest.
             importer.importNormals = ModelImporterNormals.Import;
+            // Blender doesn't export how his expressions turn the skin, and without it his brow would have no shade.
+            importer.importBlendShapeNormals = ModelImporterNormals.Calculate;
             importer.importTangents = ModelImporterTangents.CalculateMikk;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "BigFoot"), material);
@@ -200,6 +202,7 @@ namespace DontMess.Editor
 
             var bigFoot = instance.AddComponent<BigFoot>();
             Fields.Set(bigFoot, "yogurtPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(YogurtAssets.PrefabPath).GetComponent<Yogurt>());
+            instance.AddComponent<BigFootFace>();
             var figure = instance.GetComponent<BigFootAnimation>();
             Transform cup = PutCupInHand(instance);
             Fields.Set(figure, "cup", cup.gameObject);

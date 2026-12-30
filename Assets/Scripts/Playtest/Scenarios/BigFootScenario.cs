@@ -3,7 +3,9 @@ using UnityEngine;
 
 namespace DontMess.Playtest
 {
-    /// <summary>Looks at Bigfoot from up close, then steps back until each of his levels of detail had its turn.</summary>
+    /// <summary>
+    /// Looks at Bigfoot and his faces from up close, then steps back until each of his levels of detail had its turn.
+    /// </summary>
     public sealed class BigFootScenario : Scenario
     {
         public override IEnumerator Run(PlaytestRunner test)
@@ -28,6 +30,19 @@ namespace DontMess.Playtest
             // The game fades in from Unity's logo.
             yield return test.Wait(3f);
             yield return test.Shot("close");
+
+            var face = bigFoot.GetComponent<BigFootFace>();
+            camera.transform.position = bigFoot.position + bigFoot.TransformDirection(new Vector3(0.5f, 2.45f, 2.1f));
+            camera.transform.LookAt(bigFoot.position + 2.4f * Vector3.up);
+            test.Check(face.Madness == 0f, "his usual face");
+            yield return test.WaitUntil(() => face.IsBlinking, 2f * BigFootFace.BlinkEvery, "him to blink");
+            yield return test.Shot("blink");
+            yield return test.WaitUntil(() => !face.IsBlinking, 1f, "his eyes again");
+            BigFoot.Current.Perform(BigFootState.Chase);
+            yield return test.WaitUntil(() => face.Madness == 1f && !face.IsBlinking, 1f, "a mad face");
+            yield return test.Shot("mad");
+            BigFoot.Current.Perform(BigFootState.Wander);
+            yield return test.WaitUntil(() => face.Madness == 0f, 1f, "his usual face again");
 
             float nearest = 1f;
             for (int i = 0; i < levels.Length; i++)

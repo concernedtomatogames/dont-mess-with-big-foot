@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 
+import expressions  # noqa: E402
 import shapes as sh  # noqa: E402
 from shapes import gradient, linear, noise, normalize, project, smoothstep, v  # noqa: E402
 
@@ -1140,6 +1141,8 @@ def main():
             e.use_seam = False
         obj.parent = skeleton
         obj.modifiers.new("Armature", "ARMATURE").object = skeleton
+        expressions.add_expressions(obj)
+    expressions.clean_skin_under_eyes(levels[0])
     # Only the best level shows when the file opens.
     for obj in levels[1:]:
         obj.hide_set(True)

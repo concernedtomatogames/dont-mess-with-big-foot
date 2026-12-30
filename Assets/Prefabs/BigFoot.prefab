@@ -463,6 +463,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2854457023656906121}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1944803973123612229}
   m_SourcePrefab: {fileID: 100100000, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
 --- !u!4 &3038786703983839 stripped
 Transform:
@@ -614,7 +617,7 @@ MonoBehaviour:
     position: {x: -0.02992552, y: 0.40547502, z: 0.28724468}
     part: 4
   - bone: {fileID: 4482109690469562594}
-    position: {x: 0.28649315, y: 0.4239284, z: 0.0825279}
+    position: {x: 0.3261901, y: 0.41993392, z: 0.003893924}
     part: 4
   - bone: {fileID: 4482109690469562594}
     position: {x: -0.2413426, y: 0.3498429, z: -0.048381176}
@@ -659,13 +662,13 @@ MonoBehaviour:
     position: {x: -0.236782, y: -0.07434631, z: 0.20989317}
     part: 4
   - bone: {fileID: 4482109690469562594}
-    position: {x: -0.010482078, y: -0.040322553, z: -0.27781168}
+    position: {x: -0.143159, y: 0.2357073, z: -0.28795648}
     part: 4
   - bone: {fileID: 4482109690469562594}
     position: {x: 0.15417436, y: -0.20840558, z: 0.29376468}
     part: 4
   - bone: {fileID: 3779850680967919486}
-    position: {x: -0.04794782, y: 0.24742301, z: -0.31581402}
+    position: {x: -0.16393574, y: -0.049715083, z: -0.22691259}
     part: 4
   - bone: {fileID: 2528723840734421844}
     position: {x: 0.36973262, y: 0.2742139, z: -0.14795977}
@@ -734,7 +737,7 @@ MonoBehaviour:
     position: {x: -0.16455863, y: 0.6875117, z: -0.15596163}
     part: 2
   - bone: {fileID: 3311082758782274187}
-    position: {x: -0.18401158, y: 0.443151, z: -0.18428831}
+    position: {x: -0.23421519, y: 0.14239514, z: -0.18873921}
     part: 2
   - bone: {fileID: 8632078502923541061}
     position: {x: 0.021862376, y: 0.1090947, z: -0.1615864}
@@ -749,16 +752,16 @@ MonoBehaviour:
     position: {x: -0.22454765, y: 0.39978722, z: -0.23985127}
     part: 1
   - bone: {fileID: 3311082758782274187}
-    position: {x: -0.20049228, y: 0.6825006, z: -0.12365105}
+    position: {x: -0.24971807, y: 0.37264308, z: -0.056957934}
     part: 2
   - bone: {fileID: 8632078502923541061}
     position: {x: -0.1252185, y: -0.14273405, z: -0.054613713}
     part: 3
   - bone: {fileID: 8591013902149381168}
-    position: {x: 0.07455174, y: 0.042381667, z: -0.031543504}
+    position: {x: 0.053501524, y: -0.064795636, z: -0.018460859}
     part: 3
   - bone: {fileID: 8632078502923541061}
-    position: {x: 0.14875951, y: -0.08357956, z: -0.033716206}
+    position: {x: 0.12247076, y: -0.13764311, z: -0.07088077}
     part: 3
   - bone: {fileID: 4867416743883071586}
     position: {x: 0.18524867, y: 0.032850027, z: 0.47825}
@@ -776,7 +779,7 @@ MonoBehaviour:
     position: {x: 0.246826, y: -0.12530804, z: 0.35951224}
     part: 0
   - bone: {fileID: 3038786703983839}
-    position: {x: -0.25532493, y: -0.20478362, z: 0.039412677}
+    position: {x: -0.17230888, y: 0.107984684, z: 0.14997464}
     part: 2
   - bone: {fileID: 3934146637365794174}
     position: {x: 0.06239414, y: 0.020914279, z: 0.09318266}
@@ -797,7 +800,7 @@ MonoBehaviour:
     position: {x: 0.034854684, y: 0.13712974, z: 0.15435243}
     part: 3
   - bone: {fileID: 1822956686743458598}
-    position: {x: -0.19475053, y: -0.038504124, z: 0.31254846}
+    position: {x: -0.24987133, y: -0.14028764, z: 0.35579452}
     part: 0
   - bone: {fileID: 1822956686743458598}
     position: {x: 0.08820126, y: -0.084938765, z: 0.35577187}
@@ -812,7 +815,7 @@ MonoBehaviour:
     position: {x: -0.19414286, y: -0.033228874, z: 0.4539927}
     part: 0
   - bone: {fileID: 1822956686743458598}
-    position: {x: 0.016327491, y: 0.027274609, z: 0.5542746}
+    position: {x: -0.016426586, y: 0.027832985, z: 0.5632677}
     part: 0
   - bone: {fileID: 1822956686743458598}
     position: {x: -0.29501486, y: 0.08902407, z: 0.41462642}
@@ -824,7 +827,7 @@ MonoBehaviour:
     position: {x: 0.1661465, y: 0.2281416, z: 0.5102392}
     part: 1
   - bone: {fileID: 1822956686743458598}
-    position: {x: -0.1707757, y: 0.18117428, z: 0.25911236}
+    position: {x: -0.11996714, y: 0.0023777485, z: 0.25900114}
     part: 0
   - bone: {fileID: 1822956686743458598}
     position: {x: 0.34780946, y: 0.26868892, z: 0.057941362}
@@ -839,7 +842,7 @@ MonoBehaviour:
     position: {x: 0.04906949, y: 0.5863359, z: -0.26359898}
     part: 0
   - bone: {fileID: 1822956686743458598}
-    position: {x: 0.19026816, y: 0.6066742, z: 0.09839676}
+    position: {x: 0.24555223, y: 0.49620438, z: 0.18443118}
     part: 0
   - bone: {fileID: 1822956686743458598}
     position: {x: -0.20300555, y: 0.6044121, z: -0.052194446}
@@ -997,6 +1000,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: DontMess.Game::DontMess.BigFoot
   ShowTopMostFoldoutHeaderGroup: 1
   yogurtPrefab: {fileID: 7829774865497806281, guid: a39d0013c2bcc9c4e9ffef1869f4d9cc, type: 3}
+--- !u!114 &1944803973123612229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5096103350296772431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d701fd49f75804c95ec3d3b7a6dbe3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.BigFootFace
 --- !u!4 &5371559079290892596 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -9155242263117778134, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}

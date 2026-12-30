@@ -6,7 +6,7 @@ namespace DontMess.Playtest
 {
     /// <summary>
     /// The host makes Bigfoot walk, run, throw and celebrate in front of everyone. Every computer checks that his feet
-    /// don't slide on the ground.
+    /// don't slide on the ground, and that he has the right face.
     /// </summary>
     public sealed class BigFootMovesScenario : Scenario
     {
@@ -81,6 +81,8 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => bigFoot.State == state, 5f, "him to " + state);
             Watch(bigFoot, new Vector3(2.2f, 1.8f, 4.4f));
             yield return test.WaitUntil(() => bigFoot.Since >= shotAt, 5f, "the middle of " + state);
+            float madness = bigFoot.GetComponent<BigFootFace>().Madness;
+            test.Check(madness == (BigFootFace.IsMadWhen(state) ? 1f : 0f), "the right face for " + state + ", but his madness is " + madness);
             yield return test.Shot(state.ToString().ToLowerInvariant());
             if (test.Player == 0)
             {

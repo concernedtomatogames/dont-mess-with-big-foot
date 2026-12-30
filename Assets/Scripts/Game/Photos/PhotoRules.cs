@@ -47,9 +47,16 @@ namespace DontMess
         [Range(0f, 0.5f)] public float thirdsReach = 0.065f;
 
         [Header("How tall he is in the photo, as a share of its side")]
-        public float closeUp = 1.3f;
-        [Range(0f, 1f)] public float closeUpStarts = 0.4f;
-        [Range(0f, 1f)] public float closeUpComplete = 0.75f;
+        public float closeUp = 2f;
+        [Range(0f, 1f)] public float closeUpStarts = 0.3f;
+        [Range(0f, 1f)] public float closeUpComplete = 0.6f;
+
+        [Header("How near him the photographer is, in meters, whatever the zoom")]
+        public float danger = 1.5f;
+        [Tooltip("He throws yogurt from this far.")]
+        public float dangerStarts = 14f;
+        [Tooltip("This close he notices someone at his side too.")]
+        public float dangerComplete = 5f;
 
         [Header("How steady the photographer is")]
         public float crouching = 1.25f;

@@ -85,6 +85,17 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void ZoomingDoesNotBringTheCameraNearer()
+        {
+            PhotoFacts plain = body.Look(camera);
+            Assert.That(plain.Distance, Is.InRange(5.8f, 7f));
+            camera.fieldOfView = 40f;
+            PhotoFacts zoomed = body.Look(camera);
+            Assert.Greater(zoomed.Height, plain.Height * 1.2f);
+            Assert.AreEqual(plain.Distance, zoomed.Distance, 0.01f);
+        }
+
+        [Test]
         public void HeIsNotInAPhotoOfSomethingElse()
         {
             camera.transform.Rotate(0f, 180f, 0f);

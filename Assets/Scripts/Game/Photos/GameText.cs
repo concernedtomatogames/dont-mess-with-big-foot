@@ -17,6 +17,7 @@ namespace DontMess
             ScoreReason.Bullseye => "BULLSEYE!",
             ScoreReason.RuleOfThirds => "RULE OF THIRDS!",
             ScoreReason.CloseUp => "CLOSE-UP!",
+            ScoreReason.Danger => "DANGER ZONE!",
             ScoreReason.SteadyHands => "STEADY HANDS!",
             ScoreReason.CutOff => "CUT OFF",
             ScoreReason.OnlyAFoot => "IS THAT A FOOT?",

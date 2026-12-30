@@ -139,7 +139,7 @@ Players can also sneak into the cabin and turn on his TV, which draws him back t
 One great photo is worth more than dozens of panicked ones, so waiting for the right moment is always a real gamble. Bigfoot’s activity sets the base points, and everything about the shot multiplies them.
 
 ```math
-\text{Proof points} = \text{activity} \times \text{visibility} \times \text{framing} \times \text{closeness} \times \text{stability} \times \text{conditions} \times \text{repeat}
+\text{Proof points} = \text{activity} \times \text{visibility} \times \text{framing} \times \text{closeness} \times \text{danger} \times \text{stability} \times \text{conditions} \times \text{repeat}
 ```
 
 All values below are *proposed*.
@@ -164,7 +164,8 @@ All values below are *proposed*.
 | --- | --- | --- |
 | Centered, with at least 80% of his body visible | BULLSEYE! | ×1.5 |
 | Placed on the rule-of-thirds grid | RULE OF THIRDS! | ×1.5 |
-| Fills a good part of the frame | CLOSE-UP! | up to ×1.3 |
+| Fills a good part of the frame | CLOSE-UP! | up to ×2 |
+| Taken near him, whatever the zoom | DANGER ZONE! | up to ×1.5 |
 | Taken while crouching | STEADY HANDS! | ×1.25 |
 | Only part of his body visible | CUT OFF | ×0.5 |
 | Only a hand or a foot visible | IS THAT A FOOT? | ×0.1 |
@@ -175,12 +176,13 @@ All values below are *proposed*.
 | At night, beyond the flash range | TOO DARK | ×0.1 |
 | Same activity already banked | SEEN IT | ×0.7, then ×0.5 |
 
-Bullseye and rule of thirds never apply together.
+Bullseye and rule of thirds never apply together. The danger bonus starts 14 m from him, where he can already hit you with yogurt, and is complete at 5 m (*proposed*). Zooming in from a safe place earns the close-up, but not the danger.
 
-### Two examples
+### Three examples
 
 - **Panic shot:** he is chasing you, half out of frame, while you sprint. 150 × 0.5 × 0.4 = **30 points**.
-- **Dream shot:** he is petting his dog, close, on the grid, and you are crouching. 450 × 1.5 × 1.3 × 1.25 = **1,097 points**.
+- **Close shot:** he is only standing there, but you are 6 m away and he fills half of the frame, on the grid and crouching. 100 × 1.5 × 1.65 × 1.45 × 1.25 = **449 points**, a little under four stars. With more zoom it gets them.
+- **Dream shot:** he is petting his dog, he fills the frame, you are right next to him, on the grid and crouching. 450 × 1.5 × 2 × 1.5 × 1.25 = **2,531 points**.
 
 ### Feedback
 
@@ -196,7 +198,7 @@ The score lands right after the click as a fast, crunchy list. Bonuses slam in o
 
 ### Proof target
 
-On the first level the target is 1,500 points for one player, plus 750 for each extra player (*proposed*). Four players need 3,750, or roughly four great photos.
+On the first level the target is 3,000 points for one player, plus 1,500 for each extra player (*proposed*). Four players need 7,500, or roughly four great photos.
 
 ## Bigfoot
 

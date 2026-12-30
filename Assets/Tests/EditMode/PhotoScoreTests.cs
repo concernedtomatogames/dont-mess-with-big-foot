@@ -17,13 +17,14 @@ namespace DontMess.Tests
             Assert.IsNotNull(rules);
         }
 
-        /// <summary>A plain photo: all of him, small, and in no special place. Worth only the points of the activity.</summary>
+        /// <summary>A plain photo: all of him, small, from far away, and in no special place. Worth only the points of the activity.</summary>
         static PhotoFacts Plain(BigFootActivity activity = BigFootActivity.Standing) => new()
         {
             Activity = activity,
             Visible = 1f,
             Middle = new Vector2(0.78f, 0.5f),
             Height = 0.2f,
+            Distance = 30f,
             Stance = Stance.Standing,
         };
 
@@ -43,17 +44,37 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void DreamShotOfTheDesignIsWorth1097()
+        public void DreamShotOfTheDesignIsWorth2531()
         {
             PhotoFacts photo = Plain(BigFootActivity.PettingDog);
             photo.Middle = new Vector2(1f / 3f, 0.5f);
             photo.Height = 0.9f;
+            photo.Distance = 4f;
             photo.Stance = Stance.Crouching;
             PhotoScore score = Score(photo);
-            Assert.AreEqual(1097, score.Points);
+            Assert.AreEqual(2531, score.Points);
             Assert.AreEqual(5, score.Stars);
-            CollectionAssert.AreEqual(new[] { ScoreReason.RuleOfThirds, ScoreReason.CloseUp, ScoreReason.SteadyHands },
+            CollectionAssert.AreEqual(new[] { ScoreReason.RuleOfThirds, ScoreReason.CloseUp, ScoreReason.Danger, ScoreReason.SteadyHands },
                 score.Lines.Select(one => one.Reason));
+        }
+
+        /// <summary>He only stands there, but getting this close to him is hard. The photo of Screenshots/1.12-score.png.</summary>
+        [Test]
+        public void CloseShotOfTheDesignIsAlmostWorthFourStars()
+        {
+            PhotoFacts photo = Plain();
+            photo.Middle = new Vector2(2f / 3f, 0.5f);
+            photo.Height = 0.4925f;
+            photo.Distance = 6f;
+            photo.Stance = Stance.Crouching;
+            PhotoScore score = Score(photo);
+            Assert.AreEqual(449, score.Points);
+            Assert.AreEqual(3, score.Stars);
+
+            photo.Height = 0.6f;
+            Assert.AreEqual(4, Score(photo).Stars, "with more zoom");
+            photo.Distance = 20f;
+            Assert.AreEqual(3, Score(photo).Stars, "with the zoom, but from a safe place");
         }
 
         [TestCase(BigFootActivity.Standing, 100)]
@@ -140,7 +161,19 @@ namespace DontMess.Tests
                 before = now;
             }
 
-            Assert.AreEqual(650, before, "a complete close-up is worth 1.3 times as much");
+            Assert.AreEqual(1000, before, "a complete close-up is worth twice as much");
+        }
+
+        [TestCase(30f, 100)]
+        [TestCase(14f, 100)]
+        [TestCase(9.5f, 125)]
+        [TestCase(5f, 150)]
+        [TestCase(2f, 150)]
+        public void BeingNearHimIsWorthMore(float distance, int points)
+        {
+            PhotoFacts photo = Plain();
+            photo.Distance = distance;
+            Assert.AreEqual(points, Score(photo).Points);
         }
 
         [Test]
@@ -149,6 +182,7 @@ namespace DontMess.Tests
             PhotoFacts photo = Plain();
             photo.Visible = 0.1f;
             photo.OnlyHandsOrFeet = true;
+            photo.Distance = 3f;
             photo.Middle = new Vector2(1f / 3f, 0.5f);
             CollectionAssert.AreEqual(new[] { ScoreReason.OnlyAFoot }, Reasons(photo));
             Assert.AreEqual(10, Score(photo).Points);

@@ -203,6 +203,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 - [x] **1.10 Photo scoring** `L`: activity, visibility, framing, closeness, stability and repeat multipliers, and stars.
   Tests include both GDD examples: 30 and 1,097 points. Values live in one editable asset.
   - Done 2026-12-30. `PhotoScore`, with its values in `Assets/Settings/PhotoRules.asset`. Tests: `PhotoScoreTests`.
+  - Changed 2026-12-30. Santiago's call: a close photo was worth too little. Close-up goes up to x2 instead of x1.3, and a new
+    danger bonus, up to x1.5, rewards being near him whatever the zoom. The GDD examples are now 30, 449 and 2,531 points.
 - [x] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
   frame, and which body parts show.
   - Done 2026-12-30. 90 points on Bigfoot's skin, each one tested against the frame and whatever is in front. Tests:
@@ -295,7 +297,7 @@ Goal: a complete match, from arriving in the van to the newspaper.
 - [ ] **2.6 Flash** `N` `V`: turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
 - [ ] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
-- [ ] **2.8 Proof target** `L`: 1,500 points plus 750 for each extra player.
+- [ ] **2.8 Proof target** `L`: 3,000 points plus 1,500 for each extra player.
 - [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
   three special yogurts at his machine.
 - [ ] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.

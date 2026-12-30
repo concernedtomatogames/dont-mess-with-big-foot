@@ -15,6 +15,8 @@ namespace DontMess
         public Vector2 Middle;
         /// <summary>How tall he is, as a share of the photo's height.</summary>
         public float Height;
+        /// <summary>Meters from the camera to the nearest part of him in the photo. The zoom doesn't change it.</summary>
+        public float Distance;
         public Stance Stance;
         /// <summary>How many photos of the same activity the group already banked.</summary>
         public int TimesBanked;
@@ -27,6 +29,7 @@ namespace DontMess
         Bullseye,
         RuleOfThirds,
         CloseUp,
+        Danger,
         SteadyHands,
         CutOff,
         OnlyAFoot,
@@ -100,7 +103,9 @@ namespace DontMess
             if (!almostNothing)
             {
                 float close = Mathf.InverseLerp(rules.closeUpStarts, rules.closeUpComplete, photo.Height);
-                score.Add(ScoreReason.CloseUp, Mathf.Round(Mathf.Lerp(1f, rules.closeUp, close) * 20f) / 20f);
+                score.Add(ScoreReason.CloseUp, UpTo(rules.closeUp, close));
+                float near = Mathf.InverseLerp(rules.dangerStarts, rules.dangerComplete, photo.Distance);
+                score.Add(ScoreReason.Danger, UpTo(rules.danger, near));
             }
 
             if (photo.Stance == Stance.Crouching)
@@ -131,7 +136,7 @@ namespace DontMess
                 score.Add(ScoreReason.SeenIt, rules.repeats[Mathf.Min(photo.TimesBanked, rules.repeats.Length) - 1]);
             }
 
-            // In decimals, because 450 x 1.5 x 1.3 x 1.25 must not depend on how a float rounds.
+            // In decimals, because 100 x 1.5 x 1.65 x 1.45 x 1.25 must not depend on how a float rounds.
             decimal points = score.Base;
             foreach (ScoreLine line in score.lines)
             {
@@ -156,6 +161,9 @@ namespace DontMess
 
             return stars;
         }
+
+        // In steps of 0.05, so the number on the strip is the one that counts.
+        static float UpTo(float most, float share) => Mathf.Round(Mathf.Lerp(1f, most, share) * 20f) / 20f;
 
         // A multiplier of 1 changes nothing, so it isn't worth a line.
         void Add(ScoreReason reason, float multiplier)

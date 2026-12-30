@@ -48,7 +48,9 @@ namespace DontMess.Playtest
             test.Check(camera.LastScore == good, "the lens to be closed right after a photo");
             yield return test.Wait(0.12f);
             yield return test.Shot("lens");
-            test.Check(Has(good, ScoreReason.RuleOfThirds) && Has(good, ScoreReason.SteadyHands), "a good photo, not " + Describe(good));
+            test.Check(Has(good, ScoreReason.RuleOfThirds) && Has(good, ScoreReason.SteadyHands) && Has(good, ScoreReason.Danger),
+                "a good photo, not " + Describe(good));
+            test.Check(good.Stars == 3 && good.Points >= 400, "a little under four stars, not " + Describe(good));
             yield return test.WaitUntil(() => ScoreFeedback.Current.IsComplete, 4f, "the whole score");
             yield return test.Wait(0.5f);
             yield return test.Shot("score");

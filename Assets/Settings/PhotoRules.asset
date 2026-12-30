@@ -48,13 +48,16 @@ MonoBehaviour:
   bullseyeReach: 0.09
   thirds: 1.5
   thirdsReach: 0.065
-  closeUp: 1.3
-  closeUpStarts: 0.4
-  closeUpComplete: 0.75
+  closeUp: 2
+  closeUpStarts: 0.3
+  closeUpComplete: 0.6
+  danger: 1.5
+  dangerStarts: 14
+  dangerComplete: 5
   crouching: 1.25
   jumping: 0.5
   sprinting: 0.4
   repeats:
   - 0.7
   - 0.5
-  stars: 64000000fa000000f401000084030000i
+  stars: 64000000fa000000f401000084030000

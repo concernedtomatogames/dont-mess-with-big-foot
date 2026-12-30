@@ -64,6 +64,7 @@ namespace DontMess
             var low = new Vector2(float.MaxValue, float.MaxValue);
             var high = new Vector2(float.MinValue, float.MinValue);
             int seen = 0;
+            float nearest = float.MaxValue;
             PartsSeen = 0;
             foreach (SkinPoint point in points)
             {
@@ -84,6 +85,7 @@ namespace DontMess
                 PartsSeen |= 1 << (int)point.part;
                 low = Vector2.Min(low, inPhoto);
                 high = Vector2.Max(high, inPhoto);
+                nearest = Mathf.Min(nearest, Vector3.Distance(eye, place));
             }
 
             const int handsAndFeet = (1 << (int)BodyPart.Hand) | (1 << (int)BodyPart.Foot);
@@ -94,6 +96,7 @@ namespace DontMess
                 OnlyHandsOrFeet = seen > 0 && (PartsSeen & ~handsAndFeet) == 0,
                 Middle = seen > 0 ? (low + high) / 2f : Vector2.zero,
                 Height = seen > 0 ? high.y - low.y : 0f,
+                Distance = nearest,
             };
         }
 

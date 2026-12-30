@@ -1,0 +1,195 @@
+# Palette
+
+Every color in Don't Mess With Big Foot. Check here before giving a color to anything new, and add a new color here in the
+same commit.
+
+The colors of the forest live in `ArtSource/Forest/palette.json`, which Blender and Unity read. To change one:
+
+1. Change it in `palette.json` and here. A test fails if a color of that file is missing here.
+2. If it is in a painted texture (grass, dirt, bark, wood, boat), run `paint_textures.py` or `paint_boat.py`.
+3. In Unity, use **Tools > Big Foot > Rebuild Game Scene**.
+
+On the screen, colors look different from these values: the sun, the shade and the fog change them.
+
+## Trees
+
+Each tree has a single color, and all of them together make a gradient from west to east. The limits between colors are not
+straight, the colors next to each other mix, and about 1 in 7 trees can grow far from its own kind. `HueAt` in
+`Assets/Editor/ForestBuilder.cs` decides it. Bushes and fallen leaves use the same colors.
+
+| From west to east | Color | Hex |
+| --- | --- | --- |
+| 1 | Bright green | #6FCB3A |
+| 2 | Sea green | #35C08A |
+| 3 | Turquoise | #2BB8CB |
+| 4 | Blue | #4A98F0 |
+| 5 | Indigo | #7678EE |
+| 6 | Violet | #A95FE2 |
+| 7 | Magenta | #D64ABB |
+| 8 | Crimson | #DE3A72 |
+| 9 | Red | #DF3F38 |
+| 10 | Red orange | #EA6230 |
+| 11 | Orange | #F28A2C |
+| 12 | Amber | #F7AE30 |
+| 13 | Yellow | #F8D23C |
+
+## Grass
+
+The same green as the first tree, darker.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `grass` | #498526 | The ground and the tufts |
+| `grassDark` | #33691A | Darker strokes, and the damp wood of the boat |
+| `grassLight` | #5FA334 | Lighter patches, and the light that comes up from the ground |
+
+## Sky, fog and light
+
+The fog is always the color of the sky at the horizon, so far away trees melt into it without a line.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `horizon` | #84D8E6 | The sky at the horizon, and the fog |
+| `skyTop` | #4FBCE0 | The sky overhead |
+| `sun` | #FFF1D6 | Sunlight |
+| `shade` | #C4D0D6 | Light that reaches the shaded side of things |
+
+## Wood
+
+**The boat is the reference for everything made of wood, and the cabin must use the same colors.** The cabin doesn't yet: it
+is still a gray-box model, and has to be reworked. See 3.14 in [TO-DO.md](TO-DO.md).
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `barkLight` | #A5744E | Boat: planks, floor and seat, mixed with `bark`. Trunks: raised parts |
+| `bark` | #7C5038 | Boat: frame, mixed with `barkLight`. Trunks: main color |
+| `barkDark` | #4A2D20 | Grooves, knots and dirt, on the boat and the trunks |
+| `tan` | #DDB47C | Boat: worn edges and light strands. Also the oars and the light mushroom caps |
+| `wood` | #A97B50 | Oars and fences |
+| `woodDark` | #6B4830 | Gaps between the fibers of the fences |
+
+With all its paint and shade, the middle color of the boat's texture is #65432C. Its light wood is around #A37752 and its
+dark wood around #4B2819. Compare with these when the cabin is painted.
+
+## Earth and stone
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `dirt` | #B07C50 | Path, road, pits and shore |
+| `dirtDark` | #865738 | Darker strokes |
+| `dirtLight` | #CB9C6C | Lighter strokes, and the cut of the stumps |
+| `rock` | #9C948C | Rocks, and the nails of the boat |
+| `stone` | #B48A63 | Flat stones on the path |
+
+## Water
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `waterShallow` | #4FC3D9 | At the shore |
+| `water` | #128CBE | Between the shore and the middle |
+| `waterDeep` | #04486F | In the middle |
+| `foam` | #FBF7EC | Foam, white caps and bubbles |
+
+## Small things
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `cream` | #EBDCBE | Mushroom stems and dots, the band of the pot in the boat, and very worn wood |
+| `cap` | #C4452F | Red mushroom caps, and the pot |
+| `red` | #B5452B | The pot, mixed with `cap`. Leaves in the `.blend` files |
+| `orange` | #DC7A33 | Leaves in the `.blend` files only |
+| `gold` | #DDB242 | Leaves in the `.blend` files only |
+| `yogurt` | #F7A8C4 | **Yogurt only**, because light pink means danger. The magenta trees are much darker on purpose |
+
+The trees and bushes still open in Blender with their old autumn colors. In the game, Unity gives each one a color from the
+gradient.
+
+## Bigfoot
+
+From `ArtSource/BigFoot/build_bigfoot.py`.
+
+| Part | Hex |
+| --- | --- |
+| Fur, from dark to light | #6B3416, #7A3F19, #874A1D, #965523, #A8632A, #B97236 |
+| Skin | #DDA173 |
+| Blush | #C8744A |
+| Lips | #B06A4C |
+| Mouth | #2A0D09 |
+| Eyes, and their glow | #2B1711, #4A2715 |
+| Light in the eyes | #F2E8D8 |
+
+The loose hairs in the boat (`fur`) use #874A1D, #A8632A and #B97236.
+
+## Adventurer
+
+From `ArtSource/Adventurer/textures.py`.
+
+| Part | Hex |
+| --- | --- |
+| Skin | #D2A077 |
+| Cheeks | #CC7850 |
+| Eyelids | #BF8259 |
+| Nose | #D4835C |
+| Lips | #B8745A |
+| Mouth and tongue | #3A1411, #B5524C |
+| Teeth | #F0E6D0 |
+| Eyes, iris and pupil | #F3E9D6, #3B2416, #0B0706 |
+| Hair, with its dark and light strands | #2E261C, #17130E, #4C3E2A |
+| Sweater | #C4502B |
+| Collar | #C0A268 |
+| Shirt | #A98A56 |
+| Trousers | #5F4A33 |
+| Boots and soles | #5A3320, #2E2018 |
+
+## Van
+
+From `ArtSource/Van/finish_van.py`.
+
+| Part | Hex |
+| --- | --- |
+| Copper paint | #B84F24 |
+| Stripes | #F2B233, #FFF2DB |
+| Hood and tires | #171414 |
+| Chrome | #CCCFD1 |
+| Windows | #29333B |
+| Turn signals | #FA8014 |
+| Tail lights | #B2140F |
+
+## Gray-box models
+
+From `ArtSource/Props/build_props.py`. Temporary, until the final models replace them.
+
+| Thing | Hex |
+| --- | --- |
+| Cabin logs. **To be replaced by the wood of the boat** | #734729 |
+| Cabin floor and roof. **To be replaced by the wood of the boat** | #543829 |
+| Couch | #2E8078 |
+| Metal of the TV and the yogurt machine | #9EA8AD |
+| Orange of the TV and the yogurt machine | #E8853D |
+| TV screen | #211F1F |
+| Photographer: skin, trousers | #DEA880, #40455C |
+
+## Players
+
+One for each place in the group, from `Assets/Scripts/Game/Photographer.cs`.
+
+| Player | Color | Hex |
+| --- | --- | --- |
+| 1 | Teal | #2E8078 |
+| 2 | Yellow | #EDC23B |
+| 3 | Blue | #456BBF |
+| 4 | Red | #BF4538 |
+| 5 | Purple | #8C5CA8 |
+| 6 | Cream | #EDE8D6 |
+
+## Interface
+
+From the [GDD](GDD.md). Not built yet.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Cream | #FFF3DC | Paper and backgrounds |
+| Dark brown | #3B2A20 | Text and outlines |
+| Bigfoot orange | #E8843C | Bigfoot, buttons and highlights |
+| Forest teal | #2F7F79 | Secondary elements |
+| Yogurt pink | #F7A8C4 | Yogurt only |

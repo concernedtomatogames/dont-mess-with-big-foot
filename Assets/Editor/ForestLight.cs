@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace DontMess.Editor
 {
-    /// <summary>The sky, the fog and the sun of a golden morning. TO-DO 2.2 makes them change during the day.</summary>
+    /// <summary>The sky, the fog and the sun of a clear morning. TO-DO 2.2 makes them change during the day.</summary>
     public static class ForestLight
     {
         /// <summary>At 20 m things keep 94% of their color, at 45 m 73% and at 80 m 38%.</summary>
@@ -50,7 +50,7 @@ namespace DontMess.Editor
 
         /// <summary>
         /// The brighter color that ends up as this one on the screen. The neutral tone mapping of the scene darkens bright
-        /// colors and takes their color away, which would leave a golden sky gray.
+        /// colors and takes their color away, which would leave a turquoise sky gray.
         /// </summary>
         static Color BeforeToneMapping(Color wanted)
         {

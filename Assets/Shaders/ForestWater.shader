@@ -206,9 +206,9 @@ Shader "Dont Mess/Forest Water"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half shade = sun.shadowAttenuation;
-                // The sun is golden and would turn the blue gray, so only part of its color counts.
-                half3 golden = sun.color * lerp(0.25, 1.0, shade) * saturate(dot(normal, sun.direction)) + SampleSH(half3(0, 1, 0));
-                half3 light = lerp(Luminance(golden).xxx, golden, 0.15);
+                // The sun is warm and would turn the blue gray, so only part of its color counts.
+                half3 daylight = sun.color * lerp(0.25, 1.0, shade) * saturate(dot(normal, sun.direction)) + SampleSH(half3(0, 1, 0));
+                half3 light = lerp(Luminance(daylight).xxx, daylight, 0.15);
                 // Lighter where the wave leans towards the sun.
                 half lean = saturate(0.5 - dot(normal.xz, view.xz) * 2.2);
                 color *= lerp(0.80, 1.28, lean);
@@ -218,7 +218,7 @@ Shader "Dont Mess/Forest Water"
                 half caustic = smoothstep(0.62, 0.95, lace) * smoothstep(0.05, 0.2, deep) * (1 - smoothstep(1.5, 5.0, away));
                 color += caustic * shade * 0.10 * sun.color;
 
-                // The sky is golden, like the fog. Mostly a light blue instead, or the water turns purple.
+                // Mostly the light blue of the shore. The sky is much brighter and would hide the water.
                 half mirror = pow(1 - saturate(dot(normal, view)), 5) * 0.30;
                 color = lerp(color, lerp(unity_FogColor.rgb, _Shallow.rgb * light, 0.9), mirror);
                 alpha = lerp(alpha, 1, mirror);

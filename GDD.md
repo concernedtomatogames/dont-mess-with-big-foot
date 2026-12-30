@@ -273,7 +273,7 @@ Thumping footsteps shake the screen as he gets closer, and chase music kicks in 
 The forest is one beautiful, well-lit map with Bigfoot’s cabin at its center and the van at its edge. The walk between them is where the tension lives.
 
 ```text
- Red and yellow trees  --------------------  Blue and purple trees
+ Green and blue trees  -----  Magenta trees  -----  Red to yellow trees
 +-----------------------------------------------------------------+
 |                                                                 |
 |                 Rocks                        ~~~~~~~~~~~~       |
@@ -303,9 +303,11 @@ The cabin’s position is fixed by the design. Everything else on this sketch is
 
 ### Color
 
-The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient from red and yellow through green to blue and purple, visible from far away.
+The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient from bright green in the west through blue, magenta, red and orange to yellow in the east, visible from far away. The colors blend into each other: neighbors mix, and a few trees grow far from their own kind, so you see some red trees before you reach the red zone.
 
-The gradient also helps navigation: players can shout “he’s in the purple trees!” and everyone knows where to look.
+The fog is the turquoise of the sky, and the grass is a darker version of the green trees. [palette.md](palette.md) lists every color.
+
+The gradient also helps navigation: players can shout “he’s in the red trees!” and everyone knows where to look.
 
 ## Progression
 

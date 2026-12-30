@@ -134,10 +134,11 @@ def bark():
 
 
 def leaf_shade():
-    """From where little light gets in, at the bottom, to full light at the top. It multiplies the one color of the leaves."""
+    """From where little light gets in, at the bottom, to full light at the top. It multiplies the one color of the leaves,
+    so it has almost no color of its own: a warm shade would make the blue and green trees gray."""
     height = 256
     v = np.repeat(((np.arange(height) + 0.5) / height)[:, None], 16, 1)
-    dark, middle, light = np.array([0.62, 0.47, 0.42]), np.array([0.90, 0.82, 0.78]), np.array([1.0, 1.0, 1.0])
+    dark, middle, light = np.array([0.49, 0.48, 0.55]), np.array([0.83, 0.83, 0.87]), np.array([1.0, 1.0, 1.0])
     paint = np.where((v < 0.5)[..., None], mix(dark, middle, step(0, 0.5, v)), mix(middle, light, step(0.5, 0.95, v)))
     save("Autumn_LeafShade", paint)
 

@@ -28,7 +28,7 @@ Material:
     - _End: 0.75
     - _Start: 0.07
     m_Colors:
-    - _Horizon: {r: 2.992226, g: 1.4085283, b: 0.5220747, a: 1}
-    - _Top: {r: 1.192579, g: 0.66698843, b: 0.32405058, a: 1}
+    - _Horizon: {r: 0.2359086, g: 1.192579, b: 1.6873311, a: 1}
+    - _Top: {r: 0.07399332, g: 0.66698843, b: 1.443948, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

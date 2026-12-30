@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using DontMess.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -169,6 +172,61 @@ namespace DontMess.Tests
             }
 
             Assert.GreaterOrEqual(kinds.Count, 3);
+        }
+
+        [Test]
+        public void TreesChangeColorFromWestToEastButMixed()
+        {
+            const int strips = 6;
+            var hues = new List<int>[strips];
+            for (int i = 0; i < strips; i++)
+            {
+                hues[i] = new List<int>();
+            }
+
+            foreach (Transform tree in GameObject.Find("/World/Trees").transform)
+            {
+                var own = new HashSet<string>();
+                foreach (Renderer level in tree.GetComponentsInChildren<Renderer>())
+                {
+                    foreach (Material material in level.sharedMaterials)
+                    {
+                        if (material.name.StartsWith("Leaves"))
+                        {
+                            own.Add(material.name);
+                        }
+                    }
+                }
+
+                Assert.AreEqual(1, own.Count, "colors of the tree at " + tree.position);
+                float east = Mathf.InverseLerp(-layout.half.x, layout.half.x, tree.position.x);
+                hues[Mathf.Min((int)(east * strips), strips - 1)].Add(int.Parse(own.First().Substring("Leaves".Length)));
+            }
+
+            for (int i = 0; i < strips; i++)
+            {
+                // The ends of the gradient have other colors on one side only.
+                int fewest = i == 0 || i == strips - 1 ? 4 : 5;
+                Assert.GreaterOrEqual(hues[i].Distinct().Count(), fewest, "different colors in strip " + i);
+                if (i > 0)
+                {
+                    Assert.Greater(hues[i].Average(), hues[i - 1].Average() + 1.0, "strip " + i + " is further along the gradient");
+                    Assert.Less(hues[i].Min(), hues[i - 1].Max(), "strips " + (i - 1) + " and " + i + " share colors");
+                }
+            }
+        }
+
+        [Test]
+        public void ThePaletteDocumentHasEveryColorOfTheForest()
+        {
+            string document = File.ReadAllText("palette.md");
+            string palette = File.ReadAllText("ArtSource/Forest/palette.json");
+            MatchCollection colors = Regex.Matches(palette, "\"([0-9A-F]{6})\"");
+            Assert.Greater(colors.Count, 30);
+            foreach (Match color in colors)
+            {
+                StringAssert.Contains("#" + color.Groups[1].Value, document);
+            }
         }
 
         // Unity doesn't draw the back of a face, so one that looks inwards is a hole. Blender doesn't show it.

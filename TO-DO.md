@@ -308,7 +308,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
 - [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
 - [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
-- [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red to purple, grass, rocks, bushes, lake
+- [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from green to yellow, grass, rocks, bushes, lake
   and boat.
   - Partial 2026-12-30. In the style of `ArtSource/Forest/reference.png`: 4 tree models with 3 levels of detail, bushes,
     rocks, stumps, mushrooms, bumpy ground with a worn path, grass and fallen leaves drawn in groups, and fog of the color of
@@ -319,7 +319,16 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     `Screenshots/3.13-map.png`. Missing: the boat, and Santiago's opinion on the gradient.
   - Changed 2026-12-30. The boat is done, see 3.24. Still missing: Santiago's opinion on the gradient.
   - Changed 2026-12-30. The water is new, see 3.25. New map screenshot.
+  - Changed 2026-12-30. Santiago found the autumn colors sad and asked for new ones. 13 tree colors go from bright green in
+    the west through blue, magenta, red and orange to yellow in the east, mixed at their limits and with some trees far from
+    their own kind. Sky and fog are turquoise, the grass is a darker version of the green trees, and the sun and the shade
+    are less golden. No tree moved. Every color of the game is now in [palette.md](palette.md). 85 edit mode tests and 1 play
+    mode. On Ultra at 1920x1080: `forest-tour` average 10.6 ms, 95% under 12.1 ms, worst 14.2 ms; `lake` average 12.3 ms,
+    worst 15.1 ms. New screenshots here and in 3.24 and 3.25. Still missing: Santiago's opinion on these colors.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
+  - To rework, asked by Santiago on 2026-12-30. The cabin is still the gray-box one from 1.6, in a flat brown of its own. It
+    must use the wood of Bigfoot's boat (3.24): same colors, same painted look. The colors are under "Wood" in
+    [palette.md](palette.md). Not started.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
   with real people.

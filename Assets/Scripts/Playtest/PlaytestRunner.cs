@@ -196,6 +196,22 @@ namespace DontMess.Playtest
             }
         }
 
+        /// <summary>
+        /// Waits until everyone is in the match. A bot that plays alone opens its own, because the launcher only connects
+        /// two or more.
+        /// </summary>
+        public IEnumerator WaitForEveryone()
+        {
+            var session = FindAnyObjectByType<Session>();
+            if (Players == 1 && session.State == SessionStatus.Offline)
+            {
+                // Away from the ports of the runs with more players.
+                Check(session.Host((ushort)UnityEngine.Random.Range(40000, 60000)), "to open a match");
+            }
+
+            yield return WaitUntil(() => Photographer.All.Count == Players, 20f, "to see everyone");
+        }
+
         /// <summary>Saves what is on screen, scaled down to at most 1280 px wide.</summary>
         public IEnumerator Shot(string name)
         {

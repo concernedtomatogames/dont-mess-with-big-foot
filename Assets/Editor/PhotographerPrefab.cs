@@ -49,8 +49,26 @@ namespace DontMess.Editor
             Fields.Set(photographer, "figure", figure);
             Fields.Set(photographer, "clothes", clothes);
 
+            root.AddComponent<PhotographerMovement>();
+            var view = root.AddComponent<PhotographerView>();
+            Fields.Set(view, "body", Bone(model, "Body"));
+            Fields.Set(view, "head", Bone(model, "Head"));
+            SetLayer(root, Layers.Photographer);
+
             PrefabUtility.SaveAsPrefabAsset(root, Path);
             UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        static Transform Bone(GameObject model, string name) =>
+            Array.Find(model.GetComponentsInChildren<Transform>(), one => one.name == name)
+            ?? throw new InvalidOperationException(ModelPath + " has no bone called " + name);
+
+        static void SetLayer(GameObject root, int layer)
+        {
+            foreach (Transform one in root.GetComponentsInChildren<Transform>())
+            {
+                one.gameObject.layer = layer;
+            }
         }
     }
 }

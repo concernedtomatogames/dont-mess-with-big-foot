@@ -14,6 +14,9 @@ comes next. If they disagree, the GDD wins and this file gets fixed.
 4. Commit the feature, its evidence and this file together. Start the commit message with the feature number, for
    example `1.4: Add photographer movement`.
 
+The agent writes code and doesn't make 3D models. The ones it made are gray-box stand-ins until Santiago replaces them, so
+code must not depend on their shape. If a feature needs a model that doesn't exist, ask Santiago for it.
+
 A feature that is started but not finished stays `[ ]` with a **Partial** line saying what is missing. New work gets a
 new number at the end of its phase; numbers are never reused.
 
@@ -175,6 +178,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 - [ ] **1.7 Movement** `N` `V`: first person walk, sprint, crouch and jump; keyboard and gamepad from the GDD's control
   table; always slower than Bigfoot; other players see a simple body.
+  - Partial 2026-12-30. The code is in, with edit mode tests for the speeds, and scenario `move` passed for both players of
+    its last run, on 2026-12-29. Missing: run it again on the current version, alone and with 2 players, and its screenshots.
 - [ ] **1.8 Camera in hand and viewfinder** `V` `P`: raise and lower the Polaroid, zoom, rule-of-thirds grid, vignette,
   sprint shake, 1 second lens close after each shot.
 - [ ] **1.9 Photo capture** `V` `P`: grab the frame already on screen at the click, without the HUD and without rendering
@@ -217,10 +222,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Added later
 
-- [ ] **1.25 Van model** `V`: finish Santiago's block-out in `Assets/Meshes/Van.blend`, following the reference photo linked
-  in that file, as a single mesh.
-- [x] **1.26 Bigfoot as a .blend file**: `build_bigfoot.py` only exports an FBX. Save the model, its skeleton and its
-  materials as a `.blend` too, so he can be edited in Blender like every other model.
+- [ ] **1.25 Van model** `V`: the final van, following the reference photo linked in `Assets/Meshes/Van.blend`, as a single
+  mesh. Not for the agent.
+  - Partial 2026-12-29. The agent's version of it is only good enough as a gray-box stand-in. Santiago's block-out is in
+    git, in commit `d8cef5a`.
+- [x] **1.26 Bigfoot as a .blend file**: Bigfoot only exists as an FBX and a script. Not for the agent, unless Santiago
+  asks.
   - Done 2026-12-30, on Santiago's request. `BigFoot.blend` replaces the FBX, with the same GUID. First made by
     `ArtSource/BigFoot/build_bigfoot.py`, which won't overwrite it without `--replace`. Four levels of detail, one mesh each,
     sharing a skeleton, a material and a texture: 19,327, 9,521, 3,703 and 1,736 triangles. On Ultra the best one shows up

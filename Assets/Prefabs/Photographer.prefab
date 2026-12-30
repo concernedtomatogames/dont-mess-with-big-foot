@@ -13,7 +13,9 @@ GameObject:
   - component: {fileID: 3305321653923034810}
   - component: {fileID: 8876022460304480701}
   - component: {fileID: 6861215562265840265}
-  m_Layer: 0
+  - component: {fileID: 1627305717142716174}
+  - component: {fileID: 670687751442378619}
+  m_Layer: 6
   m_Name: Photographer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,6 +155,34 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   figure: {fileID: 540282540373948862}
   clothes: 3
+--- !u!114 &1627305717142716174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3359177352613976256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea8461655c826294cb97877670d8d365, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.PhotographerMovement
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &670687751442378619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3359177352613976256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77b4b9f92d9b1dd4f8f3060428742ddf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.PhotographerView
+  ShowTopMostFoldoutHeaderGroup: 1
+  body: {fileID: 2949023606248573161}
+  head: {fileID: 4774163804449742752}
 --- !u!1001 &7063322905721350878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -161,6 +191,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7479011407203818434}
     m_Modifications:
+    - target: {fileID: -8917525568055474472, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -201,9 +235,33 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5015903831962887730, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3119262010060321967, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
       propertyPath: m_Name
       value: Figure
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3317113576527862146, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3993497038951183095, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8757335069621380277, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+      propertyPath: m_Layer
+      value: 6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -213,6 +271,16 @@ PrefabInstance:
 --- !u!137 &540282540373948862 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7312314011275694944, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+  m_PrefabInstance: {fileID: 7063322905721350878}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2949023606248573161 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5397845190794191415, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
+  m_PrefabInstance: {fileID: 7063322905721350878}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4774163804449742752 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6898166159612856962, guid: 3b3db1412c2904649b625b3133e6479c, type: 3}
   m_PrefabInstance: {fileID: 7063322905721350878}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7318155601389538613 stripped

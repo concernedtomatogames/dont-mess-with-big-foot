@@ -14,6 +14,7 @@ namespace DontMess.Playtest
             ["controls"] = new ControlsScenario(),
             ["join"] = new JoinScenario(),
             ["circles"] = new CirclesScenario(),
+            ["move"] = new MoveScenario(),
             ["forest-tour"] = new ForestTourScenario(),
             ["bigfoot"] = new BigFootScenario(),
         };

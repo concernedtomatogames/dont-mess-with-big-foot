@@ -29,6 +29,9 @@ namespace DontMess.Playtest
             }
 
             Transform me = Photographer.Local.transform;
+            // This moves the photographer by hand, through anything in the way.
+            me.GetComponent<PhotographerMovement>().enabled = false;
+            me.GetComponent<CharacterController>().enabled = false;
             Vector3 center = me.position + Radius * Vector3.left;
             float startedAt = Time.time;
             int sent = 0;

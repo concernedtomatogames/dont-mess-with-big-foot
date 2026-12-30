@@ -26,7 +26,8 @@ namespace DontMess.Playtest
             Vector3 van = GameObject.Find("/World/Van").transform.position;
             view.position = OnGround(new Vector2(6.5f, -49f)) + 0.4f * Vector3.up;
             view.LookAt(van + 0.9f * Vector3.up);
-            yield return test.Wait(0.5f);
+            // The game fades in from Unity's logo.
+            yield return test.Wait(3f);
             yield return test.Shot("van");
 
             view.SetPositionAndRotation(OnGround(Route[0]), Quaternion.LookRotation(new Vector3(0f, 0f, 1f)));

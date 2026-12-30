@@ -236,6 +236,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Changed 2026-12-29. Ready to bend: Santiago split the center loop of the trousers in two, and the template got the same
     cut. Knees and elbows have more rows on the side that stretches. 9,566 and 14,944 triangles. The `.blend` files are the
     originals from now on: edit them, don't rebuild them.
+  - Changed 2026-12-30, on Santiago's request. Both have the same skeleton of 40 bones, fingers and eyes included, and Unity
+    imports them as Humanoid, so they play Bigfoot's clips. The skeleton and its weights live in `BodyTemplate.blend`:
+    `ArtSource/Adventurer/rig.py` copies them to any character made on that body, and `poses.py` takes the pictures. Tests:
+    9 new, 60 edit mode in total, 1 play mode. Still missing: Unity material, use in the game. Shot:
+    `Screenshots/1.27-adventurer-poses.png`, T pose and dance, rendered in Blender because he isn't in the game yet.
 
 ---
 

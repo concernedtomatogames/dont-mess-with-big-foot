@@ -9,6 +9,7 @@ Or run load(kind) inside an open Blender to put the model in the current file wi
 
 Shape keys: Blink_L, Blink_R, MouthClosed, Fear, Calm. The model itself has its mouth open.
 Vertex groups say which part a point belongs to: Head, Jaw, Eye_L, Eye_R, Body, Arm_L, Hand_L, Leg_L and so on.
+Afterwards, rig.py gives the new character the skeleton they all share, and poses.py takes pictures to check it.
 """
 import os
 import sys

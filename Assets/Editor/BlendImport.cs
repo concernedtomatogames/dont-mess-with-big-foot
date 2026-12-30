@@ -11,7 +11,10 @@ namespace DontMess.Editor
     sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 6;
+        public override uint GetVersion() => 7;
+
+        /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
+        const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
 
         bool IsBlend => assetPath.EndsWith(".blend");
 
@@ -34,17 +37,30 @@ namespace DontMess.Editor
                 // The file opens with only his best level of detail in view. The game needs all of them.
                 importer.importVisibility = false;
                 // His animations are made for people.
-                importer.animationType = ModelImporterAnimationType.Human;
-                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-                importer.autoGenerateAvatarMappingIfUnspecified = true;
+                MakeHumanoid(importer);
                 return;
             }
 
-            bool hasSkeleton = assetPath.Contains("/Characters/");
-            importer.animationType = hasSkeleton ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
-            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            if (assetPath.Contains("/Characters/") && assetPath != StandIn)
+            {
+                // Any clip made for a person then works on all of them. ArtSource/Adventurer/rig.py makes their skeleton.
+                MakeHumanoid(importer);
+            }
+            else
+            {
+                importer.animationType = assetPath == StandIn ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            }
+
             // Unity needs to read a mesh to make a collider from it at another size.
             importer.isReadable = true;
+        }
+
+        static void MakeHumanoid(ModelImporter importer)
+        {
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.autoGenerateAvatarMappingIfUnspecified = true;
         }
 
         void OnPostprocessModel(GameObject model)

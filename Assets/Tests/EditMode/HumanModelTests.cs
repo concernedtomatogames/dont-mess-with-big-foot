@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using System.Linq;
+using DontMess.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace DontMess.Tests
+{
+    /// <summary>Every human character has the skeleton of the body template, so they can share animations and clothes.</summary>
+    public class HumanModelTests
+    {
+        const string Folder = "Assets/Meshes/Characters/Photographer/";
+        const string Template = Folder + "BodyTemplate.blend";
+        const string Skeleton = "HumanSkeleton";
+        const int MostTriangles = 15000;
+
+        static readonly (HumanBodyBones Bone, string Name)[] Bones =
+        {
+            (HumanBodyBones.Hips, "Hips"), (HumanBodyBones.Spine, "Spine"), (HumanBodyBones.Chest, "Spine1"),
+            (HumanBodyBones.UpperChest, "Spine2"), (HumanBodyBones.Neck, "Neck"), (HumanBodyBones.Head, "Head"),
+            (HumanBodyBones.LeftEye, "LeftEye"), (HumanBodyBones.LeftShoulder, "LeftShoulder"),
+            (HumanBodyBones.LeftUpperArm, "LeftArm"), (HumanBodyBones.LeftLowerArm, "LeftForeArm"),
+            (HumanBodyBones.LeftHand, "LeftHand"), (HumanBodyBones.LeftUpperLeg, "LeftUpLeg"),
+            (HumanBodyBones.LeftLowerLeg, "LeftLeg"), (HumanBodyBones.LeftFoot, "LeftFoot"),
+            (HumanBodyBones.LeftToes, "LeftToeBase"),
+            (HumanBodyBones.LeftThumbProximal, "LeftHandThumb1"), (HumanBodyBones.LeftThumbIntermediate, "LeftHandThumb2"),
+            (HumanBodyBones.LeftIndexProximal, "LeftHandIndex1"), (HumanBodyBones.LeftIndexIntermediate, "LeftHandIndex2"),
+            (HumanBodyBones.LeftMiddleProximal, "LeftHandMiddle1"), (HumanBodyBones.LeftMiddleIntermediate, "LeftHandMiddle2"),
+            (HumanBodyBones.LeftRingProximal, "LeftHandRing1"), (HumanBodyBones.LeftRingIntermediate, "LeftHandRing2"),
+        };
+
+        GameObject instance;
+
+        static IEnumerable<string> Characters() => AssetDatabase.FindAssets("t:Model", new[] { "Assets/Meshes/Characters" })
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(path => path.EndsWith(".blend") && Load(path).transform.Find(Skeleton) != null);
+
+        [TearDown]
+        public void Clean()
+        {
+            if (instance != null)
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void TheTemplateAndTheAdventurerHaveTheSkeleton()
+        {
+            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "Adventurer.blend" }, Characters().ToArray());
+        }
+
+        [TestCaseSource(nameof(Characters))]
+        public void EveryBoneIsInItsPlaceInTheHumanoid(string path)
+        {
+            instance = Object.Instantiate(Load(path));
+            var animator = instance.GetComponent<Animator>();
+            Assert.IsTrue(animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman, "humanoid");
+            foreach ((HumanBodyBones bone, string name) in Bones)
+            {
+                Assert.AreEqual(name, NameOf(animator, bone));
+                if (name.StartsWith("Left"))
+                {
+                    var right = System.Enum.Parse<HumanBodyBones>(bone.ToString().Replace("Left", "Right"));
+                    Assert.AreEqual(name.Replace("Left", "Right"), NameOf(animator, right));
+                }
+            }
+        }
+
+        [TestCaseSource(nameof(Characters))]
+        public void HasTheSkeletonOfTheTemplate(string path)
+        {
+            Transform[] expected = SkeletonOf(Template);
+            Transform[] actual = SkeletonOf(path);
+            CollectionAssert.AreEqual(expected.Select(one => one.name), actual.Select(one => one.name));
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.Less(Vector3.Distance(expected[i].position, actual[i].position), 0.0005f, expected[i].name + " position");
+                Assert.Less(Quaternion.Angle(expected[i].rotation, actual[i].rotation), 0.1f, expected[i].name + " rotation");
+            }
+        }
+
+        [TestCaseSource(nameof(Characters))]
+        public void IsOneMeshWithItsFaceAndFewTriangles(string path)
+        {
+            var body = Load(path).GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.Less(body.sharedMesh.triangles.Length / 3, MostTriangles);
+            string[] face = Enumerable.Range(0, body.sharedMesh.blendShapeCount).Select(body.sharedMesh.GetBlendShapeName).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "Blink_L", "Blink_R", "MouthClosed", "Fear", "Calm" }, face);
+        }
+
+        [TestCaseSource(nameof(Characters))]
+        public void PlaysAClipMadeForSomeoneElse(string path)
+        {
+            instance = Object.Instantiate(Load(path));
+            var animator = instance.GetComponent<Animator>();
+            Transform hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+            Vector3 rest = hand.position;
+
+            Pose(animator, "Assets/Animations/BigFoot/walking.fbx", 0.3f);
+
+            Assert.Greater(Vector3.Distance(rest, hand.position), 0.05f, "the hand moved");
+            Assert.Greater(Vector3.Dot(head.position - animator.GetBoneTransform(HumanBodyBones.Hips).position, Vector3.up), 0.5f, "upright");
+            float lowest = Mathf.Min(animator.GetBoneTransform(HumanBodyBones.LeftToes).position.y,
+                animator.GetBoneTransform(HumanBodyBones.RightToes).position.y);
+            Assert.AreEqual(0.02f, lowest, 0.08f, "feet on the ground");
+        }
+
+        internal static void Pose(Animator animator, string clipPath, float moment)
+        {
+            AnimationClip clip = BigFootCharacter.LoadClip(clipPath);
+            animator.applyRootMotion = false;
+            clip.SampleAnimation(animator.gameObject, clip.length * moment);
+        }
+
+        static GameObject Load(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path);
+
+        static Transform[] SkeletonOf(string path) => Load(path).transform.Find(Skeleton).GetComponentsInChildren<Transform>();
+
+        static string NameOf(Animator animator, HumanBodyBones bone)
+        {
+            Transform found = animator.GetBoneTransform(bone);
+            return found == null ? "no " + bone : found.name;
+        }
+    }
+}

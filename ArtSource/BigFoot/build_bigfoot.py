@@ -40,7 +40,7 @@ LIMIT = 20000
 rng = np.random.default_rng(11)
 START = time.time()
 
-SKIN, BLUSH, LIP, LID = "DDA173", "C8744A", "B06A4C", "C08458"
+SKIN, BLUSH, LIP = "DDA173", "C8744A", "B06A4C"
 EYE, MOUTH = "1C0F0A", "2A0D09"
 # From the darkest fur, on his head, to the lightest, on his belly.
 FUR = ["6B3416", "7A3F19", "874A1D", "965523", "A8632A", "B97236"]
@@ -220,14 +220,10 @@ def face_mesh():
 
 
 def eye_mesh(rings, segments):
-    """The front of an eye, as a dome that looks forward."""
-    x, z = sh.EYE_AT
-    y = -0.7
-    for _ in range(90):
-        y += sh.face_plain(v(x, y, z)[None])[0] * 0.7
+    """An eye: a perfect sphere without the back, which is inside the head."""
     points, faces = [(0.0, -1.0, 0.0)], []
     for n in range(1, rings + 1):
-        b = math.radians(105) * n / rings
+        b = math.radians(125) * n / rings
         for k in range(segments):
             a = 2 * math.pi * k / segments
             points.append((math.sin(b) * math.cos(a), -math.cos(b), math.sin(b) * math.sin(a)))
@@ -237,7 +233,7 @@ def eye_mesh(rings, segments):
         faces += [(1 + n * segments + k, 1 + (n + 1) * segments + k, 1 + (n + 1) * segments + m, 1 + n * segments + m)
                   for n in range(rings - 1)]
     unit = np.array(points)
-    return unit, unit * sh.EYE_SIZE + v(x, y + 0.010, z), faces
+    return unit, unit * sh.EYE_RADIUS + sh.eye_seat()[0] - v(0, sh.EYE_PROUD, 0), faces
 
 
 # ---------------------------------------------------------------- strands: the texture that every lock shares
@@ -547,9 +543,6 @@ def skin_paint(p, field):
         warm = warm + 0.42 * np.exp(-np.sum((np.column_stack([q, y, z]) - v(tx, ty - r * 0.5, r)) ** 2, axis=1) / (r * 0.95) ** 2)
     warm = np.clip(warm, 0, 0.75)[:, None]
     color = linear(SKIN) * (1 - warm) + linear(BLUSH) * warm
-    lid = np.hypot((q - sh.EYE_AT[0]) / 0.043, (z - sh.EYE_AT[1]) / 0.045)
-    lid = (smoothstep(1.60, 1.0, lid) * on_face * front * 0.50)[:, None]
-    color = color * (1 - lid) + linear(LID) * lid
     upper, lower = sh.mouth(np.clip(x / sh.MOUTH_HALF, -1, 1))
     gap = np.hypot(np.maximum(np.maximum(z - upper, lower - z), 0), np.maximum(q - sh.MOUTH_HALF, 0) * 0.8)
     lip = (smoothstep(0.022, 0.002, gap) * on_face * front * 0.75)[:, None]
@@ -870,13 +863,13 @@ def spread(image, covered, background, steps=14):
 
 
 def eye_paint(place):
-    """Dark brown iris with a small window reflected in it. place: x and z on the eye, from -1 to 1."""
+    """Dark brown iris with a small round light reflected in it. place: x and z on the eye, from -1 to 1."""
     x, z = place[..., 0], place[..., 1]
     r = np.hypot(x, z)
     glow = (smoothstep(0.35, 0.8, r) * smoothstep(0.5, -0.6, z))[..., None]
     color = linear(EYE) * (1 - glow) + linear("4A2715") * glow
-    window = smoothstep(0.17, 0.13, np.maximum(np.abs(x + 0.30), np.abs(z - 0.36)))[..., None]
-    return color * (1 - window) + linear("F2E8D8") * window
+    light = smoothstep(0.17, 0.12, np.hypot(x + 0.30, z - 0.36))[..., None]
+    return color * (1 - light) + linear("F2E8D8") * light
 
 
 def finish(baked, strands, eye):
@@ -1055,7 +1048,7 @@ def main():
     parts["Ear"] = quad_mesh("Ear", sh.ears, (0.30, -0.20, 2.45), (0.50, 0.08, 2.80), 0.008, 130)
     parts["Hand"] = quad_mesh("Hand", sh.hands, (0.90, -0.50, 1.65), (1.95, 0.45, 2.32), 0.012, 760)
     parts["Foot"] = quad_mesh("Foot", sh.feet, (0.10, -0.70, -0.05), (1.10, 0.50, 0.75), 0.014, 560)
-    unit, points, faces = eye_mesh(4, 16)
+    unit, points, faces = eye_mesh(6, 24)
     parts["Eye"] = new_object("Eye", points, faces, uv=unit[:, [0, 2]])
     p = {n: coordinates(o) for n, o in parts.items()}
     # Faces that nobody can see: inside the fur, or fur inside the skin.

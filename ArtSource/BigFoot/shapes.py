@@ -3,6 +3,9 @@
 Proportions were measured from Assets/REFERENCES/clay_bigfoot_ref_front.jpeg, with a height of 3 m.
 Blender axes: Z up, Bigfoot faces -Y, his left side is +X.
 """
+import functools
+import math
+
 import numpy as np
 import openvdb
 from mathutils.kdtree import KDTree
@@ -135,7 +138,10 @@ def fur(p):
 
 # ---------------------------------------------------------------- skin
 
-EYE_AT, EYE_SIZE = (0.080, 2.664), (0.034, 0.030, 0.037)
+# Round beads that rest on the skin. EYE_PROUD: how far their middle is in front of it, so no skin covers their outline.
+EYE_AT, EYE_RADIUS, EYE_PROUD = (0.080, 2.664), 0.036, 0.010
+# The middle line of a brow, from the nose outwards: x, z. High arches look astonished; high inner ends look tender.
+BROW = ((0.031, 2.757), (0.082, 2.803), (0.146, 2.722))
 
 
 def mouth(t):
@@ -147,21 +153,50 @@ MOUTH_HALF = 0.225
 
 
 def nose(p):
-    """One broad ape nose: a bridge that starts between the eyes and widens into a pad with a low wing on each side."""
+    """One broad ape nose: a bridge that starts just below the eyes and widens into a pad with a low wing on each side."""
     return union(0.050,
-                 capsule(p, (0, -0.340, 2.700), (0, -0.405, 2.580), 0.026, 0.056),
+                 capsule(p, (0, -0.330, 2.655), (0, -0.405, 2.575), 0.022, 0.056),
                  ellipsoid(p, (0, -0.425, 2.543), (0.095, 0.100, 0.056)),
                  ellipsoid(mirrored(p), (0.090, -0.415, 2.520), (0.052, 0.080, 0.044)))
 
 
+def skull(p):
+    return union(0.05,
+                 ellipsoid(p, (0, -0.215, 2.590), (0.235, 0.170, 0.262)),
+                 ellipsoid(p, (0, -0.375, 2.330), (0.300, 0.245, 0.172)))
+
+
+@functools.cache
+def eye_seat():
+    """Where his left eye touches the skin, and the direction the skin faces there."""
+    at = v(EYE_AT[0], -0.7, EYE_AT[1])
+    for _ in range(90):
+        at[1] += skull(at[None])[0] * 0.7
+    # Turned a little to the front, so the skin hides nothing of the eye.
+    return at, normalize(gradient(skull, at[None])[0] + v(0, -0.3, 0))
+
+
+def brow(p, width):
+    """How much the skin rises for the brows: 1 in the middle of each one, fading softly to its ends and sides."""
+    q = mirrored(p)[:, [0, 2]]
+    start, bend, end = np.array(BROW)
+    s = np.linspace(0, 1, 25)[:, None]
+    line = (1 - s) ** 2 * start + 2 * s * (1 - s) * bend + s ** 2 * end
+    rise = np.zeros(len(p))
+    for at, t in zip(line, s[:, 0]):
+        much = 0.25 + 0.75 * math.sin(math.pi * t) ** 0.6
+        rise = np.maximum(rise, much * np.exp(-np.sum((q - at) ** 2, axis=1) / width ** 2))
+    return rise * smoothstep(-0.20, -0.27, p[:, 1])
+
+
 def face_plain(p):
     q = mirrored(p)
-    d = union(0.05,
-              ellipsoid(p, (0, -0.215, 2.590), (0.235, 0.170, 0.262)),
-              ellipsoid(p, (0, -0.375, 2.330), (0.300, 0.245, 0.172)))
-    d = union(0.060, d, nose(p))
-    # Shallow sockets, so the eyes sit in the face instead of on it.
-    return subtract(0.025, d, ellipsoid(q, (EYE_AT[0], -0.432, EYE_AT[1]), (0.046, 0.045, 0.048)))
+    d = union(0.060, skull(p), nose(p))
+    # The skin around the eyes is flat: no sockets and no eyelids.
+    at, out = eye_seat()
+    flat = smoothstep(0.100, 0.034, np.hypot(q[:, 0] - at[0], q[:, 2] - at[2])) * smoothstep(-0.20, -0.27, p[:, 1])
+    d = d * (1 - flat) + ((q - at) @ out) * flat
+    return d - 0.017 * brow(p, 0.030)
 
 
 def nostrils(p):
@@ -173,17 +208,15 @@ def nostrils(p):
 
 
 def face(p):
-    """The face with the details that only exist in the textures: nostrils, eyelids and smile lines."""
+    """The face with the details that only exist in the textures: nostrils, smile lines and the
+    edges of the brows."""
     q = mirrored(p)
     d = subtract(0.012, face_plain(p), nostrils(p))
-    x, z = EYE_AT
-    ring = np.hypot((q[:, 0] - x) / 0.043, (q[:, 2] - z) / 0.045)
-    lid = 0.0050 * np.exp(-((ring - 1.02) / 0.20) ** 2) * (p[:, 1] < -0.25)
     # The lips bulge a little and roll into the mouth.
     upper, lower = mouth(np.clip(p[:, 0] / MOUTH_HALF, -1, 1))
     gap = np.hypot(np.maximum(np.abs(p[:, 2] - (upper + lower) / 2) - (upper - lower) / 2, 0), np.maximum(q[:, 0] - MOUTH_HALF, 0))
     lip = (0.0045 * np.exp(-((gap - 0.022) / 0.014) ** 2) - 0.006 * smoothstep(0.020, 0, gap)) * (p[:, 1] < -0.40)
-    return d - lid - lip
+    return d - lip - 0.014 * brow(p, 0.017)
 
 
 def ears(p):

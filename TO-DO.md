@@ -130,6 +130,10 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Changed 2026-12-30. Santiago didn't like his nose: two round lumps with a seam between them. It is now one broad ape nose
     whose bridge starts between the eyes, with slanted nostrils. Same triangles. Tests: 51 edit mode, 1 play mode.
     Scenario `bigfoot` passed. `Screenshots/1.1-bigfoot-animations.png` and the one of 1.26 still show the old nose.
+  - Changed 2026-12-30. Santiago asked for the eyes of the reference: perfectly round, on flat skin without eyelids, and
+    raised brows for an astonished but tender face. The nose bridge now starts below the eyes, to keep the skin flat.
+    19,616 triangles. Tests: 51 edit mode, 1 play mode. Scenario `bigfoot` passed. `Screenshots/1.1-bigfoot-animations.png`
+    and the one of 1.26 still show the old face.
 - [x] **1.2 Code structure and tests**: assembly definitions (game, editor, tests), Test Framework and Netcode for
   GameObjects packages, and a script that runs all tests from the command line.
   - Done 2026-12-29. `Tools/run-tests.ps1` runs edit mode and play mode tests in one Unity launch; add `-Build` to also

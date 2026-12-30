@@ -179,10 +179,13 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Photographer
 
-- [ ] **1.7 Movement** `N` `V`: first person walk, sprint, crouch and jump; keyboard and gamepad from the GDD's control
+- [x] **1.7 Movement** `N` `V`: first person walk, sprint, crouch and jump; keyboard and gamepad from the GDD's control
   table; always slower than Bigfoot; other players see a simple body.
   - Partial 2026-12-30. The code is in, with edit mode tests for the speeds, and scenario `move` passed for both players of
     its last run, on 2026-12-29. Missing: run it again on the current version, alone and with 2 players, and its screenshots.
+  - Done 2026-12-30. Scenario `move` passed in the bigger forest, alone on Ultra at 1920x1080 (average 13.7 ms, 95% under
+    16.7 ms, worst 33.3 ms) and with 2 players, with a perfect and a bad connection. Shots: `Screenshots/1.7-first-person.png`
+    and `Screenshots/1.7-standing-and-crouching.png`, what the host and the client see.
 - [ ] **1.8 Camera in hand and viewfinder** `V` `P`: raise and lower the Polaroid, zoom, rule-of-thirds grid, vignette,
   sprint shake, 1 second lens close after each shot.
 - [ ] **1.9 Photo capture** `V` `P`: grab the frame already on screen at the click, without the HUD and without rendering

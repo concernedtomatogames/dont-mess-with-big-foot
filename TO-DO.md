@@ -175,6 +175,7 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     `Screenshots/1.6-cabin.png` and `Screenshots/1.6-map.png`
   - Changed 2026-12-30. 3.13 replaced the trees, rocks, bushes, ground, sky and light. The places of the van, cabin, path,
     pits and lake are the same.
+  - Changed 2026-12-30. Deleted the gray-box trees, bushes and rocks with their materials, which 3.13 had left unused.
 
 ### Photographer
 

@@ -26,9 +26,6 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout.json"
 # Unity shares one material for each name, so the same name must have the same color everywhere.
 SOIL = ("Ground", (0.42, 0.54, 0.23))  # Unity paints grass and dirt on it with ForestGround.shader.
 WATER = ("Water", (0.20, 0.55, 0.72), 0.15)
-ROCK = ("Rock", (0.52, 0.51, 0.50))
-LEAVES = ("Tree", (0.30, 0.56, 0.20))  # Unity paints each tree with a color from the gradient.
-BUSH = ("Bush", (0.20, 0.42, 0.12))
 LOGS = ("Logs", (0.45, 0.28, 0.16))
 ROOF = ("Roof", (0.33, 0.22, 0.16))
 METAL = ("Metal", (0.62, 0.66, 0.68))
@@ -210,31 +207,6 @@ def lake(model):
         vertex.co.y *= half.y
 
 
-# ---------------------------------------------------------------- forest
-
-def pine(model):
-    model.cone((0, -0.5, 0), (0, 2.6, 0), 0.26, 0.2, LEAVES, sides=6)
-    model.cone((0, 2.1, 0), (0, 5.0, 0), 1.9, 0.5, LEAVES)
-    model.cone((0, 4.0, 0), (0, 6.5, 0), 1.45, 0.3, LEAVES)
-    model.cone((0, 5.7, 0), (0, 8.1, 0), 1.0, 0.0, LEAVES)
-
-
-def round_tree(model):
-    model.cone((0, -0.5, 0), (0, 3.6, 0), 0.3, 0.2, LEAVES, sides=6)
-    model.blob((0, 4.6, 0), (2.0, 1.8, 2.0), LEAVES, roughness=0.5, seed=1)
-    model.blob((0.9, 5.8, 0.4), (1.3, 1.2, 1.3), LEAVES, roughness=0.4, seed=2)
-
-
-def bush(model):
-    model.blob((0, 0.5, 0), (1.0, 0.85, 0.9), BUSH, roughness=0.5, seed=3)
-    model.blob((0.8, 0.35, 0.3), (0.7, 0.6, 0.7), BUSH, roughness=0.5, seed=4)
-
-
-def rock(seed):
-    # Size 1, for Unity to stretch.
-    return lambda model: model.blob((0, 0, 0), (1, 1, 1), ROCK, roughness=0.75, seed=seed)
-
-
 # ---------------------------------------------------------------- cabin
 
 def cabin(model):
@@ -318,12 +290,6 @@ def photographer(model):
 MODELS = {
     "Ground": (ENVIRONMENT, ground),
     "Lake": (ENVIRONMENT, lake),
-    "Pine": (ENVIRONMENT, pine),
-    "RoundTree": (ENVIRONMENT, round_tree),
-    "Bush": (ENVIRONMENT, bush),
-    "Rock1": (ENVIRONMENT, rock(11)),
-    "Rock2": (ENVIRONMENT, rock(12)),
-    "Rock3": (ENVIRONMENT, rock(13)),
     "Cabin": (ENVIRONMENT, cabin),
     "Couch": (ENVIRONMENT, couch),
     "TV": (ENVIRONMENT, tv),

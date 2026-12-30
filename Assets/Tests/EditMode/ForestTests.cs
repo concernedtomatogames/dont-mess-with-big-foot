@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using DontMess.Editor;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
@@ -78,6 +80,65 @@ namespace DontMess.Tests
                         feet + Vector3.up * 0.9f, feet + Vector3.up * 1.4f, 0.4f, 1 << Layers.World, QueryTriggerInteraction.Ignore);
                     Assert.IsFalse(blocked, "Something is on the path at " + feet);
                 }
+            }
+        }
+
+        [Test]
+        public void TheFogHasTheColorOfTheSky()
+        {
+            Assert.IsTrue(RenderSettings.fog);
+            // The sky has an HDR color, which is already linear. Unity converts the one of the fog when it draws.
+            Color horizon = RenderSettings.skybox.GetColor("_Horizon");
+            Color fog = RenderSettings.fogColor.linear;
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(horizon[i], fog[i], 0.01f, "channel " + i);
+            }
+        }
+
+        [Test]
+        public void TheForestHasSeveralKindsOfTrees()
+        {
+            var kinds = new HashSet<Mesh>();
+            foreach (Transform tree in GameObject.Find("/World/Trees").transform)
+            {
+                kinds.Add(tree.GetComponentInChildren<MeshFilter>().sharedMesh);
+            }
+
+            Assert.GreaterOrEqual(kinds.Count, 3);
+        }
+
+        // Unity doesn't draw the back of a face, so one that looks inwards is a hole. Blender doesn't show it.
+        [TestCase("TreeOrangeA")]
+        [TestCase("TreeRedB")]
+        [TestCase("TreeGoldC")]
+        [TestCase("TreeOrangeD")]
+        [TestCase("BushGold")]
+        [TestCase("BushRed")]
+        [TestCase("RockA")]
+        [TestCase("RockB")]
+        public void NoFaceLooksInwards(string model)
+        {
+            string path = "Assets/Meshes/Environment/AutumnForest-new-meshes/" + model + ".blend";
+            foreach (MeshFilter level in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh mesh = level.sharedMesh;
+                Vector3[] corners = mesh.vertices;
+                Vector3[] normals = mesh.normals;
+                int[] triangles = mesh.triangles;
+                int wrong = 0;
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    (int a, int b, int c) = (triangles[i], triangles[i + 1], triangles[i + 2]);
+                    Vector3 face = Vector3.Cross(corners[b] - corners[a], corners[c] - corners[a]);
+                    // Slivers are too small to see and have no clear direction.
+                    if (face.magnitude > 0.0005f && Vector3.Dot(face.normalized, (normals[a] + normals[b] + normals[c]).normalized) < -0.1f)
+                    {
+                        wrong++;
+                    }
+                }
+
+                Assert.AreEqual(0, wrong, level.name);
             }
         }
 

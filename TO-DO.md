@@ -173,6 +173,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     every place, pits have a way out, the lake isn't walkable) and one for each `.blend`, 43 edit mode in total. Scenario
     `forest-tour` on Ultra at 1920x1080: average 9.0 ms, 95% under 10.4 ms, worst 13.2 ms. Shots:
     `Screenshots/1.6-cabin.png` and `Screenshots/1.6-map.png`
+  - Changed 2026-12-30. 3.13 replaced the trees, rocks, bushes, ground, sky and light. The places of the van, cabin, path,
+    pits and lake are the same.
 
 ### Photographer
 
@@ -307,6 +309,13 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
 - [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red to purple, grass, rocks, bushes, lake
   and boat.
+  - Partial 2026-12-30. In the style of `ArtSource/Forest/reference.png`: 4 tree models with 3 levels of detail, bushes,
+    rocks, stumps, mushrooms, bumpy ground with a worn path, grass and fallen leaves drawn in groups, and fog of the color of
+    the sky. Models come from `ArtSource/Forest/forest_models.py`, the ground from `ArtSource/Props/build_props.py`, and
+    every color from `ArtSource/Forest/palette.json`. The gradient goes from red through gold to plum, without the green and
+    blue of the GDD. 85 edit mode tests. Scenarios `move` (1 and 2 players), `bigfoot` and `forest-tour` passed. On Ultra
+    at 1920x1080: average 12.5 ms, 95% under 16.3 ms, worst 32.8 ms. Shots: `Screenshots/3.13-forest.png` and
+    `Screenshots/3.13-map.png`. Missing: the boat, and Santiago's opinion on the gradient.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check

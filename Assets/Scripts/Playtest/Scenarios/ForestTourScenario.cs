@@ -53,6 +53,8 @@ namespace DontMess.Playtest
                 }
             }
 
+            // From up there the fog would hide the map.
+            RenderSettings.fog = false;
             view.SetPositionAndRotation(new Vector3(0f, 85f, -88f), Quaternion.Euler(48f, 0f, 0f));
             yield return null;
             yield return test.Shot("map");

@@ -13,8 +13,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blendkit import Model  # noqa: E402
+from blendkit import Model, to_blender  # noqa: E402
 from mathutils import Vector, noise  # noqa: E402
+from mathutils.geometry import delaunay_2d_cdt  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ENVIRONMENT = os.path.join(ROOT, "Assets", "Meshes", "Environment")
@@ -23,8 +24,7 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout.json"
     LAYOUT = json.load(file)
 
 # Unity shares one material for each name, so the same name must have the same color everywhere.
-GRASS = ("Grass", (0.27, 0.50, 0.13))
-DIRT = ("Dirt", (0.55, 0.40, 0.25))
+SOIL = ("Ground", (0.42, 0.54, 0.23))  # Unity paints grass and dirt on it with ForestGround.shader.
 WATER = ("Water", (0.20, 0.55, 0.72), 0.15)
 ROCK = ("Rock", (0.52, 0.51, 0.50))
 LEAVES = ("Tree", (0.30, 0.56, 0.20))  # Unity paints each tree with a color from the gradient.
@@ -83,26 +83,123 @@ def pit_drop(at):
     return drop
 
 
-def ground_height(x, z):
-    at = Vector((x, z))
-    # Gentle bumps, flat around every place so nothing floats or sinks.
-    flat = min(share(9, 18, (at - vector(LAYOUT[place])).length) for place in ("cabin", "van"))
-    flat = min(flat, share(1.1, 1.7, lake_share(at)))
-    for pit in LAYOUT["pits"]:
-        flat = min(flat, share(4, 13, (at - vector(pit["center"])).length))
-    bumps = noise.noise(Vector((x * 0.045 + 7, z * 0.045 + 7, 0))) * 1.6
-    return bumps * smooth(flat) - pit_drop(at) - 1.2 * smooth(share(1.0, 0.7, lake_share(at)))
+def pit_distance(at, pit):
+    """Meters to the edge of a pit or its ramp, negative inside."""
+    offset, ramp = at - vector(pit["center"]), vector(pit["ramp"])
+    along, across = offset.dot(ramp), abs(offset.x * ramp.y - offset.y * ramp.x)
+    end = LAYOUT["pitRadius"] + LAYOUT["rampLength"]
+    out = Vector((max(-along, along - end, 0), max(across - 2.2, 0)))
+    return min(offset.length - LAYOUT["pitRadius"] - 0.7, out.length or max(-along, along - end, across - 2.2))
 
 
-def ground_material(x, z):
+def wander(x, z, size, seed):
+    return noise.noise(Vector((x / size, z / size, seed)))
+
+
+def dirt_distance(x, z):
+    """Meters to the edge between grass and dirt, negative on the dirt. Nothing in a forest has a straight edge."""
     at = Vector((x, z))
-    bare = abs(z - LAYOUT["roadY"]) < 2.5 or path_distance(at) < 1.4 or pit_drop(at) > 0.3
-    return DIRT if bare else GRASS
+    wide, small = wander(x, z, 4.6, 1.5), wander(x, z, 1.5, 7.5)
+    path = path_distance(at) - 1.55 - 0.85 * wide - 0.28 * small
+    road = abs(z - LAYOUT["roadY"]) - 2.6 - 0.5 * wide - 0.20 * small
+    shore = (lake_share(at) - 1.07) * vector(LAYOUT["lakeHalf"]).y - 0.9 * wide - 0.2 * small
+    offset, half = at - vector(LAYOUT["cabin"]), vector(LAYOUT["cabinHalf"])
+    cabin = Vector((max(abs(offset.x) - half.x, 0), max(abs(offset.y) - half.y, 0))).length - 1.0 - 0.4 * wide - 0.2 * small
+    offset = at - vector(LAYOUT["van"])
+    van = (math.hypot(offset.x / 4.4, offset.y / 2.3) - 1) * 2.3 - 0.2 * small
+    pits = min(pit_distance(at, pit) for pit in LAYOUT["pits"]) - 0.25 * wide - 0.15 * small
+    return min(path, road, shore, cabin, van, pits)
+
+
+def ground_height(x, z, distance=None):
+    at = Vector((x, z))
+    distance = dirt_distance(x, z) if distance is None else distance
+    # Mounds of every size, flat around every place so nothing floats or sinks.
+    flat = min(share(8, 17, (at - vector(LAYOUT[place])).length) for place in ("cabin", "van"))
+    flat = smooth(min(flat, share(1.1, 1.7, lake_share(at)), *(share(5, 13, (at - vector(p["center"])).length) for p in LAYOUT["pits"])))
+    on_grass = smooth(share(0.2, 5.0, distance))
+    bumps = 2.3 * wander(x, z, 21, 7.0) + on_grass * (0.95 * wander(x, z, 8.5, 3.0) + 0.45)
+    # Small lumps even where it is flat. They keep it soft and uneven under the feet.
+    lumps = on_grass * 0.26 * wander(x, z, 3.1, 5.0) + 0.05 * wander(x, z, 1.1, 9.0)
+    # The grass ends in a thick round lip over the dirt, and the dirt is worn down in the middle.
+    lip = 0.22 * smooth(share(-0.05, 0.20, distance)) + 0.06 * math.exp(-((distance - 0.32) / 0.20) ** 2)
+    worn = -0.10 * smooth(share(0.0, -1.4, distance))
+    lake_floor = 1.2 * smooth(share(1.0, 0.7, lake_share(at)))
+    return bumps * flat + lumps * (0.35 + 0.65 * flat) + lip + worn - pit_drop(at) - lake_floor
+
+
+def ground_points(half):
+    """Few points on the open grass, and rows of them along the edge of the dirt, where the shape needs them."""
+    taken = {}
+
+    def add(x, z, gap):
+        cell = (math.floor(x / 0.25), math.floor(z / 0.25))
+        for i in range(-2, 3):
+            for j in range(-2, 3):
+                for a, b, other in taken.get((cell[0] + i, cell[1] + j), ()):
+                    if (a - x) ** 2 + (b - z) ** 2 < min(gap, other) ** 2:
+                        return
+        taken.setdefault(cell, []).append((x, z, gap))
+
+    # The border of the map first, evenly.
+    for i in range(121):
+        t = 2 * i / 120 - 1
+        for x, z in ((t * half.x, -half.y), (t * half.x, half.y), (-half.x, t * half.y), (half.x, t * half.y)):
+            add(x, z, 0.4)
+    rows = (0.03, 0.20, -0.08, 0.36, 0.60, -0.35)
+    near = []
+    step = 0.55
+    for i in range(int(2 * half.x / step)):
+        for j in range(int(2 * half.y / step)):
+            x, z = -half.x + (i + 0.5) * step, -half.y + (j + 0.5) * step
+            if abs(dirt_distance(x, z)) < 0.95:
+                near.append((x, z))
+    for row in rows:
+        for x, z in near:
+            for a in (-0.14, 0.14):
+                for b in (-0.14, 0.14):
+                    p, q = x + a, z + b
+                    # Slide it to the row it belongs to.
+                    for _ in range(3):
+                        d = dirt_distance(p, q)
+                        slope = Vector((dirt_distance(p + 0.05, q) - d, dirt_distance(p, q + 0.05) - d)) / 0.05
+                        if slope.length < 0.2:
+                            break
+                        move = slope * ((row - d) / slope.length_squared)
+                        p, q = p + move.x, q + move.y
+                    if abs(dirt_distance(p, q) - row) < 0.03 and abs(p) < half.x - 0.1 and abs(q) < half.y - 0.1:
+                        add(p, q, 0.24 if abs(row) < 0.3 else 0.32)
+    for size in (0.55, 1.15):
+        for i in range(int(2 * half.x / size)):
+            for j in range(int(2 * half.y / size)):
+                x = -half.x + (i + 0.5 + 0.35 * wander(i * 1.7, j * 1.3, 1, 2.0)) * size
+                z = -half.y + (j + 0.5 + 0.35 * wander(i * 1.3, j * 1.7, 1, 8.0)) * size
+                steep = any(2.2 < (Vector((x, z)) - vector(p["center"])).length < 4.4 or 0 < -pit_distance(Vector((x, z)), p) < 1.2
+                            for p in LAYOUT["pits"])
+                if size > 1 or steep:
+                    add(x, z, 0.38 if steep else 0.62)
+    return [(x, z) for cell in taken.values() for x, z, _ in cell]
 
 
 def ground(model):
     half = vector(LAYOUT["half"]) + Vector((1, 1)) * LAYOUT["edgeWidth"]
-    model.surface(ground_height, (-half.x, half.x), (-half.y, half.y), 1.25, ground_material)
+    points = ground_points(half)
+    _, _, triangles, *_ = delaunay_2d_cdt([Vector(p) for p in points], [], [], 0, 1e-5)
+    layer = model.mesh.loops.layers.uv.new("Dirt")
+    distances = [dirt_distance(x, z) for x, z in points]
+    corners = [model.mesh.verts.new(to_blender((x, ground_height(x, z, d), z))) for (x, z), d in zip(points, distances)]
+    number = model._material(SOIL)
+    for triangle in triangles:
+        face = model.mesh.faces.new([corners[i] for i in triangle])
+        face.normal_update()
+        if face.normal.z < 0:
+            face.normal_flip()
+        face.smooth = True
+        face.material_index = number
+    for vertex, distance in zip(corners, distances):
+        # 0.5 on the edge between grass and dirt, more on the dirt. ForestGround.shader draws the edge there.
+        for loop in vertex.link_loops:
+            loop[layer].uv = (min(max(0.5 - distance / 4, 0), 1), 0)
 
 
 def lake(model):

@@ -11,26 +11,28 @@ using Random = System.Random;
 namespace DontMess.Editor
 {
     /// <summary>
-    /// Places the gray-box models in the scene, following <see cref="ForestLayout"/>. The same layout always gives the
-    /// same forest. TO-DO 3.13 to 3.15 replace the models with final art.
+    /// Places the models in the scene, following <see cref="ForestLayout"/>. The same layout always gives the same forest.
     /// </summary>
     public sealed class ForestBuilder
     {
         const string Models = "Assets/Meshes/Environment/";
+        const string ForestModels = Models + "AutumnForest-new-meshes/";
         const string VanModel = "Assets/Meshes/Van.blend";
         const string NavMeshPath = "Assets/Scenes/Main/NavMesh.asset";
-        const int Trees = 430;
-        const int Bushes = 60;
+        const string GroundCoverPath = "Assets/Scenes/Main/GroundCover.asset";
+        const int Trees = 330;
+        const int Bushes = 110;
+        const int Stumps = 24;
+        const int MushroomGroups = 60;
+        const int GrassTufts = 11000;
+        const int PathStones = 420;
+        const int LeavesUnderATree = 9;
         const float WaterLevel = -0.35f;
 
-        // From red and yellow in the west to blue and purple in the east.
-        static readonly Color[] TreeColors =
-        {
-            new(0.72f, 0.20f, 0.14f), new(0.86f, 0.42f, 0.14f), new(0.92f, 0.70f, 0.20f), new(0.62f, 0.68f, 0.20f),
-            new(0.30f, 0.56f, 0.20f), new(0.18f, 0.52f, 0.36f), new(0.16f, 0.48f, 0.56f), new(0.24f, 0.36f, 0.70f),
-            new(0.46f, 0.27f, 0.62f),
-        };
+        static readonly string[] TreeModels = { "TreeOrangeA", "TreeRedB", "TreeGoldC", "TreeOrangeD" };
 
+        readonly ForestMaterials materials = new();
+        readonly List<(Vector2 at, int hue)> planted = new();
         readonly ForestLayout layout = ForestLayout.Load();
         readonly Random random = new(1967);
         readonly List<(Vector2 at, float radius)> taken = new();
@@ -43,12 +45,16 @@ namespace DontMess.Editor
         {
             var builder = new ForestBuilder(world);
             builder.GroundAndLake();
+            builder.Fences();
             builder.Rocks();
             builder.PlantTrees();
             builder.PlantBushes();
+            builder.Undergrowth();
+            builder.CoverTheGround();
             builder.CabinAndVan();
             builder.Edges();
             builder.BakeNavMesh();
+            ForestLight.Apply(builder.materials.Palette);
         }
 
         /// <summary>The place on the map as a point on the ground of the open scene.</summary>
@@ -71,10 +77,12 @@ namespace DontMess.Editor
             ground = soil.AddComponent<MeshCollider>();
             // The ground is the biggest thing in the shadow map and nothing is below it.
             soil.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            soil.GetComponent<Renderer>().sharedMaterial = materials.Ground;
             Physics.SyncTransforms();
 
             GameObject lake = Place(world, Models + "Lake.blend", new Vector3(layout.lake.x, WaterLevel, layout.lake.y));
             lake.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            lake.GetComponent<Renderer>().sharedMaterial = materials.Water;
             // Bigfoot walks around the lake, not across it.
             var area = lake.AddComponent<NavMeshModifierVolume>();
             area.area = NavMesh.GetAreaFromName("Not Walkable");
@@ -112,53 +120,96 @@ namespace DontMess.Editor
                 return;
             }
 
-            GameObject rock = Place(rocks, Models + "Rock" + random.Next(1, 4) + ".blend", OnGround(at) + Vector3.up * (height * 0.25f));
+            GameObject rock = Place(rocks, ForestModels + (random.Next(2) == 0 ? "RockA" : "RockB") + ".blend", OnGround(at));
+            materials.Dress(rock);
+            Bounds size = BestMesh(rock).bounds;
             rock.transform.localRotation = AnyTurn();
-            rock.transform.localScale = new Vector3(radius, height * 0.75f, radius);
-            rock.AddComponent<MeshCollider>().convex = true;
+            rock.transform.localScale = new Vector3(radius / size.extents.x, height / size.max.y, radius / size.extents.z);
+            // Nobody can tell the difference by bumping into it.
+            var body = rock.AddComponent<MeshCollider>();
+            body.sharedMesh = LastMesh(rock);
+            body.convex = true;
+        }
+
+        /// <summary>Along the road on both sides of the van, and in a few stretches of the path.</summary>
+        void Fences()
+        {
+            Transform fences = Group("Fences");
+            foreach (float side in new[] { -1f, 1f })
+            {
+                FenceLine(fences, new Vector2(side * 11f, layout.roadY + 3.4f), new Vector2(side, 0f), 6);
+            }
+
+            Vector2[] path = layout.path;
+            FenceLine(fences, Beside(2, 0.15f, 1f), (path[3] - path[2]).normalized, 2);
+            FenceLine(fences, Beside(4, 0.1f, -1f), (path[5] - path[4]).normalized, 2);
+            FenceLine(fences, Beside(5, 0.1f, 1f), (path[6] - path[5]).normalized, 2);
+
+            Vector2 Beside(int step, float share, float side)
+            {
+                Vector2 ahead = (path[step + 1] - path[step]).normalized;
+                return Vector2.Lerp(path[step], path[step + 1], share) + new Vector2(-ahead.y, ahead.x) * (side * 2.7f);
+            }
+        }
+
+        void FenceLine(Transform fences, Vector2 start, Vector2 ahead, int count)
+        {
+            const float length = 2.5f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 at = start + ahead * (length * (i + 0.5f));
+                Vector3 from = OnGround(at - ahead * (length * 0.5f));
+                Vector3 to = OnGround(at + ahead * (length * 0.5f));
+                GameObject fence = Place(fences, ForestModels + "Fence.blend", (from + to) * 0.5f);
+                materials.Dress(fence);
+                fence.transform.localRotation = Quaternion.FromToRotation(Vector3.right, to - from);
+                AddBox(fence);
+                taken.Add((at, 1.5f));
+            }
         }
 
         void PlantTrees()
         {
-            var materials = new Material[TreeColors.Length];
-            for (int i = 0; i < materials.Length; i++)
-            {
-                materials[i] = GrayBoxMaterials.Get("Tree" + i, TreeColors[i]);
-            }
-
             Transform trees = Group("Trees");
-            int planted = 0;
-            for (int attempt = 0; attempt < 20000 && planted < Trees; attempt++)
+            for (int attempt = 0; attempt < 20000 && planted.Count < Trees; attempt++)
             {
                 // The rows past the edge hide the end of the world.
                 Vector2 at = Anywhere(1.5f - layout.edgeWidth);
                 bool outside = Mathf.Abs(at.x) > layout.half.x + 0.5f || Mathf.Abs(at.y) > layout.half.y + 0.5f;
-                if (!Take(at, 0.6f, outside ? 0.8f : 1.5f, outside ? 1f : 1.7f))
+                if (!Take(at, 0.8f, outside ? 1f : 1.9f, outside ? 1.2f : 2f))
                 {
                     continue;
                 }
 
-                planted++;
-                GameObject tree = Place(trees, Models + (random.Next(5) < 2 ? "RoundTree" : "Pine") + ".blend", OnGround(at));
+                int hue = HueAt(at);
+                planted.Add((at, hue));
+                GameObject tree = Place(trees, ForestModels + TreeModels[random.Next(TreeModels.Length)] + ".blend", OnGround(at) + Vector3.down * 0.06f);
+                materials.Dress(tree, materials.Leaves[hue]);
                 tree.transform.localRotation = AnyTurn();
-                tree.transform.localScale = Vector3.one * Between(0.9f, 1.4f);
-                float east = Mathf.InverseLerp(-layout.half.x, layout.half.x, at.x + at.y * 0.12f) + Between(-0.05f, 0.05f);
-                tree.GetComponent<Renderer>().sharedMaterial = materials[Mathf.Clamp((int)(east * materials.Length), 0, materials.Length - 1)];
+                float width = Between(0.82f, 1.15f);
+                tree.transform.localScale = new Vector3(width, width * Between(0.92f, 1.12f), width);
                 if (!outside)
                 {
                     var trunk = tree.AddComponent<CapsuleCollider>();
-                    trunk.radius = 0.3f;
+                    trunk.radius = 0.42f;
                     trunk.height = 5f;
                     trunk.center = new Vector3(0f, 2f, 0f);
                 }
             }
         }
 
+        /// <summary>Which color of the palette grows here. The limits between them are not straight.</summary>
+        int HueAt(Vector2 at)
+        {
+            float east = Mathf.InverseLerp(-layout.half.x, layout.half.x, at.x + at.y * 0.12f) + Between(-0.07f, 0.07f);
+            return Mathf.Clamp((int)(east * materials.Leaves.Length), 0, materials.Leaves.Length - 1);
+        }
+
         void PlantBushes()
         {
             Transform bushes = Group("Bushes");
-            int planted = 0;
-            for (int attempt = 0; attempt < 5000 && planted < Bushes; attempt++)
+            int count = 0;
+            for (int attempt = 0; attempt < 5000 && count < Bushes; attempt++)
             {
                 Vector2 at = Anywhere(3f);
                 if (!Take(at, 0.3f, 0.9f, 1.2f))
@@ -166,13 +217,164 @@ namespace DontMess.Editor
                     continue;
                 }
 
-                planted++;
-                GameObject bush = Place(bushes, Models + "Bush.blend", OnGround(at) + Vector3.down * 0.1f);
+                count++;
+                GameObject bush = Place(bushes, ForestModels + (random.Next(2) == 0 ? "BushGold" : "BushRed") + ".blend", OnGround(at) + Vector3.down * 0.26f);
+                // A neighbor of the color of the trees around it, so it stands out a little.
+                int hue = Mathf.Clamp(HueAt(at) + random.Next(-1, 2), 0, materials.Leaves.Length - 1);
+                materials.Dress(bush, materials.Leaves[hue]);
                 bush.layer = Layers.Bush;
                 bush.transform.localRotation = AnyTurn();
-                bush.transform.localScale = Vector3.one * Between(1.1f, 1.5f);
-                bush.AddComponent<BoxCollider>().isTrigger = true;
+                bush.transform.localScale = Vector3.one * Between(0.9f, 1.25f);
+                AddBox(bush).isTrigger = true;
             }
+        }
+
+        void Undergrowth()
+        {
+            Transform undergrowth = Group("Undergrowth");
+            int stumps = 0;
+            for (int attempt = 0; attempt < 5000 && stumps < Stumps; attempt++)
+            {
+                Vector2 at = Anywhere(4f);
+                if (!Take(at, 0.6f, 0.8f, 0.8f))
+                {
+                    continue;
+                }
+
+                stumps++;
+                GameObject stump = Place(undergrowth, ForestModels + "Stump.blend", OnGround(at));
+                materials.Dress(stump);
+                stump.transform.localRotation = AnyTurn();
+                stump.transform.localScale = Vector3.one * Between(0.9f, 1.3f);
+                AddBox(stump);
+            }
+
+            // Mushrooms like the foot of a tree.
+            int groups = 0;
+            for (int attempt = 0; attempt < 5000 && groups < MushroomGroups; attempt++)
+            {
+                float angle = Between(0f, 2f * Mathf.PI);
+                Vector2 at = planted[random.Next(planted.Count)].at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(1.3f, 2.2f);
+                if (!layout.IsFree(at, 0.3f) || Mathf.Abs(at.x) > layout.half.x || Mathf.Abs(at.y) > layout.half.y)
+                {
+                    continue;
+                }
+
+                groups++;
+                GameObject mushrooms = Place(undergrowth, ForestModels + "Mushrooms.blend", OnGround(at));
+                materials.Dress(mushrooms, random.Next(5) < 2 ? materials.TanCap : null);
+                mushrooms.transform.localRotation = AnyTurn();
+                mushrooms.transform.localScale = Vector3.one * Between(0.7f, 1.25f);
+            }
+        }
+
+        void CoverTheGround()
+        {
+            var grass = new List<Vector4>();
+            float far = layout.edgeWidth - 1f;
+            for (int attempt = 0; attempt < GrassTufts * 4 && grass.Count < GrassTufts; attempt++)
+            {
+                Vector2 at = Anywhere(-far);
+                // In clumps, with almost bare ground between them.
+                float clump = Mathf.PerlinNoise(at.x * 0.28f + 50f, at.y * 0.28f + 50f);
+                if (DirtAt(at) < 0.42f && Between(0.25f, 0.75f) < clump)
+                {
+                    grass.Add(Spot(at));
+                }
+            }
+
+            var leaves = new List<Vector4>[materials.Leaves.Length];
+            for (int i = 0; i < leaves.Length; i++)
+            {
+                leaves[i] = new List<Vector4>();
+            }
+
+            foreach ((Vector2 tree, int hue) in planted)
+            {
+                for (int i = 0; i < LeavesUnderATree; i++)
+                {
+                    float angle = Between(0f, 2f * Mathf.PI);
+                    Vector2 at = tree + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(0.7f, 4.2f);
+                    if (Mathf.Abs(at.x) < layout.half.x + far && Mathf.Abs(at.y) < layout.half.y + far && layout.LakeShare(at) > 1.05f)
+                    {
+                        leaves[hue].Add(Spot(at));
+                    }
+                }
+            }
+
+            var stones = new List<Vector4>();
+            for (int attempt = 0; attempt < 60000 && stones.Count < PathStones; attempt++)
+            {
+                Vector2 at = Anywhere(0f);
+                if (DirtAt(at) > 0.53f && layout.LakeShare(at) > 1.02f)
+                {
+                    stones.Add(Spot(at));
+                }
+            }
+
+            // In random order, because GroundCover draws only the first ones of each cell when they are far away.
+            Shuffle(grass);
+            var kinds = new List<GroundCoverPlaces.Kind> { Kind("GrassTuft", materials.Grass, 0.7f, 1.5f, grass) };
+            kinds.Add(Kind("PathStone", materials.Shared("Autumn_Stone"), 0.22f, 0.75f, stones));
+            for (int i = 0; i < leaves.Length; i++)
+            {
+                Shuffle(leaves[i]);
+                kinds.Add(Kind("FallenLeaves", materials.Leaves[i], 0.8f, 1.3f, leaves[i]));
+            }
+
+            var places = ScriptableObject.CreateInstance<GroundCoverPlaces>();
+            places.kinds = kinds.ToArray();
+            Directory.CreateDirectory(Path.GetDirectoryName(GroundCoverPath));
+            AssetDatabase.DeleteAsset(GroundCoverPath);
+            AssetDatabase.CreateAsset(places, GroundCoverPath);
+
+            GameObject holder = Group("GroundCover").gameObject;
+            holder.SetActive(false);
+            Fields.Set(holder.AddComponent<GroundCover>(), "places", places);
+            holder.SetActive(true);
+
+            Vector4 Spot(Vector2 at)
+            {
+                Vector3 point = OnGround(at);
+                // Two decimals are enough, and they keep the file small.
+                return new Vector4(Round(point.x), Round(point.y), Round(point.z), Round(Between(0f, 1f)));
+            }
+
+            static float Round(float value) => Mathf.Round(value * 100f) / 100f;
+
+            static GroundCoverPlaces.Kind Kind(string model, Material material, float smallest, float largest, List<Vector4> at) => new()
+            {
+                mesh = BestMesh(AssetDatabase.LoadAssetAtPath<GameObject>(ForestModels + model + ".blend")),
+                material = material, smallest = smallest, largest = largest, places = at.ToArray(),
+            };
+        }
+
+        /// <summary>From 0 on the grass to 1 on the dirt, with the edge at 0.5. The ground model says it.</summary>
+        float DirtAt(Vector2 at)
+        {
+            return ground.Raycast(new Ray(new Vector3(at.x, 50f, at.y), Vector3.down), out RaycastHit hit, 100f) ? hit.textureCoord.x : 1f;
+        }
+
+        void Shuffle(List<Vector4> list)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int other = random.Next(i + 1);
+                (list[i], list[other]) = (list[other], list[i]);
+            }
+        }
+
+        static Mesh BestMesh(GameObject model) => model.GetComponentsInChildren<MeshFilter>()[0].sharedMesh;
+
+        static Mesh LastMesh(GameObject model) => model.GetComponentsInChildren<MeshFilter>()[^1].sharedMesh;
+
+        static BoxCollider AddBox(GameObject thing)
+        {
+            Bounds size = BestMesh(thing).bounds;
+            var box = thing.AddComponent<BoxCollider>();
+            box.center = size.center;
+            box.size = size.size;
+            return box;
         }
 
         void CabinAndVan()
@@ -270,7 +472,7 @@ namespace DontMess.Editor
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(model);
             if (asset == null)
             {
-                throw new FileNotFoundException("Missing model. See ArtSource/Props/build_props.py", model);
+                throw new FileNotFoundException("Missing model. See ArtSource/Props/build_props.py and ArtSource/Forest/refine_meshes.py", model);
             }
 
             var thing = (GameObject)PrefabUtility.InstantiatePrefab(asset);

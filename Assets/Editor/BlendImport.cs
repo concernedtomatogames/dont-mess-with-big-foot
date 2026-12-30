@@ -11,10 +11,16 @@ namespace DontMess.Editor
     sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 7;
+        public override uint GetVersion() => 8;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
+
+        /// <summary>
+        /// How much of the screen's height a thing fills when the next level of detail takes over, before the quality level
+        /// changes it. The last level never goes away.
+        /// </summary>
+        static readonly float[] LevelHeights = { 0.75f, 0.24f };
 
         bool IsBlend => assetPath.EndsWith(".blend");
 
@@ -50,6 +56,12 @@ namespace DontMess.Editor
             {
                 importer.animationType = assetPath == StandIn ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            }
+
+            if (assetPath.Contains("/Environment/"))
+            {
+                // The files open with only the best level of detail in view, like Bigfoot's.
+                importer.importVisibility = false;
             }
 
             // Unity needs to read a mesh to make a collider from it at another size.
@@ -93,6 +105,42 @@ namespace DontMess.Editor
                 one.localRotation = Quaternion.identity;
                 one.localScale = Vector3.one;
             }
+
+            if (model.TryGetComponent(out LODGroup group))
+            {
+                SetLevels(group);
+            }
+        }
+
+        static void SetLevels(LODGroup group)
+        {
+            LOD[] levels = group.GetLODs();
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i].screenRelativeTransitionHeight = i == levels.Length - 1 ? 0.0001f : LevelHeights[i];
+            }
+
+            group.SetLODs(levels);
+            group.fadeMode = LODFadeMode.CrossFade;
+            group.animateCrossFading = true;
+            group.RecalculateBounds();
+        }
+
+        /// <summary>Painted textures stay sharp up close and at low angles, like the ground seen from a player's eyes.</summary>
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(ForestMaterials.Textures))
+            {
+                return;
+            }
+
+            var importer = (TextureImporter)assetImporter;
+            importer.textureType = assetPath.EndsWith("_Normal.png") ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.maxTextureSize = 2048;
+            importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 8;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
         }
 
         static void Turn(Mesh mesh, Matrix4x4 turn)

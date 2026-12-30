@@ -210,10 +210,29 @@ namespace DontMess.Tests
                 Assert.GreaterOrEqual(hues[i].Distinct().Count(), fewest, "different colors in strip " + i);
                 if (i > 0)
                 {
-                    Assert.Greater(hues[i].Average(), hues[i - 1].Average() + 1.0, "strip " + i + " is further along the gradient");
+                    // It changes slowly around the cabin, where the forest is green.
+                    Assert.Greater(hues[i].Average(), hues[i - 1].Average() + 0.5, "strip " + i + " is further along the gradient");
                     Assert.Less(hues[i].Min(), hues[i - 1].Max(), "strips " + (i - 1) + " and " + i + " share colors");
                 }
             }
+        }
+
+        [Test]
+        public void TheTreesAroundTheCabinAreGreen()
+        {
+            var greens = new List<bool>();
+            foreach (Transform tree in GameObject.Find("/World/Trees").transform)
+            {
+                if (Vector2.Distance(new Vector2(tree.position.x, tree.position.z), layout.cabin) < 20f)
+                {
+                    Material leaves = tree.GetComponentInChildren<Renderer>().sharedMaterials.First(one => one.name.StartsWith("Leaves"));
+                    Color color = leaves.GetColor("_BaseColor");
+                    greens.Add(color.g > color.r && color.g > color.b);
+                }
+            }
+
+            Assert.Greater(greens.Count, 8);
+            Assert.Greater(greens.Count(green => green), greens.Count * 0.6f);
         }
 
         [Test]

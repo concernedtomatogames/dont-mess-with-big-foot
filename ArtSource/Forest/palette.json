@@ -1,6 +1,6 @@
 {
-  "about": "The only colors of the forest, explained in palette.md. Read by forest_models.py and paint_textures.py here, and by ForestPalette.cs in Unity. A test checks that palette.md has all of them. Trees go around the color wheel from bright green in the west through turquoise, blue, violet, magenta, red and orange to yellow in the east, so players can say where they are by color. The grass has the hue of the first tree, darker. Light pink is only for yogurt, because it means danger. gold, orange and red only color the leaves in the .blend files and the pot in the boat: in the game every tree takes a color from trees.",
-  "trees": ["6FCB3A", "35C08A", "2BB8CB", "4A98F0", "7678EE", "A95FE2", "D64ABB", "DE3A72", "DF3F38", "EA6230", "F28A2C", "F7AE30", "F8D23C"],
+  "about": "The only colors of the forest, explained in palette.md. Read by forest_models.py and paint_textures.py here, and by ForestPalette.cs in Unity. A test checks that palette.md has all of them. The bright green in the middle of trees grows around the cabin. West of it they go through yellow and orange to red, and east of it through turquoise and blue to magenta, so players can say where they are by color. The grass has the hue of that green, darker. Light pink is only for yogurt, because it means danger. gold, orange and red only color the leaves in the .blend files and the pot in the boat: in the game every tree takes a color from trees.",
+  "trees": ["DE3A72", "DF3F38", "EA6230", "F28A2C", "F7AE30", "F8D23C", "B2D338", "6FCB3A", "48C463", "35C08A", "2BB8CB", "4A98F0", "7678EE", "A95FE2", "D64ABB"],
   "gold": "DDB242",
   "orange": "DC7A33",
   "red": "B5452B",

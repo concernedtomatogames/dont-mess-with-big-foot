@@ -233,19 +233,24 @@ namespace DontMess.Editor
         }
 
         /// <summary>
-        /// Which color of the palette grows here. It changes from west to east, but the limits between colors wander, the
-        /// colors next to each other mix, and a few trees grow far from their own kind.
+        /// Which color of the palette grows here. It changes from west to east, with the middle one, green, at the cabin. The
+        /// limits between colors wander, the colors next to each other mix, and a few trees grow far from their own kind.
         /// </summary>
         int HueAt(Vector2 at)
         {
             // Its own dice, so that changing the colors never moves the trees.
             var dice = new Random(random.Next());
-            float east = (at.x + at.y * 0.12f + layout.half.x) / (layout.half.x * 2f);
-            float wander = (Mathf.PerlinNoise(at.x * 0.035f + 20f, at.y * 0.035f + 20f) - 0.5f) * 0.3f;
+            Vector2 away = at - layout.cabin;
+            // From -1 in the west to 1 in the east. It changes slowly at first, so there is a wide green area.
+            float side = (away.x + away.y * 0.12f) / layout.half.x;
+            float east = 0.5f + 0.5f * Mathf.Sign(side) * Mathf.Pow(Mathf.Abs(side), 1.3f);
+            float wander = (Wander(at) - Wander(layout.cabin)) * 0.3f;
             float mix = dice.NextDouble() < 0.14 ? 0.36f : 0.11f;
             // The sum of two dice is near the middle more often than far from it.
             float stray = (float)(dice.NextDouble() + dice.NextDouble() - 1.0) * mix;
             return Mathf.Clamp((int)((east + wander + stray) * materials.Leaves.Length), 0, materials.Leaves.Length - 1);
+
+            static float Wander(Vector2 at) => Mathf.PerlinNoise(at.x * 0.035f + 20f, at.y * 0.035f + 20f);
         }
 
         void PlantBushes()

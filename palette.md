@@ -13,29 +13,32 @@ On the screen, colors look different from these values: the sun, the shade and t
 
 ## Trees
 
-Each tree has a single color, and all of them together make a gradient from west to east. The limits between colors are not
-straight, the colors next to each other mix, and about 1 in 7 trees can grow far from its own kind. `HueAt` in
-`Assets/Editor/ForestBuilder.cs` decides it. Bushes and fallen leaves use the same colors.
+Each tree has a single color, and all of them together make a gradient from west to east, with the green in the middle,
+where the cabin is. The limits between colors are not straight, the colors next to each other mix, and about 1 in 7 trees can
+grow far from its own kind. `HueAt` in `Assets/Editor/ForestBuilder.cs` decides it. Bushes and fallen leaves use the same
+colors.
 
 | From west to east | Color | Hex |
 | --- | --- | --- |
-| 1 | Bright green | #6FCB3A |
-| 2 | Sea green | #35C08A |
-| 3 | Turquoise | #2BB8CB |
-| 4 | Blue | #4A98F0 |
-| 5 | Indigo | #7678EE |
-| 6 | Violet | #A95FE2 |
-| 7 | Magenta | #D64ABB |
-| 8 | Crimson | #DE3A72 |
-| 9 | Red | #DF3F38 |
-| 10 | Red orange | #EA6230 |
-| 11 | Orange | #F28A2C |
-| 12 | Amber | #F7AE30 |
-| 13 | Yellow | #F8D23C |
+| 1 | Crimson | #DE3A72 |
+| 2 | Red | #DF3F38 |
+| 3 | Red orange | #EA6230 |
+| 4 | Orange | #F28A2C |
+| 5 | Amber | #F7AE30 |
+| 6 | Yellow | #F8D23C |
+| 7 | Lime | #B2D338 |
+| 8 | Bright green, at the cabin | #6FCB3A |
+| 9 | Emerald | #48C463 |
+| 10 | Sea green | #35C08A |
+| 11 | Turquoise | #2BB8CB |
+| 12 | Blue | #4A98F0 |
+| 13 | Indigo | #7678EE |
+| 14 | Violet | #A95FE2 |
+| 15 | Magenta | #D64ABB |
 
 ## Grass
 
-The same green as the first tree, darker.
+The same green as the trees around the cabin, darker.
 
 | Name | Hex | Use |
 | --- | --- | --- |

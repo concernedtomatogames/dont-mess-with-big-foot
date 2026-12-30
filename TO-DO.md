@@ -308,7 +308,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
 - [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
 - [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
-- [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from green to yellow, grass, rocks, bushes, lake
+- [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red through green to magenta, grass, rocks, bushes, lake
   and boat.
   - Partial 2026-12-30. In the style of `ArtSource/Forest/reference.png`: 4 tree models with 3 levels of detail, bushes,
     rocks, stumps, mushrooms, bumpy ground with a worn path, grass and fallen leaves drawn in groups, and fog of the color of
@@ -325,6 +325,11 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     are less golden. No tree moved. Every color of the game is now in [palette.md](palette.md). 85 edit mode tests and 1 play
     mode. On Ultra at 1920x1080: `forest-tour` average 10.6 ms, 95% under 12.1 ms, worst 14.2 ms; `lake` average 12.3 ms,
     worst 15.1 ms. New screenshots here and in 3.24 and 3.25. Still missing: Santiago's opinion on these colors.
+  - Changed 2026-12-30. Santiago wants the green at the cabin, in the middle. Now 15 colors go from crimson in the west through
+    orange, yellow and green to turquoise, blue and magenta in the east, and change slowly around the cabin so the green area
+    is wide. 86 edit mode tests and 1 play mode. On Ultra at 1920x1080: `lake` average 15.5 ms, worst 20.0 ms. `forest-tour`
+    passed, but Blender was rendering at the same time in every run: average 15.4 ms, worst 68.7 ms in the last one. Missing:
+    measure `forest-tour` again with nothing else running.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
   - To rework, asked by Santiago on 2026-12-30. The cabin is still the gray-box one from 1.6, in a flat brown of its own. It
     must use the wood of Bigfoot's boat (3.24): same colors, same painted look. The colors are under "Wood" in

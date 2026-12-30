@@ -48,9 +48,36 @@ namespace DontMess.Editor
             YogurtAssets.BuildLens(Fresh("YogurtLens"));
             BuildSession(spawn);
             BuildSpawner(home, FavoritePlaces(world, ground, layout));
+            BuildProofMeter();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
+
+        /// <summary>
+        /// Only the van, the proof meter and its interface. A whole new forest changes hundreds of thousands of lines of the
+        /// scene, even if it looks the same.
+        /// </summary>
+        [MenuItem("Tools/Big Foot/Rebuild Proof Meter In Scene")]
+        public static void RebuildProofMeter()
+        {
+            ProofAssets.Rebuild();
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildProofMeter();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void BuildProofMeter()
+        {
+            GetOrAdd<Van>(GameObject.Find("/World/Van"));
+            Fields.Set(GetOrAdd<ProofMeterSpawner>(GameObject.Find("/Session")), "prefab",
+                CameraAssets.Load<GameObject>(ProofAssets.MeterPath).GetComponent<ProofMeter>());
+            ProofAssets.BuildBar(Fresh("ProofBar"));
+            ProofAssets.BuildWin(Fresh("WinScreen"));
+        }
+
+        static T GetOrAdd<T>(GameObject holder) where T : Component =>
+            holder.TryGetComponent(out T there) ? there : holder.AddComponent<T>();
 
         /// <summary>A strip of paper at the bottom of the screen. Its colors are the ones of the interface in palette.md.</summary>
         static void BuildCaption()

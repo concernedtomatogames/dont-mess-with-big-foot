@@ -53,6 +53,9 @@ namespace DontMess
         /// <summary>The photo on the ground that the owner could take now, or null.</summary>
         public DroppedPhoto InReach { get; private set; }
 
+        /// <summary>The owner is at the van with something to deliver.</summary>
+        public bool CanBank { get; private set; }
+
         /// <summary>The number of the last photo that the owner took.</summary>
         public ulong LastTaken => PhotoInfo.MakeId(OwnerClientId, taken);
 
@@ -89,7 +92,9 @@ namespace DontMess
                 }
             }
 
-            return ScoreFeedback.Current != null && ScoreFeedback.Current.Photo == id;
+            // The win screen shows the best one, also to whoever joined after it was banked.
+            return (ProofMeter.Current != null && ProofMeter.Current.Best.Id == id)
+                || (ScoreFeedback.Current != null && ScoreFeedback.Current.Photo == id);
         }
 
         void Awake()
@@ -172,6 +177,7 @@ namespace DontMess
             {
                 IsLooking = false;
                 InReach = null;
+                CanBank = false;
                 return;
             }
 
@@ -188,12 +194,19 @@ namespace DontMess
             }
 
             FindInReach();
+            FindVan();
             if (IsLooking)
             {
                 Choose(controls);
             }
 
-            if (InReach != null && controls.Interact.WasPressedThisFrame())
+            if (CanBank && controls.Interact.WasPressedThisFrame())
+            {
+                BankRpc();
+                IsLooking = false;
+                AudioSource.PlayClipAtPoint(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
+            }
+            else if (InReach != null && controls.Interact.WasPressedThisFrame())
             {
                 PickUpRpc(InReach.Photo.Id, IsLooking ? carried[Chosen].Id : 0);
                 IsLooking = false;
@@ -215,7 +228,7 @@ namespace DontMess
         void FindInReach()
         {
             InReach = null;
-            if (cameraInHand.IsRaised || Camera.main == null)
+            if (cameraInHand.IsRaised || Camera.main == null || IsReadingWinScreen)
             {
                 return;
             }
@@ -234,6 +247,21 @@ namespace DontMess
             }
         }
 
+        // The same button closes it.
+        static bool IsReadingWinScreen => WinScreen.Current != null && WinScreen.Current.IsOpen;
+
+        void FindVan()
+        {
+            CanBank = carried.Count > 0 && !cameraInHand.IsRaised && !IsReadingWinScreen
+                && Van.Current != null && Van.Current.IsInReach(transform.position);
+            // One button for two things. A photo on the ground comes first, unless there is no hand for it.
+            if (CanBank && InReach != null)
+            {
+                CanBank = carried.Count >= MaxPhotos && !IsLooking;
+                InReach = CanBank ? null : InReach;
+            }
+        }
+
         void ShowPrompt(PlayerControls controls)
         {
             if (Prompt.Current == null)
@@ -241,7 +269,11 @@ namespace DontMess
                 return;
             }
 
-            if (InReach != null)
+            if (CanBank)
+            {
+                Prompt.Current.Show(controls.NameOf(controls.Interact), GameText.Bank);
+            }
+            else if (InReach != null)
             {
                 Prompt.Current.Show(controls.NameOf(controls.Interact), carried.Count >= MaxPhotos ? GameText.Swap : GameText.PickUp);
             }
@@ -352,6 +384,26 @@ namespace DontMess
             }
 
             carried.Add(info);
+        }
+
+        /// <summary>Everything in the hand goes to the van.</summary>
+        [Rpc(SendTo.Server)]
+        void BankRpc(RpcParams rpc = default)
+        {
+            // The distance allows for a slow connection, like when picking up a photo.
+            if (rpc.Receive.SenderClientId != OwnerClientId || stun.IsStunned || ProofMeter.Current == null
+                || !Van.Current.IsInReach(transform.position, 2f))
+            {
+                return;
+            }
+
+            while (carried.Count > 0)
+            {
+                PhotoInfo photo = carried[0];
+                carried.RemoveAt(0);
+                photo.Moves++;
+                ProofMeter.Current.Bank(photo);
+            }
         }
 
         [Rpc(SendTo.Server)]

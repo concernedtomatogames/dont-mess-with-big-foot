@@ -256,8 +256,17 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Loop
 
-- [ ] **1.19 Van and proof meter** `N` `V`: bank photos at the van, meter for the whole group, a simple win screen when it
+- [x] **1.19 Van and proof meter** `N` `V`: bank photos at the van, meter for the whole group, a simple win screen when it
   fills.
+  - Done 2026-12-30. Interact next to the van banks everything in the hand, with no need to look at it. A photo on the ground
+    comes first, unless the hand is full. Banked photos make the next ones of the same activity SEEN IT. The target is the
+    GDD's, and it goes up when someone joins but never down, so nobody wins because a friend left. Everyone closes their own
+    win card and the match goes on, until 2.15 and 2.17 replace it. Tests: `ProofMeterTests`, 234 edit mode in total. Scenario
+    `photo-and-bank` passed with 1 player on Ultra at 1920x1080 (average 11.5 ms, 95% under 13.9, worst 59.0, in the first
+    photo, as it already was), and with 2 on a perfect and a bad connection (25 events), and failed as it must with each
+    `-BreakSync`. `photos-late` now also checks the meter of whoever comes back. The bots of `photos-shared` got stuck on a
+    tree, so they follow the path now. To change only the van, the meter and its interface, use Tools > Big Foot > Rebuild
+    Proof Meter In Scene. Shots: `Screenshots/1.19-bank.png`, and `Screenshots/1.19-win.png`, what the host and the client see.
 - [ ] **1.20 Minimal menu** `V`: host, join, quit, mouse sensitivity and volume.
 - [ ] **1.21 Play over the internet**: Relay and Lobby through the Multiplayer Services package, join with a code.
   Needs Santiago to link the project to Unity Cloud. Online check: two instances connect through Relay.
@@ -317,6 +326,8 @@ Goal: a complete match, from arriving in the van to the newspaper.
   reveals the player to Bigfoot.
 - [ ] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
 - [ ] **2.8 Proof target** `L`: 3,000 points plus 1,500 for each extra player.
+  - Partial 2026-12-30. The formula and its tests came with 1.19. Missing: decide what happens to it when players leave, once
+    matches have a real start.
 - [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
   three special yogurts at his machine.
 - [ ] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.

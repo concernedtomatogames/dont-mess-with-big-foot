@@ -120,6 +120,11 @@ namespace DontMess
                 shown.Clear();
                 shown.AddRange(photos.Prints);
             }
+            else
+            {
+                // Once it is in the van, nobody needs its print and the album throws it away.
+                shown.RemoveAll(one => one.Texture == null);
+            }
 
             float step = body.Walked * PhotographerView.Steps * Mathf.PI;
             float speed = Mathf.Clamp01(new Vector2(movement.Velocity.x, movement.Velocity.z).magnitude / Speeds.PhotographerSprint);

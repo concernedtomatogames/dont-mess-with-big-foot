@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace DontMess
 {
@@ -11,6 +12,15 @@ namespace DontMess
         public const string Swap = "SWAP";
         public const string Drop = "DROP";
         public const string WipeLens = "WIPE THE LENS";
+        public const string Bank = "BANK PHOTOS";
+        public const string ProofMeter = "PROOF";
+        public const string Win = "BIGFOOT IS REAL!";
+        public const string KeepPlaying = "KEEP PLAYING";
+
+        /// <summary>What the group delivered, for the win screen.</summary>
+        public static string Proof(int photos, int points) => $"{photos} photos, {Number(points)} points of proof";
+
+        public static string Number(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
 
         public static string Of(ScoreReason reason) => reason switch
         {

@@ -12,7 +12,7 @@ namespace DontMess.Playtest
     public sealed class SharedPhotosScenario : Scenario
     {
         // Up the path, in the open.
-        static readonly Vector2[] Route = { new(-1f, -95f), new(-15f, -76f), new(3f, -46f), new(11f, -31f), new(6f, -17f) };
+        static readonly Vector2[] Route = { new(-1f, -95f), new(-15f, -76f), new(-13f, -60f), new(3f, -46f), new(11f, -31f), new(6f, -17f) };
 
         public override float TimeLimit => 120f;
 

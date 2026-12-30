@@ -26,6 +26,7 @@ namespace DontMess.Playtest
             ["photo"] = new PhotoScenario(),
             ["photos-shared"] = new SharedPhotosScenario(),
             ["photos-late"] = new LatePhotosScenario(),
+            ["photo-and-bank"] = new PhotoAndBankScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>

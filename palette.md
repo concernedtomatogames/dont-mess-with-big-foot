@@ -195,9 +195,9 @@ From the [GDD](GDD.md). The viewfinder, the score and the prompts use the first 
 | Cream | #FFF3DC | Paper and backgrounds |
 | Dark brown | #3B2A20 | Text and outlines |
 | Bigfoot orange | #E8843C | Bigfoot, buttons and highlights |
-| Forest teal | #2F7F79 | Secondary elements |
+| Forest teal | #2F7F79 | Secondary elements, and the proof meter while it fills |
 | Yogurt pink | #F7A8C4 | Yogurt only |
-| Bonus | #D9691E | Multipliers and buttons on paper. Bigfoot orange, darker, to be readable on cream |
+| Bonus | #D9691E | Multipliers, buttons and the full proof meter, on paper. Bigfoot orange, darker, to be readable on cream |
 | Penalty | #D3202A | Whatever takes points away |
 
 ## Photos

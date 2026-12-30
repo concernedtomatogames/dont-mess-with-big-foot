@@ -13,14 +13,14 @@ namespace DontMess.Editor
         const float HalfPhoto = PhotoFrame.Side * 1080f / 2f;
         const float SideMiddle = (HalfPhoto + 960f) / 2f;
 
-        static readonly Color Cream = ForestPalette.Parse("FFF3DC");
-        static readonly Color Brown = ForestPalette.Parse("3B2A20");
-        static readonly Color Orange = ForestPalette.Parse("D9691E");
+        internal static readonly Color Cream = ForestPalette.Parse("FFF3DC");
+        internal static readonly Color Brown = ForestPalette.Parse("3B2A20");
+        internal static readonly Color Orange = ForestPalette.Parse("D9691E");
         static readonly Color Penalty = ForestPalette.Parse("D3202A");
 
-        static Font Chunky => CameraAssets.Load<Font>("Assets/Fonts/LilitaOne-Regular.ttf");
+        internal static Font Chunky => CameraAssets.Load<Font>("Assets/Fonts/LilitaOne-Regular.ttf");
 
-        static Font Hand => CameraAssets.Load<Font>("Assets/Fonts/PatrickHand-Regular.ttf");
+        internal static Font Hand => CameraAssets.Load<Font>("Assets/Fonts/PatrickHand-Regular.ttf");
 
         static Sprite Picture(string name) => CameraAssets.Load<Sprite>(InterfaceImport.Folder + name + ".png");
 
@@ -111,7 +111,7 @@ namespace DontMess.Editor
             Fields.Set(prompt, "keyColor", Orange);
         }
 
-        static void AddCanvas(GameObject holder, int order)
+        internal static void AddCanvas(GameObject holder, int order)
         {
             var canvas = holder.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -123,7 +123,7 @@ namespace DontMess.Editor
             scaler.matchWidthOrHeight = 1f;
         }
 
-        static Image Paper(Transform parent, string name, Vector2 place, Vector2 size)
+        internal static Image Paper(Transform parent, string name, Vector2 place, Vector2 size)
         {
             Image paper = Child(parent, name).AddComponent<Image>();
             paper.sprite = Picture("Strip");
@@ -135,7 +135,7 @@ namespace DontMess.Editor
             return paper;
         }
 
-        static Text Write(Transform parent, string name, Font font, int size, Color color, TextAnchor anchor)
+        internal static Text Write(Transform parent, string name, Font font, int size, Color color, TextAnchor anchor)
         {
             Text text = Child(parent, name).AddComponent<Text>();
             text.font = font;
@@ -148,7 +148,7 @@ namespace DontMess.Editor
             return text;
         }
 
-        static GameObject Child(Transform parent, string name)
+        internal static GameObject Child(Transform parent, string name)
         {
             var child = new GameObject(name, typeof(RectTransform));
             child.transform.SetParent(parent, false);
@@ -156,14 +156,14 @@ namespace DontMess.Editor
         }
 
         /// <summary>From the middle of its parent.</summary>
-        static void Place(RectTransform thing, Vector2 place, Vector2 size)
+        internal static void Place(RectTransform thing, Vector2 place, Vector2 size)
         {
             thing.anchorMin = thing.anchorMax = new Vector2(0.5f, 0.5f);
             thing.sizeDelta = size;
             thing.anchoredPosition = place;
         }
 
-        static void Fill(RectTransform thing, float left, float bottom, float right, float top)
+        internal static void Fill(RectTransform thing, float left, float bottom, float right, float top)
         {
             thing.anchorMin = Vector2.zero;
             thing.anchorMax = Vector2.one;

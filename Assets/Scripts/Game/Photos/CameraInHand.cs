@@ -151,6 +151,7 @@ namespace DontMess
         {
             PhotoFacts facts = BigFootBody.Current != null ? BigFootBody.Current.Look(view) : default;
             facts.Stance = movement.Stance;
+            facts.TimesBanked = ProofMeter.Current != null ? ProofMeter.Current.TimesBanked(facts.Activity) : 0;
             LastScore = PhotoScore.Of(facts, rules);
 
             Vector2 blur = movement.Stance switch

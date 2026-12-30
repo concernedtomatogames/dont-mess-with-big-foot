@@ -29,6 +29,7 @@ namespace DontMess.Editor
                 BigFootCharacter.Rebuild();
                 CameraAssets.Rebuild();
                 PhotographerPrefab.Rebuild();
+                ProofAssets.Rebuild();
                 GameScene.Rebuild();
             }
 

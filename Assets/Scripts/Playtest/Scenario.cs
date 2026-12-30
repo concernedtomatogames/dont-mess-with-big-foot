@@ -17,6 +17,7 @@ namespace DontMess.Playtest
             ["move"] = new MoveScenario(),
             ["forest-tour"] = new ForestTourScenario(),
             ["bigfoot"] = new BigFootScenario(),
+            ["lake"] = new LakeScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>

@@ -5,6 +5,7 @@ Run headless from the repository root:
 
 Without names it makes every model that doesn't exist yet. The .blend files are meant to be edited by hand later, so it
 never replaces one unless --force says so.
+The lake follows the ground in Ground.blend, so make it again if that changes.
 After it, run Tools > Big Foot > Rebuild Game Scene in Unity if the ground or a size changed.
 """
 import json
@@ -12,10 +13,13 @@ import math
 import os
 import sys
 
+import bpy
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blendkit import Model, to_blender  # noqa: E402
 from mathutils import Vector, noise  # noqa: E402
 from mathutils.geometry import delaunay_2d_cdt  # noqa: E402
+from mathutils.kdtree import KDTree  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ENVIRONMENT = os.path.join(ROOT, "Assets", "Meshes", "Environment")
@@ -200,11 +204,57 @@ def ground(model):
 
 
 def lake(model):
-    half = vector(LAYOUT["lakeHalf"]) * 1.02
-    model.cone((0, -0.05, 0), (0, 0, 0), 1, 1, WATER, sides=40)
-    for vertex in model.mesh.verts:
-        vertex.co.x *= half.x
-        vertex.co.y *= half.y
+    """A flat sheet with the same triangles as the ground below, each cut in four so the waves can bend it.
+
+    Its UV says how deep the water is and how far the shore is, in meters, both negative on dry land. ForestWater.shader
+    needs them for the color and the foam.
+    """
+    with bpy.data.libraries.load(os.path.join(ENVIRONMENT, "Ground.blend")) as (_, wanted):
+        wanted.meshes = ["Ground"]
+    soil, level, center = wanted.meshes[0], LAYOUT["waterLevel"], vector(LAYOUT["lake"])
+    # Back to Unity's x and z, and how deep the water is there.
+    points = [(-v.co.x, -v.co.y, level - v.co.z) for v in soil.vertices]
+    # The waves never climb this high over the sand.
+    reach = 0.15
+    under = [tuple(face.vertices) for face in soil.polygons
+             if any(points[i][2] > -reach and lake_share(Vector(points[i][:2])) < 1.2 for i in face.vertices)]
+
+    shore = []
+    for face in under:
+        for i in range(3):
+            a, b = points[face[i]], points[face[(i + 1) % 3]]
+            if (a[2] > 0) != (b[2] > 0):
+                t = a[2] / (a[2] - b[2])
+                shore.append(((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)))
+    tree = KDTree(len(shore))
+    for i, (x, z) in enumerate(shore):
+        tree.insert((x, z, 0), i)
+    tree.balance()
+
+    corners, data = {}, {}
+
+    def corner(*ends):
+        key = tuple(sorted(set(ends)))
+        if key not in corners:
+            x, z, depth = (sum(points[i][k] for i in ends) / len(ends) for k in range(3))
+            corners[key] = model.mesh.verts.new(to_blender((x - center.x, 0, z - center.y)))
+            data[corners[key]] = (depth, math.copysign(tree.find((x, z, 0))[2], depth))
+        return corners[key]
+
+    number = model._material(WATER)
+    layer = model.mesh.loops.layers.uv.new("Shore")
+    for a, b, c in under:
+        ab, bc, ca = corner(a, b), corner(b, c), corner(c, a)
+        for ring in ((corner(a), ab, ca), (ab, corner(b), bc), (ca, bc, corner(c)), (ab, bc, ca)):
+            face = model.mesh.faces.new(ring)
+            face.normal_update()
+            if face.normal.z < 0:
+                face.normal_flip()
+            face.smooth = True
+            face.material_index = number
+            for loop in face.loops:
+                loop[layer].uv = data[loop.vert]
+    bpy.data.meshes.remove(soil)
 
 
 # ---------------------------------------------------------------- cabin

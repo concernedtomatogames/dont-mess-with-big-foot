@@ -69,6 +69,50 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void TheWaterKnowsHowDeepItIs()
+        {
+            Mesh water = GameObject.Find("/World/Lake").GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] corners = water.vertices;
+            Vector2[] shore = water.uv;
+            Vector2 half = layout.lakeHalf;
+            for (int i = 0; i < corners.Length; i += 7)
+            {
+                Vector2 at = layout.lake + new Vector2(corners[i].x, corners[i].z);
+                Assert.AreEqual(layout.waterLevel - At(at).y, shore[i].x, 0.02f, "depth at " + at);
+                Assert.AreEqual(shore[i].x > 0f, shore[i].y > 0f, "side of the shore at " + at);
+                Assert.Less(Mathf.Abs(shore[i].y), half.y, "distance to the shore at " + at);
+            }
+        }
+
+        [Test]
+        public void TheWavesNeverReachTheEndOfTheWater()
+        {
+            var lake = GameObject.Find("/World/Lake").GetComponent<MeshRenderer>();
+            Mesh water = lake.GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] corners = water.vertices;
+            Vector2[] shore = water.uv;
+            int[] triangles = water.triangles;
+            // Only the triangles on the border have an edge that no other one shares.
+            var edges = new Dictionary<(Vector3, Vector3), float>();
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                int a = triangles[i];
+                int b = triangles[i % 3 == 2 ? i - 2 : i + 1];
+                if (!edges.Remove((corners[b], corners[a])))
+                {
+                    edges.Add((corners[a], corners[b]), Mathf.Max(shore[a].x, shore[b].x));
+                }
+            }
+
+            Assert.Greater(edges.Count, 20);
+            float highest = lake.sharedMaterial.GetFloat("_ShoreWave");
+            foreach (KeyValuePair<(Vector3, Vector3), float> edge in edges)
+            {
+                Assert.Less(edge.Value, -highest, "water at the border, " + edge.Key.Item1);
+            }
+        }
+
+        [Test]
         public void TheBoatRestsOnTheSandWithItsSternInTheWater()
         {
             Transform boat = GameObject.Find("/World/Boat").transform;

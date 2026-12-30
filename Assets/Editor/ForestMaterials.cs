@@ -32,7 +32,7 @@ namespace DontMess.Editor
             Leaves = Palette.trees.Select((color, i) => Shaded("Leaves" + i, color)).ToArray();
             Grass = Plain("Grass", Palette.grass, 0.1f);
             TanCap = Plain("TanCap", Palette.tan, 0.3f);
-            Water = Plain("Water", Palette.water, 0.85f);
+            Water = BuildWater();
             Ground = BuildGround();
             byModelMaterial = new Dictionary<string, Material>
             {
@@ -100,6 +100,18 @@ namespace DontMess.Editor
             material.SetTexture("_DirtMap", Texture("Dirt"));
             material.SetTexture("_DirtBumpMap", Texture("Dirt_Normal"));
             material.SetColor("_PatchColor", ForestPalette.Parse(Palette.grassLight));
+            return material;
+        }
+
+        Material BuildWater()
+        {
+            Material material = Get("Water", "Dont Mess/Forest Water");
+            material.SetTexture("_FoamMap", Texture("Water_Mask"));
+            material.SetTexture("_RippleMap", Texture("Water_Normal"));
+            material.SetColor("_Shallow", ForestPalette.Parse(Palette.waterShallow));
+            material.SetColor("_Middle", ForestPalette.Parse(Palette.water));
+            material.SetColor("_Deep", ForestPalette.Parse(Palette.waterDeep));
+            material.SetColor("_Foam", ForestPalette.Parse(Palette.foam));
             return material;
         }
 

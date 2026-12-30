@@ -25,6 +25,7 @@ namespace DontMess.Editor
         public Vector2 cabinHalf;
         public Vector2 lake;
         public Vector2 lakeHalf;
+        public float waterLevel;
         public Mooring boat;
 
         /// <summary>From the van to the cabin door.</summary>

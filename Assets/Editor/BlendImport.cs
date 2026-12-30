@@ -136,6 +136,8 @@ namespace DontMess.Editor
 
             var importer = (TextureImporter)assetImporter;
             importer.textureType = assetPath.EndsWith("_Normal.png") ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            // Numbers for a shader, not colors.
+            importer.sRGBTexture = !assetPath.EndsWith("_Mask.png");
             importer.maxTextureSize = 2048;
             importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Trilinear;

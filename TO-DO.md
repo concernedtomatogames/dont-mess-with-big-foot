@@ -318,6 +318,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     at 1920x1080: average 12.5 ms, 95% under 16.3 ms, worst 32.8 ms. Shots: `Screenshots/3.13-forest.png` and
     `Screenshots/3.13-map.png`. Missing: the boat, and Santiago's opinion on the gradient.
   - Changed 2026-12-30. The boat is done, see 3.24. Still missing: Santiago's opinion on the gradient.
+  - Changed 2026-12-30. The water is new, see 3.25. New map screenshot.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
@@ -344,6 +345,18 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-30. Santiago found that the tufts of fur looked like a hand stuck in the wood. Now there are only small
     wisps of two or three thin hairs: five on the floor, far from each other, and one on the seat. 6,988 triangles.
     Average 10.1 ms, 95% under 13.7 ms, worst 32.8 ms.
+  - Changed 2026-12-30. New screenshots, with the water of 3.25.
+- [x] **3.25 Living water** `V` `P`: the lake is a little transparent, darker blue where it is deeper, with foam on the shore,
+  small waves that climb the sand, white caps and bubbles.
+  - Done 2026-12-30. Santiago asked for it. `Assets/Shaders/ForestWater.shader` draws it. `Lake.blend` now has the same
+    triangles as the ground below, and says how deep the water is and how far the shore is, so run `build_props.py -- Lake
+    --force` after any change to `Ground.blend`. The foam is a mask from `paint_textures.py`, the blues are in `palette.json`
+    and the water level in `layout.json`. The sand is damp next to the water. The water has a hole of the shape of the hull,
+    so the waves don't show inside the boat. Each player sees their own waves: nothing in the game depends on them.
+    Tests: 83 edit mode and 1 play mode. New scenario `lake`, with water on most of the screen. On Ultra at 1920x1080:
+    average 13.2 ms, 95% under 14.9 ms, worst 20.8 ms. The first run after the build was slower, with one frame of 105 ms,
+    and the next two were not. On Low: average 5.8 ms. Scenario `forest-tour` passed: average 11.4 ms, worst 17.8 ms. Shots:
+    `Screenshots/3.25-lake.png` and `Screenshots/3.25-lake-shore.png`
 
 ---
 

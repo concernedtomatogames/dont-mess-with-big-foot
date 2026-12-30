@@ -22,7 +22,10 @@ namespace DontMess.Editor
         public string grassLight;
         public string rock;
         public string stone;
+        public string waterShallow;
         public string water;
+        public string waterDeep;
+        public string foam;
         public string skyTop;
         public string horizon;
         public string sun;

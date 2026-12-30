@@ -27,7 +27,6 @@ namespace DontMess.Editor
         const int GrassTufts = 11000;
         const int PathStones = 420;
         const int LeavesUnderATree = 9;
-        const float WaterLevel = -0.35f;
 
         static readonly string[] TreeModels = { "TreeOrangeA", "TreeRedB", "TreeGoldC", "TreeOrangeD" };
 
@@ -81,9 +80,13 @@ namespace DontMess.Editor
             soil.GetComponent<Renderer>().sharedMaterial = materials.Ground;
             Physics.SyncTransforms();
 
-            GameObject lake = Place(world, Models + "Lake.blend", new Vector3(layout.lake.x, WaterLevel, layout.lake.y));
+            GameObject lake = Place(world, Models + "Lake.blend", new Vector3(layout.lake.x, layout.waterLevel, layout.lake.y));
             lake.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             lake.GetComponent<Renderer>().sharedMaterial = materials.Water;
+            var shape = new Vector4(layout.lake.x, layout.lake.y, layout.lakeHalf.x, layout.lakeHalf.y);
+            materials.Water.SetVector("_Lake", shape);
+            materials.Ground.SetVector("_Lake", shape);
+            materials.Ground.SetFloat("_WaterLevel", layout.waterLevel);
             // Bigfoot walks around the lake, not across it.
             var area = lake.AddComponent<NavMeshModifierVolume>();
             area.area = NavMesh.GetAreaFromName("Not Walkable");
@@ -100,10 +103,12 @@ namespace DontMess.Editor
             float turn = layout.boat.turn * Mathf.Deg2Rad;
             var ahead = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
             Vector3 bow = OnGround(layout.boat.at + ahead * reach) + Vector3.down * 0.06f;
-            var stern = new Vector3(layout.boat.at.x - ahead.x * reach, WaterLevel - depth, layout.boat.at.y - ahead.y * reach);
+            var stern = new Vector3(layout.boat.at.x - ahead.x * reach, layout.waterLevel - depth, layout.boat.at.y - ahead.y * reach);
 
             GameObject boat = Place(world, ForestModels + "Boat.blend", (bow + stern) * 0.5f);
             materials.Dress(boat);
+            // The waves would show over its floor, so the water has a hole of the shape of the hull.
+            materials.Water.SetVector("_Boat", new Vector4(layout.boat.at.x, layout.boat.at.y, ahead.x, ahead.y));
             // It leans a little, to the side of the oar that rests in the water.
             boat.transform.localRotation = Quaternion.LookRotation(bow - stern) * Quaternion.Euler(0f, 0f, -2.5f);
             // One box for the wide part and one for the bow. The oars don't stop anybody.

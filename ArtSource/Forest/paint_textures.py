@@ -1,5 +1,5 @@
 """Paints the textures of the forest: bark, wood, stump rings, grass and dirt, each with a normal map. All but the rings
-repeat without a seam. Leaves are one flat color on purpose: leaf_shade
+repeat without a seam. The water has a mask for its foam instead of colors. Leaves are one flat color on purpose: leaf_shade
 only makes it darker where little light gets in.
 
 Run headless from the repository root:
@@ -224,7 +224,27 @@ def dirt():
     save("Autumn_Dirt_Normal", normals(1.2 * soft + 0.10 * height, 2.4), False)
 
 
-TEXTURES = {"bark": bark, "wood": wood, "stump_rings": stump_rings, "leaf_shade": leaf_shade, "grass": grass, "dirt": dirt}
+def water():
+    """Red is a lace of foam, brightest where its threads cross, so a lower limit makes them thicker. Green is soft patches,
+    for the places where there is foam, and blue is smaller ones. The normal map is ripples."""
+    size = 1024
+    u, v = grid(size, size)
+    x = u + 0.030 * noise(u, v, 5, 5, 51) + 0.010 * noise(u, v, 13, 13, 52)
+    y = v + 0.030 * noise(u, v, 5, 5, 53) + 0.010 * noise(u, v, 13, 13, 54)
+    big, _ = cells(x, y, 7, 6, jitter=0.95, seed=55)
+    small, _ = cells(x, y, 17, 16, jitter=0.95, seed=56)
+    lace = np.maximum(1 - big / 0.75, 0.80 - small / 0.8)
+    patch = noise(u, v, 4, 4, 57) * 0.65 + noise(u, v, 9, 9, 58) * 0.35
+    detail = noise(u, v, 14, 14, 59) * 0.65 + noise(u, v, 31, 31, 60) * 0.35
+    save("Autumn_Water_Mask", np.stack([lace, 0.5 + 0.6 * patch, 0.5 + 0.6 * detail], -1), False)
+
+    ripple = noise(x, y, 6, 9, 61) + 0.45 * noise(x, y, 13, 17, 62) + 0.12 * noise(x, y, 29, 37, 63)
+    save("Autumn_Water_Normal", normals(ripple, 9.0), False)
+
+
+TEXTURES = {
+    "bark": bark, "wood": wood, "stump_rings": stump_rings, "leaf_shade": leaf_shade, "grass": grass, "dirt": dirt, "water": water,
+}
 
 if __name__ == "__main__":
     names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

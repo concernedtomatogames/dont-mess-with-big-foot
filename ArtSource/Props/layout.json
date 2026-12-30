@@ -1,0 +1,25 @@
+{
+  "about": "Where everything is in the forest, from the sketch in GDD.md. North is +y, east is +x, in meters. Read by build_props.py (ground) and by ForestBuilder.cs in Unity (everything else).",
+  "half": { "x": 68, "y": 62 },
+  "edgeWidth": 9,
+  "roadY": -59,
+  "van": { "x": 0, "y": -55 },
+  "spawn": { "x": 0, "y": -48 },
+  "cabin": { "x": 0, "y": 6 },
+  "cabinHalf": { "x": 4.5, "y": 3.5 },
+  "lake": { "x": 37, "y": 34 },
+  "lakeHalf": { "x": 19, "y": 13 },
+  "path": [
+    { "x": 0, "y": -52 }, { "x": -3, "y": -45 }, { "x": -9, "y": -37 }, { "x": -6, "y": -29 },
+    { "x": 3, "y": -22 }, { "x": 6, "y": -14 }, { "x": 2, "y": -6 }, { "x": 0, "y": 2 }
+  ],
+  "pitDepth": 2.6,
+  "pitRadius": 3,
+  "rampLength": 7,
+  "pits": [
+    { "center": { "x": -46, "y": 8 }, "ramp": { "x": 1, "y": 0 } },
+    { "center": { "x": 48, "y": -6 }, "ramp": { "x": -0.6, "y": -0.8 } },
+    { "center": { "x": -30, "y": -32 }, "ramp": { "x": 0, "y": 1 } }
+  ],
+  "rockGroups": [ { "x": -10, "y": 42 }, { "x": -30, "y": -9 }, { "x": 28, "y": -32 } ]
+}

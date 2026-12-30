@@ -1,0 +1,160 @@
+using System;
+using DontMess.Playtest;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace DontMess.Tests
+{
+    public class SyncComparisonTests
+    {
+        const double Length = 10.0;
+        const double Tick = 1.0 / 30.0;
+
+        // Someone walking in circles at 3 m/s.
+        static Vector3 Walk(double time) => new(3f * Mathf.Cos((float)time), 0f, 3f * Mathf.Sin((float)time));
+
+        static SyncTrack Track(Func<double, Vector3> path)
+        {
+            var track = new SyncTrack();
+            for (double time = 0; time < Length; time += Tick)
+            {
+                var line = new SyncLine { kind = SyncLine.Moves, time = time };
+                line.moves.Add(new SyncMove { id = "1 Walker", position = path(time) });
+                track.Add(line);
+            }
+
+            return track;
+        }
+
+        static void AddFact(SyncTrack track, double time, string value) =>
+            track.Add(new SyncLine { kind = SyncLine.Fact, time = time, key = "meter", value = value });
+
+        static void AddEvent(SyncTrack track, double time, string name) =>
+            track.Add(new SyncLine { kind = SyncLine.Event, time = time, key = name });
+
+        static void AssertFails(SyncReport report, string about)
+        {
+            Assert.IsFalse(report.passed);
+            Assert.AreEqual(1, report.differences.Count);
+            StringAssert.Contains(about, report.differences[0]);
+        }
+
+        [Test]
+        public void PassesWhenBothAgree()
+        {
+            SyncReport report = SyncComparison.Compare(Track(Walk), Track(Walk));
+
+            Assert.IsTrue(report.passed, string.Join("\n", report.differences));
+            Assert.Greater(report.moveSamples, 200);
+        }
+
+        [Test]
+        public void AllowsForInterpolationDelay()
+        {
+            Assert.IsTrue(SyncComparison.Compare(Track(Walk), Track(time => Walk(time - 0.2))).passed);
+            // The host is the one who sees a client's own photographer late.
+            Assert.IsTrue(SyncComparison.Compare(Track(time => Walk(time - 0.2)), Track(Walk)).passed);
+        }
+
+        [Test]
+        public void AllowsForAClockThatIsCorrectedSlowly()
+        {
+            static Vector3 Run(double time) => Walk(time * 2);
+
+            SyncReport report = SyncComparison.Compare(Track(Run), Track(time => Run(time - 0.25 + 0.01 * time)));
+
+            Assert.IsTrue(report.passed, string.Join("\n", report.differences));
+        }
+
+        [Test]
+        public void FailsWhenTheDelayChangesALot()
+        {
+            static Vector3 Run(double time) => Walk(time * 2);
+
+            AssertFails(
+                SyncComparison.Compare(Track(Run), Track(time => Run(time - (time < 5 ? 0.05 : 0.45)))), "Position of 1 Walker");
+        }
+
+        [Test]
+        public void FailsWhenTheDelayIsTooLong()
+        {
+            AssertFails(SyncComparison.Compare(Track(Walk), Track(time => Walk(time - 0.9))), "Position of 1 Walker");
+        }
+
+        [Test]
+        public void FailsWhenAnObjectStopsMoving()
+        {
+            AssertFails(SyncComparison.Compare(Track(Walk), Track(time => Walk(Math.Min(time, 5)))), "Position of 1 Walker");
+        }
+
+        [Test]
+        public void FailsOnASingleBigJump()
+        {
+            Vector3 Jump(double time) => Walk(time) + (Math.Abs(time - 5) < 0.05 ? 2f * Vector3.up : Vector3.zero);
+
+            AssertFails(SyncComparison.Compare(Track(Walk), Track(Jump)), "Position of 1 Walker");
+        }
+
+        [Test]
+        public void FactsHaveHalfASecondToSettle()
+        {
+            SyncTrack host = Track(Walk);
+            SyncTrack onTime = Track(Walk);
+            SyncTrack late = Track(Walk);
+            foreach (SyncTrack track in new[] { host, onTime, late })
+            {
+                AddFact(track, 0, "0");
+            }
+
+            AddFact(host, 5, "100");
+            AddFact(onTime, 5.3, "100");
+            AddFact(late, 5.8, "100");
+
+            Assert.IsTrue(SyncComparison.Compare(host, onTime).passed);
+            AssertFails(SyncComparison.Compare(host, late), "Fact meter");
+        }
+
+        [Test]
+        public void FailsWhenAnObjectIsMissingItsFacts()
+        {
+            SyncTrack host = Track(Walk);
+            AddFact(host, 2, "0");
+
+            AssertFails(SyncComparison.Compare(host, Track(Walk)), "the client nothing");
+        }
+
+        [Test]
+        public void EventsMustHappenExactlyOnce()
+        {
+            SyncTrack host = Track(Walk);
+            SyncTrack same = Track(Walk);
+            SyncTrack twice = Track(Walk);
+            AddEvent(host, 5, "photo 1");
+            AddEvent(same, 5.1, "photo 1");
+            AddEvent(twice, 5.1, "photo 1");
+            AddEvent(twice, 5.2, "photo 1");
+
+            Assert.IsTrue(SyncComparison.Compare(host, same).passed);
+            AssertFails(SyncComparison.Compare(host, twice), "Event \"photo 1\"");
+            AssertFails(SyncComparison.Compare(host, Track(Walk)), "Event \"photo 1\"");
+        }
+
+        [Test]
+        public void FailsWhenThereIsNothingToCompare()
+        {
+            Assert.IsFalse(SyncComparison.Compare(new SyncTrack(), new SyncTrack()).passed);
+        }
+
+        [Test]
+        public void ReadsBackWhatItWrites()
+        {
+            var line = new SyncLine { kind = SyncLine.Moves, time = 1.25 };
+            line.moves.Add(new SyncMove { id = "1 Walker", position = new Vector3(1f, 2f, 3f) });
+
+            SyncTrack track = SyncTrack.Parse(new[] { JsonUtility.ToJson(line), "" });
+
+            Assert.AreEqual(1.25, track.Moves["1 Walker"][0].time);
+            Assert.AreEqual(new Vector3(1f, 2f, 3f), track.Moves["1 Walker"][0].position);
+        }
+    }
+}

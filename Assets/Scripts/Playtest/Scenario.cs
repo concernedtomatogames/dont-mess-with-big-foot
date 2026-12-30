@@ -1,0 +1,27 @@
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace DontMess.Playtest
+{
+    /// <summary>A list of steps for the bot, with what must be true after them.</summary>
+    [NoAutoStaticsCleanup] // The list never changes.
+    public abstract class Scenario
+    {
+        /// <summary>Every scenario, by the name used in "Tools/playtest.ps1 -Scenario name".</summary>
+        public static readonly IReadOnlyDictionary<string, Scenario> All = new Dictionary<string, Scenario>
+        {
+            ["controls"] = new ControlsScenario(),
+            ["join"] = new JoinScenario(),
+            ["circles"] = new CirclesScenario(),
+        };
+
+        /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>
+        public virtual float TimeLimit => 60f;
+
+        /// <summary>
+        /// Yield null to wait a frame, or another IEnumerator to run it to the end. A failed check ends the scenario.
+        /// </summary>
+        public abstract IEnumerator Run(PlaytestRunner test);
+    }
+}

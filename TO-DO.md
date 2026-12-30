@@ -51,7 +51,7 @@ Everything runs from the command line, with no person at the keyboard. Features 
 
 ### Solo playtest
 
-A development build starts with a scenario name. A bot plays it through a **virtual gamepad or keyboard**, so it goes
+A build with the bots included starts with a scenario name. A bot plays it through a **virtual gamepad or keyboard**, so it goes
 through the same input code as a person.
 
 ```text
@@ -83,25 +83,25 @@ flowchart LR
     compare --> result["Pass or fail, first difference"]
 ```
 
-1. **Record.** Five times per second, on the same server ticks, each instance writes what it believes: the position and
+1. **Record.** On every server tick, 30 times per second, each instance writes what it believes: the position and
    state of every networked object, the clock, the proof meter, and who holds which photo. It also logs every event
    (photo taken, hit, dropped, banked) with its server tick.
 2. **Compare.** The script lines both files up by server tick and checks three kinds of data:
 
    | Data | Must match | First limits, to tune |
    | --- | --- | --- |
-   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for interpolation delay | 95% of samples within 0.3 m, none over 1.5 m |
+   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m |
    | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host |
    | Events | Same events, each exactly once | None missing or duplicated |
 
 3. **Look.** Both instances take a screenshot on the same server tick. The two are joined side by side, so the agent can
    see that both players see the same moment.
-4. **Prove the test works.** A `-BreakSync` option makes the client ignore some updates. The comparison **must fail**
-   with it. A sync test that can't fail proves nothing.
+4. **Prove the test works.** `-BreakSync moves`, `facts` or `events` makes the client ignore those updates after 3
+   seconds. The comparison **must fail** with each one. A sync test that can't fail proves nothing.
 
-Each `N` feature runs twice: with a perfect connection, and with 100 ms latency and 2% packet loss. From Phase 2 on, the
-end of each phase also runs with 6 instances at the lowest quality, plus a client that joins late and one that drops
-out.
+Each `N` feature runs twice: with a perfect connection, and with 100 ms added to the round trip and 2% of the packets
+lost in each direction. From Phase 2 on, the end of each phase also runs with 6 instances at the lowest quality, plus a
+client that joins late and one that drops out.
 
 Relay, Lobby and voice need Unity's servers, so the local test can't cover them. They get a separate online check
 (1.21, 3.16), and voice also needs real people with microphones.
@@ -130,12 +130,24 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     make the playtest build. Netcode for GameObjects is 3.2.1, the version Unity 6.7 ships with. It brings Entities along,
     which the game doesn't use, so its worlds are turned off and a test checks that they stay off. Tests: 8 edit mode, 1
     play mode.
-- [ ] **1.3 Solo playtest tool** `V`: `Tools/playtest.ps1`, development build script, scenario runner, virtual input
+  - Changed 2026-12-29. The build has its own Unity launch, `Tools/build.ps1`, limited to 2 processor threads. In the same
+    launch as the tests it ran out of memory on Santiago's computer.
+- [x] **1.3 Solo playtest tool** `V`: `Tools/playtest.ps1`, development build script, scenario runner, virtual input
   bot, screenshots, frame times, pass or fail result.
-- [ ] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
+  - Done 2026-12-29. `Tools/playtest.ps1 -Scenario name`. Scenario `controls` presses the whole control table of the GDD:
+    18 checks with the gamepad and 21 with keyboard and mouse passed. An unknown scenario fails, as it should. Tests: 38
+    edit mode in total. Shot: `Screenshots/1.3-first-playtest.png`
+- [x] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
   player, handle a player leaving, end the match if the host leaves.
-- [ ] **1.5 Two-instance sync test** `N` `V`: recorder, comparison, simulated latency and loss, side-by-side screenshot,
+  - Done 2026-12-29. `-host`, `-join address` and `-port` on the command line, up to 6 players. Scenario `join` with 3
+    players passed the sync test with a perfect and a bad connection. The photographer is a gray-box `.blend`, one mesh
+    with a small skeleton. Shot: `Screenshots/1.4-three-players.png`
+- [x] **1.5 Two-instance sync test** `N` `V`: recorder, comparison, simulated latency and loss, side-by-side screenshot,
   `-BreakSync` proven to fail.
+  - Done 2026-12-29. Scenario `circles` at 6 m/s: 95% of positions within 0.09 m with a perfect connection and 0.10 m
+    with a bad one, 3 runs out of 3. The three `-BreakSync` modes fail for the right reason. The test found a real
+    problem: with lost packets the host saw the others stutter, so positions are now sent unreliably. Shot:
+    `Screenshots/1.5-host-and-client.png`
 - [ ] **1.6 Gray-box forest** `V` `P`: van at the edge, cabin block in the center, path, trees, rocks, bushes, a pit with
   a ramp, lake area, navigation mesh for Bigfoot.
 
@@ -182,6 +194,13 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 - [ ] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
 - [ ] **1.24 Playtest with people**: at least two people play, with notes on whether it is fun. Decides if Phase 2 starts
   or Phase 1 changes.
+
+### Added later
+
+- [ ] **1.25 Van model** `V`: finish Santiago's block-out in `Assets/Meshes/Van.blend`, following the reference photo linked
+  in that file, as a single mesh.
+- [ ] **1.26 Bigfoot as a .blend file**: `build_bigfoot.py` only exports an FBX. Save the model, its skeleton and its
+  materials as a `.blend` too, so he can be edited in Blender like every other model.
 
 ---
 

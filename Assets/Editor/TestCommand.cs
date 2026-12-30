@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DontMess.Editor
 {
     /// <summary>
-    /// Runs edit mode and play mode tests in a single Unity launch, and optionally makes the playtest build after them.
+    /// Runs edit mode and play mode tests in a single Unity launch.
     /// Unity's own "-runTests" needs one launch for each mode, and launching takes longer than the tests.
     /// Used by Tools/run-tests.ps1, which checks that every mode left its results.
     /// </summary>
@@ -22,6 +22,13 @@ namespace DontMess.Editor
 
         public static void Run()
         {
+            if (LaunchOptions.Current.Has("rebuildAssets"))
+            {
+                BigFootCharacter.Rebuild();
+                PhotographerPrefab.Rebuild();
+                GameScene.Rebuild();
+            }
+
             string modes = LaunchOptions.Current.Get("tests", "EditMode,PlayMode");
             SessionState.SetString(PendingKey, modes + "," + Finish);
             SessionState.SetBool(FailedKey, false);
@@ -79,21 +86,7 @@ namespace DontMess.Editor
 
         static void End()
         {
-            bool failed = SessionState.GetBool(FailedKey, false);
-            if (!failed && LaunchOptions.Current.Has("playtestBuild"))
-            {
-                try
-                {
-                    GameBuild.Playtest();
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                    failed = true;
-                }
-            }
-
-            EditorApplication.Exit(failed ? 1 : 0);
+            EditorApplication.Exit(SessionState.GetBool(FailedKey, false) ? 1 : 0);
         }
 
         sealed class Results : IErrorCallbacks

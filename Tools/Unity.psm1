@@ -24,7 +24,11 @@ function Test-ProjectIsLocked {
 
 # Runs Unity in batch mode and returns its exit code. Prints compile errors, which Unity hides in the log.
 function Invoke-Unity {
-    param([string[]] $Arguments, [string] $LogFile, [int] $TimeoutMinutes = 30)
+    param(
+        [string[]] $Arguments, [string] $LogFile, [int] $TimeoutMinutes = 30,
+        # Processor threads Unity may use, 0 for all. Each one compiles something of its own, so fewer need less memory.
+        [int] $Threads = 0
+    )
 
     # Unity needs a few seconds to let go of the project after a previous run.
     $deadline = (Get-Date).AddSeconds(45)
@@ -35,9 +39,19 @@ function Invoke-Unity {
 
     New-Item -ItemType Directory -Force (Split-Path $LogFile -Parent) | Out-Null
     $all = @('-batchmode', '-projectPath', $ProjectRoot, '-logFile', $LogFile) + $Arguments
+    if ($Threads -gt 0) { $all += @('-job-worker-count', "$Threads") }
     # Start-Process joins arguments with spaces without quoting them.
     $line = ($all | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
-    $process = Start-Process (Get-UnityPath) -ArgumentList $line -PassThru -WindowStyle Hidden
+    # Unity and the compilers it starts inherit the limit from this process.
+    $self = [Diagnostics.Process]::GetCurrentProcess()
+    $before = $self.ProcessorAffinity
+    try {
+        if ($Threads -gt 0 -and $Threads -lt [Environment]::ProcessorCount) {
+            $self.ProcessorAffinity = [IntPtr] ([long] [Math]::Pow(2, $Threads) - 1)
+        }
+        $process = Start-Process (Get-UnityPath) -ArgumentList $line -PassThru -WindowStyle Hidden
+    }
+    finally { $self.ProcessorAffinity = $before }
     $null = $process.Handle # Without this, ExitCode is empty after the process ends.
     if (-not $process.WaitForExit($TimeoutMinutes * 60000)) {
         $process.Kill()

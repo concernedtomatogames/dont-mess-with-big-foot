@@ -1,0 +1,15 @@
+{
+    "name": "DontMess.Playtest",
+    "rootNamespace": "DontMess.Playtest",
+    "references": [
+        "DontMess.Game",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || PLAYTEST"
+    ]
+}

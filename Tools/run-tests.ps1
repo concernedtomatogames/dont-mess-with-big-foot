@@ -15,7 +15,9 @@ param(
     [ValidateSet('All', 'EditMode', 'PlayMode')] [string] $Mode = 'All',
     # Only tests whose full name matches this regular expression.
     [string] $Filter = '',
-    [switch] $Build
+    [switch] $Build,
+    # First run the "Rebuild" commands of the Tools/Big Foot menu, for the assets that are made by code.
+    [switch] $Rebuild
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,7 +31,7 @@ if (Test-Path $folder) { Get-ChildItem $folder -Filter *.xml | Remove-Item }
 
 $arguments = @('-executeMethod', 'DontMess.Editor.TestCommand.Run', '-tests', ($modes -join ','), '-results', $folder)
 if ($Filter) { $arguments += @('-filter', $Filter) }
-if ($Build) { $arguments += '-playtestBuild' }
+if ($Rebuild) { $arguments += '-rebuildAssets' }
 $exitCode = Invoke-Unity -Arguments $arguments -LogFile $log
 
 $passed = 0
@@ -55,6 +57,11 @@ foreach ($current in $modes) {
 }
 
 # Zero tests is a failure too: it means a wrong filter or a broken test assembly.
-if ($exitCode -eq 0 -and -not $missing -and $failed -eq 0 -and $passed -gt 0) { exit 0 }
+if ($exitCode -eq 0 -and -not $missing -and $failed -eq 0 -and $passed -gt 0) {
+    if (-not $Build) { exit 0 }
+    # In a launch of its own, so the memory used by the tests is free again.
+    & (Join-Path $PSScriptRoot 'build.ps1')
+    exit $LASTEXITCODE
+}
 Write-Host "FAILED. Unity exited with $exitCode. Log: $log" -ForegroundColor Red
 exit 1

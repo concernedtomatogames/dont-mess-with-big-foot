@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+
+namespace DontMess
+{
+    public enum SessionStatus
+    {
+        Offline,
+        Connecting,
+        Playing,
+    }
+
+    public enum SessionEnd
+    {
+        None,
+        Left,
+        HostLeft,
+        CouldNotConnect,
+        Full,
+    }
+
+    /// <summary>
+    /// Hosts or joins a match, gives every player a place, and ends the match for everyone if the host leaves.
+    /// </summary>
+    [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
+    public sealed class Session : MonoBehaviour
+    {
+        public const int MaxPlayers = 6;
+        public const ushort DefaultPort = 7777;
+        public const string LocalAddress = "127.0.0.1";
+
+        const string FullReason = "full";
+
+        [Tooltip("Players appear in rows behind this point, looking the way it looks.")]
+        [SerializeField] Transform spawnArea;
+
+        readonly Dictionary<ulong, int> slots = new();
+        NetworkManager manager;
+        UnityTransport transport;
+        bool leaving;
+
+        public SessionStatus State { get; private set; }
+
+        /// <summary>Why the last match ended.</summary>
+        public SessionEnd End { get; private set; }
+
+        /// <summary>Raised on this computer when its match is over, whatever the reason. See <see cref="End"/>.</summary>
+        public event Action Ended;
+
+        void Awake()
+        {
+            manager = GetComponent<NetworkManager>();
+            transport = GetComponent<UnityTransport>();
+            manager.NetworkConfig.ConnectionApproval = true;
+            manager.ConnectionApprovalCallback = Approve;
+            manager.OnClientConnectedCallback += OnConnected;
+            manager.OnClientDisconnectCallback += OnDisconnected;
+            manager.OnClientStopped += OnStopped;
+        }
+
+        void OnDestroy()
+        {
+            if (manager != null)
+            {
+                manager.OnClientConnectedCallback -= OnConnected;
+                manager.OnClientDisconnectCallback -= OnDisconnected;
+                manager.OnClientStopped -= OnStopped;
+            }
+        }
+
+        void Start()
+        {
+            LaunchOptions options = LaunchOptions.Current;
+            var port = (ushort)options.GetInt("port", DefaultPort);
+            if (options.Has("host"))
+            {
+                Host(port, options.Get("host", LocalAddress));
+            }
+            else if (options.Has("join"))
+            {
+                Join(options.Get("join", LocalAddress), port);
+            }
+        }
+
+        /// <summary>
+        /// Starts a match on this computer. Listening on the local address is enough for players on the same computer
+        /// and keeps the Windows firewall from asking. Use "0.0.0.0" to accept others.
+        /// </summary>
+        public bool Host(ushort port = DefaultPort, string listenAddress = LocalAddress)
+        {
+            if (State != SessionStatus.Offline)
+            {
+                return false;
+            }
+
+            slots.Clear();
+            leaving = false;
+            End = SessionEnd.None;
+            transport.SetConnectionData(true, LocalAddress, port, listenAddress);
+            State = manager.StartHost() ? SessionStatus.Playing : SessionStatus.Offline;
+            return State == SessionStatus.Playing;
+        }
+
+        /// <summary>Tries to join a match. The state goes to Playing, or back to Offline and Ended is raised.</summary>
+        public bool Join(string address, ushort port = DefaultPort)
+        {
+            if (State != SessionStatus.Offline)
+            {
+                return false;
+            }
+
+            leaving = false;
+            End = SessionEnd.None;
+            transport.SetConnectionData(true, address, port);
+            State = manager.StartClient() ? SessionStatus.Connecting : SessionStatus.Offline;
+            return State == SessionStatus.Connecting;
+        }
+
+        public void Leave()
+        {
+            leaving = true;
+            manager.Shutdown();
+        }
+
+        /// <summary>The player's place in the group, from 0 to 5. Only the host knows it.</summary>
+        public int SlotOf(ulong clientId) => slots[clientId];
+
+        void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+        {
+            int slot = FirstFreeSlot();
+            if (slot < 0)
+            {
+                response.Approved = false;
+                response.Reason = FullReason;
+                return;
+            }
+
+            slots[request.ClientNetworkId] = slot;
+            response.Approved = true;
+            response.CreatePlayerObject = true;
+            response.Position = spawnArea != null ? spawnArea.TransformPoint(PlaceInGroup(slot)) : PlaceInGroup(slot);
+            response.Rotation = spawnArea != null ? spawnArea.rotation : Quaternion.identity;
+        }
+
+        int FirstFreeSlot()
+        {
+            for (int slot = 0; slot < MaxPlayers; slot++)
+            {
+                if (!slots.ContainsValue(slot))
+                {
+                    return slot;
+                }
+            }
+
+            return -1;
+        }
+
+        // Two rows of three.
+        static Vector3 PlaceInGroup(int slot) => new((slot % 3 - 1) * 1.5f, 0f, slot / 3 * -1.5f);
+
+        void OnConnected(ulong clientId)
+        {
+            if (!manager.IsServer && clientId == manager.LocalClientId)
+            {
+                State = SessionStatus.Playing;
+            }
+        }
+
+        void OnDisconnected(ulong clientId)
+        {
+            slots.Remove(clientId);
+        }
+
+        void OnStopped(bool wasHost)
+        {
+            if (leaving || wasHost)
+            {
+                End = SessionEnd.Left;
+            }
+            else if (State == SessionStatus.Playing)
+            {
+                End = SessionEnd.HostLeft;
+            }
+            else
+            {
+                End = manager.DisconnectReason == FullReason ? SessionEnd.Full : SessionEnd.CouldNotConnect;
+            }
+
+            State = SessionStatus.Offline;
+            Ended?.Invoke();
+        }
+    }
+}

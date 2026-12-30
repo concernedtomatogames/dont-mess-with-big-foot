@@ -1,0 +1,313 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.Scripting;
+
+[assembly: AlwaysLinkAssembly]
+
+namespace DontMess.Playtest
+{
+    /// <summary>
+    /// Plays the scenario named on the command line, writes result.json and closes the game with exit code 0 or 1.
+    /// Without "-scenario" it does nothing.
+    /// </summary>
+    public sealed class PlaytestRunner : MonoBehaviour
+    {
+        const int MaxShotWidth = 1280;
+        const string SharedShotMessage = "playtest.shot";
+        // Loading and taking a screenshot are slow on purpose. They say nothing about how the game runs.
+        const int FramesToSkipAfterHitch = 3;
+
+        readonly PlaytestResult result = new();
+        readonly List<float> frames = new(8192);
+        readonly Stack<IEnumerator> steps = new();
+        readonly Dictionary<string, int> sharedShots = new();
+
+        string folder;
+        float startedAt;
+        float timeLimit;
+        int framesToSkip = FramesToSkipAfterHitch;
+        bool listening;
+        bool finished;
+
+        public Bot Bot { get; private set; }
+
+        /// <summary>0 is the host.</summary>
+        public int Player { get; private set; }
+
+        public int Players { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void StartFromCommandLine()
+        {
+            if (LaunchOptions.Current.Has("scenario"))
+            {
+                var holder = new GameObject("Playtest");
+                DontDestroyOnLoad(holder);
+                holder.AddComponent<PlaytestRunner>();
+            }
+        }
+
+        void Awake()
+        {
+            LaunchOptions options = LaunchOptions.Current;
+            folder = options.Get("out", Path.Combine(Application.persistentDataPath, "Playtest"));
+            Directory.CreateDirectory(folder);
+            Application.logMessageReceived += OnLog;
+
+            Player = options.GetInt("player", 0);
+            Players = options.GetInt("players", 1);
+            if (Players > 1)
+            {
+                gameObject.AddComponent<SyncRecorder>().Begin(folder, options.Get("breakSync"));
+            }
+
+            string quality = options.Get("quality");
+            int level = Array.IndexOf(QualitySettings.names, quality);
+            if (level >= 0)
+            {
+                QualitySettings.SetQualityLevel(level, true);
+            }
+
+            Bot = new Bot(options.Get("device", "gamepad") == "keyboard" ? BotDevice.KeyboardAndMouse : BotDevice.Gamepad);
+            result.scenario = options.Get("scenario");
+            startedAt = Time.realtimeSinceStartup;
+            timeLimit = float.PositiveInfinity;
+
+            if (Scenario.All.TryGetValue(result.scenario, out Scenario scenario))
+            {
+                timeLimit = scenario.TimeLimit;
+                steps.Push(PlayThenPart(scenario));
+                StartCoroutine(Play());
+            }
+            else
+            {
+                Finish("There is no scenario called \"" + result.scenario + "\". Known: " + string.Join(", ", Scenario.All.Keys));
+            }
+        }
+
+        void Update()
+        {
+            if (framesToSkip > 0)
+            {
+                framesToSkip--;
+            }
+            else
+            {
+                frames.Add(Time.unscaledDeltaTime * 1000f);
+            }
+
+            ListenForSharedShots();
+            if (Time.realtimeSinceStartup - startedAt > timeLimit)
+            {
+                Finish("Out of time after " + timeLimit + " seconds");
+            }
+        }
+
+        void OnDestroy()
+        {
+            Application.logMessageReceived -= OnLog;
+            Bot?.Dispose();
+        }
+
+        // Unity's own nested coroutines hide exceptions from the caller, so a failed check would hang the run.
+        IEnumerator Play()
+        {
+            while (steps.Count > 0 && !finished)
+            {
+                object current = null;
+                try
+                {
+                    if (steps.Peek().MoveNext())
+                    {
+                        current = steps.Peek().Current;
+                    }
+                    else
+                    {
+                        steps.Pop();
+                        continue;
+                    }
+                }
+                catch (CheckFailed failed)
+                {
+                    Finish(failed.Message);
+                    yield break;
+                }
+                catch (Exception exception)
+                {
+                    Finish(exception.ToString());
+                    yield break;
+                }
+
+                if (current is IEnumerator inner)
+                {
+                    steps.Push(inner);
+                }
+                else
+                {
+                    yield return current;
+                }
+            }
+
+            Finish("");
+        }
+
+        // The clients go first. If the host closed the match early, the others couldn't finish.
+        IEnumerator PlayThenPart(Scenario scenario)
+        {
+            yield return scenario.Run(this);
+            NetworkManager manager = NetworkManager.Singleton;
+            if (Players > 1 && manager != null && manager.IsHost)
+            {
+                yield return WaitUntil(() => manager.ConnectedClientsIds.Count == 1, 20f, "the other players to finish");
+            }
+        }
+
+        public void Check(bool condition, string expected)
+        {
+            result.checks++;
+            if (!condition)
+            {
+                throw new CheckFailed("Expected: " + expected);
+            }
+        }
+
+        public IEnumerator WaitUntil(Func<bool> condition, float seconds, string expected)
+        {
+            float limit = Time.realtimeSinceStartup + seconds;
+            while (!condition() && Time.realtimeSinceStartup < limit)
+            {
+                yield return null;
+            }
+
+            Check(condition(), expected + " within " + seconds + " s");
+        }
+
+        public IEnumerator Wait(float seconds)
+        {
+            float limit = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < limit)
+            {
+                yield return null;
+            }
+        }
+
+        /// <summary>Saves what is on screen, scaled down to at most 1280 px wide.</summary>
+        public IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
+            Texture2D small = Shrink(screen);
+            string file = name + ".png";
+            File.WriteAllBytes(Path.Combine(folder, file), small.EncodeToPNG());
+            result.screenshots.Add(file);
+            Destroy(screen);
+            Destroy(small);
+            framesToSkip = FramesToSkipAfterHitch;
+        }
+
+        /// <summary>
+        /// Every player takes a screenshot of the same moment. They must all ask for it, and the host decides when.
+        /// </summary>
+        public IEnumerator SharedShot(string name)
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager.IsHost)
+            {
+                int tick = manager.ServerTime.Tick + (int)manager.NetworkConfig.TickRate;
+                using (var writer = new FastBufferWriter(256, Allocator.Temp))
+                {
+                    writer.WriteValueSafe(name);
+                    writer.WriteValueSafe(tick);
+                    manager.CustomMessagingManager.SendNamedMessageToAll(SharedShotMessage, writer);
+                }
+
+                sharedShots[name] = tick;
+            }
+
+            yield return WaitUntil(() => sharedShots.ContainsKey(name), 20f, "the host to call for the shot " + name);
+            yield return WaitUntil(() => manager.ServerTime.Tick >= sharedShots[name], 5f, "the moment of the shot " + name);
+            yield return Shot(name);
+        }
+
+        void ListenForSharedShots()
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (listening || manager == null || !manager.IsListening || manager.IsHost)
+            {
+                return;
+            }
+
+            listening = true;
+            manager.CustomMessagingManager.RegisterNamedMessageHandler(SharedShotMessage, (_, reader) =>
+            {
+                reader.ReadValueSafe(out string name);
+                reader.ReadValueSafe(out int tick);
+                sharedShots[name] = tick;
+            });
+        }
+
+        static Texture2D Shrink(Texture2D source)
+        {
+            int width = Mathf.Min(source.width, MaxShotWidth);
+            int height = Mathf.RoundToInt((float)source.height * width / source.width);
+            // The capture holds screen colors but may not say so. Converting them again would wash out the image.
+            RenderTextureReadWrite colors = source.isDataSRGB ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear;
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, colors);
+            RenderTexture before = RenderTexture.active;
+            Graphics.Blit(source, target);
+            RenderTexture.active = target;
+            // No alpha: the screen's alpha is leftover data and would make parts of the image see-through.
+            var small = new Texture2D(width, height, TextureFormat.RGB24, false);
+            small.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            small.Apply();
+            RenderTexture.active = before;
+            RenderTexture.ReleaseTemporary(target);
+            return small;
+        }
+
+        void OnLog(string message, string stackTrace, LogType type)
+        {
+            if (type is LogType.Error or LogType.Exception or LogType.Assert && result.errors.Count < 50)
+            {
+                result.errors.Add(message);
+            }
+        }
+
+        void Finish(string failure)
+        {
+            if (finished)
+            {
+                return;
+            }
+
+            finished = true;
+            if (failure.Length == 0 && result.errors.Count > 0)
+            {
+                failure = "The scenario ended, but there were errors in the log";
+            }
+
+            result.passed = failure.Length == 0;
+            result.failure = failure;
+            result.seconds = Time.realtimeSinceStartup - startedAt;
+            result.quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
+            result.width = Screen.width;
+            result.height = Screen.height;
+            result.gpu = SystemInfo.graphicsDeviceName;
+            result.frames = FrameTimes.From(frames);
+            File.WriteAllText(Path.Combine(folder, "result.json"), JsonUtility.ToJson(result, true));
+            Application.Quit(result.passed ? 0 : 1);
+        }
+
+        sealed class CheckFailed : Exception
+        {
+            public CheckFailed(string message) : base(message)
+            {
+            }
+        }
+    }
+}

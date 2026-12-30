@@ -7,7 +7,8 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 - Commit author and committer must always be `concernedtomatogames`, never Santiago's personal identity. It is set in
   this repo's local git config; in a fresh clone, set `user.name` and `user.email` locally before the first commit.
 - Never attribute Claude in commits or pull requests: no `Co-Authored-By`, no "Generated with" lines.
-- Always commit after implementing a feature.
+- Always commit after implementing a feature, and by default bring it to `main` right away, without asking. Push `main` to the
+  remote every 10 features. See "Sharing `main`" below.
 - Commit every asset together with its `.meta` file.
 - `TO-DO.md` is the implementation plan. Read its "How to use this file" section before building a feature, and update it
   in the same commit. Mark finished features as done; never delete them.
@@ -27,6 +28,26 @@ Cartoonish 3D game. Unity 6.7 LTS (`6000.7.1f1`), URP, new Input System.
 - To check access: `ssh -T git@github.com-tomato` should greet `concernedtomatogames`.
 - If a GitHub URL is given as `https://github.com/concernedtomatogames/...`, rewrite it to the alias form.
 - Binary assets go through Git LFS (see `.gitattributes`).
+
+### Sharing `main`
+
+Several agents work on this project at the same time, so `main` only moves forward, one finished feature at a time.
+
+1. **Before starting:** look at `git worktree list` and at the other sessions (`ListAgents`). Tell those that work on this
+   project which feature you take and which shared files you will touch, above all the ones that don't merge: scenes,
+   prefabs, `.blend` files and `ProjectSettings`. Only one agent at a time changes each of those.
+2. **Work on a branch of your own**, in a worktree if another agent is active. The main folder stays on `main`, clean.
+3. **When the feature is done and its checks pass**, commit it and rebase the branch on `main`. If that brought in new
+   commits, run the tests again. Solve conflicts in your branch, never on `main`. If one is in another agent's work, ask that
+   agent. If a scene or a prefab made by code conflicts, take the one from `main` and rebuild it.
+4. **Bring it to `main`** with `git merge --ff-only <branch>` in the main folder. If Git refuses, another agent was
+   faster: go back to step 3. Don't touch changes in the main folder that aren't yours: ask whose they are.
+5. **Tell the other agents** that `main` moved and which shared files changed, so they rebase soon.
+6. **Push every 10 features.** Count the different feature numbers in `git log --oneline origin/main..main`. Whoever
+   brings in the tenth one runs `git fetch`, checks that `origin/main` has nothing new, and pushes `main`. Push earlier only
+   if Santiago asks.
+
+Never force-push `main` or rewrite commits that are already on it.
 
 ## Performance target
 

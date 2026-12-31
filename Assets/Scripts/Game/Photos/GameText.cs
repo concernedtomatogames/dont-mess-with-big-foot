@@ -40,6 +40,7 @@ namespace DontMess
         public static string Swap => Get();
         public static string Drop => Get();
         public static string WipeLens => Get();
+        public static string Throw => Get();
         public static string Bank => Get();
         public static string Refill => Get();
         public static string Repair => Get();
@@ -146,6 +147,9 @@ namespace DontMess
         public static string Interact => Get();
         public static string Photos => Get();
         public static string WipeTheLens => Get();
+        public static string FirstSlot => Get();
+        public static string SecondSlot => Get();
+        public static string ThirdSlot => Get();
         public static string LeftStick => Get();
         public static string LeftClick => Get();
         public static string RightClick => Get();
@@ -253,6 +257,8 @@ namespace DontMess
 
         /// <param name="button">Its path in the gamepad, for example "dpad/up".</param>
         public static string OfGamepad(string button) => Get("Gamepad." + button);
+
+        public static string NameOf(DistractionKind kind) => Get("DistractionKind." + kind);
 
         /// <param name="share">From 0 to 1.</param>
         public static string Percent(float share) => (int)(share * 100f) + "%";

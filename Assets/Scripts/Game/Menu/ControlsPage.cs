@@ -112,8 +112,7 @@ namespace DontMess
             hint.text = result switch
             {
                 BindingResult.Refused => GameText.CanNotSwap(KeyBindings.NameOf(path), other),
-                // The others have nothing to say to the player until they do something.
-                BindingResult.Swapped when other.Name != null =>
+                BindingResult.Swapped =>
                     GameText.Swapped(changing, other, KeyBindings.NameOf(KeyBindings.PathOf(map, other, onGamepad))),
                 _ => GameText.ChangeControls,
             };

@@ -49,14 +49,16 @@ namespace DontMess
 
         void Update()
         {
-            if (!IsSpawned || !IsServer || stun.Hits == counted)
+            // Slipping on a banana hurts, but not the camera.
+            int hits = stun.Hits - stun.Slips;
+            if (!IsSpawned || !IsServer || hits == counted)
             {
                 return;
             }
 
             Condition now = condition.Value;
-            now.Cracks = After(now.Cracks, stun.Hits - counted);
-            counted = stun.Hits;
+            now.Cracks = After(now.Cracks, hits - counted);
+            counted = hits;
             condition.Value = now;
         }
 

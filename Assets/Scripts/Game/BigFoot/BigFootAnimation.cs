@@ -7,7 +7,7 @@ namespace DontMess
     /// looks at.
     /// </summary>
     [RequireComponent(typeof(Animator), typeof(BigFoot))]
-    public sealed class BigFootAnimation : MonoBehaviour
+    public sealed partial class BigFootAnimation : MonoBehaviour
     {
         public const string SpeedName = "Speed";
         public const string RateName = "Rate";
@@ -187,6 +187,11 @@ namespace DontMess
                     return;
             }
 
+            if (ChooseDistracted())
+            {
+                return;
+            }
+
             if (speed > MovesOver)
             {
                 Play(Move, 0.2f);
@@ -254,7 +259,8 @@ namespace DontMess
         void TurnHead()
         {
             Photographer target = self.Target;
-            bool cares = self.State is BigFootState.Notice or BigFootState.Chase or BigFootState.Throw or BigFootState.Suspicious;
+            bool cares = self.State is BigFootState.Notice or BigFootState.Chase or BigFootState.Throw or BigFootState.Suspicious
+                or BigFootState.Drawn or BigFootState.Argue;
             // His search has its own way of looking around.
             if (playing == Search)
             {

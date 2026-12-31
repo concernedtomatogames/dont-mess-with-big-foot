@@ -7,6 +7,7 @@ PickUp = RECOGER
 Swap = CAMBIAR
 Drop = SOLTAR
 WipeLens = LIMPIAR LA LENTE
+Throw = LANZAR
 Bank = ENTREGAR LAS FOTOS
 Refill = RECARGAR PELÍCULA
 Repair = MANTENER PARA REPARAR LA CÁMARA
@@ -151,13 +152,16 @@ Sprint = Correr
 Crouch = Agacharse
 Jump = Saltar
 RaiseCamera = Levantar la cámara
-Primary = Tomar o soltar una foto
-Next = Acercar, foto siguiente
-Previous = Alejar, foto anterior
+Primary = Fotografiar, soltar, lanzar
+Next = Acercar, siguiente
+Previous = Alejar, anterior
 Flash = Encender o apagar el flash
 Interact = Recoger, entregar, reparar
 Photos = Mirar las fotos
 WipeTheLens = Limpiar la lente
+FirstSlot = Distracción 1
+SecondSlot = Distracción 2
+ThirdSlot = Distracción 3
 
 # What is written on the buttons. The names of the keys come from the keyboard.
 LeftStick = STICK IZQUIERDO
@@ -198,6 +202,12 @@ ScoreReason.Yogurt = ¡YOGUR!
 ScoreReason.SunFlare = SOL DE FRENTE
 ScoreReason.WindowGlare = REFLEJO
 ScoreReason.TooDark = MUY OSCURA
+
+# What the photographers throw, on the strips of paper in the corner.
+DistractionKind.Toy = JUGUETE CHILLÓN
+DistractionKind.Banana = BANANA
+DistractionKind.Cutout = BIGFOOT DE CARTÓN
+DistractionKind.Treat = PREMIO PARA EL PERRO
 
 # What he was doing in the photo.
 BigFootActivity.Standing = Parado ahí

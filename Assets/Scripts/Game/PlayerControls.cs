@@ -32,6 +32,7 @@ namespace DontMess
             Photos = map.FindAction("Photos", true);
             WipeLens = map.FindAction("WipeLens", true);
             Pause = map.FindAction("Pause", true);
+            Slots = new[] { map.FindAction("Slot1", true), map.FindAction("Slot2", true), map.FindAction("Slot3", true) };
         }
 
         public InputAction Move { get; }
@@ -40,7 +41,7 @@ namespace DontMess
         public HeldButton Crouch { get; }
         public InputAction Jump { get; }
         public HeldButton RaiseCamera { get; }
-        /// <summary>Takes a photo, or drops one while looking at them.</summary>
+        /// <summary>Takes a photo, drops one while looking at them, or throws what is in the hand.</summary>
         public InputAction Primary { get; }
         public InputAction Next { get; }
         public InputAction Previous { get; }
@@ -48,6 +49,8 @@ namespace DontMess
         public InputAction Interact { get; }
         public InputAction Photos { get; }
         public InputAction WipeLens { get; }
+        /// <summary>One for each distraction. A gamepad has none, and chooses with Next and Previous.</summary>
+        public InputAction[] Slots { get; }
         /// <summary>Opens and closes the menu.</summary>
         public InputAction Pause { get; }
 

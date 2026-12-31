@@ -47,7 +47,8 @@ namespace DontMess
                 return;
             }
 
-            if (stun.Hits == seen || stun.Since < TakenAt)
+            // The newspaper blames the yogurt, so a slip isn't for its front page.
+            if (stun.Hits == seen || stun.Since < TakenAt || stun.IsSlip)
             {
                 return;
             }

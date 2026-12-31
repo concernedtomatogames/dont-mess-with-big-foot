@@ -14,5 +14,10 @@ namespace DontMess
         /// <summary>When he goes to see what made that noise.</summary>
         public const float BigFootSearch = 3f;
         public const float BigFootRun = 7.5f;
+
+        public const float DogWalk = 2.4f;
+        public const float DogTrot = 4.5f;
+        /// <summary>It never loses Bigfoot.</summary>
+        public const float DogRun = 8.5f;
     }
 }

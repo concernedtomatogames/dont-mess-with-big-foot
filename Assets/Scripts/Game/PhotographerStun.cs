@@ -12,7 +12,7 @@ namespace DontMess
     /// </summary>
     [DefaultExecutionOrder(200)] // After PhotographerView has put the camera and the body where they normally go.
     [RequireComponent(typeof(PhotographerMovement))]
-    public sealed class PhotographerStun : NetworkBehaviour, IReportsFacts
+    public sealed partial class PhotographerStun : NetworkBehaviour, IReportsFacts
     {
         /// <summary>Seconds that plain yogurt keeps them down.</summary>
         public const float Plain = 3f;

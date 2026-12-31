@@ -22,6 +22,16 @@ namespace DontMess
         WatchingTv,
         Dancing,
         Sleeping,
+        // The next ones are for what surprises him or his dog.
+        /// <summary>Goes to something interesting.</summary>
+        Drawn,
+        /// <summary>A cardboard Bigfoot is so handsome.</summary>
+        Admire,
+        /// <summary>A cardboard Bigfoot doesn't answer.</summary>
+        Argue,
+        PetDog,
+        /// <summary>He stepped on a banana.</summary>
+        Slip,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -41,7 +51,7 @@ namespace DontMess
     /// Decides what Bigfoot does. It doesn't touch the scene: it gets what he perceives and says where he goes, so it can
     /// be tested without one. Only the host has one.
     /// </summary>
-    public sealed class BigFootMind
+    public sealed partial class BigFootMind
     {
         public const float ThrowRange = 14f;
         /// <summary>He doesn't get closer than this to anyone.</summary>
@@ -162,7 +172,7 @@ namespace DontMess
         /// <summary>Something made a noise at this place, or so he thinks.</summary>
         public void Hear(Vector3 place)
         {
-            if (State == BigFootState.Wander || (State == BigFootState.Suspicious && searching))
+            if (State == BigFootState.Wander || (State == BigFootState.Suspicious && searching) || WantsTheDog)
             {
                 Investigate(place);
             }
@@ -191,6 +201,11 @@ namespace DontMess
             pause -= seconds;
             mood -= seconds;
             Watch(seconds, sightings);
+            if (Distracted(position, arrived, sightings))
+            {
+                return;
+            }
+
             switch (State)
             {
                 case BigFootState.Wander:

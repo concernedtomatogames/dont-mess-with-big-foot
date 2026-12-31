@@ -22,7 +22,7 @@ namespace DontMess.Tests
         [TearDown]
         public void Delete() => Object.DestroyImmediate(asset);
 
-        static PlayerAction Find(string name) => KeyBindings.Shown.Concat(KeyBindings.NotYet).Single(one => one.ToString() == name);
+        static PlayerAction Find(string name) => KeyBindings.Shown.Single(one => one.ToString() == name);
 
         string Key(string name) => KeyBindings.PathOf(map, Find(name), false);
 
@@ -31,7 +31,7 @@ namespace DontMess.Tests
         [Test]
         public void EveryActionCanBeChangedExceptLookingAndTheMenu()
         {
-            IEnumerable<string> known = KeyBindings.Shown.Concat(KeyBindings.NotYet).Select(one => one.Action);
+            IEnumerable<string> known = KeyBindings.Shown.Select(one => one.Action);
             Assert.That(known.Concat(new[] { "Look", "LookStick", "Pause" }).Distinct(), Is.EquivalentTo(map.actions.Select(one => one.name)));
         }
 
@@ -70,10 +70,23 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void SwapsWithWhatIsNotInTheGameYet()
+        public void SwapsOnTheGamepadToo()
         {
             Assert.That(KeyBindings.Change(map, Find("Jump"), true, "<Gamepad>/buttonNorth", out _), Is.EqualTo(BindingResult.Swapped));
             Assert.That(Pad("Flash"), Is.EqualTo("<Gamepad>/buttonSouth"));
+        }
+
+        [Test]
+        public void TheDistractionsAreOnThePageButOnlyForTheKeyboard()
+        {
+            for (int slot = 1; slot <= DistractionSet.Slots; slot++)
+            {
+                Assert.That(Key("Slot" + slot), Is.EqualTo("<Keyboard>/" + slot));
+                Assert.That(Find("Slot" + slot).HasGamepadButton, Is.False);
+            }
+
+            Assert.That(KeyBindings.Change(map, Find("Slot1"), false, "<Keyboard>/f", out PlayerAction other), Is.EqualTo(BindingResult.Swapped));
+            Assert.That(other, Is.SameAs(Find("Flash")));
         }
 
         [Test]
@@ -140,8 +153,7 @@ namespace DontMess.Tests
             Assert.That(Key("Jump"), Is.EqualTo("<Keyboard>/space"));
         }
 
-        List<string> PathsOf(bool gamepad) => KeyBindings.Shown.Concat(KeyBindings.NotYet)
-            .Where(one => gamepad ? one.HasGamepadButton && !one.Action.StartsWith("Slot") : true)
+        List<string> PathsOf(bool gamepad) => KeyBindings.Shown.Where(one => !gamepad || one.HasGamepadButton)
             .Select(one => KeyBindings.PathOf(map, one, gamepad)).ToList();
     }
 }

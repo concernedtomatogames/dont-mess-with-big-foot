@@ -6,6 +6,7 @@ PickUp = PICK UP
 Swap = SWAP
 Drop = DROP
 WipeLens = WIPE THE LENS
+Throw = THROW
 Bank = BANK PHOTOS
 Refill = REFILL FILM
 Repair = HOLD TO REPAIR THE CAMERA
@@ -150,13 +151,16 @@ Sprint = Sprint
 Crouch = Crouch
 Jump = Jump
 RaiseCamera = Raise the camera
-Primary = Take or drop a photo
-Next = Zoom in, next photo
-Previous = Zoom out, previous photo
+Primary = Photograph, drop, throw
+Next = Zoom in, next one
+Previous = Zoom out, previous one
 Flash = Flash on or off
 Interact = Pick up, bank, repair
 Photos = Look at the photos
 WipeTheLens = Wipe the lens
+FirstSlot = Distraction 1
+SecondSlot = Distraction 2
+ThirdSlot = Distraction 3
 
 # What is written on the buttons. The names of the keys come from the keyboard.
 LeftStick = LEFT STICK
@@ -197,6 +201,12 @@ ScoreReason.Yogurt = YOGURT!
 ScoreReason.SunFlare = SUN FLARE
 ScoreReason.WindowGlare = WINDOW GLARE
 ScoreReason.TooDark = TOO DARK
+
+# What the photographers throw, on the strips of paper in the corner.
+DistractionKind.Toy = SQUEAKY TOY
+DistractionKind.Banana = BANANA
+DistractionKind.Cutout = CARDBOARD BIGFOOT
+DistractionKind.Treat = DOG TREAT
 
 # What he was doing in the photo.
 BigFootActivity.Standing = Standing around

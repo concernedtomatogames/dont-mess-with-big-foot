@@ -11,7 +11,7 @@ namespace DontMess
     /// is in <see cref="BigFootAnimation"/>.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(BigFootAnimation), typeof(BigFootLife))]
-    public sealed class BigFoot : NetworkBehaviour, IReportsFacts
+    public sealed partial class BigFoot : NetworkBehaviour, IReportsFacts
     {
         const float SenseEvery = 0.1f;
         const float TurnSpeed = 170f;
@@ -144,6 +144,7 @@ namespace DontMess
                 nextSense = Time.time + SenseEvery;
                 Sense();
                 LookForPhotos();
+                LookForDistractions();
             }
 
             supply.Reach(MatchClock.Current != null ? MatchClock.Current.Phase : DayPhase.Morning);
@@ -282,7 +283,7 @@ namespace DontMess
             way.y = 0f;
             // A rest is a rest: he doesn't turn to where he will go later.
             bool turns = way.sqrMagnitude > 0.04f && (mind.State != BigFootState.Wander || mind.Speed > 0f);
-            if (turns && mind.State is not (BigFootState.Celebrate or BigFootState.Stomp))
+            if (turns && mind.State is not (BigFootState.Celebrate or BigFootState.Stomp or BigFootState.Slip))
             {
                 float speed = mind.State is BigFootState.Chase or BigFootState.Notice or BigFootState.Throw ? TurnSpeedAngry : TurnSpeed;
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), speed * Time.deltaTime);

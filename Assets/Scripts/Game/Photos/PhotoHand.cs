@@ -28,6 +28,7 @@ namespace DontMess
         PhotographerMovement movement;
         CameraInHand cameraInHand;
         PhotographerStun stun;
+        DistractionHand distractions;
         uint taken;
 
         public int Count => carried.Count;
@@ -103,6 +104,7 @@ namespace DontMess
             movement = GetComponent<PhotographerMovement>();
             cameraInHand = GetComponent<CameraInHand>();
             stun = GetComponent<PhotographerStun>();
+            distractions = GetComponent<DistractionHand>();
         }
 
         public override void OnNetworkSpawn()
@@ -183,7 +185,7 @@ namespace DontMess
             }
 
             PlayerControls controls = movement.Controls;
-            if (cameraInHand.IsRaised || carried.Count == 0)
+            if (cameraInHand.IsRaised || carried.Count == 0 || distractions.IsHolding)
             {
                 IsLooking = false;
             }

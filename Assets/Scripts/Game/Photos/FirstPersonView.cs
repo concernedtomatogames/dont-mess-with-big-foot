@@ -29,6 +29,7 @@ namespace DontMess
         PhotographerView body;
         CameraInHand cameraInHand;
         PhotoHand photos;
+        DistractionHand distractions;
         PhotographerStun stun;
         Film film;
         CameraDamage damage;
@@ -57,6 +58,7 @@ namespace DontMess
             body = GetComponent<PhotographerView>();
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
+            distractions = GetComponent<DistractionHand>();
             stun = GetComponent<PhotographerStun>();
             film = GetComponent<Film>();
             damage = GetComponent<CameraDamage>();
@@ -107,7 +109,7 @@ namespace DontMess
             SetVisible(!cameraInHand.IsAtTheEye && !stun.IsSeenFromOutside);
             float time = Time.deltaTime;
             looking = Mathf.MoveTowards(looking, photos.IsLooking ? 1f : 0f, time / 0.18f);
-            holding = Mathf.MoveTowards(holding, photos.Count > 0 ? 1f : 0f, time / 0.25f);
+            holding = Mathf.MoveTowards(holding, photos.Count > 0 && !distractions.IsHolding ? 1f : 0f, time / 0.25f);
             if (photos.IsLooking && chosen != photos.Chosen)
             {
                 chosen = photos.Chosen;

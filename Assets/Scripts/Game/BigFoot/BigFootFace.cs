@@ -32,7 +32,8 @@ namespace DontMess
 
         public bool IsBlinking { get; private set; }
 
-        public static bool IsMadWhen(BigFootState state) => state is BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp;
+        public static bool IsMadWhen(BigFootState state) => state is BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp
+            or BigFootState.Argue;
 
         /// <summary>Only depends on the clock of the match, so everyone sees the same, also in their photos.</summary>
         public static bool BlinksAt(double time)

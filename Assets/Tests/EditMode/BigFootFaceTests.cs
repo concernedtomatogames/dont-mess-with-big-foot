@@ -23,6 +23,11 @@ namespace DontMess.Tests
         [TestCase(BigFootState.Throw, true)]
         [TestCase(BigFootState.Celebrate, false)]
         [TestCase(BigFootState.Stomp, true)]
+        [TestCase(BigFootState.Drawn, false)]
+        [TestCase(BigFootState.Admire, false)]
+        [TestCase(BigFootState.Argue, true)]
+        [TestCase(BigFootState.PetDog, false)]
+        [TestCase(BigFootState.Slip, false)]
         public void IsMadOnlyWhenHeIsAngry(BigFootState state, bool isMad) => Assert.AreEqual(isMad, BigFootFace.IsMadWhen(state));
 
         [TestCaseSource(nameof(Expressions))]

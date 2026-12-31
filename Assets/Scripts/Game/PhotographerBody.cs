@@ -41,12 +41,16 @@ namespace DontMess
         PhotographerView view;
         CameraInHand cameraInHand;
         PhotoHand photos;
+        DistractionHand distractions;
         Skeleton bones;
         Vector3 lastPosition;
         float speed;
         float raising;
         float looking;
         float tuck;
+
+        /// <summary>For whatever else they hold.</summary>
+        public Skeleton Bones => bones;
 
         static Pose At(float x, float y, float z, float pitch, float yaw, float roll) =>
             new(new Vector3(x, y, z), Quaternion.Euler(pitch, yaw, roll));
@@ -61,6 +65,7 @@ namespace DontMess
             view = GetComponent<PhotographerView>();
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
+            distractions = GetComponent<DistractionHand>();
             bones = new Skeleton(animator.transform);
             // The bones are moved every frame starting from the animation, so the animation can't stop.
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -113,7 +118,8 @@ namespace DontMess
             }
             else if (IsSpawned)
             {
-                Place(bones, items, view.Crouch, tuck, movement.Pitch, raising, looking, photos.Prints);
+                Place(bones, items, view.Crouch, tuck, movement.Pitch, raising, looking,
+                    distractions.IsHolding ? Array.Empty<PhotoPrint>() : photos.Prints);
             }
         }
 

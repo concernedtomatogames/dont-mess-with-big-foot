@@ -11,13 +11,15 @@ namespace DontMess
         /// <param name="action">Its name in the input asset.</param>
         /// <param name="part">Which direction, if it is only one of an action with four.</param>
         /// <param name="held">It lasts while the button is down, so it can't be on the mouse wheel.</param>
-        /// <param name="nameKey">What the controls page calls it, as a key of the texts, or null if it isn't there.</param>
-        internal PlayerAction(string action, string part, bool held, string nameKey)
+        /// <param name="nameKey">What the controls page calls it, as a key of the texts.</param>
+        /// <param name="gamepad">False if a gamepad does it in another way.</param>
+        internal PlayerAction(string action, string part, bool held, string nameKey, bool gamepad = true)
         {
             Action = action;
             Part = part;
             IsHeld = held;
             NameKey = nameKey;
+            HasGamepadButton = gamepad && part == null;
         }
 
         public string Action { get; }
@@ -25,11 +27,11 @@ namespace DontMess
         public bool IsHeld { get; }
         public string NameKey { get; }
 
-        /// <summary>What the controls page calls it, in the language of the player, or null if it isn't there.</summary>
-        public string Name => NameKey == null ? null : GameText.Get(NameKey);
+        /// <summary>What the controls page calls it, in the language of the player.</summary>
+        public string Name => GameText.Get(NameKey);
 
-        /// <summary>With a gamepad, moving is always for the stick.</summary>
-        public bool HasGamepadButton => Part == null;
+        /// <summary>With a gamepad, moving is always for the stick, and the distractions go one after another.</summary>
+        public bool HasGamepadButton { get; }
 
         public override string ToString() => Action + Part;
     }
@@ -74,17 +76,9 @@ namespace DontMess
             new PlayerAction("Interact", null, false, nameof(GameText.Interact)),
             new PlayerAction("Photos", null, false, nameof(GameText.Photos)),
             new PlayerAction("WipeLens", null, false, nameof(GameText.WipeTheLens)),
-        };
-
-        /// <summary>
-        /// The distractions do nothing until TO-DO 3.8, which moves them to the page. They swap like the others already, so they
-        /// don't end up on a button that somebody chose for something else.
-        /// </summary>
-        public static readonly IReadOnlyList<PlayerAction> NotYet = new[]
-        {
-            new PlayerAction("Slot1", null, false, null),
-            new PlayerAction("Slot2", null, false, null),
-            new PlayerAction("Slot3", null, false, null),
+            new PlayerAction("Slot1", null, false, nameof(GameText.FirstSlot), false),
+            new PlayerAction("Slot2", null, false, nameof(GameText.SecondSlot), false),
+            new PlayerAction("Slot3", null, false, nameof(GameText.ThirdSlot), false),
         };
 
         /// <summary>The buttons that the game listens to.</summary>
@@ -246,14 +240,11 @@ namespace DontMess
 
         static PlayerAction WhoUses(InputActionMap map, bool gamepad, string path)
         {
-            foreach (IReadOnlyList<PlayerAction> group in new[] { Shown, NotYet })
+            foreach (PlayerAction one in Shown)
             {
-                foreach (PlayerAction one in group)
+                if (string.Equals(PathOf(map, one, gamepad), path, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (string.Equals(PathOf(map, one, gamepad), path, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return one;
-                    }
+                    return one;
                 }
             }
 

@@ -16,7 +16,7 @@ namespace DontMess
         /// <summary>How many of <see cref="Hits"/> were only a slip. Those don't crack the camera.</summary>
         public int Slips => slips.Value;
 
-        /// <summary>The last time they fell, it was a slip.</summary>
+        /// <summary>The last one of <see cref="Hits"/> was a slip.</summary>
         public bool IsSlip => Hits > 0 && lastSlip.Value == Hits;
 
         /// <summary>Only on the host.</summary>
@@ -25,7 +25,7 @@ namespace DontMess
         {
             slips.Value++;
             lastSlip.Value = Hits + 1;
-            fall.Value = new Fall { Count = Hits + 1, At = NetworkManager.ServerTime.Time, Push = way * SlipPush };
+            fall.Value = new Fall { Hits = Hits + 1, Swims = Swims, At = NetworkManager.ServerTime.Time, Push = way * SlipPush };
             GetComponent<PhotoHand>().ScatterAll();
         }
     }

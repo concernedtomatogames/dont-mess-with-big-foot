@@ -68,6 +68,7 @@ namespace DontMess.Editor
             ProofAssets.Rebuild();
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             ForestLight.Apply(ForestPalette.Load());
+            BuildLake(GameObject.Find("/World").transform, ForestLayout.Load());
             CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));

@@ -25,6 +25,7 @@ namespace DontMess
         const float GoneAfter = 1.5f;
         // How long a client waits for the host to say where it landed.
         const float Patience = 0.25f;
+        const float PatienceAtPeople = 0.15f;
 
         struct Start : INetworkSerializeByMemcpy
         {
@@ -60,7 +61,9 @@ namespace DontMess
         bool landed;
         float landedAt;
         float flown;
-        float waited;
+        float waits;
+        bool waitedAtPeople;
+        bool waitedAtGround;
 
         /// <summary>Only on the host: it ended, on someone or not.</summary>
         public event Action<bool> Landed;
@@ -161,12 +164,13 @@ namespace DontMess
                 transform.position = now;
                 CheckHits(before, now, time);
             }
-            else if (waited < Patience && now != before && YogurtFlight.Hits(before, now, out RaycastHit hit))
+            else if (waits > 0f)
             {
-                // It would look odd to fly into the ground and splash there a moment later. It doesn't wait at people: the host
-                // sees them a moment later than they see themselves, so it may say that they got away.
-                waited += Time.deltaTime;
-                transform.position = hit.point;
+                waits -= Time.deltaTime;
+            }
+            else if (now != before && WaitsAt(before, now, out Vector3 stop))
+            {
+                transform.position = stop;
             }
             else
             {
@@ -188,6 +192,32 @@ namespace DontMess
             {
                 YogurtSplash.Current.Trail(transform.position, Time.deltaTime, Tint);
             }
+        }
+
+        /// <summary>
+        /// Only the host knows what it hit. It would look odd to fly into the ground, or through someone, and splash a moment later, so
+        /// the others wait there for the news. Only briefly at people: the host sees them a moment later than they see themselves, so
+        /// it may say that they got away.
+        /// </summary>
+        bool WaitsAt(Vector3 before, Vector3 now, out Vector3 stop)
+        {
+            if (!waitedAtPeople && FindVictim(before, now, out stop) != null)
+            {
+                waitedAtPeople = true;
+                waits = PatienceAtPeople;
+                return true;
+            }
+
+            stop = now;
+            if (!waitedAtGround && YogurtFlight.Hits(before, now, out RaycastHit hit))
+            {
+                waitedAtGround = true;
+                waits = Patience;
+                stop = hit.point;
+                return true;
+            }
+
+            return false;
         }
 
         void CheckHits(Vector3 before, Vector3 now, float time)

@@ -11,8 +11,8 @@ namespace DontMess.Playtest
     /// </summary>
     public sealed class LightScenario : Scenario
     {
-        // On the path, with open ground around.
-        static readonly Vector3 Stage = new(-4f, 0f, -86f);
+        // With nothing between him and the photographer, neither from near nor from far away.
+        static Vector3 stage;
 
         public override float TimeLimit => 100f;
 
@@ -24,23 +24,24 @@ namespace DontMess.Playtest
             yield return test.WaitUntilSmooth();
             BigFoot bigFoot = BigFoot.Current;
             Photographer me = Photographer.Local;
+            stage = FindStage();
             var camera = me.GetComponent<CameraInHand>();
             var flash = me.GetComponent<CameraFlash>();
             Photographer host = Photographer.All.First(one => one.Slot == 0);
             var hostFlash = host.GetComponent<CameraFlash>();
             if (test.Player == 0)
             {
-                bigFoot.PutAt(Stage, 180f);
+                bigFoot.PutAt(stage, 180f);
                 MatchClock.Current.Set(23f, 0f);
             }
 
-            yield return test.WaitUntil(() => PhotoLight.IsNight && Vector3.Distance(bigFoot.transform.position, Stage) < 2f, 5f, "Bigfoot at night");
+            yield return test.WaitUntil(() => PhotoLight.IsNight && Vector3.Distance(bigFoot.transform.position, stage) < 2f, 5f, "Bigfoot at night");
             if (test.Player > 0)
             {
                 // Next to the photographer, to see the flash and Bigfoot.
-                PutAt(me, Stage + new Vector3(5f + test.Player, 0f, -9f));
+                PutAt(me, stage + new Vector3(5f + test.Player, 0f, -9f));
                 yield return test.Wait(0.5f);
-                yield return test.LookAt(Stage + 1.5f * Vector3.up);
+                yield return test.LookAt(stage + 1.5f * Vector3.up);
                 yield return test.WaitUntil(() => hostFlash.IsOn, 20f, "the light on the camera of the first player");
                 yield return test.WaitUntil(() => hostFlash.IsFiring, 20f, "the flash of the first player");
                 yield return test.WaitUntil(() => bigFoot.State != BigFootState.Wander, 75f, "Bigfoot to go and look");
@@ -48,7 +49,7 @@ namespace DontMess.Playtest
                 yield break;
             }
 
-            PutAt(me, Stage + new Vector3(0f, 0f, -8f));
+            PutAt(me, stage + new Vector3(0f, 0f, -8f));
             yield return test.Wait(1f);
             yield return Aim(test, camera, bigFoot);
             yield return Shoot(test, camera);
@@ -70,7 +71,7 @@ namespace DontMess.Playtest
             yield return test.Wait(0.6f);
             yield return test.Shot("lamp");
 
-            PutAt(me, Stage + new Vector3(0f, 0f, -17f));
+            PutAt(me, stage + new Vector3(0f, 0f, -17f));
             yield return test.Wait(0.5f);
             yield return Aim(test, camera, bigFoot);
             yield return Shoot(test, camera);
@@ -107,8 +108,8 @@ namespace DontMess.Playtest
 
             // At night the flash calls him from further than his ears reach.
             MatchClock.Current.Set(23f, 0f);
-            bigFoot.PutAt(Stage + new Vector3(0f, 0f, 24f), 0f);
-            PutAt(me, Stage + new Vector3(0f, 0f, -9f));
+            bigFoot.PutAt(stage + new Vector3(0f, 0f, 24f), 0f);
+            PutAt(me, stage + new Vector3(0f, 0f, -9f));
             bigFoot.MakePuppet(false);
             bigFoot.Perform(BigFootState.Wander);
             yield return test.Wait(0.5f);
@@ -122,6 +123,30 @@ namespace DontMess.Playtest
             bigFoot.MakePuppet(true);
             yield return test.Wait(1.5f);
         }
+
+        static Vector3 FindStage()
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                var place = new Vector3(-20f + i % 10 * 3f, 0f, -80f + i / 10 * 2f);
+                if (IsOpen(place, new Vector3(0f, 0f, -18f)) && IsOpen(place, new Vector3(6f, 0f, -9f)) && IsOpen(place, new Vector3(1.5f, 0f, -9f)))
+                {
+                    return place;
+                }
+            }
+
+            throw new System.InvalidOperationException("There is no open place for the photos");
+        }
+
+        static bool IsOpen(Vector3 place, Vector3 way)
+        {
+            Vector3 from = OnGround(place) + 0.7f * Vector3.up;
+            Vector3 to = OnGround(place + way) + 0.9f * Vector3.up;
+            return !Physics.SphereCast(from, 0.5f, to - from, out _, Vector3.Distance(from, to), Layers.BlocksSight, QueryTriggerInteraction.Collide);
+        }
+
+        static Vector3 OnGround(Vector3 place) =>
+            Physics.Raycast(place + 3f * Vector3.up, Vector3.down, out RaycastHit hit, 12f, 1 << Layers.World) ? hit.point : place;
 
         static IEnumerator Aim(PlaytestRunner test, CameraInHand camera, BigFoot bigFoot, float height = 1.5f)
         {
@@ -140,10 +165,12 @@ namespace DontMess.Playtest
         /// <summary>From somewhere without a tree in front.</summary>
         static IEnumerator FaceTheSun(PlaytestRunner test, CameraInHand camera)
         {
+            // It may still be the moon in this frame.
+            yield return test.Wait(0.5f);
             Vector3 sun = -DayLight.Current.transform.forward;
             for (int i = 0; i < 24; i++)
             {
-                Vector3 place = Stage + new Vector3(i % 6 * 3f - 7f, 0f, i / 6 * -4f);
+                Vector3 place = stage + new Vector3(i % 6 * 3f - 7f, 0f, i / 6 * -4f);
                 if (Physics.Raycast(place + 1.6f * Vector3.up, sun, 200f, Layers.BlocksSight, QueryTriggerInteraction.Collide))
                 {
                     continue;

@@ -39,7 +39,7 @@ namespace DontMess.Playtest
             test.Check(session.State == SessionStatus.Playing, "to be still connected");
             test.Check(BigFoot.Current == null && ProofMeter.Current == null && Photographer.All.Count == 0 && DroppedPhoto.All.Count == 0,
                 "nothing left of the match");
-            test.Check(!Newspaper.Current.IsOpen, "the newspaper to close");
+            yield return test.WaitUntil(() => !Newspaper.Current.IsOpen, 0.5f, "the newspaper to close");
             test.Check(Studio.Current.Level == 2, "the new level to be chosen, not " + Studio.Current.Level);
             yield return test.WaitUntil(() => Menu.Current.Message == GameText.NewLevel(2), 2f, "the news of the level, not: " + Menu.Current.Message);
             yield return test.Wait(0.5f);

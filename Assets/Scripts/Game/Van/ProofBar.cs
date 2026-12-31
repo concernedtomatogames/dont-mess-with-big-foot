@@ -113,9 +113,10 @@ namespace DontMess
 
         void Draw(int target, bool isFull)
         {
-            // Once everyone has seen it fill, it shows how close the van is to leaving.
+            // Once everyone has seen it fill, or the van starts, it shows how close the van is to leaving.
             MatchFlow flow = MatchFlow.Current;
-            bool isFinale = isFull && shown >= target && Time.time - landedAt > GainStays && flow != null && flow.Stage != MatchStage.Hunt;
+            bool isSeen = shown >= target && Time.time - landedAt > GainStays;
+            bool isFinale = isFull && flow != null && flow.Stage != MatchStage.Hunt && (isSeen || flow.Leaving > 0f);
             float share = isFinale ? flow.Leaving : Mathf.Clamp01(shown / target);
             title.text = isFinale ? GameText.ToTheVan : GameText.ProofMeter;
             amount.text = isFinale ? GameText.Percent(share) : GameText.Number(Mathf.RoundToInt(shown)) + " / " + GameText.Number(target);

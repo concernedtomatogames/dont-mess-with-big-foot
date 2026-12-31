@@ -125,6 +125,16 @@ namespace DontMess.Editor
             return material;
         }
 
+        /// <summary>The furniture with a picture on the screen of the TV.</summary>
+        public static Material Television()
+        {
+            Material furniture = Get("Furniture", "Dont Mess/Painted Model");
+            Material material = Get("Television", "Dont Mess/Painted Model");
+            material.CopyPropertiesFromMaterial(furniture);
+            material.EnableKeyword("_SCREEN_ON");
+            return material;
+        }
+
         Material BuildGround()
         {
             Material material = Get("Ground", "Dont Mess/Forest Ground");

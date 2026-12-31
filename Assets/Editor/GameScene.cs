@@ -37,6 +37,8 @@ namespace DontMess.Editor
             home.localPosition = ForestBuilder.OnGround(ground, layout.cabin + new Vector2(0f, -7.8f));
             home.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
+            RoutinePlaces.Build(world);
+
             Transform exit = new GameObject("ForestExit", typeof(ForestExit)).transform;
             exit.SetParent(world, false);
             exit.localPosition = new Vector3(0f, 0f, layout.turnBack);

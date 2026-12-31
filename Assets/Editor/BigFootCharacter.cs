@@ -108,7 +108,7 @@ namespace DontMess.Editor
             };
 
             states.defaultState = AddState(states, "Idle", BigFootClips.Load("Idle"));
-            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp" })
+            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Water", "Yogurt", "WatchTv", "Dance", "Sleep" })
             {
                 AddState(states, name, BigFootClips.Load(name));
             }
@@ -203,6 +203,7 @@ namespace DontMess.Editor
             var bigFoot = instance.AddComponent<BigFoot>();
             Fields.Set(bigFoot, "yogurtPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(YogurtAssets.PrefabPath).GetComponent<Yogurt>());
             instance.AddComponent<BigFootFace>();
+            instance.AddComponent<Television>();
             var figure = instance.GetComponent<BigFootAnimation>();
             Transform cup = PutCupInHand(instance);
             Fields.Set(figure, "cup", cup.gameObject);

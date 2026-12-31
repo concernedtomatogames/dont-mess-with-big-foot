@@ -151,15 +151,24 @@ namespace DontMess.Editor
         /// <param name="sole">Where the point below the ankle would be if the foot were flat.</param>
         /// <param name="roll">Degrees. Positive lifts the heel, negative lifts the toes.</param>
         /// <param name="yaw">Degrees that the toes point outwards, from how he stands.</param>
+        /// <param name="kneeUp">Sitting down, his knees point up instead of forward.</param>
         /// <returns>How far the foot is from there because the leg is too short.</returns>
-        public float Foot(int side, Vector3 sole, float roll, float yaw = 0f)
+        public float Foot(int side, Vector3 sole, float roll, float yaw = 0f, bool kneeUp = false)
         {
             Quaternion out_ = Quaternion.Euler(0f, side == 0 ? -yaw : yaw, 0f);
             Vector3 ankle = sole + out_ * AnkleFromSole(roll);
             Quaternion turn = out_ * Quaternion.Euler(roll, 0f, 0f);
             // His knees point a bit outwards, like his feet.
             Vector3 knee = out_ * new Vector3(side == 0 ? -0.25f : 0.25f, 0f, 1f);
-            ReachOverTheFoot(side, ankle, knee, out_ * Vector3.right);
+            if (kneeUp)
+            {
+                legs[side].Reach(ankle, Vector3.up);
+            }
+            else
+            {
+                ReachOverTheFoot(side, ankle, knee, out_ * Vector3.right);
+            }
+
             Transform foot = Of(HumanBodyBones.LeftFoot, side);
             foot.rotation = turn * rest[side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot].rotation;
             Transform toes = Of(HumanBodyBones.LeftToes, side);

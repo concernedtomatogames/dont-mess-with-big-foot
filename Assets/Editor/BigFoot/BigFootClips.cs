@@ -12,13 +12,16 @@ namespace DontMess.Editor
     /// run comes from the clips made for people. His legs are new, so that a foot on the ground never slides, and the rest
     /// of the moves are poses written here.
     /// </summary>
-    public static class BigFootClips
+    public static partial class BigFootClips
     {
         const string Source = "Assets/Animations/BigFoot/";
         public const string Folder = "Assets/Animations/BigFoot/Fitted/";
 
         public static readonly string[] Names =
-            { "Stand", "Idle", "Scratch", "Walk", "Run", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp" };
+        {
+            "Stand", "Idle", "Scratch", "Walk", "Run", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp",
+            "Water", "Yogurt", "WatchTv", "Dance", "Sleep",
+        };
 
         [MenuItem("Tools/Big Foot/Rebuild Animations")]
         public static void Rebuild()
@@ -37,6 +40,7 @@ namespace DontMess.Editor
             Make(puppet, "Throw", BigFootMoves.Throw, false, time => Apply(puppet, At(Throw, time)));
             Make(puppet, "Celebrate", BigFootMoves.Celebrate, false, time => Apply(puppet, At(Celebrate, time)));
             Make(puppet, "Stomp", BigFootMoves.Stomp, false, time => Apply(puppet, At(Stomp, time)));
+            MakeRoutine(puppet);
             AssetDatabase.SaveAssets();
         }
 

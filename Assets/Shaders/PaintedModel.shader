@@ -30,6 +30,8 @@ Shader "Dont Mess/Painted Model"
             #pragma fragment PaintedFragment
 
             #pragma shader_feature_local _NORMALMAP
+            // The TV while it is on. See TvSet.cs.
+            #pragma shader_feature_local_fragment _SCREEN_ON
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
@@ -66,6 +68,44 @@ Shader "Dont Mess/Painted Model"
                 return output;
             }
 
+            #if defined(_SCREEN_ON)
+            // The patch called "screen" in ArtSource/Cabin/sheets.py. Nothing else of the model uses it.
+            static const float2 ScreenFrom = float2(517, 261) / 1024;
+            static const float2 ScreenSize = float2(246, 246) / 1024;
+
+            // An old cartoon: hills go by behind a ball that never stops jumping. Every 3 seconds comes another scene.
+            half3 Show(float2 at)
+            {
+                float time = _Time.y;
+                float scene = floor(time / 3);
+                half other = frac(scene * 0.618);
+                half3 sky = lerp(half3(0.55, 0.80, 0.86), half3(0.96, 0.70, 0.42), other);
+                half3 hills = lerp(half3(0.27, 0.56, 0.58), half3(0.62, 0.32, 0.36), other);
+                half3 meadow = lerp(half3(0.13, 0.36, 0.36), half3(0.34, 0.18, 0.28), other);
+                half3 cream = half3(1.0, 0.93, 0.78);
+
+                half3 color = lerp(sky, cream, at.y * 0.35);
+                float2 sun = at - float2(0.72, 0.72 - other * 0.2);
+                color = lerp(color, cream, 1 - smoothstep(0.11, 0.13, length(sun)));
+                float x = at.x + time * 0.12;
+                color = lerp(hills, color, smoothstep(0, 0.02, at.y - 0.42 - 0.09 * sin(x * 7) - 0.03 * sin(x * 17)));
+                x = at.x + time * 0.33 + scene;
+                color = lerp(meadow, color, smoothstep(0, 0.02, at.y - 0.22 - 0.05 * sin(x * 9)));
+                float jump = abs(sin(time * 4.2));
+                float2 ball = at - float2(0.36, 0.34 + 0.27 * jump);
+                ball.y *= 1.25 - 0.3 * jump;
+                color = lerp(color, half3(0.91, 0.33, 0.13), 1 - smoothstep(0.075, 0.09, length(ball)));
+
+                // The lines of the tube, a band that climbs, and snow for a moment between two scenes.
+                color *= 0.90 + 0.10 * sin(at.y * 190);
+                color *= 1 + 0.10 * smoothstep(0.86, 1, sin((at.y - time * 0.25) * 6.28));
+                half snow = frac(sin(dot(floor(at * 46) + floor(time * 24), float2(12.99, 78.23))) * 43758.5);
+                color = lerp(color, snow.xxx, step(frac(time / 3), 0.05));
+                float2 edge = abs(at * 2 - 1);
+                return color * (1 - 0.45 * pow(max(edge.x, edge.y), 6)) * 1.35;
+            }
+            #endif
+
             half4 PaintedFragment(PaintedVaryings varyings) : SV_Target
             {
                 Varyings input = varyings.common;
@@ -92,6 +132,15 @@ Shader "Dont Mess/Painted Model"
                 surface.normalTS = bump;
 
                 half4 lit = UniversalFragmentBlinnPhong(inputData, surface, false, false, true, false);
+                #if defined(_SCREEN_ON)
+                float2 onScreen = (input.uv - ScreenFrom) / ScreenSize;
+                if (all(onScreen >= -0.01) && all(onScreen <= 1.01))
+                {
+                    // The glass still shines a little.
+                    lit.rgb = Show(saturate(onScreen)) + lit.rgb * 0.15;
+                }
+                #endif
+
                 lit.rgb = BlendDistanceFog(lit.rgb, input.positionCS);
                 return half4(lit.rgb, 1);
             }

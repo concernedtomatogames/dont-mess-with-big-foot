@@ -17,7 +17,7 @@ namespace DontMess
         const float ClickLoudness = 0.7f;
 
         [SerializeField] Renderer[] models;
-        [Tooltip("The materials of the models, with a picture on the screen.")]
+        [Tooltip("The material with the screen, while it shows a picture and while it doesn't.")]
         [SerializeField] Material on;
         [SerializeField] Material off;
         [SerializeField] Light glow;
@@ -93,7 +93,14 @@ namespace DontMess
             glow.enabled = isOn;
             foreach (Renderer model in models)
             {
-                model.sharedMaterial = isOn ? on : off;
+                // It also has the one of the log it stands on.
+                Material[] parts = model.sharedMaterials;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    parts[i] = parts[i] == on || parts[i] == off ? isOn ? on : off : parts[i];
+                }
+
+                model.sharedMaterials = parts;
             }
 
             if (isOn)

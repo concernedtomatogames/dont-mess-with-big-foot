@@ -1,4 +1,4 @@
-"""Makes the music, the forest and the footsteps.
+"""Makes the music, the forest, the footsteps and the TV.
 
 In a loop, whatever goes past the end comes back at the start, also the echo and the wind, so there is no seam. At the end
 it measures every file and stops if one clips or has a click where it starts again. Run from the repository root with Python and NumPy:
@@ -397,9 +397,60 @@ def small_steps():
     save("landing", ends(thud + noise(len(t), 120, 700) * np.exp(-t * 26) * 0.8 + crunch(0.4, 40, 900, 5000, 6) * 0.7), 0.75)
 
 
+# --- The TV in the cabin ---
+
+TV_BEAT = 16537         # samples, about 160 per minute
+TV_LOOP = TV_BEAT * 32
+
+
+def babble(length, pitch):
+    """Somebody in a cartoon says something, but nobody can tell what."""
+    t = seconds(length)
+    voice = np.zeros(len(t))
+    syllables = int(length / 0.14)
+    for number in range(syllables):
+        at = (t - number * 0.14) / 0.14
+        inside = (at >= 0) & (at < 1)
+        f = pitch * rng.uniform(0.85, 1.25) * (1 + 0.12 * np.sin(np.pi * at))
+        turn = 2 * np.pi * np.cumsum(f * inside) / RATE
+        mouth = rng.uniform(500, 1500)
+        for n in range(1, 14):
+            voice += np.sin(n * turn) * inside * np.clip(np.sin(np.pi * at), 0, 1) ** 0.6 / (1 + ((n * pitch - mouth) / 260) ** 2)
+    return voice
+
+
+def tv():
+    show = np.zeros((TV_LOOP, 2))
+    chords = [(48, (60, 64, 67)), (45, (60, 64, 69)), (50, (60, 65, 69)), (43, (59, 65, 67))] * 2
+    for bar, (root, strings) in enumerate(chords):
+        for beat in range(4):
+            at = (bar * 4 + beat) * TV_BEAT
+            if beat % 2 == 0:
+                put(show, at, deep(root - 5 * (beat == 2), 0.35), 0.6)
+            else:
+                for string in strings:
+                    put(show, at, pluck(string, 0.3, 0.9, 0.5), 0.4)
+    tune = [79, 76, 72, 76, 81, 79, 76, 0, 77, 76, 74, 72, 74, 71, 67, 0]
+    for number, note in enumerate(tune):
+        if note:
+            put(show, number * 2 * TV_BEAT, pluck(note + 12 * (number % 8 == 4), 0.6, 1.0, 0.8), 0.7)
+    for at, length, pitch in ((2.2, 1.1, 210), (5.0, 0.8, 130), (6.1, 1.3, 230), (9.6, 1.2, 140)):
+        put(show, at * RATE, babble(length, pitch), 0.16)
+    # A small speaker in a wooden box.
+    f = np.fft.rfftfreq(TV_LOOP, 1 / RATE)
+    box = 1 / (1 + (260 / np.maximum(f, 1)) ** 4) / (1 + (f / 3400) ** 6)
+    show = np.fft.irfft(np.fft.rfft(show.mean(1)) * box, TV_LOOP) + noise(TV_LOOP, 2000, 6000) * 0.012
+    save("tv", np.tanh(show / np.abs(show).max() * 1.6), 0.6)
+    t = seconds(0.32)
+    click = noise(len(t), 900, 5200) * np.exp(-t * 190) + 0.5 * np.sin(2 * np.pi * 240 * t) * np.exp(-t * 60)
+    # The tube wakes up.
+    hum = (np.sin(2 * np.pi * 118 * t) + 0.5 * noise(len(t), 1500, 6000)) * np.clip((t - 0.05) / 0.05, 0, 1) * np.exp(-t * 14)
+    save("tv-click", ends(click + hum * 0.4), 0.6)
+
+
 # --- Check ---
 
-LOOPS = ("music-calm", "music-calm-melody", "music-chase", "forest-day", "forest-night")
+LOOPS = ("music-calm", "music-calm-melody", "music-chase", "forest-day", "forest-night", "tv")
 
 
 def check(name):
@@ -424,7 +475,7 @@ def check(name):
 
 MAKERS = {
     "music-calm": calm, "music-calm-melody": calm_melody, "music-chase": chase, "forest-day": day, "forest-night": night,
-    "bigfoot-step": big_steps, "step": small_steps,
+    "bigfoot-step": big_steps, "step": small_steps, "tv": tv,
 }
 
 if __name__ == "__main__":
@@ -432,6 +483,6 @@ if __name__ == "__main__":
         # Each one starts from the same numbers, so making one alone gives the same file.
         rng = np.random.default_rng(1974)
         MAKERS[each]()
-    names = LOOPS + tuple("bigfoot-step-%d" % i for i in range(1, 4)) + tuple("step-%d" % i for i in range(1, 5)) + ("landing",)
+    names = LOOPS + tuple("bigfoot-step-%d" % i for i in range(1, 4)) + tuple("step-%d" % i for i in range(1, 5)) + ("landing", "tv-click")
     if not all([check(name) for name in names]):
         sys.exit("Something is wrong with a sound")

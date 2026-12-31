@@ -16,8 +16,12 @@ namespace DontMess
 
         readonly Dictionary<string, string> values = new(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>The options this process was started with.</summary>
+        /// <summary>The options this process was started with. The game that people get has none: they are only for tests.</summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PLAYTEST
         public static LaunchOptions Current => current ??= new LaunchOptions(Environment.GetCommandLineArgs());
+#else
+        public static LaunchOptions Current => current ??= new LaunchOptions(Array.Empty<string>());
+#endif
 
         public LaunchOptions(IReadOnlyList<string> arguments)
         {

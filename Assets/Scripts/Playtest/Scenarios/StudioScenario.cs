@@ -20,15 +20,8 @@ namespace DontMess.Playtest
 
         public override IEnumerator Run(PlaytestRunner test)
         {
-            // Before the session opens the connection of the command line.
-            Object.FindAnyObjectByType<MatchLoop>().StartsInStudio = true;
+            yield return MeetInStudio(test);
             var session = Object.FindAnyObjectByType<Session>();
-            if (test.Players == 1)
-            {
-                yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.Main, 2f, "the menu to open by itself");
-                yield return Press(test, "Main/Host");
-            }
-
             yield return BeInStudio(test, 0, 1);
             test.Check(BigFoot.Current == null && ProofMeter.Current == null, "nothing in the forest yet");
             yield return LookAround(test);
@@ -36,10 +29,8 @@ namespace DontMess.Playtest
 
             yield return GoToForest(test);
             test.Check(MatchLevel.Current.Number == 1, "the first level, not " + MatchLevel.Current.Number);
-            yield return Win(test);
-            yield return test.WaitUntil(() => Newspaper.Current.IsOpen, 10f, "the newspaper");
-            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.BackToStudio, 5f, "the way back to the studio, not " + Prompt.Current.Action);
-            yield return test.Bot.Tap(BotButton.Interact);
+            yield return Win(test, BigFootState.Celebrate);
+            yield return CloseNewspaper(test);
 
             // One photo from each, and the level that they have just opened.
             yield return BeInStudio(test, test.Players, 2);
@@ -64,7 +55,25 @@ namespace DontMess.Playtest
             yield return test.SharedShot("second-match");
         }
 
-        static IEnumerator BeInStudio(PlaytestRunner test, int photos, int levels)
+        internal static IEnumerator MeetInStudio(PlaytestRunner test)
+        {
+            // Before the session opens the connection of the command line.
+            Object.FindAnyObjectByType<MatchLoop>().StartsInStudio = true;
+            if (test.Players == 1)
+            {
+                yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.Main, 2f, "the menu to open by itself");
+                yield return Press(test, "Main/Host");
+            }
+        }
+
+        internal static IEnumerator CloseNewspaper(PlaytestRunner test)
+        {
+            yield return test.WaitUntil(() => Newspaper.Current.IsOpen, 10f, "the newspaper");
+            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.BackToStudio, 5f, "the way back to the studio, not " + Prompt.Current.Action);
+            yield return test.Bot.Tap(BotButton.Interact);
+        }
+
+        internal static IEnumerator BeInStudio(PlaytestRunner test, int photos, int levels)
         {
             yield return test.WaitUntil(() => Studio.Current != null && Studio.Current.IsOpen && Studio.Current.Count == test.Players, 25f,
                 "everyone in the studio");
@@ -84,7 +93,7 @@ namespace DontMess.Playtest
             test.Check(Menu.Current.Page == MenuPage.Studio, "to go back to the studio, not to " + Menu.Current.Page);
         }
 
-        static IEnumerator GoToForest(PlaytestRunner test)
+        internal static IEnumerator GoToForest(PlaytestRunner test)
         {
             if (NetworkManager.Singleton.IsHost)
             {
@@ -99,31 +108,43 @@ namespace DontMess.Playtest
             yield return test.WaitUntilSmooth();
         }
 
-        /// <summary>The shortest match: a photo from each, and the host fills the rest of the meter.</summary>
-        static IEnumerator Win(PlaytestRunner test)
+        /// <summary>The shortest match: everyone takes a photo of each thing, and the host fills the rest of the meter.</summary>
+        internal static IEnumerator Win(PlaytestRunner test, params BigFootState[] activities)
         {
             Photographer me = Photographer.Local;
             var hand = me.GetComponent<PhotoHand>();
             var camera = me.GetComponent<CameraInHand>();
-            if (test.Player == 0)
+            if (PhotoLight.IsNight)
             {
-                BigFoot.Current.PutAt(Stage, 190f);
-                BigFoot.Current.Perform(BigFootState.Celebrate);
+                yield return test.Bot.Tap(BotButton.Flash);
             }
 
-            yield return test.WaitUntil(() => BigFoot.Current.State == BigFootState.Celebrate
-                && Vector3.Distance(BigFoot.Current.transform.position, Stage) < 2f, 5f, "him to celebrate near the van");
-            yield return test.Wait(1f);
-            test.Bot.Press(BotButton.RaiseCamera);
-            yield return test.WaitUntil(() => camera.IsAtTheEye && !camera.IsLensBusy, 2f, "the camera at the eye");
-            yield return test.LookAt(BigFoot.Current.transform.position + 1.5f * Vector3.up);
-            yield return test.Bot.Tap(BotButton.Primary);
-            yield return test.WaitUntil(() => hand.Count == 1, 2f, "a photo");
-            test.Bot.ReleaseEverything();
+            for (int i = 0; i < activities.Length; i++)
+            {
+                BigFootState activity = activities[i];
+                if (test.Player == 0)
+                {
+                    BigFoot.Current.PutAt(Stage, 190f);
+                    BigFoot.Current.Perform(activity);
+                }
+
+                yield return test.WaitUntil(() => BigFoot.Current.State == activity
+                    && Vector3.Distance(BigFoot.Current.transform.position, Stage) < 2f, 5f, "him near the van, busy with " + activity);
+                yield return test.Wait(1f);
+                test.Bot.Press(BotButton.RaiseCamera);
+                yield return test.WaitUntil(() => camera.IsAtTheEye && !camera.IsLensBusy, 4f, "the camera at the eye");
+                yield return test.LookAt(BigFoot.Current.transform.position + 1.5f * Vector3.up);
+                yield return test.Bot.Tap(BotButton.Primary);
+                yield return test.WaitUntil(() => hand.Count == i + 1, 2f, "photo " + (i + 1));
+                test.Bot.ReleaseEverything();
+                // Enough for the others to take theirs before he changes.
+                yield return test.Wait(2.5f);
+            }
+
             yield return test.GoTo(new Vector2(me.transform.position.x, -103.6f));
             yield return test.WaitUntil(() => hand.CanBank, 2f, "the offer to bank");
             yield return test.Bot.Tap(BotButton.Interact);
-            yield return test.WaitUntil(() => ProofMeter.Current.Count >= test.Players, 10f, "every photo in the van");
+            yield return test.WaitUntil(() => ProofMeter.Current.Count >= test.Players * activities.Length, 15f, "every photo in the van");
             yield return test.Wait(1.5f);
             if (test.Player == 0)
             {

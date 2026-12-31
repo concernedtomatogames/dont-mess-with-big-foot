@@ -370,7 +370,7 @@ namespace DontMess.Playtest
         }
 
         /// <summary>The next value of a setting: to the right, or with a click on its arrow.</summary>
-        static IEnumerator ChooseNext(PlaytestRunner test, string path)
+        internal static IEnumerator ChooseNext(PlaytestRunner test, string path)
         {
             yield return Choose(test, path);
             if (test.Bot.Device == BotDevice.Gamepad)

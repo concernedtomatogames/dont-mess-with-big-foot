@@ -45,6 +45,8 @@ namespace DontMess.Playtest
             ["no-cameras"] = new LossScenario(false),
             ["light"] = new LightScenario(),
             ["studio"] = new StudioScenario(),
+            ["progression"] = new ProgressionScenario(false),
+            ["progression-restart"] = new ProgressionScenario(true),
             ["voice"] = new VoiceScenario(),
             ["dog"] = new DogScenario(),
             ["distractions"] = new DistractionsScenario(),

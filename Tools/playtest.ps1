@@ -33,6 +33,8 @@ param(
     [int] $TimeoutSeconds = 660,
     # The players meet over the internet, with a code, instead of over 127.0.0.1. Needs the project linked to Unity Cloud.
     [switch] $Online,
+    # The folder of an earlier run in Logs/Playtests: each player goes on with the albums and the photo wall of that run.
+    [string] $ProgressFrom = '',
     # Use the last build even if the project changed.
     [switch] $NoBuild
 )
@@ -111,6 +113,7 @@ for ($i = 0; $i -lt $Players; $i++) {
     )
     if ($Hour -ge 0) { $arguments += @('-hour', $Hour.ToString([Globalization.CultureInfo]::InvariantCulture)) }
     if ($Level -gt 1) { $arguments += @('-level', $Level) }
+    if ($ProgressFrom) { $arguments += @('-progress', "`"$(Join-Path (Resolve-Path $ProgressFrom) "player$i\progress")`"") }
     if ($Players -gt 1) {
         $arguments += @('-latency', $Latency, '-loss', $Loss)
         # The host writes the code in that file. Each one needs a profile, or Unity takes them for the same person.

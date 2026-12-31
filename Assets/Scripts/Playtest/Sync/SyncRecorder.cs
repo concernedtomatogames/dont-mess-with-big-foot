@@ -38,10 +38,14 @@ namespace DontMess.Playtest
             SyncEvents.Raised += OnEvent;
         }
 
-        void OnDestroy()
+        void OnDestroy() => Finish();
+
+        /// <summary>Nothing that comes after this is compared.</summary>
+        public void Finish()
         {
             SyncEvents.Raised -= OnEvent;
             file?.Dispose();
+            file = null;
         }
 
         void LateUpdate()

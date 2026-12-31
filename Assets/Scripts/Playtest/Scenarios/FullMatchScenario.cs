@@ -116,6 +116,7 @@ namespace DontMess.Playtest
             var session = Object.FindAnyObjectByType<Session>();
             test.Bot.ReleaseEverything();
             yield return null;
+            Object.FindAnyObjectByType<SyncRecorder>().Finish();
             // Not even a goodbye: the whole game stops, as when a computer goes to sleep.
             System.Threading.Thread.Sleep(FrozenFor * 1000);
             yield return test.WaitUntil(() => session.State == SessionStatus.Offline, 15f, "to notice that the match went on without them");

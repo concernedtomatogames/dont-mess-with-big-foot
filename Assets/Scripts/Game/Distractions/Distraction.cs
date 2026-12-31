@@ -151,10 +151,17 @@ namespace DontMess
             Vector3 before = YogurtFlight.At(path.From, path.Velocity, flown);
             Vector3 now = YogurtFlight.At(path.From, path.Velocity, time);
             model.localScale = Vector3.one * Mathf.Lerp(handScale, 1f, time / GrowTime);
-            bool hits = now != before && YogurtFlight.Hits(before, now, out _);
-            if (hits && !IsServer)
+            RaycastHit hit = default;
+            bool hits = now != before && YogurtFlight.Hits(before, now, out hit);
+            if (hits)
             {
-                // It waits there until the host says where it stays.
+                // Not inside of what it hits. On the other computers it waits there until the host says where it stays.
+                transform.position = hit.point;
+                if (IsServer)
+                {
+                    Land(hit.point + hit.normal * 0.3f);
+                }
+
                 return;
             }
 
@@ -163,17 +170,7 @@ namespace DontMess
             var way = new Vector3(path.Velocity.x, 0f, path.Velocity.z);
             transform.rotation = (way.sqrMagnitude > 0.01f ? Quaternion.LookRotation(way) : Quaternion.identity)
                 * Quaternion.Euler(flown * SpinSpeed, 0f, 0f);
-            if (!IsServer)
-            {
-                return;
-            }
-
-            if (hits)
-            {
-                YogurtFlight.Hits(before, now, out RaycastHit hit);
-                Land(hit.point + hit.normal * 0.3f);
-            }
-            else if (time >= LongestFlight)
+            if (IsServer && time >= LongestFlight)
             {
                 Land(now);
             }

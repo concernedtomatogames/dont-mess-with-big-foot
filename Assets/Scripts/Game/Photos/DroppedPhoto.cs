@@ -80,7 +80,7 @@ namespace DontMess
         void OnRuined(bool before, bool now)
         {
             SyncEvents.Raise("photo " + Photo.Id + ", move " + Photo.Moves + ", ruined");
-            AudioSource.PlayClipAtPoint(art.stomp, transform.position, 1f);
+            Effects.PlayAt(art.stomp, transform.position, 1f);
         }
 
         public override void OnNetworkDespawn()

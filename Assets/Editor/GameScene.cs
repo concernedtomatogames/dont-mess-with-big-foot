@@ -53,6 +53,7 @@ namespace DontMess.Editor
             BuildProofMeter();
             BuildMenu();
             BugReportInterface.Build(Fresh("BugReporter"));
+            SoundAssets.Build(Fresh("Sound"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
@@ -121,6 +122,16 @@ namespace DontMess.Editor
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             BugReportInterface.Build(Fresh("BugReporter"));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Only the music, the forest and the footsteps.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Sound In Scene")]
+        public static void RebuildSound()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            SoundAssets.Build(Fresh("Sound"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }

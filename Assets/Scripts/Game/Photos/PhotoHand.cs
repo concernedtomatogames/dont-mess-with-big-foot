@@ -191,7 +191,7 @@ namespace DontMess
             {
                 IsLooking = !IsLooking;
                 Chosen = WorstOf(carried);
-                AudioSource.PlayClipAtPoint(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
+                Effects.PlayAt(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
             }
 
             FindInReach();
@@ -205,7 +205,7 @@ namespace DontMess
             {
                 BankRpc();
                 IsLooking = false;
-                AudioSource.PlayClipAtPoint(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
+                Effects.PlayAt(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
             }
             else if (InReach != null && controls.Interact.WasPressedThisFrame())
             {

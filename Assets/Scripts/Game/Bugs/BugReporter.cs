@@ -127,7 +127,7 @@ namespace DontMess
             }
 
             Debug.Log("Bug report saved in " + LastSaved);
-            voice.PlayOneShot(art.paperSlide, 0.5f);
+            Effects.Play(voice, art.paperSlide, 0.5f);
             if (Caption.Current != null)
             {
                 Caption.Current.Show(GameText.BugSaved, 3f);

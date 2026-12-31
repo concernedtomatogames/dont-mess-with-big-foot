@@ -104,7 +104,7 @@ namespace DontMess
             {
                 canvas.enabled = true;
                 Print(flow);
-                voice.PlayOneShot(art.paperSlide, 1f);
+                Effects.Play(voice, art.paperSlide, 1f);
             }
 
             Animate(age);

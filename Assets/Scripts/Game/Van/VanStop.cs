@@ -54,7 +54,7 @@ namespace DontMess
             {
                 // Also while banking, so nobody presses twice.
                 film.Refill();
-                AudioSource.PlayClipAtPoint(art.print, transform.position + Vector3.up * 1.5f, 0.5f);
+                Effects.PlayAt(art.print, transform.position + Vector3.up * 1.5f, 0.5f);
             }
 
             isServed &= !hand.CanBank && !hand.IsLooking;
@@ -107,7 +107,7 @@ namespace DontMess
                 Repairing = 0f;
                 asked = true;
                 damage.Repair();
-                AudioSource.PlayClipAtPoint(art.stamp, transform.position + Vector3.up * 1.5f, 0.7f);
+                Effects.PlayAt(art.stamp, transform.position + Vector3.up * 1.5f, 0.7f);
             }
         }
 

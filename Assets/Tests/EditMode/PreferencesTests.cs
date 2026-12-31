@@ -59,10 +59,13 @@ namespace DontMess.Tests
             Preferences.FrameLimit = 60;
             Preferences.InvertedLook = true;
             Preferences.ScreenShake = false;
+            Preferences.MusicVolume = 0.25f;
             Preferences.Load();
             Assert.That(Preferences.FrameLimit, Is.EqualTo(60));
             Assert.That(Preferences.InvertedLook, Is.True);
             Assert.That(Preferences.ScreenShake, Is.False);
+            Assert.That(Preferences.MusicVolume, Is.EqualTo(0.25f));
+            Assert.That(Preferences.EffectsVolume, Is.EqualTo(1f), "only one of them changed");
         }
 
         [Test]

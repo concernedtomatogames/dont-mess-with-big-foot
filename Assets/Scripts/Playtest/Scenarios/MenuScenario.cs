@@ -103,6 +103,11 @@ namespace DontMess.Playtest
             float loudness = AudioListener.volume;
             yield return Raise(test, "GameSettings/Volume");
             test.Check(AudioListener.volume > loudness, "to hear more than " + loudness);
+            // They start at the most.
+            yield return Lower(test, "GameSettings/Music");
+            test.Check(Preferences.MusicVolume < 1f && Preferences.EffectsVolume == 1f, "only the music to be quieter");
+            yield return Lower(test, "GameSettings/Effects");
+            test.Check(Preferences.EffectsVolume < 1f, "the effects to be quieter");
             yield return ChooseNext(test, "GameSettings/Shake");
             test.Check(!Preferences.ScreenShake, "no screen shake");
 
@@ -346,17 +351,21 @@ namespace DontMess.Playtest
             yield return null;
         }
 
-        static IEnumerator Raise(PlaytestRunner test, string path)
+        static IEnumerator Raise(PlaytestRunner test, string path) => Slide(test, path, Vector2.right);
+
+        static IEnumerator Lower(PlaytestRunner test, string path) => Slide(test, path, Vector2.left);
+
+        static IEnumerator Slide(PlaytestRunner test, string path, Vector2 way)
         {
             yield return Choose(test, path);
             if (test.Bot.Device == BotDevice.Gamepad)
             {
-                yield return Push(test, Vector2.right);
-                yield return Push(test, Vector2.right);
+                yield return Push(test, way);
+                yield return Push(test, way);
             }
             else
             {
-                yield return test.Bot.Click(MiddleOf(path + "/Track") + new Vector2(Screen.height * 0.1f, 0f));
+                yield return test.Bot.Click(MiddleOf(path + "/Track") + Screen.height * 0.1f * way);
             }
         }
 

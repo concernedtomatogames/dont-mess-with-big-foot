@@ -104,7 +104,7 @@ namespace DontMess
         {
             // Photos that come right after another one sound higher.
             voice.pitch = Time.time - landedAt < Between * 2f ? Mathf.Min(voice.pitch + 0.12f, 1.6f) : 0.95f;
-            voice.PlayOneShot(art.stamp, 0.8f);
+            Effects.Play(voice, art.stamp, 0.8f);
             landed++;
             landedPoints += photo.Points;
             landedAt = Time.time;

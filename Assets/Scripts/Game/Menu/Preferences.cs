@@ -20,6 +20,8 @@ namespace DontMess
         const string CrouchOnceKey = "press once to crouch";
         const string SprintOnceKey = "press once to sprint";
         const string VolumeKey = "volume";
+        const string MusicKey = "music volume";
+        const string EffectsKey = "effects volume";
         const string ShakeKey = "screen shake";
         const string QualityKey = "quality";
         const string WidthKey = "screen width";
@@ -50,6 +52,8 @@ namespace DontMess
             [CrouchOnceKey] = 0f,
             [SprintOnceKey] = 0f,
             [VolumeKey] = 0.8f,
+            [MusicKey] = 1f,
+            [EffectsKey] = 1f,
             [ShakeKey] = 1f,
             [QualityKey] = QualitySettings.names.Length - 1,
             [WidthKey] = 0f,
@@ -99,7 +103,7 @@ namespace DontMess
             set => Set(SprintOnceKey, value);
         }
 
-        /// <summary>From 0 to 1, as the slider shows it.</summary>
+        /// <summary>Of everything. From 0 to 1, as the slider shows it.</summary>
         public static float Volume
         {
             get => Mathf.Clamp01(Get(VolumeKey));
@@ -109,6 +113,23 @@ namespace DontMess
                 ApplyVolume();
             }
         }
+
+        /// <summary>From 0 to 1, on top of <see cref="Volume"/>.</summary>
+        public static float MusicVolume
+        {
+            get => Mathf.Clamp01(Get(MusicKey));
+            set => Set(MusicKey, value);
+        }
+
+        /// <summary>Everything that isn't music, from 0 to 1, on top of <see cref="Volume"/>. See <see cref="Effects"/>.</summary>
+        public static float EffectsVolume
+        {
+            get => Mathf.Clamp01(Get(EffectsKey));
+            set => Set(EffectsKey, value);
+        }
+
+        /// <summary>People hear in proportions. Squared, half of the slider sounds like half.</summary>
+        public static float LoudnessOf(float slider) => slider * slider;
 
         /// <summary>Without it, nothing moves the view but the player. It never changes the photos or their points.</summary>
         public static bool ScreenShake
@@ -282,8 +303,7 @@ namespace DontMess
             ApplyScreen();
         }
 
-        // People hear in proportions. Squared, half of the slider sounds like half.
-        static void ApplyVolume() => AudioListener.volume = Volume * Volume;
+        static void ApplyVolume() => AudioListener.volume = LoudnessOf(Volume);
 
         // The next three do nothing in the editor, because there they would change the settings of the project.
         static void ApplyQuality()

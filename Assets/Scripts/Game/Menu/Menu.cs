@@ -261,7 +261,7 @@ namespace DontMess
 
         void Open(MenuPage page)
         {
-            voice.PlayOneShot(art.paperSlide, 0.5f);
+            Effects.Play(voice, art.paperSlide, 0.5f);
             Show(page);
         }
 
@@ -419,7 +419,7 @@ namespace DontMess
         void ResetSettings()
         {
             Preferences.ResetAll();
-            voice.PlayOneShot(art.paperSlide, 0.5f);
+            Effects.Play(voice, art.paperSlide, 0.5f);
             Say(GameText.SettingsRestored);
         }
 

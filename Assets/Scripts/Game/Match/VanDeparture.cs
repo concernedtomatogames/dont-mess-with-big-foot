@@ -89,6 +89,7 @@ namespace DontMess
                 }
             }
 
+            engine.volume = Effects.Loudness;
             // It coughs at first, and sounds better the closer it is to leaving.
             engine.pitch = isAway ? 1.15f + 0.5f * speed / TopSpeed : Mathf.Lerp(0.7f, 1.1f, flow != null ? flow.Leaving : 0f);
         }

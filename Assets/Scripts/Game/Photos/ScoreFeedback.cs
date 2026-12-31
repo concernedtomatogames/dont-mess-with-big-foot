@@ -158,7 +158,7 @@ namespace DontMess
             totalLabel.color = score.Points > 0 ? ink : penalty;
             printImage.texture = print.Texture;
             endsAt = TotalAt(used - 1) + starCount * 0.07f + StayTime;
-            voice.PlayOneShot(art.print, 0.45f);
+            Effects.Play(voice, art.print, 0.45f);
             Animate();
         }
 
@@ -207,7 +207,7 @@ namespace DontMess
                 {
                     landed++;
                     voice.pitch = 0.92f + 0.07f * i;
-                    voice.PlayOneShot(art.stamp, 0.8f);
+                    Effects.Play(voice, art.stamp, 0.8f);
                 }
             }
 
@@ -247,7 +247,7 @@ namespace DontMess
                 {
                     starsShown++;
                     voice.pitch = 1.25f + 0.12f * i;
-                    voice.PlayOneShot(art.stamp, 0.35f);
+                    Effects.Play(voice, art.stamp, 0.35f);
                 }
             }
         }

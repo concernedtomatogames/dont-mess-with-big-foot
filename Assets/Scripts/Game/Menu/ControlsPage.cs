@@ -117,7 +117,7 @@ namespace DontMess
                     GameText.Swapped(changing, other, KeyBindings.NameOf(KeyBindings.PathOf(map, other, onGamepad))),
                 _ => GameText.ChangeControls,
             };
-            voice.PlayOneShot(art.paperSlide, 0.5f);
+            Effects.Play(voice, art.paperSlide, 0.5f);
             Write();
             closing = true;
         }

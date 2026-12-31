@@ -96,6 +96,8 @@ namespace DontMess
         public static string SettingsRestored => Get();
         public static string LanguageSetting => Get();
         public static string Volume => Get();
+        public static string MusicVolume => Get();
+        public static string EffectsVolume => Get();
         public static string ScreenShake => Get();
         public static string Quality => Get();
         public static string Resolution => Get();

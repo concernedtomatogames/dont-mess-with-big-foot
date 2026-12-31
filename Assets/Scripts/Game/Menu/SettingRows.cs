@@ -18,6 +18,8 @@ namespace DontMess
         [Header("Game")]
         [SerializeField] MenuOption language;
         [SerializeField] Slider volume;
+        [SerializeField] Slider music;
+        [SerializeField] Slider effects;
         [SerializeField] MenuOption shake;
 
         [Header("Screen")]
@@ -40,6 +42,8 @@ namespace DontMess
         void Awake()
         {
             volume.onValueChanged.AddListener(value => Preferences.Volume = value);
+            music.onValueChanged.AddListener(value => Preferences.MusicVolume = value);
+            effects.onValueChanged.AddListener(value => Preferences.EffectsVolume = value);
             mouse.minValue = stick.minValue = Preferences.MinSensitivity;
             mouse.maxValue = stick.maxValue = Preferences.MaxSensitivity;
             mouse.onValueChanged.AddListener(value => Preferences.MouseSensitivity = value);
@@ -70,6 +74,8 @@ namespace DontMess
         {
             language.Show(Array.ConvertAll((Language[])Enum.GetValues(typeof(Language)), GameText.Of), (int)Preferences.Language);
             volume.SetValueWithoutNotify(Preferences.Volume);
+            music.SetValueWithoutNotify(Preferences.MusicVolume);
+            effects.SetValueWithoutNotify(Preferences.EffectsVolume);
             Show(shake, GameText.Off, GameText.On, Preferences.ScreenShake);
 
             quality.Show(Array.ConvertAll(QualitySettings.names, GameText.OfQuality), Preferences.Quality);

@@ -169,7 +169,7 @@ namespace DontMess
             {
                 shoot = false;
                 // Only a click, so they know that the button works and the camera doesn't.
-                AudioSource.PlayClipAtPoint(art.empty, Camera.main.transform.position, 0.7f);
+                Effects.PlayAt(art.empty, Camera.main.transform.position, 0.7f);
             }
         }
 
@@ -241,7 +241,7 @@ namespace DontMess
         void PlayShutter(bool withFlash)
         {
             Vector3 place = IsOwner ? Camera.main.transform.position : transform.position + Vector3.up * PhotographerMovement.StandingEyes;
-            AudioSource.PlayClipAtPoint(art.shutter, place, 1f);
+            Effects.PlayAt(art.shutter, place, 1f);
             if (withFlash)
             {
                 flash.Fire(Model.FlashRange, place, IsOwner ? Camera.main.transform.rotation : transform.rotation * Quaternion.Euler(movement.Pitch, 0f, 0f));

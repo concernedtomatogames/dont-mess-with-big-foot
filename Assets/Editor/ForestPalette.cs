@@ -14,10 +14,17 @@ namespace DontMess.Editor
 
         /// <summary>From west to east.</summary>
         public string[] trees;
+        public string barkDark;
         public string cream;
         public string tan;
         public string cap;
         public string yogurt;
+        public string berry;
+        public string honey;
+        public string straw;
+        public string comb;
+        public string yogurtSticky;
+        public string yogurtExplosive;
         public string grass;
         public string grassLight;
         public string rock;

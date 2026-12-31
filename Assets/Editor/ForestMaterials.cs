@@ -53,6 +53,11 @@ namespace DontMess.Editor
                 ["Autumn_Grass"] = Grass,
                 ["Autumn_Boat"] = Textured("Boat", 0.15f),
                 ["Autumn_Yogurt"] = Plain("Yogurt", Palette.yogurt, 0.6f),
+                ["Autumn_Berry"] = Glossy(Shaded("Berry", Palette.berry), 0.55f),
+                ["Autumn_Honey"] = Plain("Honey", Palette.honey, 0.85f),
+                ["Autumn_Hive"] = Shaded("Hive", Palette.straw),
+                ["Autumn_Comb"] = Glossy(Shaded("Comb", Palette.comb), 0.4f),
+                ["Autumn_Hole"] = Plain("Hole", Palette.barkDark, 0f),
                 ["Autumn_Cabin"] = Painted("Cabin", "Cabin"),
                 ["Autumn_Furniture"] = Painted("Furniture", "Furniture"),
                 ["Autumn_Moss"] = Painted("Moss", "Grass"),
@@ -81,6 +86,12 @@ namespace DontMess.Editor
         {
             Material material = Plain(name, color, 0.1f);
             material.SetTexture("_BaseMap", Texture("LeafShade"));
+            return material;
+        }
+
+        static Material Glossy(Material material, float smoothness)
+        {
+            material.SetFloat("_Smoothness", smoothness);
             return material;
         }
 

@@ -25,6 +25,8 @@ namespace DontMess.Playtest
             var camera = Photographer.Local.GetComponent<CameraInHand>();
             yield return test.WaitUntil(() => camera.IsAtTheEye, 1f, "the camera at the eye");
             yield return test.Bot.Tap(BotButton.Primary);
+            // Long enough for everyone to notice that the camera is up.
+            yield return test.Wait(0.7f);
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => Photographer.All.All(one => PhotosOf(one) == 1), 5f, "a photo in every hand");
 
@@ -39,17 +41,24 @@ namespace DontMess.Playtest
             }
 
             yield return test.WaitUntil(() => Vector3.Distance(bigFoot.transform.position, new Vector3(-16f, 0f, -76f)) < 3f, 15f, "him to come");
-            yield return test.LookAt(bigFoot.transform.position + Vector3.up * 1.5f);
-            yield return test.Wait(1f);
-
+            // From now on, because a slow computer may still be on its way to the next step when he hears something.
             var seen = new List<BigFootState> { bigFoot.State };
-            void Remember()
+            IEnumerator Remember()
             {
-                if (seen[^1] != bigFoot.State)
+                while (true)
                 {
-                    seen.Add(bigFoot.State);
+                    if (seen[^1] != bigFoot.State)
+                    {
+                        seen.Add(bigFoot.State);
+                    }
+
+                    yield return null;
                 }
             }
+
+            Coroutine memory = test.StartCoroutine(Remember());
+            yield return test.LookAt(bigFoot.transform.position + Vector3.up * 1.5f);
+            yield return test.Wait(1f);
 
             string Story() => string.Join(", ", seen);
             if (test.Player == 0)
@@ -64,7 +73,6 @@ namespace DontMess.Playtest
             for (float limit = Time.realtimeSinceStartup + 25f; victim == null;)
             {
                 test.Check(Time.realtimeSinceStartup < limit, "a hit within 25 s, but he did: " + Story());
-                Remember();
                 if (!shotOfChase && bigFoot.State == BigFootState.Throw && bigFoot.Since > BigFootMoves.ThrowRelease - 0.2f)
                 {
                     shotOfChase = true;
@@ -75,6 +83,7 @@ namespace DontMess.Playtest
                 yield return null;
             }
 
+            test.StopCoroutine(memory);
             foreach (BigFootState state in new[] { BigFootState.Suspicious, BigFootState.Notice, BigFootState.Chase, BigFootState.Throw })
             {
                 test.Check(seen.Contains(state), "him to go through " + state + ", but he did: " + Story());

@@ -7,6 +7,9 @@ namespace DontMess
         public const float PhotographerSprint = 5.2f;
         public const float PhotographerCrouch = 1.4f;
 
+        /// <summary>The share of their speed that everyone keeps in a puddle of sticky yogurt, Bigfoot too.</summary>
+        public const float InStickyYogurt = 0.4f;
+
         public const float BigFootWalk = 2.2f;
         /// <summary>When he goes to see what made that noise.</summary>
         public const float BigFootSearch = 3f;

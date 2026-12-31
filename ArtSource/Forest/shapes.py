@@ -361,6 +361,22 @@ class Trunk:
         return add_tube(part, rings, uvs, smooth_normals(rings), material, close)
 
 
+def add_stump(part, trunk, sides, levels):
+    """A trunk that was cut at its last level, with its rings on top."""
+    trunk.add(part, sides, levels, "Autumn_Bark")
+    ring = [trunk.point(2 * math.pi * i / sides, levels[-1]) for i in range(sides)]
+    middle = sum(ring, Vector()) / sides
+    # The cut is a little lower than the bark around it.
+    inner = [middle + (p - middle) * 0.97 - Vector((0, 0, 0.015)) for p in ring]
+    corners = [part.vertex(p, (0, 0, 1)) for p in inner]
+    uvs = [(0.5 + 0.485 * math.cos(2 * math.pi * i / sides), 0.5 + 0.485 * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+    part.face(corners, uvs, "Autumn_StumpRings")
+    rim = [part.vertex(p, (0, 0, 1)) for p in ring]
+    for i in range(sides):
+        j = (i + 1) % sides
+        part.face([rim[i], rim[j], corners[j], corners[i]], [(i / sides, .1), (j / sides, .1), (j / sides, .11), (i / sides, .11)], "Autumn_Bark")
+
+
 def add_branch(part, points, start, end, material, sides=10, rows=8, trunk=None, flare=0.75):
     """A bent limb along a curve through four points that gets thinner. It widens where it leaves the trunk."""
     a, b, c, d = (Vector(p) for p in points)

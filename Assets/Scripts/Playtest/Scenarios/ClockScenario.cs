@@ -31,6 +31,8 @@ namespace DontMess.Playtest
             float expected = hour + (float)(NetworkManager.Singleton.ServerTime.Time - time) * 21f / 720f;
             test.Check(Mathf.Abs(clock.Hour - expected) < 0.01f, $"{expected:0.000}, so the day lasts 12 minutes, not {clock.Hour:0.000}");
             test.Check(Mathf.Abs(DayLight.Current.Hour - clock.Hour) < 0.01f, "the light to follow the clock");
+            var paper = clock.GetComponentInChildren<ClockPaper>();
+            test.Check(paper != null && paper.Words == DayTime.Label(clock.Hour), "the clock on the screen to say " + DayTime.Label(clock.Hour));
 
             // Everyone hears of each part of the day once.
             var heard = new List<string>();
@@ -66,6 +68,8 @@ namespace DontMess.Playtest
                 // The others may still be on their way.
                 yield return test.Wait(4f);
                 test.Check(clock.Hour == DayTime.End, "the clock to stop at 3 a.m., not at " + clock.Hour);
+                test.Check(paper.Words == "3:00 AM", "the screen to say 3:00 AM, not " + paper.Words);
+                yield return test.Shot("last-hour");
                 clock.Set(18.7f, 0f);
             }
 

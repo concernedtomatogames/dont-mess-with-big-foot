@@ -20,7 +20,7 @@ Four ideas decide every design argument:
 - **One more photo.** Greed is the engine. The best shots are the most dangerous ones, and a photo is worth nothing until it reaches the van.
 - **Scared, then laughing.** Bigfoot is a real threat, but every defeat is a joke. Nobody dies; they get covered in yogurt.
 - **Bigfoot has a life.** He waters plants, watches TV, and pets his dog. Catching him being ordinary is the prize.
-- **Everything is physical.** Photos are paper in your hand, damage is cracks on the camera, and time is on your wristwatch.
+- **Everything is physical.** Photos are paper in your hand, damage is cracks on the camera. The clock and the proof meter are strips of paper on the screen.
 
 Numbers and details marked *proposed* are first guesses to tune in playtests.
 
@@ -261,8 +261,8 @@ The yogurt machine stays in the cabin, and he carries a limited supply. Special 
 | Yogurt | Unlocks | Effect (*proposed*) |
 | --- | --- | --- |
 | Plain | From the start | 3-second stun, covers the lens. Never runs out. |
-| Sticky | Noon | 3-second stun, and leaves a puddle that slows anyone in it |
-| Explosive | Nightfall | 5-second stun, launches everyone near the blast |
+| Sticky | Noon | 3-second stun, and leaves a puddle for 30 seconds. Anyone in it, Bigfoot too, keeps 40% of their speed and can't sprint or jump |
+| Explosive | Nightfall | 5-second stun, launches everyone within 4.5 m of the blast. It blinks in the air |
 | Giant | Finale only | Huge blast that sends the whole group flying |
 
 ### Ingredients
@@ -399,7 +399,7 @@ The HUD is almost empty. Only the proof meter and the distraction slots stay on 
 | --- | --- |
 | Film left | Counter on the camera body |
 | Camera damage | Cracks on the camera |
-| Time | Wristwatch and the sky |
+| Time | A clock on a strip of paper, in the corner, and the sky |
 | Flash on | Small yellow light on the camera; an icon in the viewfinder |
 | Photos carried | The real photos in your hand, each with 1 to 5 stars |
 

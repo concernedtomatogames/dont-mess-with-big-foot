@@ -1,5 +1,5 @@
 """Makes the models of the forest in the style of reference.png: four trees, two bushes, rocks, a stump, grass, fallen
-leaves, flat stones and Bigfoot's boat. It also gives the delivered fence and mushrooms the shared colors and rounder outlines.
+leaves, flat stones, Bigfoot's boat, and the berries and the honey for his yogurt. It also gives the delivered fence and mushrooms the shared colors and rounder outlines.
 
 Run headless from the repository root:
   blender -b --factory-startup -P ArtSource/Forest/forest_models.py -- [NAME ...] [--force] [--to FOLDER]
@@ -18,8 +18,9 @@ from mathutils import Vector, noise
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import boat  # noqa: E402
-from shapes import (Ball, Part, Trunk, add_balls, add_blade, add_branch, add_leaf, add_leaf_groups, leaf_spots,  # noqa: E402
-                    nearest_on, smooth)
+import ingredients  # noqa: E402
+from shapes import (Ball, Part, Trunk, add_balls, add_blade, add_branch, add_leaf, add_leaf_groups, add_stump,  # noqa: E402
+                    leaf_spots, nearest_on, smooth)
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 FOLDER = os.path.join(ROOT, "Assets", "Meshes", "Environment", "AutumnForest-new-meshes")
@@ -33,7 +34,8 @@ MATERIALS = {
     "Autumn_Stone": ("stone", 0.85, "LeafShade"), "Autumn_Bark": (None, 0.85, "Bark"), "Autumn_Wood": (None, 0.8, "Wood"),
     "Autumn_StumpRings": (None, 0.8, "StumpRings"), "Autumn_Grass": ("grass", 0.85, None),
     "Autumn_Cream": ("cream", 0.6, None), "Autumn_Cap": ("cap", 0.5, None), "Autumn_Boat": (None, 0.85, "Boat"),
-    "Autumn_Yogurt": ("yogurt", 0.35, None),
+    "Autumn_Yogurt": ("yogurt", 0.35, None), "Autumn_Berry": ("berry", 0.35, "LeafShade"), "Autumn_Honey": ("honey", 0.12, None),
+    "Autumn_Hive": ("straw", 0.85, "LeafShade"), "Autumn_Comb": ("comb", 0.5, "LeafShade"), "Autumn_Hole": ("barkDark", 0.9, None),
 }
 
 
@@ -215,19 +217,7 @@ def path_stone():
 def stump():
     trunk = Trunk(0.62, 0.44, [(15, .5, 14), (95, .6, -12), (170, .5, 12), (240, .62, -14), (310, .5, 10)], top=1.0, seed=7.3, root_height=.5)
     part = Part()
-    levels = [-.25, -.06, .03, .09, .17, .27, .4, .52, .6, .62]
-    trunk.add(part, 40, levels, "Autumn_Bark")
-    ring = [trunk.point(2 * math.pi * i / 40, 0.62) for i in range(40)]
-    middle = sum(ring, Vector()) / 40
-    # The cut is a little lower than the bark around it.
-    inner = [middle + (p - middle) * 0.97 - Vector((0, 0, 0.015)) for p in ring]
-    corners = [part.vertex(p, (0, 0, 1)) for p in inner]
-    uvs = [(0.5 + 0.485 * math.cos(2 * math.pi * i / 40), 0.5 + 0.485 * math.sin(2 * math.pi * i / 40)) for i in range(40)]
-    part.face(corners, uvs, "Autumn_StumpRings")
-    rim = [part.vertex(p, (0, 0, 1)) for p in ring]
-    for i in range(40):
-        j = (i + 1) % 40
-        part.face([rim[i], rim[j], corners[j], corners[i]], [(i / 40, .1), (j / 40, .1), (j / 40, .11), (i / 40, .11)], "Autumn_Bark")
+    add_stump(part, trunk, 40, [-.25, -.06, .03, .09, .17, .27, .4, .52, .6, .62])
     return [part]
 
 
@@ -335,6 +325,7 @@ MODELS = {
     "PathStone": path_stone, "Stump": stump, "GrassTuft": grass_tuft, "FallenLeaves": fallen_leaves,
     # Run paint_boat.py too after changing its shape: its texture follows it.
     "Boat": lambda: [boat.make()[0]],
+    "BerryBush": lambda: ingredients.berry_bush(shade_of), "Beehive": ingredients.beehive,
     "Fence": lambda: delivered("Fence", True), "Mushrooms": lambda: delivered("Mushrooms", False),
 }
 

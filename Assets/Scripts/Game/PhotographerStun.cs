@@ -40,6 +40,7 @@ namespace DontMess
             /// <summary>Server time.</summary>
             public double At;
             public Vector3 Push;
+            public YogurtKind Kind;
         }
 
         readonly NetworkVariable<Fall> fall = new();
@@ -60,10 +61,10 @@ namespace DontMess
         bool cameraIsOut;
 
         /// <summary>Flying or on the ground, and unable to do anything.</summary>
-        public bool IsStunned => IsSpawned && fall.Value.Count > 0 && Since < Plain;
+        public bool IsStunned => IsSpawned && fall.Value.Count > 0 && Since < Seconds;
 
         /// <summary>Just stood up, so another yogurt does nothing.</summary>
-        public bool IsProtected => IsSpawned && fall.Value.Count > 0 && Since >= Plain && Since < Plain + Protection;
+        public bool IsProtected => IsSpawned && fall.Value.Count > 0 && Since >= Seconds && Since < Seconds + Protection;
 
         public bool CanBeHit => IsSpawned && !IsStunned && !IsProtected;
 
@@ -75,6 +76,12 @@ namespace DontMess
 
         /// <summary>How many times they were hit in this match.</summary>
         public int Hits => fall.Value.Count;
+
+        /// <summary>How long the last hit keeps them down.</summary>
+        public float Seconds => YogurtRecipe.Stun(fall.Value.Kind);
+
+        // The higher they go, the longer they fly.
+        float InTheAir => FlightTime * YogurtRecipe.Lift(fall.Value.Kind);
 
         /// <summary>Seconds since the last hit, on this computer's clock of the match.</summary>
         public float Since => (float)(NetworkManager.ServerTime.Time - fall.Value.At);
@@ -104,13 +111,14 @@ namespace DontMess
             facts["stunned"] = IsStunned.ToString();
             facts["lens"] = HasYogurtOnLens ? "yogurt" : "clean";
             facts["hits"] = Hits.ToString();
+            facts["hit by"] = Hits > 0 ? fall.Value.Kind.ToString() : "nothing";
         }
 
         /// <summary>Only on the host.</summary>
         /// <param name="push">The way the yogurt was going: flat, and one meter long.</param>
-        public void Hit(Vector3 push)
+        public void Hit(Vector3 push, YogurtKind kind = YogurtKind.Plain)
         {
-            fall.Value = new Fall { Count = Hits + 1, At = NetworkManager.ServerTime.Time, Push = push };
+            fall.Value = new Fall { Count = Hits + 1, At = NetworkManager.ServerTime.Time, Push = push, Kind = kind };
             yogurtOnLens.Value = true;
             GetComponent<PhotoHand>().ScatterAll();
         }
@@ -131,7 +139,7 @@ namespace DontMess
         {
             if (IsOwner && now.Count != before.Count)
             {
-                movement.Knock(now.Push);
+                movement.Knock(now.Push, now.Kind);
             }
         }
 
@@ -176,16 +184,17 @@ namespace DontMess
             Vector3 push = fall.Value.Push;
             // They fall on their back, so they turn away from the yogurt.
             Vector3 axis = Vector3.Cross(Vector3.up, push);
-            float flight = Mathf.Clamp01(time / FlightTime);
-            // A whole turn and a quarter, fast at first.
-            float angle = Mathf.Lerp(0f, 450f, 1f - Mathf.Pow(1f - flight, 1.7f));
-            float rise = Mathf.SmoothStep(0f, 1f, (time - (Plain - RiseTime)) / RiseTime);
+            float flight = Mathf.Clamp01(time / InTheAir);
+            float turns = fall.Value.Kind == YogurtKind.Explosive ? 720f : 360f;
+            // One or two whole turns and a quarter, fast at first.
+            float angle = Mathf.Lerp(0f, turns + 90f, 1f - Mathf.Pow(1f - flight, 1.7f));
+            float rise = Mathf.SmoothStep(0f, 1f, (time - (Seconds - RiseTime)) / RiseTime);
             float height = Mathf.Lerp(Middle, LyingHeight, Mathf.SmoothStep(0f, 1f, (flight - 0.55f) / 0.45f));
             // Shakes once when they hit the ground.
-            float bump = flight >= 1f ? Mathf.Exp(-6f * (time - FlightTime)) * Mathf.Sin((time - FlightTime) * 22f) : 0f;
+            float bump = flight >= 1f ? Mathf.Exp(-6f * (time - InTheAir)) * Mathf.Sin((time - InTheAir) * 22f) : 0f;
             angle += bump * 7f;
             height += Mathf.Abs(bump) * 0.08f;
-            angle = Mathf.Lerp(angle, 360f, rise);
+            angle = Mathf.Lerp(angle, turns, rise);
             height = Mathf.Lerp(height, Middle, rise);
 
             Quaternion turn = Quaternion.AngleAxis(angle, axis);
@@ -202,12 +211,12 @@ namespace DontMess
             float time = Since;
             float share = stunned
                 ? Mathf.SmoothStep(0f, 1f, time / ZoomOut)
-                : Mathf.SmoothStep(1f, 0f, (time - Plain) / ZoomIn);
+                : Mathf.SmoothStep(1f, 0f, (time - Seconds) / ZoomIn);
             Transform eyes = view.transform;
             (Vector3 at, Quaternion turn) = (eyes.position, eyes.rotation);
 
             Vector3 body = transform.position + Vector3.up * 0.6f;
-            Vector3 way = WayToCamera(orbit + Mathf.Min(time, Plain) * OrbitSpeed);
+            Vector3 way = WayToCamera(orbit + Mathf.Min(time, Seconds) * OrbitSpeed);
             // Something in between brings it closer at once. Then it goes back little by little.
             reach = Mathf.Min(RoomFor(body, way), reach + 3f * Time.deltaTime);
             Vector3 outside = body + way * Mathf.Max(reach, 1.2f);
@@ -237,13 +246,13 @@ namespace DontMess
         {
             float behind = Quaternion.LookRotation(-fall.Value.Push).eulerAngles.y;
             Vector3 starts = transform.position + Vector3.up * 0.8f;
-            Vector3 lies = starts + fall.Value.Push * FlightLength;
+            Vector3 lies = starts + fall.Value.Push * (FlightLength * YogurtRecipe.Push(fall.Value.Kind) * YogurtRecipe.Lift(fall.Value.Kind));
             float best = 0f;
             float most = -1f;
             foreach (float side in new[] { 25f, -65f, 70f, -110f, 115f, 160f })
             {
                 float room = CameraReach;
-                for (float later = 0f; later <= Plain; later += Plain / 2f)
+                for (float later = 0f; later <= Seconds; later += Seconds / 2f)
                 {
                     room = Mathf.Min(room, RoomFor(later > 0f ? lies : starts, WayToCamera(behind + side + later * OrbitSpeed)));
                 }

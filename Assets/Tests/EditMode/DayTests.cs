@@ -93,6 +93,19 @@ namespace DontMess.Tests
             }
         }
 
+        [TestCase(6f, "6:00 AM")]
+        [TestCase(6.17f, "6:10 AM")]
+        [TestCase(11.99f, "11:50 AM")]
+        [TestCase(12f, "12:00 PM")]
+        [TestCase(19.5f, "7:30 PM")]
+        [TestCase(24f, "12:00 AM")]
+        [TestCase(26.99f, "2:50 AM")]
+        [TestCase(27f, "3:00 AM")]
+        public void TheClockGoesInStepsOfTenMinutes(float hour, string label)
+        {
+            Assert.AreEqual(label, DayTime.Label(hour));
+        }
+
         [Test]
         public void TheSceneHasOneDay()
         {
@@ -102,6 +115,7 @@ namespace DontMess.Tests
             Assert.AreEqual(RenderSettings.sun, days[0].GetComponent<Light>());
             var meter = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/ProofMeter.prefab");
             Assert.IsNotNull(meter.GetComponent<MatchClock>(), "the clock of the match");
+            Assert.AreEqual(1, meter.GetComponentsInChildren<ClockPaper>(true).Length, "the clock on the screen");
         }
     }
 }

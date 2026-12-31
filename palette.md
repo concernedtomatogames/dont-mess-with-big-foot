@@ -120,6 +120,12 @@ dark wood around #4B2819.
 | `orange` | #DC7A33 | Leaves in the `.blend` files only |
 | `gold` | #DDB242 | Leaves in the `.blend` files only |
 | `yogurt` | #F7A8C4 | **Yogurt only**, because light pink means danger. The magenta trees are much darker on purpose |
+| `berry` | #5350C9 | The berries that Bigfoot puts into his yogurt |
+| `honey` | #F59E17 | Honey, very shiny |
+| `straw` | #DDA548 | The beehive |
+| `comb` | #F6C648 | The wax of the honeycomb |
+| `yogurtSticky` | #F2A052 | Sticky yogurt, with honey |
+| `yogurtExplosive` | #E8386E | Explosive yogurt. In the air it blinks between this and white |
 
 The trees and bushes still open in Blender with their old autumn colors. In the game, Unity gives each one a color from the
 gradient.

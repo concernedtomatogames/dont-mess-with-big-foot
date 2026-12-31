@@ -14,6 +14,9 @@ namespace DontMess
         const float CupGravity = -14f;
         const float CupRadius = 0.1f;
         const float TrailDrops = 45f;
+        // An explosion is many drops, and sticky puddles are made of several pictures.
+        const int MostDrops = 420;
+        const int MostPuddles = 40;
 
         sealed class Cup
         {
@@ -44,11 +47,23 @@ namespace DontMess
 
         void Awake()
         {
+            SetMost(drops, MostDrops);
+            foreach (ParticleSystem one in puddles)
+            {
+                SetMost(one, MostPuddles);
+            }
+
             foreach (Transform one in emptyCups)
             {
                 one.gameObject.SetActive(false);
                 cups.Add(new Cup { Body = one });
             }
+        }
+
+        static void SetMost(ParticleSystem system, int most)
+        {
+            ParticleSystem.MainModule main = system.main;
+            main.maxParticles = most;
         }
 
         void OnEnable() => Current = this;
@@ -62,7 +77,8 @@ namespace DontMess
         }
 
         /// <summary>Drops that fall behind a yogurt in the air. Call it every frame.</summary>
-        public void Trail(Vector3 at, float seconds)
+        /// <param name="tint">White leaves the color of plain yogurt.</param>
+        public void Trail(Vector3 at, float seconds, Color tint)
         {
             trail += seconds * TrailDrops;
             while (trail >= 1f)
@@ -73,6 +89,7 @@ namespace DontMess
                     position = at + Random.insideUnitSphere * 0.08f,
                     velocity = Random.insideUnitSphere * 0.7f,
                     startSize = Random.Range(0.05f, 0.13f),
+                    startColor = tint,
                     startLifetime = Random.Range(0.3f, 0.55f),
                 }, 1);
             }
@@ -80,9 +97,16 @@ namespace DontMess
 
         /// <param name="way">Where it was going: flat, and one meter long.</param>
         /// <param name="number">Each yogurt has its own. It chooses the picture, so everyone sees the same puddle.</param>
-        public void Splash(Vector3 point, Vector3 normal, Vector3 way, bool onSomeone, int number)
+        public void Splash(Vector3 point, Vector3 normal, Vector3 way, bool onSomeone, int number, YogurtKind kind, Color tint)
         {
             Count++;
+            var random = new System.Random(number * 7919);
+            if (kind == YogurtKind.Explosive)
+            {
+                Explode(point, normal, random, tint);
+                return;
+            }
+
             int amount = onSomeone ? 34 : 26;
             for (int i = 0; i < amount; i++)
             {
@@ -92,22 +116,83 @@ namespace DontMess
                     position = point + normal * 0.1f + Random.insideUnitSphere * 0.18f,
                     velocity = out_ + normal * Random.Range(1.5f, 5.5f) + way * (onSomeone ? 1.8f : 0.6f),
                     startSize = Random.Range(0.08f, 0.27f),
+                    startColor = tint,
                     startLifetime = Random.Range(0.55f, 1f),
                 }, 1);
             }
 
-            var random = new System.Random(number * 7919);
-            MakePuddle(point, normal, random, 1.7f);
-            if (onSomeone)
+            // A sticky one has its own puddle, see Spread.
+            if (kind == YogurtKind.Plain)
             {
-                // Some of it goes past them.
-                MakePuddle(point + way * 1.6f, Vector3.up, random, 1.1f);
+                MakePuddle(point, normal, random, 1.7f, tint);
+                if (onSomeone)
+                {
+                    // Some of it goes past them.
+                    MakePuddle(point + way * 1.6f, Vector3.up, random, 1.1f, tint);
+                }
             }
 
             DropCup(point + normal * 0.15f, normal * 1.6f + Vector3.up * 3f - way * 1.4f + Random.insideUnitSphere * 0.8f);
         }
 
-        void MakePuddle(Vector3 point, Vector3 normal, System.Random random, float size)
+        void Explode(Vector3 point, Vector3 normal, System.Random random, Color tint)
+        {
+            // A ball of yogurt that opens at once, and drops that fly far.
+            for (int i = 0; i < 26; i++)
+            {
+                Vector3 out_ = Random.onUnitSphere;
+                out_.y = Mathf.Abs(out_.y);
+                drops.Emit(new ParticleSystem.EmitParams
+                {
+                    position = point + normal * 0.3f + out_ * 0.4f,
+                    velocity = out_ * Random.Range(4f, 8f),
+                    startSize = Random.Range(0.7f, 1.3f),
+                    startLifetime = Random.Range(0.3f, 0.55f),
+                    startColor = i % 3 == 0 ? Color.white : tint,
+                }, 1);
+            }
+
+            for (int i = 0; i < 120; i++)
+            {
+                Vector3 out_ = Random.onUnitSphere;
+                out_.y = Mathf.Abs(out_.y) * 1.3f;
+                drops.Emit(new ParticleSystem.EmitParams
+                {
+                    position = point + normal * 0.2f + out_ * 0.3f,
+                    velocity = out_ * Random.Range(3f, 11f),
+                    startSize = Random.Range(0.1f, 0.4f),
+                    startLifetime = Random.Range(0.7f, 1.4f),
+                    startColor = tint,
+                }, 1);
+            }
+
+            // On the ground, also when it hit the side of a stone or a tree.
+            MakePuddle(point, Vector3.up, random, 2.6f, tint);
+            for (int i = 0; i < 7; i++)
+            {
+                Vector3 away = Quaternion.Euler(0f, (i + (float)random.NextDouble()) * 360f / 7f, 0f) * Vector3.forward;
+                MakePuddle(point + away * Mathf.Lerp(1.6f, 3.6f, (float)random.NextDouble()), Vector3.up, random, 1f, tint, layer: 1 + i);
+            }
+
+            DropCup(point + normal * 0.15f, Vector3.up * 8f + Random.insideUnitSphere * 2f);
+        }
+
+        /// <summary>A big puddle of sticky yogurt.</summary>
+        /// <param name="number">The one of its yogurt.</param>
+        public void Spread(Vector3 middle, float radius, float seconds, int number, Color tint)
+        {
+            const int around = 8;
+            var random = new System.Random(number * 7919);
+            MakePuddle(middle, Vector3.up, random, radius * 1.5f, tint, seconds);
+            for (int i = 0; i < around; i++)
+            {
+                Vector3 away = Quaternion.Euler(0f, (i + 0.4f * (float)random.NextDouble()) * 360f / around, 0f) * Vector3.forward;
+                MakePuddle(middle + away * (radius * 0.62f), Vector3.up, random, radius * 0.75f, tint, seconds, 1 + i);
+            }
+        }
+
+        /// <param name="layer">Pictures that lie on top of each other need different ones, or they flicker.</param>
+        void MakePuddle(Vector3 point, Vector3 normal, System.Random random, float size, Color tint, float seconds = PuddleTime, int layer = 0)
         {
             // What hits a body, or the air, ends on the ground below.
             Vector3 from = point + Vector3.up * 0.4f;
@@ -126,11 +211,12 @@ namespace DontMess
                 * Quaternion.Euler(0f, 0f, (float)random.NextDouble() * 360f);
             puddles[random.Next(puddles.Length)].Emit(new ParticleSystem.EmitParams
             {
-                position = point + normal * 0.045f,
+                position = point + normal * (0.045f + layer * 0.006f),
                 rotation3D = turn.eulerAngles,
                 // A tree is narrow and round.
                 startSize = size * (isWall ? 0.6f : 1f) * (0.85f + 0.3f * (float)random.NextDouble()),
-                startLifetime = PuddleTime,
+                startLifetime = seconds,
+                startColor = tint,
             }, 1);
         }
 

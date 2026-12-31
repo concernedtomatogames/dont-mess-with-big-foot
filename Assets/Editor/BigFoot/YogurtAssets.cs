@@ -99,6 +99,10 @@ namespace DontMess.Editor
             cup.transform.localPosition = Vector3.down * (0.09f * CupScale);
             Fields.Set(yogurt, "cup", middle);
             Fields.Set(yogurt, "parts", cup.GetComponentsInChildren<Renderer>().Cast<Object>().ToArray());
+            ForestPalette palette = ForestPalette.Load();
+            Fields.Set(yogurt, "plain", ForestPalette.Parse(palette.yogurt));
+            Fields.Set(yogurt, "sticky", ForestPalette.Parse(palette.yogurtSticky));
+            Fields.Set(yogurt, "explosive", ForestPalette.Parse(palette.yogurtExplosive));
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
         }

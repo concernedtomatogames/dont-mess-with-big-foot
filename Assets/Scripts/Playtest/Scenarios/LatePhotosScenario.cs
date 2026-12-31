@@ -6,7 +6,7 @@ namespace DontMess.Playtest
 {
     /// <summary>
     /// The second player leaves. While they are away, the host banks a photo, takes two more and drops one. When they
-    /// come back, they must see them all, with their images, and the same meter.
+    /// come back, they must see them all, with their images, and the same meter. Bigfoot also leaves a puddle of sticky yogurt.
     /// </summary>
     public sealed class LatePhotosScenario : Scenario
     {
@@ -35,6 +35,7 @@ namespace DontMess.Playtest
 
             yield return test.WaitUntil(() => DroppedPhoto.All.Count == 1 && Of(0).Count == 1, 5f, "one photo in the hand and one on the ground");
             yield return test.WaitUntil(() => ProofMeter.Current != null && ProofMeter.Current.Count == 1, 5f, "one photo in the van");
+            yield return test.WaitUntil(() => Yogurt.AllPuddles.Count == 1, 5f, "the puddle");
             ulong[] photos = { Of(0)[0].Id, DroppedPhoto.All[0].Photo.Id, ProofMeter.Current.Best.Id };
             yield return test.WaitUntil(() => photos.All(PhotoAlbum.Images.ContainsKey), 5f, "every image");
             test.Check(photos.All(one => PictureCheck.ShowsSomething(PhotoAlbum.Images[one])), "something in every photo");
@@ -57,6 +58,9 @@ namespace DontMess.Playtest
             yield return test.Bot.Tap(BotButton.Photos);
             yield return test.Bot.Tap(BotButton.Primary);
             yield return test.WaitUntil(() => DroppedPhoto.All.Count == 1, 2f, "a photo on the ground");
+            BigFoot bigFoot = BigFoot.Current;
+            bigFoot.ThrowAt(bigFoot.transform.position + bigFoot.transform.forward * 7f, YogurtKind.Sticky);
+            yield return test.WaitUntil(() => Yogurt.AllPuddles.Count == 1, 4f, "a puddle");
             yield return test.WaitUntil(() => Photographer.All.Count == 2, 25f, "the other player to come back");
         }
 

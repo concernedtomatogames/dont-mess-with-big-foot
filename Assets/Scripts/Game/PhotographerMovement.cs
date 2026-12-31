@@ -110,9 +110,9 @@ namespace DontMess
 
         /// <summary>Sends them flying. Only on the owner's computer.</summary>
         /// <param name="direction">Flat, and one meter long.</param>
-        public void Knock(Vector3 direction)
+        public void Knock(Vector3 direction, YogurtKind kind)
         {
-            velocity = direction * KnockSpeed + Vector3.up * KnockUp;
+            velocity = direction * (KnockSpeed * YogurtRecipe.Push(kind)) + Vector3.up * (KnockUp * YogurtRecipe.Lift(kind));
             SetHeight(DownHeight);
             stance.Value = Stance.Down;
         }
@@ -189,11 +189,13 @@ namespace DontMess
             }
 
             bool crouching = (Controls.Crouch.IsPressed() && !goingBack) || (Stance is Stance.Crouching or Stance.Down && !HasRoomToStand());
+            bool sticks = grounded && Yogurt.IsSticky(transform.position);
             // Only forward: running backwards while looking at Bigfoot would be too good.
-            bool sprinting = !crouching && !goingBack && Controls.Sprint.IsPressed() && wish.y > 0.5f;
+            bool sprinting = !crouching && !sticks && !goingBack && Controls.Sprint.IsPressed() && wish.y > 0.5f;
             SetHeight(crouching ? CrouchingHeight : StandingHeight);
 
             float speed = crouching ? Speeds.PhotographerCrouch : sprinting ? Speeds.PhotographerSprint : Speeds.PhotographerWalk;
+            speed *= sticks ? Speeds.InStickyYogurt : 1f;
             Vector3 target = transform.TransformDirection(new Vector3(wish.x, 0f, wish.y)) * speed;
             var flat = new Vector3(velocity.x, 0f, velocity.z);
             flat = Vector3.MoveTowards(flat, target, (grounded ? GroundAcceleration : AirAcceleration) * Time.deltaTime);
@@ -205,7 +207,7 @@ namespace DontMess
                 vertical = -3f;
             }
 
-            if (grounded && !crouching && !goingBack && Controls.Jump.WasPressedThisFrame())
+            if (grounded && !crouching && !goingBack && !sticks && Controls.Jump.WasPressedThisFrame())
             {
                 vertical = Mathf.Sqrt(-2f * Gravity * JumpHeight);
                 grounded = false;

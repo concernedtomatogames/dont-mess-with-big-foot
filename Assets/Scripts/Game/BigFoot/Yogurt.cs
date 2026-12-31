@@ -1,17 +1,24 @@
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace DontMess
 {
     /// <summary>
     /// A yogurt in the air. Every computer moves it along the same path with the clock of the match, and the host decides
-    /// what it hits.
+    /// what it hits. A sticky one stays as a puddle, also for whoever joins later.
     /// </summary>
-    public sealed class Yogurt : NetworkBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class Yogurt : NetworkBehaviour, IReportsFacts
     {
-        /// <summary>Whoever is this close to the splash gets it too, in meters.</summary>
-        public const float SplashRadius = 1.15f;
+        /// <summary>How far from its middle a puddle of sticky yogurt slows people, in meters.</summary>
+        public const float PuddleRadius = 2f;
+        /// <summary>How many seconds it stays.</summary>
+        public const float PuddleTime = 30f;
+        const float PuddleHeight = 0.8f;
+        const float BlinksPerSecond = 7f;
         const float BodyRadius = 0.5f;
         const float LongestFlight = 2.2f;
         // Long enough for the news to reach everyone.
@@ -25,12 +32,29 @@ namespace DontMess
             public Vector3 Velocity;
             public double At;
             public int Number;
+            public YogurtKind Kind;
         }
+
+        struct Puddle : INetworkSerializeByMemcpy
+        {
+            public bool IsThere;
+            public Vector3 Middle;
+            /// <summary>Server time.</summary>
+            public double At;
+        }
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly List<Yogurt> Puddles = new();
 
         [SerializeField] Transform cup;
         [SerializeField] Renderer[] parts;
+        [SerializeField] Color plain;
+        [SerializeField] Color sticky;
+        [SerializeField] Color explosive;
 
         readonly NetworkVariable<Start> start = new();
+        readonly NetworkVariable<Puddle> puddle = new();
+        MaterialPropertyBlock paint;
         // Server time, on this computer's clock.
         double leftAt;
         bool landed;
@@ -41,12 +65,57 @@ namespace DontMess
         /// <summary>Only on the host: it ended, on someone or not.</summary>
         public event Action<bool> Landed;
 
+        public YogurtKind Kind => start.Value.Kind;
+
+        /// <summary>The puddles of sticky yogurt that are still there.</summary>
+        public static IReadOnlyList<Yogurt> AllPuddles => Puddles;
+
+        /// <summary>True if someone with their feet here is in a puddle of sticky yogurt.</summary>
+        public static bool IsSticky(Vector3 feet)
+        {
+            foreach (Yogurt one in Puddles)
+            {
+                if (IsIn(one.puddle.Value.Middle, feet))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static bool IsIn(Vector3 puddle, Vector3 feet)
+        {
+            Vector3 way = feet - puddle;
+            return Mathf.Abs(way.y) < PuddleHeight && new Vector2(way.x, way.z).sqrMagnitude < PuddleRadius * PuddleRadius;
+        }
+
         /// <summary>Before it is spawned.</summary>
-        public void Launch(int number, Vector3 from, Vector3 velocity, double at) =>
-            start.Reset(new Start { Number = number, From = from, Velocity = velocity, At = at });
+        public void Launch(int number, YogurtKind kind, Vector3 from, Vector3 velocity, double at) =>
+            start.Reset(new Start { Number = number, Kind = kind, From = from, Velocity = velocity, At = at });
+
+        public void ReportFacts(Dictionary<string, string> facts)
+        {
+            if (puddle.Value.IsThere)
+            {
+                Vector3 middle = puddle.Value.Middle;
+                facts["puddle"] = $"{Mathf.RoundToInt(middle.x * 10f)} {Mathf.RoundToInt(middle.z * 10f)}";
+            }
+        }
 
         public override void OnNetworkSpawn()
         {
+            puddle.OnValueChanged += OnPuddle;
+            if (puddle.Value.IsThere)
+            {
+                // They joined after it landed.
+                landed = true;
+                HideCup();
+                Spread();
+                return;
+            }
+
+            Paint(ColorOf(Kind));
             transform.position = start.Value.From;
             // A client's clock of the match is always a bit behind the news, so that they arrive in time. If the yogurt followed that
             // clock, the news of its landing would find it a meter away. If this news is the one that came late, it starts further on.
@@ -57,6 +126,8 @@ namespace DontMess
 
         public override void OnNetworkDespawn()
         {
+            puddle.OnValueChanged -= OnPuddle;
+            Puddles.Remove(this);
             if (IsServer && !landed)
             {
                 Landed?.Invoke(false);
@@ -72,7 +143,7 @@ namespace DontMess
 
             if (landed)
             {
-                if (IsServer && Time.time - landedAt > GoneAfter)
+                if (IsServer && Time.time - landedAt > (puddle.Value.IsThere ? PuddleTime : GoneAfter))
                 {
                     NetworkObject.Despawn();
                 }
@@ -107,9 +178,15 @@ namespace DontMess
             Vector3 way = path.Velocity;
             way.y = 0f;
             cup.rotation = Quaternion.LookRotation(way) * Quaternion.Euler(40f + flown * 620f, 0f, 0f);
+            if (Kind == YogurtKind.Explosive)
+            {
+                // A warning that everyone understands.
+                Paint(Mathf.Repeat(flown * BlinksPerSecond, 1f) < 0.5f ? explosive : Color.white);
+            }
+
             if (YogurtSplash.Current != null)
             {
-                YogurtSplash.Current.Trail(transform.position, Time.deltaTime);
+                YogurtSplash.Current.Trail(transform.position, Time.deltaTime, Tint);
             }
         }
 
@@ -124,7 +201,7 @@ namespace DontMess
 
             if (now != before && YogurtFlight.Hits(before, now, out RaycastHit hit))
             {
-                Land(hit.point, hit.normal, FindNear(hit.point));
+                Land(hit.point, hit.normal, null);
             }
             else if (time >= LongestFlight)
             {
@@ -152,21 +229,20 @@ namespace DontMess
             return null;
         }
 
-        static Photographer FindNear(Vector3 splash)
+        /// <summary>Who gets it besides the one it touched, the nearest first.</summary>
+        List<Photographer> FindNear(Vector3 splash)
         {
-            Photographer nearest = null;
-            float best = SplashRadius;
+            var near = new List<Photographer>();
             foreach (Photographer one in Photographer.All)
             {
-                float distance = DistanceTo(one, splash);
-                if (one.Stun.CanBeHit && distance < best && BigFootSenses.IsClear(splash + Vector3.up * 0.2f, one.transform.position + Vector3.up * 0.5f))
+                if (one.Stun.CanBeHit && DistanceTo(one, splash) < YogurtRecipe.Reach(Kind) && BigFootSenses.IsClear(splash + Vector3.up * 0.2f, one.transform.position + Vector3.up * 0.5f))
                 {
-                    best = distance;
-                    nearest = one;
+                    near.Add(one);
                 }
             }
 
-            return nearest;
+            near.Sort((one, other) => DistanceTo(one, splash).CompareTo(DistanceTo(other, splash)));
+            return near;
         }
 
         /// <summary>From the middle of a person to a point.</summary>
@@ -178,38 +254,137 @@ namespace DontMess
             return way.magnitude;
         }
 
-        void Land(Vector3 point, Vector3 normal, Photographer victim)
+        /// <param name="touched">Who it hit in the air, or null.</param>
+        void Land(Vector3 point, Vector3 normal, Photographer touched)
         {
             landed = true;
             landedAt = Time.time;
-            if (victim != null)
+            var victims = new List<Photographer>();
+            if (touched != null)
             {
-                Vector3 push = start.Value.Velocity;
-                push.y = 0f;
-                victim.Stun.Hit(push.normalized);
+                victims.Add(touched);
             }
 
-            SplashRpc(point, normal, victim != null ? victim.Slot : -1);
-            Landed?.Invoke(victim != null);
+            if (touched == null || YogurtRecipe.HitsEveryone(Kind))
+            {
+                foreach (Photographer one in FindNear(point))
+                {
+                    if (one != touched && (victims.Count == 0 || YogurtRecipe.HitsEveryone(Kind)))
+                    {
+                        victims.Add(one);
+                    }
+                }
+            }
+
+            Vector3 way = Way;
+            int slots = 0;
+            foreach (Photographer one in victims)
+            {
+                one.Stun.Hit(YogurtRecipe.PushFrom(Kind, point, one.transform.position, way), Kind);
+                slots |= 1 << one.Slot;
+            }
+
+            // What hits a body or a tree ends on the ground below.
+            if (Kind == YogurtKind.Sticky && Physics.Raycast(point + normal * 0.3f + Vector3.up * 0.2f, Vector3.down, out RaycastHit ground, 6f,
+                1 << Layers.World, QueryTriggerInteraction.Ignore))
+            {
+                puddle.Value = new Puddle { IsThere = true, Middle = ground.point, At = NetworkManager.ServerTime.Time };
+            }
+
+            SplashRpc(point, normal, slots);
+            Landed?.Invoke(victims.Count > 0);
         }
 
-        [Rpc(SendTo.Everyone)]
-        void SplashRpc(Vector3 point, Vector3 normal, int victim)
+        /// <summary>Where it was going: flat, and one meter long.</summary>
+        Vector3 Way => new Vector3(start.Value.Velocity.x, 0f, start.Value.Velocity.z).normalized;
+
+        void OnPuddle(Puddle before, Puddle now)
         {
-            landed = true;
-            transform.position = point;
+            if (now.IsThere && !before.IsThere)
+            {
+                Spread();
+            }
+        }
+
+        void Spread()
+        {
+            Puddles.Add(this);
+            transform.position = puddle.Value.Middle;
+            if (YogurtSplash.Current != null)
+            {
+                float left = PuddleTime - (float)(NetworkManager.ServerTime.Time - puddle.Value.At);
+                YogurtSplash.Current.Spread(puddle.Value.Middle, PuddleRadius, Mathf.Clamp(left, 0.1f, PuddleTime), start.Value.Number, Tint);
+            }
+        }
+
+        Color ColorOf(YogurtKind kind) => kind switch
+        {
+            YogurtKind.Sticky => sticky,
+            YogurtKind.Explosive => explosive,
+            _ => plain,
+        };
+
+        /// <summary>Turns the plain yogurt of the pictures into this kind.</summary>
+        Color Tint
+        {
+            get
+            {
+                (Color wanted, Color painted) = (ColorOf(Kind).linear, plain.linear);
+                return new Color(Mathf.Min(wanted.r / painted.r, 1f), Mathf.Min(wanted.g / painted.g, 1f), Mathf.Min(wanted.b / painted.b, 1f)).gamma;
+            }
+        }
+
+        // Only the yogurt in the cup, not the cup.
+        void Paint(Color color)
+        {
+            if (Kind == YogurtKind.Plain)
+            {
+                return;
+            }
+
+            paint ??= new MaterialPropertyBlock();
+            paint.SetColor(BaseColor, color);
+            foreach (Renderer part in parts)
+            {
+                Material[] materials = part.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (materials[i].name == "Yogurt")
+                    {
+                        part.SetPropertyBlock(paint, i);
+                    }
+                }
+            }
+        }
+
+        void HideCup()
+        {
             foreach (Renderer part in parts)
             {
                 part.enabled = false;
             }
+        }
+
+        /// <param name="victims">One bit for the slot of each person it hit.</param>
+        [Rpc(SendTo.Everyone)]
+        void SplashRpc(Vector3 point, Vector3 normal, int victims)
+        {
+            landed = true;
+            transform.position = puddle.Value.IsThere ? puddle.Value.Middle : point;
+            HideCup();
 
             if (YogurtSplash.Current != null)
             {
-                Vector3 way = start.Value.Velocity;
-                YogurtSplash.Current.Splash(point, normal, new Vector3(way.x, 0f, way.z).normalized, victim >= 0, start.Value.Number);
+                YogurtSplash.Current.Splash(point, normal, Way, victims != 0, start.Value.Number, Kind, Tint);
             }
 
-            SyncEvents.Raise("yogurt " + start.Value.Number + (victim >= 0 ? " hit player " + victim : " missed"));
+            string who = "";
+            for (int slot = 0; victims >> slot != 0; slot++)
+            {
+                who += (victims >> slot & 1) != 0 ? " " + slot : "";
+            }
+
+            SyncEvents.Raise(Kind + " yogurt " + start.Value.Number + (victims != 0 ? " hit player" + who : " missed"));
         }
     }
 }

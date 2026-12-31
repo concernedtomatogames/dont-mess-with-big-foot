@@ -48,6 +48,8 @@ namespace DontMess
         readonly Dictionary<ulong, (Vector3 position, Vector3 velocity)> followed = new();
         readonly List<Vector3> places = new();
 
+        readonly YogurtSupply supply = new();
+
         NavMeshAgent agent;
         BigFootMind mind;
         BigFootAnimation figure;
@@ -55,6 +57,8 @@ namespace DontMess
         float nextListen;
         float lastSense;
         int thrown;
+        // How fast he wants to go. Sticky yogurt slows him down.
+        float pace;
         bool hasPath;
         Vector3 wanted;
 
@@ -122,7 +126,13 @@ namespace DontMess
 
         void Update()
         {
-            if (!IsSpawned || !IsServer || IsPuppet)
+            if (!IsSpawned || !IsServer)
+            {
+                return;
+            }
+
+            agent.speed = pace * (Yogurt.IsSticky(transform.position) ? Speeds.InStickyYogurt : 1f);
+            if (IsPuppet)
             {
                 return;
             }
@@ -134,6 +144,7 @@ namespace DontMess
                 LookForPhotos();
             }
 
+            supply.Reach(MatchClock.Current != null ? MatchClock.Current.Phase : DayPhase.Morning);
             mind.Think(Time.deltaTime, transform.position, HasArrived(), sightings);
             Go();
             if (mind.State == BigFootState.Stomp && mind.Since < BigFootMoves.StompHit)
@@ -245,7 +256,7 @@ namespace DontMess
             if (mind.Speed > 0f)
             {
                 agent.isStopped = false;
-                agent.speed = mind.Speed;
+                pace = mind.Speed;
                 bool runs = mind.Speed >= Speeds.BigFootRun;
                 agent.acceleration = runs ? 16f : 6f;
                 agent.autoBraking = !runs;
@@ -375,7 +386,7 @@ namespace DontMess
             }
 
             Vector3 aim = Aim(target, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f);
-            Throw(aim);
+            Throw(aim, supply.Take(Random.value));
         }
 
         void RuinPhoto()
@@ -393,12 +404,12 @@ namespace DontMess
             }
         }
 
-        void Throw(Vector3 aim)
+        void Throw(Vector3 aim, YogurtKind kind)
         {
             Vector3 hand = HandAtRelease();
             Yogurt yogurt = Instantiate(yogurtPrefab, hand, transform.rotation);
             thrown++;
-            yogurt.Launch(thrown, hand, YogurtFlight.Velocity(hand, aim), NetworkManager.ServerTime.Time);
+            yogurt.Launch(thrown, kind, hand, YogurtFlight.Velocity(hand, aim), NetworkManager.ServerTime.Time);
             yogurt.Landed += mind.Landed;
             yogurt.NetworkObject.Spawn(true);
         }
@@ -423,7 +434,7 @@ namespace DontMess
         public void WalkTo(Vector3 place, float speed)
         {
             agent.isStopped = false;
-            agent.speed = speed;
+            pace = speed;
             agent.acceleration = 16f;
             agent.SetDestination(OnNavMesh(place));
             agent.updateRotation = true;
@@ -440,6 +451,6 @@ namespace DontMess
             attention.Value = transform.position + transform.forward * 8f;
         }
 
-        public void ThrowAt(Vector3 point) => Throw(point);
+        public void ThrowAt(Vector3 point, YogurtKind kind) => Throw(point, kind);
     }
 }

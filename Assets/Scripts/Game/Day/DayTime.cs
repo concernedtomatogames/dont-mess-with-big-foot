@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using UnityEngine;
 
 namespace DontMess
@@ -32,6 +33,17 @@ namespace DontMess
 
         /// <summary>From 0, by day, to 1, at night.</summary>
         public static float Darkness(float hour) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Dusk, Dark, hour));
+
+        /// <summary>How many times ten minutes went by since midnight.</summary>
+        public static int TenMinutes(float hour) => Mathf.FloorToInt(hour * 6f + 0.001f);
+
+        /// <summary>The hour on the screen, in steps of ten minutes: a minute of the match lasts half a second.</summary>
+        public static string Label(float hour)
+        {
+            int tens = TenMinutes(hour);
+            int day = tens / 6 % 24;
+            return string.Format(CultureInfo.InvariantCulture, "{0}:{1}0 {2}", (day + 11) % 12 + 1, tens % 6, day < 12 ? "AM" : "PM");
+        }
 
         /// <summary>The hour after some seconds of match.</summary>
         public static float After(float hour, double seconds, float hoursPerSecond) =>

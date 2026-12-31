@@ -17,6 +17,7 @@ namespace DontMess.Editor
         public static void Rebuild()
         {
             var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock));
+            ClockAssets.Build(root.transform);
             PrefabUtility.SaveAsPrefabAsset(root, MeterPath);
             Object.DestroyImmediate(root);
         }

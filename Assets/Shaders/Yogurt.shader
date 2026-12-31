@@ -25,6 +25,7 @@ Shader "Dont Mess/Yogurt"
             float3 position : POSITION;
             float3 normal : NORMAL;
             float2 uv : TEXCOORD0;
+            half4 color : COLOR;
         };
 
         struct Varyings
@@ -33,6 +34,8 @@ Shader "Dont Mess/Yogurt"
             float2 uv : TEXCOORD0;
             float3 positionWS : TEXCOORD1;
             half3 normal : TEXCOORD2;
+            // From the particle. It turns plain yogurt into another kind.
+            half3 tint : TEXCOORD3;
         };
 
         Varyings Vertex(Attributes input)
@@ -41,6 +44,7 @@ Shader "Dont Mess/Yogurt"
             output.positionWS = TransformObjectToWorld(input.position);
             output.positionCS = TransformWorldToHClip(output.positionWS);
             output.uv = input.uv;
+            output.tint = input.color.rgb;
             // Always the side that is seen.
             half3 normal = TransformObjectToWorldNormal(input.normal);
             output.normal = dot(normal, _WorldSpaceCameraPos - output.positionWS) < 0 ? -normal : normal;
@@ -70,7 +74,7 @@ Shader "Dont Mess/Yogurt"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                half3 color = Paint(input.uv).rgb;
+                half3 color = Paint(input.uv).rgb * input.tint;
                 half3 normal = normalize(input.normal);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 // Light goes through yogurt, so its dark side is never very dark.

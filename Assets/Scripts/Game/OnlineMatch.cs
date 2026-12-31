@@ -48,6 +48,9 @@ namespace DontMess
         {
             try
             {
+                // Without a project or a network it can fail at once, before whoever asked knows that it has started.
+                await Task.Yield();
+                cancel.Token.ThrowIfCancellationRequested();
                 await SignIn();
                 cancel.Token.ThrowIfCancellationRequested();
                 match = await open();

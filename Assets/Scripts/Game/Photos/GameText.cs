@@ -73,6 +73,7 @@ namespace DontMess
         public static string VoiceNotHeard => Get();
         public static string SkinRow => Get();
         public static string WinForNextLevel => Get();
+        static string NewLevelOpen => Get();
         public static string AlbumsTitle => Get();
         public static string LeaveGroup => Get();
         public static string EmptyWall => Get();
@@ -235,6 +236,8 @@ namespace DontMess
 
         /// <param name="number">From 1.</param>
         public static string Level(int number) => Get("Level." + number);
+
+        public static string NewLevel(int number) => string.Format(NewLevelOpen, Level(number));
 
         public static string AboutLevel(int number) => Get("AboutLevel." + number);
 

@@ -247,6 +247,7 @@ AlbumNeeds.secret-life = Dancing, sleeping, making yogurt, petting his dog and s
 SkinRow = Look
 LevelRow = Level
 WinForNextLevel = Win it to open the next one.
+NewLevelOpen = You opened a new level: {0}
 Level.1 = 1. A nice day
 Level.2 = 2. Rain
 Level.3 = 3. Fog

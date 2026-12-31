@@ -39,6 +39,7 @@ namespace DontMess.Playtest
                 "nothing left of the match");
             test.Check(!Newspaper.Current.IsOpen, "the newspaper to close");
             test.Check(Studio.Current.Level == 2, "the new level to be chosen, not " + Studio.Current.Level);
+            yield return test.WaitUntil(() => Menu.Current.Message == GameText.NewLevel(2), 2f, "the news of the level, not: " + Menu.Current.Message);
             yield return test.Wait(0.5f);
             yield return test.SharedShot("studio-with-photos");
 

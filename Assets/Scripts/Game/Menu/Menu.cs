@@ -114,6 +114,8 @@ namespace DontMess
         float viewAngle;
         bool suspended;
         bool wasInStudio;
+        // The levels that they could choose the last time, or 0 before they have seen any.
+        int knownLevels;
 
         public MenuPage Page { get; private set; }
 
@@ -204,6 +206,7 @@ namespace DontMess
                 }
             }
 
+            TellAboutLevels();
             if (suspended || controlsPage.IsBusy)
             {
                 return;
@@ -227,6 +230,24 @@ namespace DontMess
                 && (input.cancel.action.WasPressedThisFrame() || (controls != null && controls.Pause.WasPressedThisFrame())))
             {
                 Back();
+            }
+        }
+
+        // Only the host's files know the levels, so the number can arrive after the page is open.
+        void TellAboutLevels()
+        {
+            if (session.State != SessionStatus.Playing)
+            {
+                knownLevels = 0;
+            }
+            else if (Page == MenuPage.Studio && Studio.Current.Levels != knownLevels)
+            {
+                bool isNew = knownLevels > 0 && Studio.Current.Levels > knownLevels;
+                knownLevels = Studio.Current.Levels;
+                if (isNew)
+                {
+                    Say(GameText.NewLevel(knownLevels));
+                }
             }
         }
 

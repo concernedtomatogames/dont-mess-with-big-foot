@@ -248,6 +248,7 @@ AlbumNeeds.secret-life = Bailando, durmiendo, haciendo yogur, acariciando a su p
 SkinRow = Aspecto
 LevelRow = Nivel
 WinForNextLevel = Gánenlo para abrir el siguiente.
+NewLevelOpen = Abrieron un nivel nuevo: {0}
 Level.1 = 1. Un lindo día
 Level.2 = 2. Lluvia
 Level.3 = 3. Niebla

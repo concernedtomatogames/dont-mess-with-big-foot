@@ -1,20 +1,26 @@
 <#
 .SYNOPSIS
-Makes the build for Tools/playtest.ps1, without running any test. Exits with 0 if it works, 1 if not.
+Makes a build, without running any test. Exits with 0 if it works, 1 if not.
+.DESCRIPTION
+Playtest is for Tools/playtest.ps1. Development has the profiler and the bug reports. Production is the one for people:
+without bots, bug reports or launch options. Each one goes to its own folder in Builds.
 .EXAMPLE
 Tools/build.ps1
+.EXAMPLE
+Tools/build.ps1 -Kind Production
 .EXAMPLE
 Tools/build.ps1 -Threads 0
 Uses the whole processor. Faster, but it needs several GB of free memory.
 #>
-param([int] $Threads = 2)
+param([int] $Threads = 2, [ValidateSet('Playtest', 'Development', 'Production')] [string] $Kind = 'Playtest')
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'Unity.psm1') -Force
 
 # Two launches, so the memory of the compilers is free again before the scenes and the shaders.
 $steps = @('PlaytestCode', 'Playtest')
-if (-not (Test-Path (Join-Path (Get-ProjectRoot) 'Builds\Playtest\DontMess.exe'))) { $steps = @('Playtest') }
+if ($Kind -ne 'Playtest') { $steps = @($Kind) }
+elseif (-not (Test-Path (Join-Path (Get-ProjectRoot) 'Builds\Playtest\DontMess.exe'))) { $steps = @('Playtest') }
 foreach ($step in $steps) {
     $log = Join-Path (Get-ProjectRoot) "Logs\Build\$step.log"
     $exitCode = Invoke-Unity -Arguments @('-quit', '-nographics', '-executeMethod', "DontMess.Editor.GameBuild.$step") -LogFile $log -Threads $Threads
@@ -28,5 +34,5 @@ foreach ($step in $steps) {
     }
 }
 
-Write-Host 'Build ready in Builds/Playtest'
+Write-Host "Build ready in Builds/$Kind"
 exit 0

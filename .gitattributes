@@ -67,4 +67,5 @@ LightingData.asset filter=lfs diff=lfs merge=lfs -text
 
 # Markdown documents: keep LF on every checkout
 *.md text eol=lf
+*.bat text eol=crlf
 .gitattributes text eol=lf

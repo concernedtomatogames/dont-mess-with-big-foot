@@ -157,6 +157,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     edit mode in total. Shot: `Screenshots/1.3-first-playtest.png`
   - Changed 2026-12-30. The game opens in fullscreen again after a playtest: Unity remembered the small window of the bots, and
     now `Tools/playtest.ps1` makes it forget. While a playtest runs, a normal launch can still open in a window.
+  - Changed 2026-12-31. `build.bat` makes the development version for people, without bots and with the bug reports of F8, always in
+    `Builds/Development`, and a desktop shortcut that always opens the newest one. The code is in `Tools/build-dev.ps1`.
 - [x] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
   player, handle a player leaving, end the match if the host leaves.
   - Done 2026-12-29. `-host`, `-join address` and `-port` on the command line, up to 6 players. Scenario `join` with 3

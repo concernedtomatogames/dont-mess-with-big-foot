@@ -19,7 +19,7 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Build For Playtests")]
         public static void Playtest()
         {
-            Build(BuildOptions.None);
+            Build(PlaytestFolder, BuildOptions.None, "PLAYTEST");
             File.WriteAllText(PlaytestFolder + "/build-time.txt", DateTime.UtcNow.ToString("o"));
         }
 
@@ -27,9 +27,27 @@ namespace DontMess.Editor
         /// Only compiles the code into the build that is already there. Tools/build.ps1 does this first, in a launch of its
         /// own, so the compilers and the shaders don't need memory at the same time.
         /// </summary>
-        public static void PlaytestCode() => Build(BuildOptions.BuildScriptsOnly);
+        public static void PlaytestCode() => Build(PlaytestFolder, BuildOptions.BuildScriptsOnly, "PLAYTEST");
 
-        static void Build(BuildOptions options)
+        /// <summary>For whoever makes the game: it has the profiler, the error console, the bug reports of F8 and no bots.</summary>
+        [MenuItem("Tools/Big Foot/Build For Development")]
+        public static void Development() => Build("Builds/Development", BuildOptions.Development);
+
+        /// <summary>For the people who play it: without bots, bug reports or launch options.</summary>
+        [MenuItem("Tools/Big Foot/Build For Production")]
+        public static void Production()
+        {
+            Build("Builds/Production", BuildOptions.CleanBuildCache);
+            foreach (string file in Directory.GetFiles("Builds/Production", "*", SearchOption.AllDirectories))
+            {
+                if (Path.GetFileName(file).StartsWith("DontMess.Playtest", StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("The production build has the bots: " + file);
+                }
+            }
+        }
+
+        static void Build(string folder, BuildOptions options, params string[] defines)
         {
             // Each import worker is another copy of Unity, of almost 1 GB, and a build only has a scene or two for them.
             AssetDatabase.DesiredWorkerCount = 1;
@@ -38,9 +56,9 @@ namespace DontMess.Editor
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
-                locationPathName = PlaytestFolder + "/DontMess.exe",
+                locationPathName = folder + "/DontMess.exe",
                 target = BuildTarget.StandaloneWindows64,
-                extraScriptingDefines = new[] { "PLAYTEST" },
+                extraScriptingDefines = defines,
                 options = options,
             });
 

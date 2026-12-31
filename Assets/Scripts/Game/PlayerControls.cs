@@ -20,10 +20,10 @@ namespace DontMess
             Move = map.FindAction("Move", true);
             look = map.FindAction("Look", true);
             lookStick = map.FindAction("LookStick", true);
-            Sprint = map.FindAction("Sprint", true);
-            Crouch = map.FindAction("Crouch", true);
+            Sprint = new HeldButton(map.FindAction("Sprint", true), () => Preferences.SprintWithOnePress);
+            Crouch = new HeldButton(map.FindAction("Crouch", true), () => Preferences.CrouchWithOnePress);
             Jump = map.FindAction("Jump", true);
-            RaiseCamera = map.FindAction("RaiseCamera", true);
+            RaiseCamera = new HeldButton(map.FindAction("RaiseCamera", true), () => Preferences.CameraWithOnePress);
             Primary = map.FindAction("Primary", true);
             Next = map.FindAction("Next", true);
             Previous = map.FindAction("Previous", true);
@@ -35,10 +35,11 @@ namespace DontMess
         }
 
         public InputAction Move { get; }
-        public InputAction Sprint { get; }
-        public InputAction Crouch { get; }
+        /// <summary>With one press, it ends when they stop.</summary>
+        public HeldButton Sprint { get; }
+        public HeldButton Crouch { get; }
         public InputAction Jump { get; }
-        public InputAction RaiseCamera { get; }
+        public HeldButton RaiseCamera { get; }
         /// <summary>Takes a photo, or drops one while looking at them.</summary>
         public InputAction Primary { get; }
         public InputAction Next { get; }
@@ -50,13 +51,24 @@ namespace DontMess
         /// <summary>Opens and closes the menu.</summary>
         public InputAction Pause { get; }
 
-        public void Enable() => map.Enable();
+        public void Enable()
+        {
+            map.Enable();
+            Sprint.Listen();
+            Crouch.Listen();
+            RaiseCamera.Listen();
+            Move.canceled += OnStopped;
+        }
 
         /// <summary>While the menu is open, every other button is for the menu. The match goes on for everyone.</summary>
         public void SetPaused(bool paused)
         {
             if (paused)
             {
+                // As if they took their hands off, whichever way they press.
+                Sprint.LetGo();
+                Crouch.LetGo();
+                RaiseCamera.LetGo();
                 map.Disable();
                 Pause.Enable();
             }
@@ -66,7 +78,16 @@ namespace DontMess
             }
         }
 
-        public void Disable() => map.Disable();
+        public void Disable()
+        {
+            Sprint.StopListening();
+            Crouch.StopListening();
+            RaiseCamera.StopListening();
+            Move.canceled -= OnStopped;
+            map.Disable();
+        }
+
+        void OnStopped(InputAction.CallbackContext context) => Sprint.LetGo();
 
         /// <summary>What is written on the button of an action, on the device the person used last.</summary>
         public string NameOf(InputAction action)
@@ -90,7 +111,9 @@ namespace DontMess
             Vector2 stick = lookStick.ReadValue<Vector2>();
             // Small pushes aim finely and full pushes turn quickly.
             stick *= stick.magnitude;
-            return (look.ReadValue<Vector2>() * DegreesPerMousePixel + stick * (StickDegreesPerSecond * deltaTime)) * Preferences.Sensitivity;
+            Vector2 turn = look.ReadValue<Vector2>() * (DegreesPerMousePixel * Preferences.MouseSensitivity)
+                + stick * (StickDegreesPerSecond * Preferences.StickSensitivity * deltaTime);
+            return Preferences.InvertedLook ? new Vector2(turn.x, -turn.y) : turn;
         }
     }
 }

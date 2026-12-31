@@ -74,12 +74,37 @@ namespace DontMess
         public static string Cancel => Get();
         public static string Connecting => Get();
         public static string Opening => Get();
-        public static string Sensitivity => Get();
-        public static string Volume => Get();
         public static string Leave => Get();
         public static string BadAddress => Get();
         public static string BadCode => Get();
         public static string CouldNotHost => Get();
+
+        // The settings. Raising the camera, crouching and sprinting are called as on the controls page.
+        public static string GameSettings => Get();
+        public static string ScreenSettings => Get();
+        public static string ResetSettings => Get();
+        public static string SettingsRestored => Get();
+        public static string LanguageSetting => Get();
+        public static string Volume => Get();
+        public static string ScreenShake => Get();
+        public static string Quality => Get();
+        public static string Resolution => Get();
+        public static string WindowMode => Get();
+        public static string Fullscreen => Get();
+        public static string Window => Get();
+        public static string VSync => Get();
+        public static string FrameLimit => Get();
+        public static string NoLimit => Get();
+        public static string MouseSensitivity => Get();
+        public static string StickSensitivity => Get();
+        public static string VerticalLook => Get();
+        public static string Normal => Get();
+        public static string Inverted => Get();
+        public static string Hold => Get();
+        public static string PressOnce => Get();
+        public static string On => Get();
+        public static string Off => Get();
+        public static string ChangeButtons => Get();
 
         // The controls page.
         public static string Controls => Get();
@@ -123,6 +148,7 @@ namespace DontMess
         static string NewGamepadButton => Get();
         static string ButtonsSwapped => Get();
         static string WheelRefused => Get();
+        static string FpsNumber => Get();
 
         // The window of F8. Only for whoever makes the game, so it is always in English.
         public const string BugTitle = "REPORT A BUG";
@@ -185,6 +211,14 @@ namespace DontMess
         public static string Of(ScoreReason reason) => Get("ScoreReason." + reason);
 
         public static string Of(BigFootActivity activity) => Get("BigFootActivity." + activity);
+
+        /// <summary>In its own language, so whoever ends up in the wrong one finds the way back.</summary>
+        public static string Of(Language one) => Get("Language." + one);
+
+        /// <param name="level">One of QualitySettings.names.</param>
+        public static string OfQuality(string level) => Get("Quality." + level);
+
+        public static string FramesPerSecond(int frames) => string.Format(FpsNumber, frames);
 
         /// <param name="button">Its path in the gamepad, for example "dpad/up".</param>
         public static string OfGamepad(string button) => Get("Gamepad." + button);

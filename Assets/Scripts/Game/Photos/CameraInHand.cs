@@ -35,7 +35,7 @@ namespace DontMess
         float shotAt = float.NegativeInfinity;
         bool shoot;
 
-        /// <summary>The button is held. Everyone knows.</summary>
+        /// <summary>The player wants it at the eye. Everyone knows.</summary>
         public bool IsRaised => raised.Value;
 
         /// <summary>The camera they brought. It doesn't change during a match.</summary>
@@ -86,6 +86,12 @@ namespace DontMess
             }
         }
 
+        /// <summary>
+        /// What the player sees of <see cref="Shake"/>. Without the screen shake, nothing. But the hands still shake: the photo
+        /// comes out where they really pointed, so the setting is easier on the eyes and not on the points.
+        /// </summary>
+        public Vector3 SeenShake => Preferences.ScreenShake ? Shake : Vector3.zero;
+
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
@@ -127,6 +133,12 @@ namespace DontMess
             }
 
             PlayerControls controls = movement.Controls;
+            if (movement.IsGoingBack || stun.IsStunned)
+            {
+                // Raised with one press, it would come up again by itself afterwards.
+                controls.RaiseCamera.LetGo();
+            }
+
             bool wants = controls.RaiseCamera.IsPressed() && !movement.IsGoingBack && !stun.IsStunned;
             if (raised.Value != wants)
             {
@@ -172,6 +184,12 @@ namespace DontMess
             if (shoot)
             {
                 shoot = false;
+                if (!Preferences.ScreenShake)
+                {
+                    // Only in this frame, which is the one of the photo. The lens closes right after it.
+                    Camera.main.transform.rotation *= Quaternion.Euler(Shake);
+                }
+
                 Shoot(Camera.main);
             }
 

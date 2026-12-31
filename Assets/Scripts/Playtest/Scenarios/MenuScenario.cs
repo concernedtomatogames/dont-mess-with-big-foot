@@ -18,7 +18,7 @@ namespace DontMess.Playtest
 
         public override bool UsesMenu => true;
 
-        public override float TimeLimit => 150f;
+        public override float TimeLimit => 240f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -70,22 +70,77 @@ namespace DontMess.Playtest
         {
             yield return Press(test, "Main/Settings");
             test.Check(menu.Page == MenuPage.Settings, "the settings, not " + menu.Page);
-            float sensitivity = Preferences.Sensitivity;
-            float loudness = AudioListener.volume;
-            yield return Raise(test, "Settings/Sensitivity");
-            test.Check(Preferences.Sensitivity > sensitivity, "to turn faster than " + sensitivity);
-            yield return Raise(test, "Settings/Volume");
-            test.Check(AudioListener.volume > loudness, "to hear more than " + loudness);
             yield return test.Shot("settings");
+            int quality = QualitySettings.GetQualityLevel();
+            yield return ChangeGameSettings(test);
+            yield return ChangeScreenSettings(test);
+
+            yield return Press(test, "Settings/Reset");
+            test.Check(menu.Message == GameText.SettingsRestored, "to know that everything was reset, not " + menu.Message);
+            test.Check(Preferences.ScreenShake && Preferences.FrameLimit == 0, "the first settings again");
+            test.Check(QualitySettings.GetQualityLevel() == quality && QualitySettings.vSyncCount == 0, "the quality of the start");
+            yield return test.WaitUntil(IsTheRightSize, 2f, "the window of the start, " + Preferences.Resolution);
+            yield return test.Wait(0.5f);
+
+            yield return Press(test, "Settings/Controls");
+            float mouse = Preferences.MouseSensitivity;
+            float stick = Preferences.StickSensitivity;
+            yield return Raise(test, "ControlSettings/Mouse");
+            test.Check(Preferences.MouseSensitivity > mouse && Preferences.StickSensitivity == stick, "only the mouse to turn faster");
+            yield return Raise(test, "ControlSettings/Stick");
+            test.Check(Preferences.StickSensitivity > stick, "the stick to turn faster than " + stick);
             yield return ChangeControls(test, menu);
+            yield return test.Shot("settings-controls");
+            yield return Press(test, "ControlSettings/Back");
             yield return Press(test, "Settings/Back");
             test.Check(menu.Page == MenuPage.Main, "to go back, not to " + menu.Page);
         }
 
+        /// <summary>The words that are already on the screen must change too.</summary>
+        static IEnumerator ChangeGameSettings(PlaytestRunner test)
+        {
+            yield return Press(test, "Settings/Game");
+            float loudness = AudioListener.volume;
+            yield return Raise(test, "GameSettings/Volume");
+            test.Check(AudioListener.volume > loudness, "to hear more than " + loudness);
+            yield return ChooseNext(test, "GameSettings/Shake");
+            test.Check(!Preferences.ScreenShake, "no screen shake");
+
+            string back = LabelOf("GameSettings/Back");
+            yield return ChooseNext(test, "GameSettings/Language");
+            test.Check(GameText.Language == Language.Spanish && LabelOf("GameSettings/Back") != back, "the menu in Spanish");
+            yield return test.Shot("settings-spanish");
+            yield return ChooseNext(test, "GameSettings/Language");
+            test.Check(LabelOf("GameSettings/Back") == back, "the menu in English again");
+            yield return Press(test, "GameSettings/Back");
+        }
+
+        /// <summary>Fullscreen stays as it is, because it would cover what the computer's user is doing.</summary>
+        static IEnumerator ChangeScreenSettings(PlaytestRunner test)
+        {
+            yield return Press(test, "Settings/Screen");
+            yield return ChooseNext(test, "ScreenSettings/FrameLimit");
+            test.Check(Preferences.FrameLimit > 0 && Application.targetFrameRate == Preferences.FrameLimit, "a limit of frames");
+            yield return ChooseNext(test, "ScreenSettings/VSync");
+            test.Check(QualitySettings.vSyncCount == 1, "VSync");
+            test.Check(!Find("ScreenSettings/FrameLimit").GetComponent<MenuOption>().interactable, "VSync to replace the limit");
+
+            int quality = QualitySettings.GetQualityLevel();
+            yield return ChooseNext(test, "ScreenSettings/Quality");
+            test.Check(QualitySettings.GetQualityLevel() != quality && QualitySettings.vSyncCount == 1, "another quality, still with VSync");
+            yield return ChooseNext(test, "ScreenSettings/Resolution");
+            yield return test.WaitUntil(IsTheRightSize, 2f, "a window of " + Preferences.Resolution);
+            yield return test.Wait(0.5f);
+            yield return test.Shot("settings-screen");
+            yield return Press(test, "ScreenSettings/Back");
+        }
+
+        static bool IsTheRightSize() => new Vector2Int(Screen.width, Screen.height) == Preferences.Resolution;
+
         /// <summary>Jumping and picking up change places. On the gamepad, the new button also means something for the menu.</summary>
         static IEnumerator ChangeControls(PlaytestRunner test, Menu menu)
         {
-            yield return Press(test, "Settings/Controls");
+            yield return Press(test, "ControlSettings/Buttons");
             test.Check(menu.Page == MenuPage.Controls, "the controls, not " + menu.Page);
             bool gamepad = test.Bot.Device == BotDevice.Gamepad;
             string side = gamepad ? "Pad" : "Key";
@@ -117,10 +172,13 @@ namespace DontMess.Playtest
             test.Check(page.Hint.Contains(GameText.Interact), "to say what happened, not " + page.Hint);
             yield return test.Shot("controls");
             yield return Press(test, "Controls/Back");
-            test.Check(menu.Page == MenuPage.Settings, "to go back to the settings, not to " + menu.Page);
+            test.Check(menu.Page == MenuPage.ControlSettings, "to go back to the settings, not to " + menu.Page);
         }
 
-        /// <summary>The new button jumps and the old one doesn't, until they are reset from the pause.</summary>
+        /// <summary>
+        /// The new button jumps and the old one doesn't, until they are reset from the pause. Then it plays with one press to
+        /// crouch and the look upside down, and resets everything.
+        /// </summary>
         static IEnumerator PlayWithOtherButtons(PlaytestRunner test, Menu menu)
         {
             yield return test.WaitUntil(() => menu.Page == MenuPage.None && Photographer.Local != null, 5f, "to be in the match");
@@ -131,13 +189,58 @@ namespace DontMess.Playtest
             yield return test.Bot.Tap(BotButton.Pause);
             yield return Press(test, "Pause/Settings");
             yield return Press(test, "Settings/Controls");
+            yield return ChooseNext(test, "ControlSettings/Crouch");
+            yield return ChooseNext(test, "ControlSettings/VerticalLook");
+            yield return Press(test, "ControlSettings/Buttons");
             yield return Press(test, "Controls/Reset");
             yield return Press(test, "Controls/Back");
+            yield return Press(test, "ControlSettings/Back");
             yield return Press(test, "Settings/Back");
             yield return Press(test, "Pause/Resume");
             yield return test.Wait(0.5f);
             yield return Jump(test, BotButton.Interact, false);
             yield return Jump(test, BotButton.Jump, true);
+            yield return Crouch(test, true);
+            yield return Crouch(test, false);
+            yield return LookUp(test, true);
+
+            yield return test.Bot.Tap(BotButton.Pause);
+            yield return Press(test, "Pause/Settings");
+            yield return Press(test, "Settings/Reset");
+            yield return Press(test, "Settings/Back");
+            yield return Press(test, "Pause/Resume");
+            yield return test.Wait(0.5f);
+            yield return LookUp(test, false);
+            yield return Crouch(test, false);
+        }
+
+        /// <summary>One press and nothing else.</summary>
+        static IEnumerator Crouch(PlaytestRunner test, bool stays)
+        {
+            yield return test.Bot.Tap(BotButton.Crouch);
+            yield return test.Wait(0.4f);
+            bool crouches = Photographer.Local.Movement.Stance == Stance.Crouching;
+            test.Check(crouches == stays, stays ? "one press to be enough to crouch" : "to stand after a press");
+        }
+
+        static IEnumerator LookUp(PlaytestRunner test, bool inverted)
+        {
+            float before = Photographer.Local.Movement.Pitch;
+            if (test.Bot.Device == BotDevice.Gamepad)
+            {
+                test.Bot.LookStick(Vector2.up);
+                yield return test.Wait(0.1f);
+                test.Bot.LookStick(Vector2.zero);
+            }
+            else
+            {
+                test.Bot.MoveMouse(new Vector2(0f, 100f));
+            }
+
+            yield return test.Wait(0.2f);
+            // Positive is down.
+            float turned = Photographer.Local.Movement.Pitch - before;
+            test.Check(inverted ? turned > 1f : turned < -1f, "to look " + (inverted ? "down" : "up") + ", not to turn " + turned);
         }
 
         static IEnumerator Jump(PlaytestRunner test, BotButton button, bool expected)
@@ -254,6 +357,21 @@ namespace DontMess.Playtest
             else
             {
                 yield return test.Bot.Click(MiddleOf(path + "/Track") + new Vector2(Screen.height * 0.1f, 0f));
+            }
+        }
+
+        /// <summary>The next value of a setting: to the right, or with a click on its arrow.</summary>
+        static IEnumerator ChooseNext(PlaytestRunner test, string path)
+        {
+            yield return Choose(test, path);
+            if (test.Bot.Device == BotDevice.Gamepad)
+            {
+                yield return Push(test, Vector2.right);
+            }
+            else
+            {
+                yield return test.Bot.Click(MiddleOf(path + "/Right"));
+                yield return null;
             }
         }
 

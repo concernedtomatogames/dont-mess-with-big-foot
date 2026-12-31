@@ -73,7 +73,7 @@ namespace DontMess
                 float bob = Mathf.Abs(Mathf.Sin(Walked * Steps * Mathf.PI)) * BobHeight;
                 view.transform.SetPositionAndRotation(
                     transform.position + Vector3.up * (eyes + bob),
-                    Quaternion.Euler(movement.Pitch, transform.eulerAngles.y, 0f) * Quaternion.Euler(cameraInHand.Shake));
+                    Quaternion.Euler(movement.Pitch, transform.eulerAngles.y, 0f) * Quaternion.Euler(cameraInHand.SeenShake));
                 view.fieldOfView = cameraInHand.FieldOfView;
             }
         }

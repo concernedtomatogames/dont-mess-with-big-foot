@@ -35,6 +35,8 @@ namespace DontMess.Tests
                 .Concat(Enumerable.Range(0, Session.MaxPlayers).Select(one => "Photographer." + one))
                 .Concat(Albums.All.Select(one => "Album." + one.Id))
                 .Concat(Unlocks.All.Select(one => "Unlock." + one.Id))
+                .Concat(KeysOf<Language>())
+                .Concat(QualitySettings.names.Select(one => "Quality." + one))
                 .Concat(GamepadButtons.Select(one => "Gamepad." + one));
         }
 

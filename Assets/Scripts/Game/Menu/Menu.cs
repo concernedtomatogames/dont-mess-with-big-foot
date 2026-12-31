@@ -13,7 +13,12 @@ namespace DontMess
         Join,
         Connecting,
         Pause,
+        /// <summary>Leads to the next three, which have the settings.</summary>
         Settings,
+        GameSettings,
+        ScreenSettings,
+        ControlSettings,
+        /// <summary>Which button does what.</summary>
         Controls,
     }
 
@@ -43,6 +48,9 @@ namespace DontMess
         [SerializeField] GameObject connectingPage;
         [SerializeField] GameObject pausePage;
         [SerializeField] GameObject settingsPage;
+        [SerializeField] GameObject gameSettingsPage;
+        [SerializeField] GameObject screenSettingsPage;
+        [SerializeField] GameObject controlSettingsPage;
         [SerializeField] ControlsPage controlsPage;
 
         [Header("Main")]
@@ -67,11 +75,14 @@ namespace DontMess
         [SerializeField] Text hostAddressLabel;
 
         [Header("Settings")]
-        [SerializeField] Slider sensitivitySlider;
-        [SerializeField] Slider volumeSlider;
+        [SerializeField] SettingRows rows;
+        [SerializeField] Button gameSettingsButton;
+        [SerializeField] Button screenSettingsButton;
+        [SerializeField] Button controlSettingsButton;
+        [SerializeField] Button resetButton;
         [SerializeField] Button controlsButton;
-        [SerializeField] Button settingsBackButton;
-        [SerializeField] Button controlsBackButton;
+        [Tooltip("The ones that go back from the settings and from each of their pages.")]
+        [SerializeField] Button[] settingsBackButtons;
 
         [Header("Messages")]
         [SerializeField] GameObject message;
@@ -115,14 +126,16 @@ namespace DontMess
             resumeButton.onClick.AddListener(Back);
             pauseSettingsButton.onClick.AddListener(() => Open(MenuPage.Settings));
             leaveButton.onClick.AddListener(session.Leave);
+            gameSettingsButton.onClick.AddListener(() => Open(MenuPage.GameSettings));
+            screenSettingsButton.onClick.AddListener(() => Open(MenuPage.ScreenSettings));
+            controlSettingsButton.onClick.AddListener(() => Open(MenuPage.ControlSettings));
             controlsButton.onClick.AddListener(() => Open(MenuPage.Controls));
-            settingsBackButton.onClick.AddListener(Back);
-            controlsBackButton.onClick.AddListener(Back);
+            resetButton.onClick.AddListener(ResetSettings);
+            foreach (Button one in settingsBackButtons)
+            {
+                one.onClick.AddListener(Back);
+            }
 
-            sensitivitySlider.minValue = Preferences.MinSensitivity;
-            sensitivitySlider.maxValue = Preferences.MaxSensitivity;
-            sensitivitySlider.onValueChanged.AddListener(value => Preferences.Sensitivity = value);
-            volumeSlider.onValueChanged.AddListener(value => Preferences.Volume = value);
             addressField.text = OnlineMatch.IsAvailable ? "" : Session.LocalAddress;
             Preferences.Load();
             Show(MenuPage.None);
@@ -234,9 +247,13 @@ namespace DontMess
                     PlayerPrefs.Save();
                     Open(session.State == SessionStatus.Playing ? MenuPage.Pause : MenuPage.Main);
                     break;
-                case MenuPage.Controls:
+                case MenuPage.GameSettings or MenuPage.ScreenSettings or MenuPage.ControlSettings:
                     PlayerPrefs.Save();
                     Open(MenuPage.Settings);
+                    break;
+                case MenuPage.Controls:
+                    PlayerPrefs.Save();
+                    Open(MenuPage.ControlSettings);
                     break;
             }
         }
@@ -255,6 +272,9 @@ namespace DontMess
             connectingPage.SetActive(page == MenuPage.Connecting);
             pausePage.SetActive(page == MenuPage.Pause);
             settingsPage.SetActive(page == MenuPage.Settings);
+            gameSettingsPage.SetActive(page == MenuPage.GameSettings);
+            screenSettingsPage.SetActive(page == MenuPage.ScreenSettings);
+            controlSettingsPage.SetActive(page == MenuPage.ControlSettings);
             controlsPage.gameObject.SetActive(page == MenuPage.Controls);
             if (!open && paused != null)
             {
@@ -262,10 +282,9 @@ namespace DontMess
                 paused = null;
             }
 
-            if (page == MenuPage.Settings)
+            if (page is MenuPage.GameSettings or MenuPage.ScreenSettings or MenuPage.ControlSettings)
             {
-                sensitivitySlider.SetValueWithoutNotify(Preferences.Sensitivity);
-                volumeSlider.SetValueWithoutNotify(Preferences.Volume);
+                rows.Write();
             }
 
             if (page == MenuPage.Join)
@@ -327,15 +346,27 @@ namespace DontMess
             MenuPage.Join => connectButton.gameObject,
             MenuPage.Connecting => cancelButton.gameObject,
             MenuPage.Pause => resumeButton.gameObject,
-            MenuPage.Settings => sensitivitySlider.gameObject,
+            MenuPage.Settings => gameSettingsButton.gameObject,
+            MenuPage.GameSettings => FirstOf(gameSettingsPage),
+            MenuPage.ScreenSettings => FirstOf(screenSettingsPage),
+            MenuPage.ControlSettings => FirstOf(controlSettingsPage),
             MenuPage.Controls => controlsPage.First,
             _ => null,
         };
+
+        static GameObject FirstOf(GameObject page) => page.GetComponentInChildren<Selectable>().gameObject;
 
         void Say(string words)
         {
             message.SetActive(words.Length > 0);
             messageLabel.text = words;
+        }
+
+        void ResetSettings()
+        {
+            Preferences.ResetAll();
+            voice.PlayOneShot(art.paperSlide, 0.5f);
+            Say(GameText.SettingsRestored);
         }
 
         void Host()

@@ -70,13 +70,8 @@ namespace DontMess.Editor
             Fields.Set(menu, "hostAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "hostAddressLabel", address);
 
-            Transform settings = Page(menu, "Settings", "settingsPage");
-            Fields.Set(menu, "sensitivitySlider", MakeSlider(settings, "Sensitivity", nameof(GameText.Sensitivity), 0));
-            Fields.Set(menu, "volumeSlider", MakeSlider(settings, "Volume", nameof(GameText.Volume), 1));
-            Fields.Set(menu, "settingsBackButton", MakeButton(settings, "Back", nameof(GameText.Back), 3));
-            Fields.Set(menu, "controlsButton", MakeButton(settings, "Controls", nameof(GameText.Controls), 2));
-
-            BuildControls(menu, events);
+            Button back = BuildControls(menu, events);
+            BuildSettings(menu, back);
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);
@@ -86,11 +81,54 @@ namespace DontMess.Editor
             Fields.Set(menu, "messageLabel", words);
         }
 
+        /// <summary>One page that leads to three, because all the settings don't fit in one.</summary>
+        /// <param name="tableBack">The button that goes back from the table of the buttons.</param>
+        static void BuildSettings(Menu menu, Button tableBack)
+        {
+            // Higher than the others, so there is room for a message under it.
+            Transform settings = Page(menu, "Settings", "settingsPage");
+            Fields.Set(menu, "gameSettingsButton", MakeButton(settings, "Game", nameof(GameText.GameSettings), -1));
+            Fields.Set(menu, "screenSettingsButton", MakeButton(settings, "Screen", nameof(GameText.ScreenSettings), 0));
+            Fields.Set(menu, "controlSettingsButton", MakeButton(settings, "Controls", nameof(GameText.Controls), 1));
+            Fields.Set(menu, "resetButton", MakeButton(settings, "Reset", nameof(GameText.ResetSettings), 2));
+            Button back = MakeButton(settings, "Back", nameof(GameText.Back), 3);
+
+            var rows = menu.gameObject.AddComponent<SettingRows>();
+            Fields.Set(menu, "rows", rows);
+
+            Transform game = Page(menu, "GameSettings", "gameSettingsPage");
+            Fields.Set(rows, "language", MakeOption(game, "Language", nameof(GameText.LanguageSetting), 0));
+            Fields.Set(rows, "volume", MakeSlider(game, "Volume", nameof(GameText.Volume), 1));
+            Fields.Set(rows, "shake", MakeOption(game, "Shake", nameof(GameText.ScreenShake), 2));
+            Button gameBack = SmallButton(game, "Back", nameof(GameText.Back), 3);
+
+            Transform screen = Page(menu, "ScreenSettings", "screenSettingsPage");
+            Fields.Set(rows, "quality", MakeOption(screen, "Quality", nameof(GameText.Quality), 0));
+            Fields.Set(rows, "resolution", MakeOption(screen, "Resolution", nameof(GameText.Resolution), 1));
+            Fields.Set(rows, "fullscreen", MakeOption(screen, "Fullscreen", nameof(GameText.WindowMode), 2));
+            Fields.Set(rows, "vSync", MakeOption(screen, "VSync", nameof(GameText.VSync), 3));
+            Fields.Set(rows, "frameLimit", MakeOption(screen, "FrameLimit", nameof(GameText.FrameLimit), 4));
+            Button screenBack = SmallButton(screen, "Back", nameof(GameText.Back), 5);
+
+            Transform controls = Page(menu, "ControlSettings", "controlSettingsPage");
+            Fields.Set(rows, "mouse", MakeSlider(controls, "Mouse", nameof(GameText.MouseSensitivity), 0));
+            Fields.Set(rows, "stick", MakeSlider(controls, "Stick", nameof(GameText.StickSensitivity), 1));
+            Fields.Set(rows, "verticalLook", MakeOption(controls, "VerticalLook", nameof(GameText.VerticalLook), 2));
+            Fields.Set(rows, "raiseCamera", MakeOption(controls, "RaiseCamera", nameof(GameText.RaiseCamera), 3));
+            Fields.Set(rows, "crouch", MakeOption(controls, "Crouch", nameof(GameText.Crouch), 4));
+            Fields.Set(rows, "sprint", MakeOption(controls, "Sprint", nameof(GameText.Sprint), 5));
+            Fields.Set(menu, "controlsButton", SmallButton(controls, "Buttons", nameof(GameText.ChangeButtons), 6));
+            Button controlsBack = SmallButton(controls, "Back", nameof(GameText.Back), 7);
+
+            Fields.Set(menu, "settingsBackButtons", back, gameBack, screenBack, controlsBack, tableBack);
+        }
+
         /// <summary>
         /// A table in the middle of the screen, because it needs the whole height and the proof meter is on the left. The
         /// names of the buttons are written by <see cref="ControlsPage"/>.
         /// </summary>
-        static void BuildControls(Menu menu, GameObject events)
+        /// <returns>The button that goes back.</returns>
+        static Button BuildControls(Menu menu, GameObject events)
         {
             const float nameX = -270f;
             const float keyX = 105f;
@@ -164,7 +202,7 @@ namespace DontMess.Editor
             Fields.Set(controls, "gamepadButtons", (Object[])pads);
             Fields.Set(controls, "resetButton", reset);
             Fields.Set(menu, "controlsPage", controls);
-            Fields.Set(menu, "controlsBackButton", back);
+            return back;
         }
 
         // Unity guesses where each direction goes, and in a table with a hole it guesses wrong.
@@ -349,15 +387,60 @@ namespace DontMess.Editor
             return field;
         }
 
+        /// <summary>One line of a page with many: lower than the others, and higher on the screen.</summary>
+        static Image Row(Transform parent, string name, float width, int row)
+        {
+            // Under the proof meter, which stays there during a match.
+            return Strip(parent, name, 262f - row * 90f, new Vector2(width, 84f), TiltOf(row) * 0.5f);
+        }
+
+        static Button SmallButton(Transform parent, string name, string key, int row)
+        {
+            Image paper = Row(parent, name, 520f, row);
+            Text label = Write(paper.transform, "Label", Chunky, 38, Brown, TextAnchor.MiddleCenter);
+            Fill(label.rectTransform, 0f, 0f, 0f, 6f);
+            Say(label, key);
+            return Selectable<Button>(paper);
+        }
+
+        /// <summary>A row with a name on the left. Its value goes on the right side.</summary>
+        static Image NamedRow(Transform parent, string name, string key, int row)
+        {
+            Image paper = Row(parent, name, 760f, row);
+            Text label = Write(paper.transform, "Label", Hand, 38, Brown, TextAnchor.MiddleLeft);
+            Fill(label.rectTransform, 44f, 0f, 400f, 6f);
+            Say(label, key);
+            return paper;
+        }
+
+        static MenuOption MakeOption(Transform parent, string name, string key, int row)
+        {
+            Image paper = NamedRow(parent, name, key, row);
+            Text value = Write(paper.transform, "Value", Chunky, 32, Brown, TextAnchor.MiddleCenter);
+            // Not as tall as the paper, or long words would break in two lines before they get smaller.
+            Shrinks(value, 32);
+            Fill(value.rectTransform, 410f, 18f, 74f, 24f);
+            Text left = Arrow(paper.transform, "Left", "<", 360f, 350f);
+            Arrow(paper.transform, "Right", ">", 686f, 24f);
+            var option = Selectable<MenuOption>(paper);
+            Fields.Set(option, "valueLabel", value);
+            Fields.Set(option, "leftArrow", left.rectTransform);
+            return option;
+        }
+
+        static Text Arrow(Transform parent, string name, string sign, float left, float right)
+        {
+            Text arrow = Write(parent, name, Chunky, 40, Teal, TextAnchor.MiddleCenter);
+            Fill(arrow.rectTransform, left, 0f, right, 6f);
+            arrow.text = sign;
+            return arrow;
+        }
+
         static Slider MakeSlider(Transform parent, string name, string key, int row)
         {
-            Image paper = Strip(parent, name, HeightOf(row), new Vector2(620f, 112f), TiltOf(row));
-            Text label = Write(paper.transform, "Label", Hand, 42, Brown, TextAnchor.MiddleLeft);
-            Fill(label.rectTransform, 48f, 0f, 380f, 6f);
-            Say(label, key);
-
+            Image paper = NamedRow(parent, name, key, row);
             GameObject track = Child(paper.transform, "Track");
-            Fill((RectTransform)track.transform, 280f, 0f, 66f, 6f);
+            Fill((RectTransform)track.transform, 385f, 0f, 50f, 6f);
             Image line = Block(track.transform, "Line", Brown);
             line.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             line.rectTransform.anchorMax = new Vector2(1f, 0.5f);

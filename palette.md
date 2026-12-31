@@ -15,7 +15,7 @@ On the screen, colors look different from these values: the sun, the shade and t
 ## Trees
 
 Each tree has a single color, and all of them together make a gradient from west to east, with the green in the middle,
-where the cabin is. The limits between colors are not straight, the colors next to each other mix, and about 1 in 7 trees can
+where the van, the path and the cabin are. The limits between colors are not straight, the colors next to each other mix, and about 1 in 7 trees can
 grow far from its own kind. `HueAt` in `Assets/Editor/ForestBuilder.cs` decides it. Bushes and fallen leaves use the same
 colors.
 

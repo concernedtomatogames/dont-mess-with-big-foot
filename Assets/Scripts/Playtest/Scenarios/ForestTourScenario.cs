@@ -11,14 +11,14 @@ namespace DontMess.Playtest
         const float EyeHeight = 1.6f;
         const float Speed = 13f;
 
-        // Up the path to the cabin, the lake, the river, the foot of the mountain, the cliff, and back to the van.
+        // Up the path past the lake to the cabin, the river, the foot of the mountain, the cliff, and back to the van.
         static readonly Vector2[] Route =
         {
-            new(0f, -98f), new(-15f, -76f), new(3f, -46f), new(11f, -31f), new(5f, -14f), new(12f, 2f), new(50f, 46f), new(88f, 42f),
-            new(134f, 30f), new(100f, 108f), new(10f, 116f), new(-90f, 100f), new(-130f, 40f), new(-110f, -30f), new(-20f, -88f),
+            new(0f, -98f), new(-15f, -76f), new(3f, -46f), new(8f, -32f), new(9f, -17f), new(1f, -3f), new(-9f, 14f), new(-12f, 32f),
+            new(-2f, 50f), new(3f, 64f), new(-6f, 78f), new(50f, 60f), new(88f, 42f), new(134f, 30f), new(100f, 108f), new(10f, 116f), new(-90f, 100f), new(-130f, 40f), new(-110f, -30f), new(-20f, -88f),
         };
 
-        public override float TimeLimit => 90f;
+        public override float TimeLimit => 100f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -73,14 +73,18 @@ namespace DontMess.Playtest
                     yield return null;
                 }
 
-                if (i == 4)
+                if (i == 2)
+                {
+                    yield return test.Shot("to-the-lake");
+                }
+                else if (i == 10)
                 {
                     yield return test.Shot("cabin");
                 }
             }
 
             // The limits of the forest.
-            yield return Look(new Vector2(-10f, 78f), new Vector3(-14f, 34f, 170f), "mountain");
+            yield return Look(new Vector2(36f, 82f), new Vector3(-14f, 34f, 170f), "mountain");
             // From the air, because boulders hide the drop from the ground.
             view.position = new Vector3(-158f, 12f, -70f);
             view.LookAt(new Vector3(-140f, -10f, -10f));

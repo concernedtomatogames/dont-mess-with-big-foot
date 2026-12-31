@@ -22,6 +22,7 @@ namespace DontMess.Playtest
             ["bigfoot"] = new BigFootScenario(),
             ["bigfoot-moves"] = new BigFootMovesScenario(),
             ["wander"] = new WanderScenario(),
+            ["first-walks"] = new FirstWalksScenario(),
             ["routine"] = new RoutineScenario(),
             ["gather"] = new GatherScenario(),
             ["pit"] = new PitScenario(),

@@ -742,6 +742,25 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     the words. `Caption.cs` shows them on a strip of paper with a plain font, until 3.19 gives it the final look. New
     scenario `exit`, passed with 1 player, and with 2 at 100 ms of latency and 2% loss: 95% of the positions within 0.11 m.
     Shot: `Screenshots/3.28-turning-back.png`, with the host on the left and the client on the right.
+- [x] **3.29 The lake first** `V` `P`: players find the lake first, the cabin is near the opposite end, and Bigfoot can be found
+  sooner, around the lake.
+  - Done 2026-12-31. Santiago asked for it, because the cabin was too close to the start. The path comes to the lake after about
+    60 m and goes on to the cabin, under the mountain, 190 m from the start instead of 106 m. Between the path and the lake
+    there is a low clearing without trees, or a hill would hide the water. Bigfoot starts each match on the far shore, and his
+    first four walks (`BigFootLife.FirstWalks`) go around the lake; then his normal day begins. The green trees now go all the
+    way from the van to the cabin. The space where the van turns around, and the view of its camera, stay free.
+    Everything is in `layout.json`. After a change there, run `build_props.py -- Ground --force`, then the same with
+    `Lake River`, and Tools > Big Foot > Rebuild Game Scene.
+    Tests: 643 edit mode and 1 play mode. New scenario `first-walks`: 21 s from the van to the lake, and he was at most 25 m from
+    its middle. It passed alone and with 2 players on both connections. Also passed: `forest-tour`, `lake`, `move`,
+    `chase`, `wander`, `bigfoot`, `dog` and `yogurt` alone, and `swim`, `routine`, `arrival` and `special-yogurt` with 2 players
+    on both connections. `core-loop` with 2 players passed too, but they won in 83 s
+    without going further than the lake, because Bigfoot is so close to the van now. Whether that is too fast is for Santiago to
+    decide.
+    On Ultra at 1920x1080, in turns with the build of the old map: `move` 21.1 ms on average instead of 18.7, `lake` 20.9 instead
+    of 19.0 and `forest-tour` 18.2 instead of 17.9. In both maps 95% of the frames were under 28 ms, with a few single frames
+    over 33 ms, and one of 199 ms in the tour of the new map. The other quality levels weren't measured.
+    Shots: `Screenshots/3.29-lake-first.png` and `Screenshots/3.29-cabin.png`. New `Screenshots/3.13-map.png`.
 
 ---
 

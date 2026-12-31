@@ -13,8 +13,8 @@ namespace DontMess.Playtest
     {
         const float Longest = 22f;
 
-        // Up the path, from the van to the cabin.
-        static readonly Vector2[] Escape = { new(-15f, -76f), new(3f, -46f), new(11f, -31f), new(5f, -14f), new(12f, 2f) };
+        // Up the path, from the van past the lake.
+        static readonly Vector2[] Escape = { new(-15f, -76f), new(3f, -46f), new(8f, -32f), new(8.5f, -17f), new(1f, -3f) };
         static readonly Vector3 HisPlace = new(-8.2f, 0f, -86f);
 
         public override float TimeLimit => 100f;

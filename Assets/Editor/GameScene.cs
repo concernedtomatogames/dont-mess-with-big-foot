@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -31,7 +32,7 @@ namespace DontMess.Editor
             spawn.SetParent(world, false);
             spawn.localPosition = ForestBuilder.OnGround(ground, layout.spawn);
 
-            // In front of the porch of his cabin, with his back to it. He appears there when a match starts.
+            // In front of the porch of his cabin, with his back to it.
             Transform home = new GameObject("BigFootHome").transform;
             home.SetParent(world, false);
             home.localPosition = ForestBuilder.OnGround(ground, layout.cabin + new Vector2(0f, -7.8f));
@@ -51,7 +52,7 @@ namespace DontMess.Editor
             YogurtAssets.BuildLens(Fresh("YogurtLens"));
             WeatherAssets.BuildRain(Fresh("Rain"));
             BuildSession(spawn);
-            BuildSpawner(home, FavoritePlaces(world, ground, layout));
+            BuildSpawner(world, ground, layout);
             BuildDistractions();
             BuildProofMeter();
             BuildMenu();
@@ -242,13 +243,12 @@ namespace DontMess.Editor
             Fields.Set(holder.AddComponent<Caption>(), "label", label);
         }
 
-        /// <summary>Until he has a daily routine, Bigfoot walks from one of these to another.</summary>
-        static Object[] FavoritePlaces(Transform world, Collider ground, ForestLayout layout)
+        /// <summary>When he goes for a walk, Bigfoot goes from one of these to another.</summary>
+        static Object[] Places(Transform world, Collider ground, string name, IEnumerable<Vector2> at)
         {
-            Transform holder = new GameObject("BigFootPlaces").transform;
+            Transform holder = new GameObject(name).transform;
             holder.SetParent(world, false);
-            var shore = new Vector2(layout.lake.x - layout.lakeHalf.x - 5f, layout.lake.y);
-            Vector2[] places = layout.landmarks.Select(one => one.at).Append(shore).Append(layout.cabin + new Vector2(0f, -8.5f)).ToArray();
+            Vector2[] places = at.ToArray();
             var made = new Object[places.Length];
             for (int i = 0; i < places.Length; i++)
             {
@@ -261,11 +261,22 @@ namespace DontMess.Editor
             return made;
         }
 
-        static void BuildSpawner(Transform home, Object[] places)
+        static void BuildSpawner(Transform world, Collider ground, ForestLayout layout)
         {
+            // He starts the day on the far shore of the lake and looks at the water, so that whoever comes up the path finds the
+            // lake first, and then him, long before his cabin.
+            Transform start = new GameObject("BigFootStart").transform;
+            start.SetParent(world, false);
+            start.localPosition = ForestBuilder.OnGround(ground, RoutinePlaces.FindRoom(ground, layout.Shores[0], 6f, layout.IsDry));
+            start.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            Object[] shores = Places(world, ground, "BigFootShores", layout.Shores);
+            Object[] places = Places(world, ground, "BigFootPlaces",
+                layout.landmarks.Select(one => one.at).Concat(layout.Shores).Append(layout.cabin + new Vector2(0f, -8.5f)));
+
             var spawner = GameObject.Find("/Session").AddComponent<BigFootSpawner>();
             Fields.Set(spawner, "prefab", AssetDatabase.LoadAssetAtPath<GameObject>(BigFootCharacter.PrefabPath).GetComponent<BigFoot>());
-            Fields.Set(spawner, "home", home);
+            Fields.Set(spawner, "start", start);
+            Fields.Set(spawner, "shores", shores);
             Fields.Set(spawner, "places", places);
         }
 

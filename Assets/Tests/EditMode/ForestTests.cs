@@ -56,6 +56,109 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void PlayersFindTheLakeFirstAndTheCabinAtTheOtherEnd()
+        {
+            float walked = 0f;
+            float toTheLake = float.PositiveInfinity;
+            for (int i = 1; i < layout.path.Length; i++)
+            {
+                walked += Vector2.Distance(layout.path[i - 1], layout.path[i]);
+                // From there it is next to them.
+                if (float.IsInfinity(toTheLake) && layout.LakeShare(layout.path[i]) < 1.6f)
+                {
+                    toTheLake = walked;
+                }
+            }
+
+            Assert.Less(toTheLake, walked * 0.45f, "meters to the lake, of " + walked);
+            Assert.Greater(layout.cabin.y, layout.half.y * 0.65f, "the cabin in the north");
+            Assert.Greater(Vector2.Distance(layout.spawn, layout.cabin), 150f, "a long way to the cabin");
+        }
+
+        [Test]
+        public void TheLakeIsInSightFromThePath()
+        {
+            foreach (Vector2 stands in new[] { new Vector2(1f, -47.5f), layout.path[4], layout.path[5] })
+            {
+                Vector3 eyes = At(stands) + 1.6f * Vector3.up;
+                int seen = 0;
+                var hidden = new List<string>();
+                foreach (Vector2 part in new[] { Vector2.zero, new Vector2(-8f, 4f), new Vector2(-5f, -5f), new Vector2(3f, 5f) })
+                {
+                    Vector2 at = layout.lake + part;
+                    var water = new Vector3(at.x, layout.waterLevel + 0.05f, at.y);
+                    if (!Physics.Linecast(eyes, water, out RaycastHit hit, 1 << Layers.World, QueryTriggerInteraction.Ignore))
+                    {
+                        seen++;
+                    }
+                    else if (hit.collider.name != "Boat")
+                    {
+                        hidden.Add(hit.collider.name + " at " + hit.point);
+                    }
+                }
+
+                // Whoever sees the boat has found the lake too.
+                CollectionAssert.IsEmpty(hidden, "in front of the water, seen from " + stands);
+                Assert.GreaterOrEqual(seen, 2, "parts of the water that can be seen from " + stands);
+            }
+        }
+
+        [Test]
+        public void BigFootStartsTheDayAtTheLake()
+        {
+            Transform start = GameObject.Find("/World/BigFootStart").transform;
+            var at = new Vector2(start.position.x, start.position.z);
+            Assert.That(layout.LakeShare(at), Is.InRange(1.1f, 2f), "on the shore, but dry");
+            Assert.Greater(Vector2.Distance(at, layout.spawn), 60f, "not in sight of the van");
+            Assert.Greater(Vector2.Distance(at, layout.cabin), 60f, "far from his cabin");
+            Assert.AreEqual(3, layout.Shores.Length);
+            foreach (Vector2 shore in layout.Shores)
+            {
+                Assert.Greater(layout.LakeShare(shore), 1.15f, "dry at " + shore);
+                AssertWalkable(at, shore, "shore at " + shore);
+            }
+
+            AssertWalkable(at, layout.cabin + new Vector2(0.5f, 0f), "his couch");
+        }
+
+        [Test]
+        public void TheVanHasRoomToTurnAroundWhenItArrives()
+        {
+            for (float x = -5.5f; x <= 4.5f; x += 1.25f)
+            {
+                for (float y = -12f; y <= 2f; y += 1f)
+                {
+                    // Next to it there is only the ground.
+                    if (Mathf.Abs(x) < 3.5f && Mathf.Abs(y) < 2f)
+                    {
+                        continue;
+                    }
+
+                    Vector3 feet = At(layout.van + new Vector2(x, y));
+                    Assert.IsFalse(Physics.CheckSphere(feet + 1.4f * Vector3.up, 0.6f, 1 << Layers.World, QueryTriggerInteraction.Ignore), "something at " + feet);
+                }
+            }
+        }
+
+        [Test]
+        public void NoTreeHidesTheVanWhenItArrives()
+        {
+            Transform van = GameObject.Find("/World/Van").transform;
+            // VanTrips.ArrivalView
+            Vector3 camera = van.TransformPoint(new Vector3(5.5f, 0f, 11f));
+            var from = new Vector2(camera.x, camera.z);
+            foreach (Vector2 to in new[] { layout.van, layout.van + new Vector2(-4f, -4f), layout.van + new Vector2(2f, -12f) })
+            {
+                foreach (Transform tree in GameObject.Find("/World/Trees").transform)
+                {
+                    var trunk = new Vector2(tree.position.x, tree.position.z);
+                    // Their leaves have no collider.
+                    Assert.Greater(ForestLayout.DistanceTo(new[] { from, to }, trunk), 2.4f, "the tree at " + trunk + " is in the way to " + to);
+                }
+            }
+        }
+
+        [Test]
         public void EveryPitHasAWayOut()
         {
             foreach (ForestLayout.Pit pit in layout.pits)
@@ -324,12 +427,13 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void TheTreesAroundTheCabinAreGreen()
+        public void TheTreesAroundTheVanAndTheCabinAreGreen([Values(true, false)] bool isCabin)
         {
+            Vector2 middle = isCabin ? layout.cabin : layout.spawn;
             var greens = new List<bool>();
             foreach (Transform tree in GameObject.Find("/World/Trees").transform)
             {
-                if (Vector2.Distance(new Vector2(tree.position.x, tree.position.z), layout.cabin) < 20f)
+                if (Vector2.Distance(new Vector2(tree.position.x, tree.position.z), middle) < 20f)
                 {
                     Material leaves = tree.GetComponentInChildren<Renderer>().sharedMaterials.First(one => one.name.StartsWith("Leaves"));
                     Color color = leaves.GetColor("_BaseColor");

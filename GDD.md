@@ -242,7 +242,7 @@ When he finds a photo on the ground, he walks to it and stomps on it. The ruined
 
 ### His day
 
-He moves between activities all over the map, so players learn his habits without being able to predict him exactly.
+He moves between activities all over the map, so players learn his habits without being able to predict him exactly. He starts the day at the lake and walks around it for a while, so players can find him long before they find his cabin.
 
 | Activity | Where | When (*proposed*) |
 | --- | --- | --- |
@@ -275,31 +275,32 @@ Thumping footsteps shake the screen as he gets closer, and chase music kicks in 
 
 ## The forest
 
-The forest is one beautiful, well-lit map with Bigfoot’s cabin at its center and the van at its edge. The walk between them is where the tension lives.
+The forest is one beautiful, well-lit map with the van at its south edge and Bigfoot’s cabin near the opposite end, under the mountain. The walk between them is where the tension lives. The path from the van first comes to the lake, about 60 m away, and then goes on for another 150 m to the cabin.
 
 ```text
  Red to yellow trees  -----  Green trees  -----  Blue to magenta trees
 
         /\      /\  /\    The mountain    /\   /\      /\
    ____/  \____/  \/  \__________________/  \_/  \____/  \____
-  |                                                         |  ~ |
- T|                  Rocks             ~~~~~~~~~            | ~  |
- h|     Landmark                      ~   Lake  ~           |  ~ | T
- e|                                    ~~~~~~~~~            | ~  | h
-  |            Pit       +-----------------+                |  ~ | e
- c|                      | Bigfoot's cabin |       Pit      | ~  |
- l|       Rocks          +-----------------+                |  ~ | r
- i|                        Landmark :                       | ~  | i
- f|                  Pit            :        Rocks          |  ~ | v
- f|                                 :                       | ~  | e
-  |        Landmark                 :          Landmark     |  ~ | r
-  |                         [ Van and spawn ]               | ~  |
+  |                    +-----------------+                  |  ~ |
+ T|      Pit    Rocks  | Bigfoot's cabin |  Landmark        | ~  |
+ h|                    +-----------------+                  |  ~ | T
+ e|                          :          Rocks               | ~  | h
+  |     Rocks                 :                   Landmark  |  ~ | e
+ c|                Pit       :     Landmark                 | ~  |
+ l|                         :                               |  ~ | r
+ i|   Landmark               :     Bigfoot, at 6 a.m.       | ~  | i
+ f|                           :     ~~~~~~~~~      Pit      |  ~ | v
+ f|                           :    ~   Lake  ~              | ~  | e
+  |            Pit           :      ~~~~~~~~~      Rocks    |  ~ | r
+  |                         :                 Pit           | ~  |
+  |                         [ Van and spawn ]               |  ~ |
   +--------- players turn around ---|-----------------------+----+
                                     | road
   [ Studio (lobby) ]----------------+
 ```
 
-The forest is about 270 m wide and 250 m deep. The cabin’s position is fixed by the design. Everything else on this sketch is a *proposed* layout.
+The forest is about 270 m wide and 250 m deep. The order of the van, the lake and the cabin is fixed by the design. Everything else on this sketch is a *proposed* layout.
 
 ### Limits
 
@@ -321,7 +322,7 @@ The forest has no visible wall. Each side ends in something nobody would try to 
 
 ### Color
 
-The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient with green in the middle, around Bigfoot’s cabin. To the west it goes through yellow and orange to red, and to the east through turquoise and blue to magenta. It is visible from far away. The colors blend into each other: neighbors mix, and a few trees grow far from their own kind, so you see some red trees before you reach the red zone.
+The grass is a rich green and the forest should feel mostly green up close. Each tree has a single color. Together they form a gradient with green in the middle, from the van to Bigfoot’s cabin. To the west it goes through yellow and orange to red, and to the east through turquoise and blue to magenta. It is visible from far away. The colors blend into each other: neighbors mix, and a few trees grow far from their own kind, so you see some red trees before you reach the red zone.
 
 The fog is the turquoise of the sky, and it only starts far away, so everything around a player is clear. The grass is a darker version of the green trees. [palette.md](palette.md) lists every color.
 

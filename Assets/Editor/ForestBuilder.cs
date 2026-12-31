@@ -33,7 +33,7 @@ namespace DontMess.Editor
         const int LoneRocks = 60;
         const int MushroomGroups = 180;
         const int GrassTufts = 34000;
-        const int PathStones = 900;
+        const int PathStones = 1200;
         /// <summary>Trees further than this from the players are always images.</summary>
         const float ModelsOutside = 55f;
         /// <summary>Small things go away when they fill less than this part of the screen's height, on Medium.</summary>
@@ -215,8 +215,16 @@ namespace DontMess.Editor
                 return Anywhere(4f);
             }
 
-            float angle = Between(0f, 2f * Mathf.PI);
-            return layout.cabin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(13f, 42f);
+            while (true)
+            {
+                float angle = Between(0f, 2f * Mathf.PI);
+                Vector2 at = layout.cabin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Between(13f, 42f);
+                // Not on the mountain behind it.
+                if (at.y < layout.half.y - 4f)
+                {
+                    return at;
+                }
+            }
         }
 
         void Landmarks()
@@ -346,6 +354,8 @@ namespace DontMess.Editor
             Line(layout.path, 3, 0.2f, -1f, 2.7f, 3);
             Line(layout.path, 5, 0.1f, 1f, 2.7f, 2);
             Line(layout.path, 6, 0.1f, -1f, 2.7f, 2);
+            // The last stretch before the cabin.
+            Line(layout.path, layout.path.Length - 5, 0.2f, 1f, 2.7f, 3);
 
             void Line(Vector2[] way, int step, float share, float side, float distance, int count)
             {
@@ -473,18 +483,20 @@ namespace DontMess.Editor
         }
 
         /// <summary>
-        /// Which color of the palette grows here. It changes from west to east, with the middle one, green, at the cabin. The
-        /// limits between colors wander, the colors next to each other mix, and a few trees grow far from their own kind.
+        /// Which color of the palette grows here. It changes from west to east, with the middle one, green, all the way from the
+        /// van to the cabin. The limits between colors wander, the colors next to each other mix, and a few trees grow far from
+        /// their own kind.
         /// </summary>
         int HueAt(Vector2 at)
         {
             // Its own dice, so that changing the colors never moves the trees.
             var dice = new Random(random.Next());
-            Vector2 away = at - layout.cabin;
+            // The straight way from the van to the cabin, at this latitude.
+            var middle = new Vector2(Mathf.Lerp(layout.van.x, layout.cabin.x, Mathf.InverseLerp(layout.van.y, layout.cabin.y, at.y)), at.y);
             // From -1 in the west to 1 in the east. It changes slowly at first, so there is a wide green area.
-            float side = (away.x + away.y * 0.12f) / layout.half.x;
+            float side = (at.x - middle.x) / layout.half.x;
             float east = 0.5f + 0.5f * Mathf.Sign(side) * Mathf.Pow(Mathf.Abs(side), 1.3f);
-            float wander = (Wander(at) - Wander(layout.cabin)) * 0.3f;
+            float wander = (Wander(at) - Wander(middle)) * 0.3f;
             float mix = dice.NextDouble() < 0.14 ? 0.36f : 0.11f;
             // The sum of two dice is near the middle more often than far from it.
             float stray = (float)(dice.NextDouble() + dice.NextDouble() - 1.0) * mix;

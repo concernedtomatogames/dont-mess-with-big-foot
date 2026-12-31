@@ -27,6 +27,10 @@ namespace DontMess.Editor
         public float waterLevel;
         public Mooring boat;
 
+        /// <summary>Low and open ground between the path and the lake, so that whoever comes from the van sees the water.</summary>
+        public Vector2 clearing;
+        public float clearingRadius;
+
         /// <summary>From the van to the cabin door.</summary>
         public Vector2[] path;
 
@@ -80,6 +84,9 @@ namespace DontMess.Editor
         /// <summary>0 in the middle of the lake and 1 on its shore.</summary>
         public float LakeShare(Vector2 at) => ((at - lake) / lakeHalf).magnitude;
 
+        /// <summary>True on land, and not on the wet sand either.</summary>
+        public bool IsDry(Vector2 at) => LakeShare(at) > 1.15f;
+
         /// <summary>To the middle of the path, the road or the river.</summary>
         public static float DistanceTo(Vector2[] line, Vector2 at)
         {
@@ -94,6 +101,12 @@ namespace DontMess.Editor
             return nearest;
         }
 
+        /// <summary>Dry and flat places a few steps from the water, on the three sides that don't look at the van.</summary>
+        public Vector2[] Shores => new[]
+        {
+            lake + new Vector2(2f, lakeHalf.y + 6f), lake - new Vector2(lakeHalf.x + 5f, 0f), lake + new Vector2(lakeHalf.x + 5f, 3f),
+        };
+
         /// <summary>True if something this wide fits here without blocking a place or a way.</summary>
         public bool IsFree(Vector2 at, float radius)
         {
@@ -103,8 +116,20 @@ namespace DontMess.Editor
                 return false;
             }
 
+            if (Vector2.Distance(at, clearing) < clearingRadius + radius)
+            {
+                return false;
+            }
+
             Vector2 toCabin = at - cabin;
             if (Mathf.Abs(toCabin.x) < cabinHalf.x + 4.5f + radius && Mathf.Abs(toCabin.y) < cabinHalf.y + 4.5f + radius)
+            {
+                return false;
+            }
+
+            // When the van arrives it turns around on the west side, and a camera watches it from the east. See VanTrips.
+            Vector2 toVan = at - van;
+            if (toVan.x > -7.5f - radius && toVan.x < 14f + radius && toVan.y > -14f - radius && toVan.y < 5f + radius)
             {
                 return false;
             }

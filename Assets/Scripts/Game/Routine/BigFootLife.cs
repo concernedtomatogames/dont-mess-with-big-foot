@@ -34,6 +34,11 @@ namespace DontMess
         const float InterestCloseness = 1.7f;
         // A place to gather may be this many times further than the nearest one.
         const float MostWhim = 3f;
+        /// <summary>
+        /// The day starts with this many walks around the lake, about a minute and a half, so whoever comes from the van has time
+        /// to find him there.
+        /// </summary>
+        public const int FirstWalks = 4;
 
         /// <summary>One thing that he does, with the walk to its place.</summary>
         sealed class Outing
@@ -64,7 +69,7 @@ namespace DontMess
         readonly Routine routine = new();
         NavMeshAgent agent;
         BigFootMind mind;
-        Func<Vector3> walks;
+        Func<bool, Vector3> walks;
         Func<Vector3, Vector3> onGround;
         Outing now;
         Outing next;
@@ -72,6 +77,7 @@ namespace DontMess
         Transform seat;
         float seated;
         bool onlyWalks;
+        int firstWalks = FirstWalks;
 
         /// <summary>He has already got one of these for his next batch.</summary>
         public bool Has(Ingredient what) => routine.Has(what);
@@ -123,9 +129,9 @@ namespace DontMess
         void Awake() => agent = GetComponent<NavMeshAgent>();
 
         /// <summary>The mind that lives this life.</summary>
-        /// <param name="walk">A place where he likes to go for a walk.</param>
+        /// <param name="walk">A place where he likes to go for a walk. It gets true for the first ones of the day.</param>
         /// <param name="ground">The nearest place where he can stand.</param>
-        public BigFootMind MakeMind(Func<Vector3> walk, Func<Vector3, Vector3> ground)
+        public BigFootMind MakeMind(Func<bool, Vector3> walk, Func<Vector3, Vector3> ground)
         {
             walks = walk;
             onGround = ground;
@@ -296,10 +302,12 @@ namespace DontMess
 
         Outing Plan()
         {
-            BigFootState activity = onlyWalks ? BigFootState.Wander : routine.Next(Hour, DistanceTo, Random.value);
+            bool isEarly = firstWalks > 0 && !onlyWalks;
+            firstWalks--;
+            BigFootState activity = onlyWalks || isEarly ? BigFootState.Wander : routine.Next(Hour, DistanceTo, Random.value);
             float seconds = Routine.Seconds(activity, Random.value);
             return activity == BigFootState.Wander
-                ? new Outing { Activity = activity, Place = walks(), Closeness = WalkCloseness, Seconds = seconds }
+                ? new Outing { Activity = activity, Place = walks(isEarly), Closeness = WalkCloseness, Seconds = seconds }
                 : At(activity == BigFootState.Gathering ? NextToGather() : RoutineSpot.Nearest(activity, transform.position), seconds);
         }
 

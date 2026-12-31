@@ -153,7 +153,7 @@ namespace DontMess.Editor
         }
 
         /// <summary>The nearest place to this one without rocks, trees or bushes around.</summary>
-        static Vector2 FindRoom(Collider ground, Vector2 wish, float furthest, Func<Vector2, bool> isGood)
+        internal static Vector2 FindRoom(Collider ground, Vector2 wish, float furthest, Func<Vector2, bool> isGood)
         {
             for (float away = 0f; away <= furthest; away += 0.5f)
             {

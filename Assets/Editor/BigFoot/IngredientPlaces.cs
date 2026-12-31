@@ -17,7 +17,9 @@ namespace DontMess.Editor
         const string GroupName = "Ingredients";
         /// <summary>Not at his door: they are there to bring him out of his cabin.</summary>
         const float Nearest = 26f;
+        /// <summary>From the middle of the way between the lake and the cabin.</summary>
         const float Furthest = 105f;
+        const float Closest = 8f;
         const float BetweenTwo = 14f;
         const float BetweenTheSame = 38f;
         /// <summary>He bends down in front of them, so the ground has to be almost flat.</summary>
@@ -68,10 +70,10 @@ namespace DontMess.Editor
                 int count = 0;
                 for (int attempt = 0; attempt < 6000 && count < kind.Count; attempt++)
                 {
-                    // Around the cabin in turns, so that they are on every side of it.
+                    // Around the middle of the forest in turns, so that they are on every side of it.
                     float side = (count + (float)random.NextDouble()) * 360f / kind.Count;
-                    Vector2 at = layout.cabin + Way(side) * Mathf.Lerp(Nearest, Furthest, (float)random.NextDouble());
-                    if (Mathf.Abs(at.x) > layout.half.x - 8f || Mathf.Abs(at.y) > layout.half.y - 8f || !layout.IsFree(at, kind.Radius + 0.5f)
+                    Vector2 at = (layout.lake + layout.cabin) * 0.5f + Way(side) * Mathf.Lerp(Closest, Furthest, (float)random.NextDouble());
+                    if (Vector2.Distance(at, layout.cabin) < Nearest || Mathf.Abs(at.x) > layout.half.x - 8f || Mathf.Abs(at.y) > layout.half.y - 8f || !layout.IsFree(at, kind.Radius + 0.5f)
                         || used.Any(one => Vector2.Distance(one.at, at) < (one.what == kind.Ingredient ? BetweenTheSame : BetweenTwo))
                         || !IsEmpty(ground, at, kind.Radius) || !FindFront(out float turn))
                     {

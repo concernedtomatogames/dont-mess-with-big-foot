@@ -45,6 +45,7 @@ namespace DontMess
         readonly List<Sighting> sightings = new();
         readonly Dictionary<ulong, (Vector3 position, Vector3 velocity)> followed = new();
         readonly List<Vector3> places = new();
+        readonly List<Vector3> firstPlaces = new();
 
         readonly YogurtSupply supply = new();
 
@@ -94,7 +95,12 @@ namespace DontMess
         }
 
         /// <summary>The places he likes, before he is spawned.</summary>
-        public void Knows(IEnumerable<Vector3> favorites) => places.AddRange(favorites);
+        /// <param name="first">The ones for the start of the day.</param>
+        public void Knows(IEnumerable<Vector3> favorites, IEnumerable<Vector3> first)
+        {
+            places.AddRange(favorites);
+            firstPlaces.AddRange(first);
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -319,8 +325,9 @@ namespace DontMess
 
         bool HasArrived() => hasPath && !agent.pathPending && agent.remainingDistance < Life.Closeness;
 
-        Vector3 NextPlace()
+        Vector3 NextPlace(bool isEarly)
         {
+            List<Vector3> places = isEarly && firstPlaces.Count > 0 ? firstPlaces : this.places;
             if (places.Count == 0)
             {
                 return transform.position;

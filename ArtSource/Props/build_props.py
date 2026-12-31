@@ -155,6 +155,9 @@ def ground_height(x, z, distance=None):
     river = line_distance("river", at)
     flat = min(flat, share(LAYOUT["riverHalf"] + 0.5, LAYOUT["riverHalf"] + 9, river))
     flat = smooth(min(flat, share(1.1, 1.7, lake_share(at)), *(share(5, 13, (at - vector(p["center"])).length) for p in LAYOUT["pits"])))
+    # Between the path and the lake, so that whoever comes sees the water.
+    radius = LAYOUT["clearingRadius"]
+    flat = min(flat, smooth(share(radius - 1, radius + 8, (at - vector(LAYOUT["clearing"])).length)))
     on_grass = smooth(share(0.2, 5.0, distance))
     bumps = 2.3 * wander(x, z, 21, 7.0) + on_grass * (0.95 * wander(x, z, 8.5, 3.0) + 0.45)
     # Small lumps even where it is flat. They keep it soft and uneven under the feet.

@@ -179,6 +179,29 @@ namespace DontMess
             DropCup(point + normal * 0.15f, Vector3.up * 8f + Random.insideUnitSphere * 2f);
         }
 
+        /// <summary>Someone comes out of the lake: a ring of drops, and a jet that follows them.</summary>
+        /// <param name="way">Where they fly: flat, and one meter long.</param>
+        /// <param name="tint">Turns the yogurt of the pictures into water.</param>
+        public void SplashWater(Vector3 surface, Vector3 way, Color tint)
+        {
+            for (int i = 0; i < 110; i++)
+            {
+                bool isJet = i % 3 == 0;
+                Vector3 out_ = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                drops.Emit(new ParticleSystem.EmitParams
+                {
+                    position = surface + out_ * Random.Range(0f, 0.5f),
+                    velocity = isJet
+                        ? way * Random.Range(1f, 4f) + Vector3.up * Random.Range(5f, 9.5f) + out_ * 0.6f
+                        : out_ * Random.Range(1.5f, 4f) + Vector3.up * Random.Range(2.5f, 6f),
+                    startSize = Random.Range(0.08f, 0.34f),
+                    startLifetime = Random.Range(0.6f, 1.2f),
+                    // Darker, never lighter: white would be the pink of plain yogurt.
+                    startColor = Color.Lerp(tint, tint * new Color(0.55f, 0.75f, 0.9f, 1f), Random.value),
+                }, 1);
+            }
+        }
+
         /// <summary>A big puddle of sticky yogurt.</summary>
         /// <param name="number">The one of its yogurt.</param>
         public void Spread(Vector3 middle, float radius, float seconds, int number, Color tint)
@@ -201,12 +224,10 @@ namespace DontMess
             bool isWall = normal.y < 0.5f;
             if (!isWall)
             {
-                if (!FindFlatGround(from, out RaycastHit hit))
+                if (!FindGround(from, size, out point, out normal))
                 {
                     return;
                 }
-
-                (point, normal) = (hit.point, hit.normal);
             }
 
             Quaternion turn = Quaternion.LookRotation(-normal, Mathf.Abs(normal.y) > 0.9f ? Vector3.forward : Vector3.up)
@@ -220,6 +241,42 @@ namespace DontMess
                 startLifetime = seconds,
                 startColor = tint,
             }, 1);
+        }
+
+        /// <summary>
+        /// The ground below something wide. It asks in the middle and around it, because with only the slope of its middle, a
+        /// puddle on a bump would stand out of the ground.
+        /// </summary>
+        public static bool FindGround(Vector3 from, float size, out Vector3 point, out Vector3 normal)
+        {
+            (point, normal) = (from, Vector3.up);
+            if (!FindFlatGround(from, out RaycastHit middle))
+            {
+                return false;
+            }
+
+            (point, normal) = (middle.point, middle.normal);
+            float reach = size * 0.35f;
+            var around = new Vector3[4];
+            var heights = new List<float> { point.y };
+            for (int i = 0; i < around.Length; i++)
+            {
+                Vector3 away = Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * reach;
+                // An edge, like the one of the porch. There the middle has to be enough.
+                if (!FindFlatGround(from + away, out RaycastHit hit) || Mathf.Abs(hit.point.y - point.y) > 0.6f + reach * 0.5f)
+                {
+                    return true;
+                }
+
+                around[i] = hit.point;
+                heights.Add(hit.point.y);
+            }
+
+            normal = Vector3.Cross(around[0] - around[2], around[1] - around[3]).normalized;
+            heights.Sort();
+            // A stone in the middle sticks out of the puddle.
+            point.y = heights[heights.Count / 2];
+            return true;
         }
 
         /// <summary>

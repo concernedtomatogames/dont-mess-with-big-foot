@@ -317,7 +317,7 @@ The forest has no visible wall. Each side ends in something nobody would try to 
 - **Pits:** deep enough to trap you for a moment, with a ramp on one side to walk out. Bigfoot can fall in too.
 - **Landmarks:** standing stones, a giant stump, a ring of huge mushrooms, a pile of logs or a giant boulder, so players can say where they are. They are all over the forest, with more of them near the cabin, like the fallen logs and the big rocks.
 - **Rocks and bushes:** big rocks block his view and his throws, small rocks get in your way, and bushes hide you.
-- **Lake:** entering the water stuns you. You respawn on the shore, with your photos scattered around you. The boat is only decoration for now.
+- **Lake:** whoever goes in deeper than their ankles gets thrown back to the shore, stunned, with their photos scattered around them. The boat is only decoration for now.
 
 ### Color
 

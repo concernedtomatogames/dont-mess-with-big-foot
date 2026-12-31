@@ -25,6 +25,7 @@ namespace DontMess.Editor
             ForestBuilder.Build(world);
 
             ForestLayout layout = ForestLayout.Load();
+            BuildLake(world, layout);
             var ground = world.Find("Ground").GetComponent<Collider>();
             Transform spawn = new GameObject("Spawn").transform;
             spawn.SetParent(world, false);
@@ -63,6 +64,30 @@ namespace DontMess.Editor
             BuildMenu();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Only what the water of the lake does to people.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Lake In Scene")]
+        public static void RebuildLake()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildLake(GameObject.Find("/World").transform, ForestLayout.Load());
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void BuildLake(Transform world, ForestLayout layout)
+        {
+            GameObject water = world.Find("Lake").gameObject;
+            if (!water.TryGetComponent(out Lake lake))
+            {
+                lake = water.AddComponent<Lake>();
+            }
+
+            ForestPalette palette = ForestPalette.Load();
+            lake.Fill(layout.lakeHalf);
+            Fields.Set(lake, "ground", world.Find("Ground").GetComponent<Collider>());
+            Fields.Set(lake, "drops", Yogurt.TintFor(ForestPalette.Parse(palette.waterShallow), ForestPalette.Parse(palette.yogurt)));
         }
 
         /// <summary>Only the sky, the fog and the light.</summary>

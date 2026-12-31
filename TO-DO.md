@@ -381,8 +381,9 @@ Goal: a complete match, from arriving in the van to the newspaper.
     16.4 ms, worst 23.8 ms. After a last change of colors: 14.1 and 18.7 ms, with five frames of 49 to 188 ms in the first
     seconds and one of 33.4 ms later. `forest-tour` at 11 p.m.: average 13.4 ms, 95% under 15.7 ms, worst 21.1 ms. The
     measurements after that don't count: the whole computer had become slow, and a build from before this feature took 37 to
-    198 ms on average in `lake`, instead of 15. Again on a calm computer: average 19.0 ms, but 95% under 37.3 ms and worst 98.6 ms, with 68 slow
-    frames. Find out where they come from, at the latest in 2.21. Shots: `Screenshots/2.2-day.png`, at 6 a.m., 3 p.m., 5:50 p.m.,
+    198 ms on average in `lake`, instead of 15. Again on 2026-12-31, on a
+    calm computer: average 15.1 ms, 95% under 20.8 ms, and only one slow frame, of 43.2 ms, while the game was loading.
+    Shots: `Screenshots/2.2-day.png`, at 6 a.m., 3 p.m., 5:50 p.m.,
     6:55 p.m., 7:35 p.m. and 11 p.m., and `Screenshots/2.2-moon.png`.
 - [x] **2.3 Clock** `V`: the time of the match in the interface. It was a wristwatch until Santiago's answer to open question 4.
   - Done 2026-12-31. A strip of paper in the top right corner, with a clock and the hour in steps of ten minutes. It jumps when
@@ -410,11 +411,12 @@ Goal: a complete match, from arriving in the van to the newspaper.
     `SpecialYogurtTests`. Scenario `special-yogurt` passed with 1 player and with 2 on a bad connection (31 facts, 4 events), and
     failed as it must with each `-BreakSync`. On a perfect connection, two runs failed
     while another Unity used the computer (a client froze for 1.3 s in one of them), and then three in a row passed. On Ultra at
-    1920x1080: average 16.9 ms, 95% under 22.0 ms, worst 156.2 ms, with 19 slow frames.
+    1920x1080: average 15.0 ms, 95% under 17.8 ms, worst 33.0 ms.
     Shot: `Screenshots/2.10-sticky.png`.
 - [x] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
   - Done 2026-12-31. It blinks in the air, and launches everyone up to 4.5 m from the blast. Same tests and scenario as 2.10.
-    Known: a splat on uneven ground can stand out of it, because it takes the slope under its middle. It gets fixed with 2.14.
+    Fixed with 2.14: a splat on uneven ground stood out of it, because it took the slope under its middle. Now it follows the
+    ground over its whole width. New screenshot.
     Shot: `Screenshots/2.11-explosive.png`.
 - [x] **2.12 Bigfoot ruins photos** `N` `V`: stomps on the photos that he finds on the ground, and nobody can pick them up.
   - Done 2026-12-31. Santiago's call, in a bug report: he stomps on them instead of shredding them. When nobody bothers him, he
@@ -425,7 +427,18 @@ Goal: a complete match, from arriving in the van to the newspaper.
     with 2 players on a bad connection, and `core-loop` with 1, and with 2 on a bad connection. Some runs failed with four
     games open at once; alone they passed. Shot: `Screenshots/2.12-stomp.png`.
 - [ ] **2.13 Pits** `N` `V`: trap players and Bigfoot for a moment; ramp to walk out.
-- [ ] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
+  - Partial 2026-12-31. The pits of 1.6 already trap players until they walk out by the ramp. Missing: Bigfoot falls in when
+    someone lures him, on top of his routine of 3.1.
+- [x] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
+  - Done 2026-12-31. Feet more than 0.3 m under water are too deep: the lake throws them in an arc to the nearest free place on
+    the shore, where they are dizzy for 3 seconds with their photos around them. It isn't a yogurt hit and their lens stays as
+    it was. No photo can land in the water any more, also after a yogurt. The code is in `Lake`, `PhotographerStun` and
+    `PhotographerMovement.Toss`. To put it in the scene again, use Tools > Big Foot > Rebuild Lake In Scene. Tests: `LakeTests`, 351 edit
+    mode and 1 play mode in total. They found dips on land that are lower than the water, where people were thrown around too; the lake now
+    ends at its shore. Scenario `swim` passed with 1 player, and with 2 on a perfect and a bad connection (33 facts, 5
+    events), and failed as it must with each `-BreakSync`. `yogurt` and `ruined-photos` passed with 2 players on a bad
+    connection. On Ultra at 1920x1080: average 15.8 ms, 95% under 18.5 ms, worst 62.0 ms, the only slow frame, after a photo. Missing: the sound of the splash, for 3.18. Shots: `Screenshots/2.14-thrown-out.png` and
+    `Screenshots/2.14-shore.png`.
 - [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
   him; one player aboard is enough.
 - [ ] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.

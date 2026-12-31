@@ -41,10 +41,12 @@ namespace DontMess
 
         public static DroppedPhoto Find(ulong id) => Everything.Find(one => one.Photo.Id == id);
 
-        /// <summary>Only for the host. It lands on whatever is under the place.</summary>
+        /// <summary>Only for the host. It lands on whatever is under the place, but never in the lake.</summary>
         public static void Drop(NetworkObject prefab, PhotoInfo info, Vector3 from, Vector3 to)
         {
-            var above = new Vector3(to.x, from.y + 0.6f, to.z);
+            to = Lake.Current != null ? Lake.Current.OutOfWater(to) : to;
+            // The shore is higher than someone in the water.
+            var above = new Vector3(to.x, Mathf.Max(from.y, to.y + 1f) + 0.6f, to.z);
             Vector3 up = Vector3.up;
             if (Physics.Raycast(above, Vector3.down, out RaycastHit hit, 30f, 1 << Layers.World, QueryTriggerInteraction.Ignore))
             {

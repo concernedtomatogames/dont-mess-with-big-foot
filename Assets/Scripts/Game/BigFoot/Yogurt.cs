@@ -325,13 +325,13 @@ namespace DontMess
         };
 
         /// <summary>Turns the plain yogurt of the pictures into this kind.</summary>
-        Color Tint
+        Color Tint => TintFor(ColorOf(Kind), plain);
+
+        /// <summary>The tint that turns something painted in one color into another one.</summary>
+        public static Color TintFor(Color wanted, Color painted)
         {
-            get
-            {
-                (Color wanted, Color painted) = (ColorOf(Kind).linear, plain.linear);
-                return new Color(Mathf.Min(wanted.r / painted.r, 1f), Mathf.Min(wanted.g / painted.g, 1f), Mathf.Min(wanted.b / painted.b, 1f)).gamma;
-            }
+            (wanted, painted) = (wanted.linear, painted.linear);
+            return new Color(Mathf.Min(wanted.r / painted.r, 1f), Mathf.Min(wanted.g / painted.g, 1f), Mathf.Min(wanted.b / painted.b, 1f)).gamma;
         }
 
         // Only the yogurt in the cup, not the cup.

@@ -36,6 +36,8 @@ namespace DontMess
         const float KnockUp = 7f;
         const float SlideFriction = 9f;
         const float DownHeight = 0.7f;
+        /// <summary>Seconds in the air when the lake throws them out.</summary>
+        public const float TossTime = 1.1f;
 
         readonly NetworkVariable<Stance> stance = new(writePerm: NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<float> pitch = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -115,6 +117,23 @@ namespace DontMess
             velocity = direction * (KnockSpeed * YogurtRecipe.Push(kind)) + Vector3.up * (KnockUp * YogurtRecipe.Lift(kind));
             SetHeight(DownHeight);
             stance.Value = Stance.Down;
+        }
+
+        /// <summary>The lake throws them to this place. Only on the owner's computer.</summary>
+        public void Toss(Vector3 to)
+        {
+            velocity = TossTo(to - transform.position);
+            SetHeight(DownHeight);
+            stance.Value = Stance.Down;
+        }
+
+        /// <summary>The speed to fly that far, and slide the last bit on the ground.</summary>
+        public static Vector3 TossTo(Vector3 way)
+        {
+            var flat = new Vector3(way.x, 0f, way.z);
+            // Distance = speed * time + speed² / (2 * friction).
+            float speed = SlideFriction * (Mathf.Sqrt(TossTime * TossTime + 2f * flat.magnitude / SlideFriction) - TossTime);
+            return flat.normalized * speed + Vector3.up * (way.y / TossTime - 0.5f * Gravity * TossTime);
         }
 
         void Fall()

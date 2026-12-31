@@ -26,6 +26,7 @@ namespace DontMess.Playtest
             ["special-yogurt"] = new SpecialYogurtScenario(),
             ["chase"] = new ChaseScenario(),
             ["lake"] = new LakeScenario(),
+            ["swim"] = new SwimScenario(),
             ["day"] = new DayScenario(),
             ["clock"] = new ClockScenario(),
             ["exit"] = new ExitScenario(),

@@ -58,8 +58,8 @@ namespace DontMess.Playtest
             }
             else
             {
-                yield return test.WaitUntil(() => Yogurt.IsSticky(runner.transform.position), 20f, "someone to run into it");
-                yield return test.WaitUntil(() => !Yogurt.IsSticky(runner.transform.position), 20f, "them to come out");
+                yield return test.WaitUntil(() => runner != null && Yogurt.IsSticky(runner.transform.position), 20f, "someone to run into it");
+                yield return test.WaitUntil(() => runner != null && !Yogurt.IsSticky(runner.transform.position), 20f, "them to come out");
             }
 
             if (test.Player == 0)

@@ -339,7 +339,7 @@ namespace DontMess
             for (int i = carried.Count - 1; i >= 0; i--)
             {
                 Vector2 way = Random.insideUnitCircle.normalized * Random.Range(1.2f, 2.6f);
-                LetGo(i, transform.position + new Vector3(way.x, 0f, way.y));
+                LetGo(i, stun.Lands + new Vector3(way.x, 0f, way.y));
             }
         }
 

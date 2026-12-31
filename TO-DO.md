@@ -800,7 +800,10 @@ Goal: five levels, each harder than the last.
   - Partial 2026-12-31. On Ultra, `forest-tour` averages 14.3 ms in level 1, 15.3 in level 2, 14.3 in level 3 and 14.5 in
     level 5, and 95% stay under 20.1 ms. Level 1 on the other quality levels is in 3.22. Missing: levels 2 to 5 on those.
 - [ ] **5.8 Playtest with people**: difficulty curve across all levels.
-- [ ] **5.9 Release build**: no test tools, bots or console commands included.
+- [x] **5.9 Release build**: no test tools, bots or console commands included.
+  - Done 2026-12-31. `Tools/build.ps1 -Kind Production` makes it in `Builds/Production`, 260 MB, and fails if any of the playtest
+    code gets in. `-Kind Development` has it, and `build.bat` makes that one. The production build of 05f1591 started without a window
+    and without sound and reached the menu. Nobody has played it yet.
 - [x] **5.10 The game's icon** `V`: Bigfoot's head at an angle, on a transparent background.
   - Done 2026-12-31. `ArtSource/BigFoot/render_icon.py` renders it from Bigfoot's `.blend` to `Assets/Textures/Icon/GameIcon.png`.
     Checked on the `.exe` of a build, from 256 down to 16 pixels. Shot: `Screenshots/5.10-icon.png`.

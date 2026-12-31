@@ -71,6 +71,10 @@ namespace DontMess.Editor
             var cameraInHand = root.AddComponent<CameraInHand>();
             Fields.Set(cameraInHand, "art", art);
             Fields.Set(cameraInHand, "rules", CameraAssets.Load<PhotoRules>(CameraAssets.RulesPath));
+            root.AddComponent<Film>();
+            root.AddComponent<CameraDamage>();
+            root.AddComponent<CameraFlash>();
+            Fields.Set(root.AddComponent<VanStop>(), "art", art);
             root.AddComponent<PhotographerView>();
             root.AddComponent<PhotographerFace>();
             var body = root.AddComponent<PhotographerBody>();

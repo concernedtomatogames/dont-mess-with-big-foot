@@ -35,6 +35,9 @@ namespace DontMess
 
         PhotographerMovement movement;
         PhotographerStun stun;
+        Film film;
+        CameraDamage damage;
+        CameraFlash flash;
         PhotographerView view;
         CameraInHand cameraInHand;
         PhotoHand photos;
@@ -52,6 +55,9 @@ namespace DontMess
         {
             movement = GetComponent<PhotographerMovement>();
             stun = GetComponent<PhotographerStun>();
+            film = GetComponent<Film>();
+            damage = GetComponent<CameraDamage>();
+            flash = GetComponent<CameraFlash>();
             view = GetComponent<PhotographerView>();
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
@@ -95,6 +101,11 @@ namespace DontMess
 
         void LateUpdate()
         {
+            if (IsSpawned)
+            {
+                items.Display.Show(film.Left, damage.Cracks, flash.IsOn);
+            }
+
             // While they tumble, PhotographerStun moves the body.
             if (IsSpawned && stun.IsStunned)
             {

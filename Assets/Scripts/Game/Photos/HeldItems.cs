@@ -16,6 +16,7 @@ namespace DontMess
         static readonly int EmissionMap = Shader.PropertyToID("_EmissionMap");
 
         [SerializeField] Transform polaroid;
+        [SerializeField] CameraDisplay display;
         [Tooltip("One for each photo in the hand, from left to right.")]
         [SerializeField] Renderer[] prints;
 
@@ -23,6 +24,9 @@ namespace DontMess
 
         /// <summary>Puts the camera there, in world space.</summary>
         public void PlaceCamera(Vector3 position, Quaternion rotation) => polaroid.SetPositionAndRotation(position, rotation);
+
+        /// <summary>The film, the cracks and the light of the flash, on the body of the camera.</summary>
+        public CameraDisplay Display => display;
 
         /// <summary>Hides the photos that are no longer in the hand, and leaves the rest where they are.</summary>
         public void KeepPhotos(int count)

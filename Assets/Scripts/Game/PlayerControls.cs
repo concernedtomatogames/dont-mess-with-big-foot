@@ -27,6 +27,7 @@ namespace DontMess
             Primary = map.FindAction("Primary", true);
             Next = map.FindAction("Next", true);
             Previous = map.FindAction("Previous", true);
+            Flash = map.FindAction("Flash", true);
             Interact = map.FindAction("Interact", true);
             Photos = map.FindAction("Photos", true);
             WipeLens = map.FindAction("WipeLens", true);
@@ -42,6 +43,7 @@ namespace DontMess
         public InputAction Primary { get; }
         public InputAction Next { get; }
         public InputAction Previous { get; }
+        public InputAction Flash { get; }
         public InputAction Interact { get; }
         public InputAction Photos { get; }
         public InputAction WipeLens { get; }

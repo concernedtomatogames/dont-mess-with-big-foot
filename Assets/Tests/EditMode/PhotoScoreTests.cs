@@ -43,6 +43,24 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void BadLightTakesPointsAway()
+        {
+            PhotoFacts sun = Plain(), glass = Plain(), dark = Plain(), night = Plain();
+            sun.SunInLens = true;
+            glass.ThroughGlass = true;
+            dark.TooDark = dark.Night = true;
+            night.Night = true;
+            Assert.AreEqual(60, Score(sun).Points);
+            Assert.AreEqual(40, Score(glass).Points);
+            Assert.AreEqual(10, Score(dark).Points);
+            Assert.AreEqual(100, Score(night).Points, "with the flash");
+            CollectionAssert.AreEqual(new[] { ScoreReason.SunFlare }, Reasons(sun));
+            CollectionAssert.AreEqual(new[] { ScoreReason.WindowGlare }, Reasons(glass));
+            CollectionAssert.AreEqual(new[] { ScoreReason.TooDark }, Reasons(dark));
+            Assert.IsTrue(Score(night).IsNight && !Score(sun).IsNight);
+        }
+
+        [Test]
         public void PanicShotOfTheDesignIsWorth30()
         {
             PhotoFacts photo = Plain(BigFootActivity.Chasing);

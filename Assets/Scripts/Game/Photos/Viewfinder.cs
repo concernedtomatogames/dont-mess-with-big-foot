@@ -14,17 +14,24 @@ namespace DontMess
         const float FirstLookTime = 0.16f;
 
         static readonly int Closed = Shader.PropertyToID("_Closed");
+        static readonly int Sun = Shader.PropertyToID("_Sun");
 
         /// <summary>The one in the scene, or null.</summary>
         public static Viewfinder Current { get; private set; }
 
         [SerializeField] RawImage view;
+        [SerializeField] Color noFilm = Color.red;
         [SerializeField] Text zoomLabel;
+        [SerializeField] Text filmLabel;
+        [SerializeField] Image flashIcon;
+        [Tooltip("One for each hit.")]
+        [SerializeField] RawImage[] cracks;
 
         Canvas canvas;
         Material material;
         float shownFor;
         float shownZoom;
+        int shownFilm = -1;
 
         public bool IsVisible => canvas.enabled;
 
@@ -74,6 +81,8 @@ namespace DontMess
 
             material.SetFloat(Closed, closed);
             zoomLabel.canvasRenderer.SetAlpha(1f - closed);
+            filmLabel.canvasRenderer.SetAlpha(1f - closed);
+            flashIcon.canvasRenderer.SetAlpha(1f - closed);
             float rounded = Mathf.Round(zoom * 10f) / 10f;
             if (!Mathf.Approximately(rounded, shownZoom))
             {
@@ -81,5 +90,28 @@ namespace DontMess
                 zoomLabel.text = "x" + rounded.ToString("0.0", CultureInfo.InvariantCulture);
             }
         }
+
+        /// <summary>The condition of the camera. Call it after <see cref="Show"/>.</summary>
+        /// <param name="sun">Where the sun is in the photo, if it is in it.</param>
+        public void ShowCamera(int film, int damage, bool flash, Vector2? sun)
+        {
+            if (film != shownFilm)
+            {
+                shownFilm = film;
+                filmLabel.text = film.ToString(CultureInfo.InvariantCulture);
+                filmLabel.color = film > 0 ? zoomLabel.color : noFilm;
+            }
+
+            flashIcon.enabled = flash;
+            for (int i = 0; i < cracks.Length; i++)
+            {
+                cracks[i].enabled = i < damage;
+            }
+
+            material.SetVector(Sun, ForShader(sun));
+        }
+
+        /// <summary>From the middle of the photo, and how strong. SunFlare.hlsl draws it.</summary>
+        internal static Vector4 ForShader(Vector2? sun) => sun is { } place ? new Vector4(place.x - 0.5f, place.y - 0.5f, 1f, 0f) : Vector4.zero;
     }
 }

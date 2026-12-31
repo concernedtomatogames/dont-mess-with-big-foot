@@ -294,6 +294,8 @@ namespace DontMess
                 Stars = (byte)score.Stars,
                 Activity = score.Activity,
                 ShowsBigFoot = score.Base > 0,
+                IsBullseye = score.Has(ScoreReason.Bullseye),
+                IsNight = score.IsNight,
             };
             PhotoPrint print = PhotoAlbum.PrintOf(art, photo);
             print.SetPicture(image);

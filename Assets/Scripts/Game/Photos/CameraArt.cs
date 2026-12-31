@@ -18,6 +18,8 @@ namespace DontMess
 
         [Header("Sounds")]
         public AudioClip shutter;
+        [Tooltip("The button of a camera without film, or broken.")]
+        public AudioClip empty;
         public AudioClip print;
         public AudioClip paperSlide;
         public AudioClip stamp;

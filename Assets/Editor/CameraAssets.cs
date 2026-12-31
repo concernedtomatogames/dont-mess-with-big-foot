@@ -59,6 +59,7 @@ namespace DontMess.Editor
             art.digits = Load<Texture2D>(InterfaceImport.Folder + "Digits.png");
             art.footprint = Load<Texture2D>(InterfaceImport.Folder + "Footprint.png");
             art.shutter = Load<AudioClip>("Assets/Sounds/shutter.wav");
+            art.empty = Load<AudioClip>("Assets/Sounds/empty.wav");
             art.print = Load<AudioClip>("Assets/Sounds/print.wav");
             art.paperSlide = Load<AudioClip>("Assets/Sounds/paper.wav");
             art.stamp = Load<AudioClip>("Assets/Sounds/stamp.wav");

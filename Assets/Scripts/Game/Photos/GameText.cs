@@ -13,6 +13,8 @@ namespace DontMess
         public const string Drop = "DROP";
         public const string WipeLens = "WIPE THE LENS";
         public const string Bank = "BANK PHOTOS";
+        public const string Refill = "REFILL FILM";
+        public const string Repair = "HOLD TO REPAIR THE CAMERA";
         public const string ProofMeter = "PROOF";
         public const string Won = "YOU WON!";
         public const string Win = "BIGFOOT IS REAL!";
@@ -55,7 +57,8 @@ namespace DontMess
         public const string Primary = "Take or drop a photo";
         public const string Next = "Zoom in, next photo";
         public const string Previous = "Zoom out, previous photo";
-        public const string Interact = "Pick up, bank photos";
+        public const string Flash = "Flash on or off";
+        public const string Interact = "Pick up, bank, repair";
         public const string Photos = "Look at the photos";
         public const string WipeTheLens = "Wipe the lens";
         public const string LeftStick = "LEFT STICK";
@@ -81,6 +84,9 @@ namespace DontMess
         public const string BugCancel = "CANCEL (ESC)";
         public const string BugSaved = "Bug report saved";
         public const string BugNotSaved = "IT COULD NOT BE SAVED. TRY AGAIN";
+
+        /// <param name="share">How much is done, from 0 to 1.</param>
+        public static string Repairing(float share) => "REPAIRING... " + (int)(share * 100f) + "%";
 
         /// <summary>What the host tells their friends.</summary>
         public static string JoinAt(string address) => "Friends join at " + address;
@@ -118,6 +124,9 @@ namespace DontMess
             ScoreReason.Blurry => "BLURRY",
             ScoreReason.SeenIt => "SEEN IT",
             ScoreReason.Yogurt => "YOGURT!",
+            ScoreReason.SunFlare => "SUN FLARE",
+            ScoreReason.WindowGlare => "WINDOW GLARE",
+            ScoreReason.TooDark => "TOO DARK",
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null),
         };
 

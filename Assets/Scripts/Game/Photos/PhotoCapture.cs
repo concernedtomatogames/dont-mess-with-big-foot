@@ -15,6 +15,7 @@ namespace DontMess
         public const int Size = 512;
 
         static readonly int Blur = Shader.PropertyToID("_Blur");
+        static readonly int Sun = Shader.PropertyToID("_Sun");
 
         readonly Material material;
         Camera camera;
@@ -30,11 +31,13 @@ namespace DontMess
 
         /// <summary>Call it before the camera draws this frame. The image is ready when the frame ends.</summary>
         /// <param name="blur">How far the photo is smeared, as a share of its side.</param>
-        public static RenderTexture Take(Camera camera, Material material, Vector2 blur)
+        /// <param name="sun">Where the sun is in the photo, if it is in it.</param>
+        public static RenderTexture Take(Camera camera, Material material, Vector2 blur, Vector2? sun)
         {
             var image = new RenderTexture(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Photo" };
             image.Create();
             material.SetVector(Blur, blur);
+            material.SetVector(Sun, Viewfinder.ForShader(sun));
             var pass = new PhotoCapture(material) { camera = camera, target = RTHandles.Alloc(image) };
             RenderPipelineManager.beginCameraRendering += pass.OnCamera;
             RenderPipelineManager.endContextRendering += pass.OnEnd;

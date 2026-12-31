@@ -16,6 +16,8 @@ namespace DontMess
         public const float Crouching = 1.5f;
         public const float Landing = 12f;
         public const float Shutter = 26f;
+        /// <summary>Not a noise, but he goes to a light in the dark the same way.</summary>
+        public const float FlashAtNight = 55f;
 
         /// <summary>Where it was and how far it carries.</summary>
         public static event Action<Vector3, float> Made;

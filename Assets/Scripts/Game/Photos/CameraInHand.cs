@@ -26,6 +26,9 @@ namespace DontMess
         PhotographerMovement movement;
         PhotographerStun stun;
         PhotoHand hand;
+        Film film;
+        CameraDamage damage;
+        CameraFlash flash;
         float wantedZoom = 1f;
         float zoomSpeed;
         float shotAt = float.NegativeInfinity;
@@ -84,6 +87,9 @@ namespace DontMess
             movement = GetComponent<PhotographerMovement>();
             stun = GetComponent<PhotographerStun>();
             hand = GetComponent<PhotoHand>();
+            film = GetComponent<Film>();
+            damage = GetComponent<CameraDamage>();
+            flash = GetComponent<CameraFlash>();
         }
 
         public void ReportFacts(Dictionary<string, string> facts)
@@ -134,6 +140,12 @@ namespace DontMess
 
             Zoom = Mathf.SmoothDamp(Zoom, wantedZoom, ref zoomSpeed, ZoomTime);
             shoot = IsAtTheEye && !IsLensBusy && controls.Primary.WasPressedThisFrame();
+            if (shoot && (film.IsEmpty || damage.IsBroken))
+            {
+                shoot = false;
+                // Only a click, so they know that the button works and the camera doesn't.
+                AudioSource.PlayClipAtPoint(art.empty, Camera.main.transform.position, 0.7f);
+            }
         }
 
         // Everything has moved, and the camera draws next. So the score is for exactly what the photo shows.
@@ -153,6 +165,11 @@ namespace DontMess
             if (Viewfinder.Current != null)
             {
                 Viewfinder.Current.Show(Raising, Zoom, (Time.time - shotAt) / LensTime);
+                if (Viewfinder.Current.IsVisible)
+                {
+                    Vector2? sun = PhotoLight.TryFindSun(Camera.main, out Vector2 place) ? place : null;
+                    Viewfinder.Current.ShowCamera(film.Left, damage.Cracks, flash.IsOn, sun);
+                }
             }
         }
 
@@ -163,6 +180,9 @@ namespace DontMess
             facts.TimesBanked = ProofMeter.Current != null ? ProofMeter.Current.TimesBanked(facts.Activity) : 0;
             YogurtLens yogurt = YogurtLens.Current != null && YogurtLens.Current.IsDirty ? YogurtLens.Current : null;
             facts.YogurtOnLens = yogurt != null;
+            facts.Night = PhotoLight.IsNight;
+            facts.TooDark = PhotoLight.IsTooDark(PhotoLight.Hour, flash.IsOn, facts.Distance);
+            facts.SunInLens = PhotoLight.TryFindSun(view, out Vector2 sun);
             LastScore = PhotoScore.Of(facts, rules);
 
             Vector2 blur = movement.Stance switch
@@ -171,11 +191,12 @@ namespace DontMess
                 Stance.Airborne => new Vector2(0.004f, 0.03f),
                 _ => Vector2.zero,
             };
-            RenderTexture image = PhotoCapture.Take(view, art.capture, blur);
+            RenderTexture image = PhotoCapture.Take(view, art.capture, blur, facts.SunInLens ? sun : null);
+            film.Use();
             PhotoPrint print = hand.Take(LastScore, image, yogurt);
             shotAt = Time.time;
-            PlayShutter();
-            ShutterRpc();
+            PlayShutter(flash.IsOn);
+            ShutterRpc(flash.IsOn);
             if (ScoreFeedback.Current != null)
             {
                 ScoreFeedback.Current.Show(LastScore, print, hand.LastTaken);
@@ -183,16 +204,21 @@ namespace DontMess
         }
 
         [Rpc(SendTo.NotMe)]
-        void ShutterRpc() => PlayShutter();
+        void ShutterRpc(bool withFlash) => PlayShutter(withFlash);
 
-        void PlayShutter()
+        void PlayShutter(bool withFlash)
         {
             Vector3 place = IsOwner ? Camera.main.transform.position : transform.position + Vector3.up * PhotographerMovement.StandingEyes;
             AudioSource.PlayClipAtPoint(art.shutter, place, 1f);
+            if (withFlash)
+            {
+                flash.Fire(place, IsOwner ? Camera.main.transform.rotation : transform.rotation * Quaternion.Euler(movement.Pitch, 0f, 0f));
+            }
+
             if (IsServer)
             {
                 // Bigfoot lives on the host, so he hears it there.
-                Noises.Make(transform.position, Noises.Shutter);
+                Noises.Make(transform.position, withFlash && PhotoLight.IsNight ? Noises.FlashAtNight : Noises.Shutter);
             }
         }
     }

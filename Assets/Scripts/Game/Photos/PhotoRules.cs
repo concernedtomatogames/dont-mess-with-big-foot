@@ -66,6 +66,12 @@ namespace DontMess
         [Header("What is on the lens")]
         public float yogurt = 0.5f;
 
+        [Header("The light")]
+        public float sunFlare = 0.6f;
+        public float windowGlare = 0.4f;
+        [Tooltip("At night, without the flash or too far for it.")]
+        public float tooDark = 0.1f;
+
         [Header("The same activity again")]
         [Tooltip("After banking it once, twice and so on. The last one stays.")]
         public float[] repeats = { 0.7f, 0.5f };

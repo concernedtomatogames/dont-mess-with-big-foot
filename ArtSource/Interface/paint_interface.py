@@ -231,6 +231,64 @@ def stomp_sound():
     sound("stomp", boom + slap + crackle * np.exp(-t * 7) * np.clip(t / 0.02, 0, 1) * 0.9, 0.9)
 
 
+def crack():
+    """Broken glass around one hit: a small hole, long cracks that split and short ones between them."""
+    s = 1024
+    dark, light = Image.new("L", (s, s), 0), Image.new("L", (s, s), 0)
+    pens = ImageDraw.Draw(dark), ImageDraw.Draw(light)
+    arms = 11
+
+    def line(points, width):
+        pens[0].line(points, fill=235, width=width, joint="curve")
+        pens[1].line([(x + width * 0.7, y + width * 0.7) for x, y in points], fill=200, width=max(2, width // 2), joint="curve")
+
+    rays = []
+    for i in range(arms):
+        turn = (i + rng.uniform(-0.3, 0.3)) * 2 * math.pi / arms
+        reach = s * rng.uniform(0.22, 0.48)
+        points = [(s / 2, s / 2)]
+        for step in range(1, 8):
+            turn += rng.uniform(-0.12, 0.12)
+            far = reach * step / 7
+            points.append((s / 2 + math.cos(turn) * far, s / 2 + math.sin(turn) * far))
+        for j in range(7):
+            line(points[j:j + 2], max(2, 9 - j))
+        x, y = points[4]
+        split = turn + rng.choice([-1, 1]) * rng.uniform(0.35, 0.7)
+        line([(x, y), (x + math.cos(split) * reach * 0.35, y + math.sin(split) * reach * 0.35)], 3)
+        rays.append(points)
+    for ring in (1, 2, 4):
+        for i in range(arms):
+            if rng.random() < 0.72:
+                line([rays[i][ring], rays[(i + 1) % arms][ring]], 4)
+    pens[0].ellipse([s / 2 - 20, s / 2 - 17, s / 2 + 20, s / 2 + 17], fill=255)
+    d, l = (np.asarray(one.filter(ImageFilter.GaussianBlur(1.2)), float) / 255 for one in (dark, light))
+    rgb = np.ones((s, s, 3)) * np.array([24, 20, 18.0]) * (1 - l[..., None]) + np.array([255, 250, 238]) * l[..., None]
+    save(rgb, np.maximum(d * 0.92, l * 0.8) * 255, "Crack", (512, 512))
+
+
+def bolt():
+    """The flash is on: a chubby bolt, white, so the game gives it its color."""
+    s = 128 * BIG
+    image = Image.new("L", (s, s), 0)
+    shape = [(0.60, 0.06), (0.20, 0.56), (0.45, 0.56), (0.37, 0.94), (0.80, 0.40), (0.54, 0.40)]
+    ImageDraw.Draw(image).polygon([(x * s, y * s) for x, y in shape], fill=255)
+    soft = image.filter(ImageFilter.GaussianBlur(s * 0.02)).point(lambda v: max(0, min(255, int((v - 100) * 9))))
+    save(np.ones((s, s, 3)) * 255, np.asarray(soft, float), "Bolt", (128, 128))
+
+
+def empty_sound():
+    """The button of a camera without film: two small dry clicks."""
+    t = np.arange(int(RATE * 0.12)) / RATE
+    noise = rng.normal(size=len(t))
+
+    def click(at, strength):
+        since = np.clip(t - at, 0, None)
+        return (t >= at) * strength * (low(noise, 5200) * np.exp(-since * 420) + np.sin(2 * np.pi * 1450 * since) * np.exp(-since * 260) * 0.35)
+
+    sound("empty", click(0.0, 1.0) + click(0.045, 0.55), 0.6)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     strip()
@@ -241,3 +299,6 @@ if __name__ == "__main__":
     # Last, so that the images and sounds before them stay the same.
     footprint()
     stomp_sound()
+    crack()
+    bolt()
+    empty_sound()

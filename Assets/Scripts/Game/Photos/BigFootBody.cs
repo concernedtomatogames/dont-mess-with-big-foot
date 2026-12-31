@@ -64,6 +64,7 @@ namespace DontMess
             var low = new Vector2(float.MaxValue, float.MaxValue);
             var high = new Vector2(float.MinValue, float.MinValue);
             int seen = 0;
+            int glazed = 0;
             float nearest = float.MaxValue;
             PartsSeen = 0;
             foreach (SkinPoint point in points)
@@ -82,6 +83,7 @@ namespace DontMess
                 }
 
                 seen++;
+                glazed += PhotoLight.IsBehindGlass(eye, place) ? 1 : 0;
                 PartsSeen |= 1 << (int)point.part;
                 low = Vector2.Min(low, inPhoto);
                 high = Vector2.Max(high, inPhoto);
@@ -97,6 +99,7 @@ namespace DontMess
                 Middle = seen > 0 ? (low + high) / 2f : Vector2.zero,
                 Height = seen > 0 ? high.y - low.y : 0f,
                 Distance = nearest,
+                ThroughGlass = glazed * 2 > seen,
             };
         }
 

@@ -13,6 +13,10 @@ namespace DontMess
         public BigFootActivity Activity;
         /// <summary>False if Bigfoot isn't in it.</summary>
         public bool ShowsBigFoot;
+        /// <summary>For the albums.</summary>
+        public bool IsBullseye;
+        /// <summary>Taken at night. For the albums.</summary>
+        public bool IsNight;
 
         /// <summary>How many times it has changed hands. The host counts, so each move has its own number everywhere.</summary>
         public ushort Moves;
@@ -29,11 +33,13 @@ namespace DontMess
             serializer.SerializeValue(ref Stars);
             serializer.SerializeValue(ref Activity);
             serializer.SerializeValue(ref ShowsBigFoot);
+            serializer.SerializeValue(ref IsBullseye);
+            serializer.SerializeValue(ref IsNight);
             serializer.SerializeValue(ref Moves);
         }
 
         public bool Equals(PhotoInfo other) => Id == other.Id && Points == other.Points && Stars == other.Stars
-            && Activity == other.Activity && ShowsBigFoot == other.ShowsBigFoot;
+            && Activity == other.Activity && ShowsBigFoot == other.ShowsBigFoot && IsBullseye == other.IsBullseye && IsNight == other.IsNight;
 
         public override bool Equals(object other) => other is PhotoInfo photo && Equals(photo);
 

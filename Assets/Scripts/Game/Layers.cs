@@ -11,6 +11,9 @@ namespace DontMess
         /// <summary>Bushes stop eyes but not bodies: they are triggers, and only sight checks look for them.</summary>
         public const int Bush = 8;
 
+        /// <summary>The windows of the cabin. Unity's "Ignore Raycast", so eyes go through them.</summary>
+        public const int Glass = 1 << 2;
+
         /// <summary>Everything that nobody can see through.</summary>
         public const int BlocksSight = (1 << World) | (1 << Bush);
     }

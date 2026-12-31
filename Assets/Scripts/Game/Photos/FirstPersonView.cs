@@ -30,6 +30,9 @@ namespace DontMess
         CameraInHand cameraInHand;
         PhotoHand photos;
         PhotographerStun stun;
+        Film film;
+        CameraDamage damage;
+        CameraFlash flash;
         HeldItems items;
         Renderer[] parts;
         bool visible = true;
@@ -55,6 +58,9 @@ namespace DontMess
             cameraInHand = GetComponent<CameraInHand>();
             photos = GetComponent<PhotoHand>();
             stun = GetComponent<PhotographerStun>();
+            film = GetComponent<Film>();
+            damage = GetComponent<CameraDamage>();
+            flash = GetComponent<CameraFlash>();
         }
 
         public override void OnNetworkSpawn()
@@ -114,6 +120,7 @@ namespace DontMess
                 return;
             }
 
+            items.Display.Show(film.Left, damage.Cracks, flash.IsOn);
             // While the last photo goes away, it still shows.
             if (photos.Count > 0)
             {

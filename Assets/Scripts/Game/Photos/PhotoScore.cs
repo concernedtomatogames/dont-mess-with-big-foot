@@ -19,6 +19,14 @@ namespace DontMess
         public float Distance;
         public Stance Stance;
         public bool YogurtOnLens;
+        /// <summary>The sun is in the photo, with nothing in front.</summary>
+        public bool SunInLens;
+        /// <summary>He is on the other side of a window.</summary>
+        public bool ThroughGlass;
+        /// <summary>It is night. That alone costs nothing.</summary>
+        public bool Night;
+        /// <summary>It is night, and the flash is off or doesn't reach him.</summary>
+        public bool TooDark;
         /// <summary>How many photos of the same activity the group already banked.</summary>
         public int TimesBanked;
     }
@@ -38,6 +46,9 @@ namespace DontMess
         Blurry,
         SeenIt,
         Yogurt,
+        SunFlare,
+        WindowGlare,
+        TooDark,
     }
 
     /// <summary>One line of the list that appears after the click.</summary>
@@ -70,12 +81,16 @@ namespace DontMess
         /// <summary>From 1 to 5.</summary>
         public int Stars { get; private set; }
 
+        public bool IsNight { get; private set; }
+
         /// <summary>First the bonuses and then the penalties, in the order they appear.</summary>
         public IReadOnlyList<ScoreLine> Lines => lines;
 
+        public bool Has(ScoreReason reason) => lines.Exists(one => one.Reason == reason);
+
         public static PhotoScore Of(in PhotoFacts photo, PhotoRules rules)
         {
-            var score = new PhotoScore { Activity = photo.Activity };
+            var score = new PhotoScore { Activity = photo.Activity, IsNight = photo.Night };
             if (photo.Visible <= 0f)
             {
                 score.lines.Add(new ScoreLine(ScoreReason.Nobody, 0f));
@@ -136,6 +151,21 @@ namespace DontMess
             if (photo.YogurtOnLens)
             {
                 score.Add(ScoreReason.Yogurt, rules.yogurt);
+            }
+
+            if (photo.SunInLens)
+            {
+                score.Add(ScoreReason.SunFlare, rules.sunFlare);
+            }
+
+            if (photo.ThroughGlass)
+            {
+                score.Add(ScoreReason.WindowGlare, rules.windowGlare);
+            }
+
+            if (photo.TooDark)
+            {
+                score.Add(ScoreReason.TooDark, rules.tooDark);
             }
 
             if (photo.TimesBanked > 0)

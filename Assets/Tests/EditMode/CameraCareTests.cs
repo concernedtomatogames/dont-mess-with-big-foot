@@ -1,0 +1,26 @@
+using NUnit.Framework;
+
+namespace DontMess.Tests
+{
+    public class CameraCareTests
+    {
+        [TestCase(0, 1, 1)]
+        [TestCase(1, 1, 2)]
+        [TestCase(0, 2, 2)]
+        [TestCase(CameraDamage.Most, 1, CameraDamage.Most)]
+        public void EachHitIsACrackUntilItBreaks(int cracks, int hits, int expected) =>
+            Assert.AreEqual(expected, CameraDamage.After(cracks, hits));
+
+        [TestCase(9f, false, 40f, false, TestName = "By day nothing is too dark")]
+        [TestCase(18.5f, false, 40f, false, TestName = "At sunset there is still light")]
+        [TestCase(23f, false, 3f, true, TestName = "At night it needs the flash")]
+        [TestCase(23f, true, 3f, false, TestName = "The flash is enough from close")]
+        [TestCase(23f, true, CameraFlash.Range + 0.1f, true, TestName = "The flash doesn't get that far")]
+        [TestCase(27f, false, 3f, true, TestName = "Until the end of the night")]
+        public void TooDark(float hour, bool flash, float distance, bool expected) =>
+            Assert.AreEqual(expected, PhotoLight.IsTooDark(hour, flash, distance));
+
+        [Test]
+        public void TheFlashCallsHimFromFurtherThanTheShutter() => Assert.Greater(Noises.FlashAtNight, Noises.Shutter);
+    }
+}

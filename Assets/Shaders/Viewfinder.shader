@@ -8,6 +8,7 @@ Shader "Dont Mess/Viewfinder"
         _Line ("Lines", Color) = (1, 0.953, 0.863, 1)
         _Closed ("Lens closed", Range(0, 1)) = 0
         _Side ("Side of the photo", Float) = 0.86
+        [HideInInspector] _Sun ("Sun in the photo", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -23,7 +24,10 @@ Shader "Dont Mess/Viewfinder"
             #pragma fragment Fragment
             #include "UnityCG.cginc"
 
+            #include "SunFlare.hlsl"
+
             float4 _Line;
+            float4 _Sun;
             float _Closed;
             float _Side;
 
@@ -67,6 +71,9 @@ Shader "Dont Mess/Viewfinder"
                 float outside = saturate(box * 700 + 0.5);
                 Over(color, float3(0.016, 0.010, 0.007), outside * lerp(0.60, 0.93, smoothstep(0, 0.42, box)));
                 Over(color, float3(0.02, 0.012, 0.008), (1 - outside) * smoothstep(0.62, 1.5, length(inside)) * 0.62);
+
+                // Light that is added, so it covers nothing.
+                color.rgb += SunFlare(at / _Side, _Sun) * (1 - outside);
 
                 float grid = min(min(abs(inside.x - 1.0 / 3), abs(inside.x + 1.0 / 3)), min(abs(inside.y - 1.0 / 3), abs(inside.y + 1.0 / 3))) * reach;
                 float2 crossing = abs(abs(inside) - 1.0 / 3) * reach;

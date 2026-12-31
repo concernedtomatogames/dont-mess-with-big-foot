@@ -66,18 +66,18 @@ namespace DontMess
             new PlayerAction("Primary", null, false, GameText.Primary),
             new PlayerAction("Next", null, false, GameText.Next),
             new PlayerAction("Previous", null, false, GameText.Previous),
+            new PlayerAction("Flash", null, false, GameText.Flash),
             new PlayerAction("Interact", null, false, GameText.Interact),
             new PlayerAction("Photos", null, false, GameText.Photos),
             new PlayerAction("WipeLens", null, false, GameText.WipeTheLens),
         };
 
         /// <summary>
-        /// These do nothing yet: the flash is TO-DO 2.6 and the distractions 3.8, which move them to the page. They swap like the
-        /// others already, so they don't end up on a button that somebody chose for something else.
+        /// The distractions do nothing until TO-DO 3.8, which moves them to the page. They swap like the others already, so they
+        /// don't end up on a button that somebody chose for something else.
         /// </summary>
         public static readonly IReadOnlyList<PlayerAction> NotYet = new[]
         {
-            new PlayerAction("Flash", null, false, null),
             new PlayerAction("Slot1", null, false, null),
             new PlayerAction("Slot2", null, false, null),
             new PlayerAction("Slot3", null, false, null),

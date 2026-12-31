@@ -62,6 +62,8 @@ namespace DontMess
         public static string CameraRow => Get();
         public static string ToTheForest => Get();
         public static string HostDecides => Get();
+        public static string LevelRow => Get();
+        public static string WinForNextLevel => Get();
         public static string AlbumsTitle => Get();
         public static string LeaveGroup => Get();
         public static string EmptyWall => Get();
@@ -215,6 +217,11 @@ namespace DontMess
         public static string Of(Album album) => Get("Album." + album.Id);
 
         public static string Of(Unlock item) => Get("Unlock." + item.Id);
+
+        /// <param name="number">From 1.</param>
+        public static string Level(int number) => Get("Level." + number);
+
+        public static string AboutLevel(int number) => Get("AboutLevel." + number);
 
         /// <summary>What a camera is good and bad at.</summary>
         public static string About(CameraKind camera) => Get("Camera." + camera);

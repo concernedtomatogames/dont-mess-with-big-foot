@@ -33,6 +33,8 @@ namespace DontMess
 
         readonly NetworkVariable<bool> open = new();
         readonly NetworkVariable<bool> home = new();
+        readonly NetworkVariable<int> level = new(1);
+        readonly NetworkVariable<int> levels = new(1);
         readonly NetworkList<Member> members = new();
         readonly List<Frame> wall = new();
         Session session;
@@ -45,6 +47,12 @@ namespace DontMess
 
         /// <summary>The group comes back here after each match. Otherwise the match is all there is.</summary>
         public bool IsHome => IsSpawned && home.Value;
+
+        /// <summary>The one that the host has chosen for the next match, from 1.</summary>
+        public int Level => level.Value;
+
+        /// <summary>How many the group of the host has unlocked.</summary>
+        public int Levels => levels.Value;
 
         public int Count => members.Count;
 
@@ -92,6 +100,7 @@ namespace DontMess
             facts["studio"] = IsOpen ? "open" : "closed";
             facts["members"] = Count.ToString();
             facts["wall"] = wall.Count.ToString();
+            facts["next level"] = Level + " of " + Levels;
         }
 
         void OnOpenChanged(bool before, bool now) => SyncEvents.Raise(now ? "the group is in the studio" : "the group is in the forest");
@@ -149,9 +158,20 @@ namespace DontMess
             members[index] = member;
         }
 
+        /// <summary>Only for the host. The match reads it from <see cref="LevelChoice"/> when it starts.</summary>
+        public void Choose(int number)
+        {
+            LevelChoice.Number = number;
+            level.Value = LevelChoice.Number;
+        }
+
         /// <summary>Only for the host: the match is over, or the group has just met.</summary>
         public void Open()
         {
+            // Winning may have opened a new one, and then that is the one to play.
+            bool isNew = Progress.Group.Levels > levels.Value;
+            levels.Value = Progress.Group.Levels;
+            Choose(isNew ? levels.Value : LevelChoice.Number);
             open.Value = home.Value = true;
             foreach (ulong client in NetworkManager.ConnectedClientsIds)
             {

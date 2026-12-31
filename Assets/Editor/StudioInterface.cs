@@ -33,16 +33,18 @@ namespace DontMess.Editor
             MenuOption camera = MakeOption(studio, "Camera", nameof(GameText.CameraRow), 0);
             Fields.Set(page, "cameraRow", camera);
             Fields.Set(page, "cameraNote", RowNote(studio, "CameraNote", 1));
-            Button go = SmallButton(studio, "Go", nameof(GameText.ToTheForest), 2);
+            Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 2));
+            Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 3));
+            Button go = SmallButton(studio, "Go", nameof(GameText.ToTheForest), 4);
             Object.DestroyImmediate(go.GetComponentInChildren<GameLabel>());
             Text goLabel = go.GetComponentInChildren<Text>();
             Shrinks(goLabel, 38);
             Fields.Set(page, "goButton", go);
             Fields.Set(page, "goLabel", goLabel);
-            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 3));
-            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 4));
-            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 5));
-            Text address = RowNote(studio, "HostAddress", 6);
+            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 5));
+            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 6));
+            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 7));
+            Text address = RowNote(studio, "HostAddress", 8);
             Fields.Set(menu, "studioAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "studioAddressLabel", address);
 

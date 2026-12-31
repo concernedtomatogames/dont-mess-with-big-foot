@@ -37,6 +37,7 @@ namespace DontMess.Tests
                 .Concat(Unlocks.All.Select(one => "Unlock." + one.Id))
                 .Concat(Albums.All.Select(one => "AlbumNeeds." + one.Id))
                 .Concat(CameraModel.All.Select(one => "Camera." + one.Kind))
+                .Concat(Enumerable.Range(1, GroupProgress.LevelCount).SelectMany(one => new[] { "Level." + one, "AboutLevel." + one }))
                 .Concat(KeysOf<Language>())
                 .Concat(QualitySettings.names.Select(one => "Quality." + one))
                 .Concat(GamepadButtons.Select(one => "Gamepad." + one));

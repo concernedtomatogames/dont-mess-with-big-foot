@@ -15,6 +15,8 @@ namespace DontMess
         [Header("Studio")]
         [SerializeField] MenuOption cameraRow;
         [SerializeField] Text cameraNote;
+        [SerializeField] MenuOption levelRow;
+        [SerializeField] Text levelNote;
         [Tooltip("Only the host can press it.")]
         [SerializeField] Button goButton;
         [SerializeField] Text goLabel;
@@ -48,6 +50,7 @@ namespace DontMess
 
                 WriteCamera();
             };
+            levelRow.Chosen += index => Studio.Current.Choose(index + 1);
         }
 
         /// <summary>Call it when one of its pages opens.</summary>
@@ -84,6 +87,11 @@ namespace DontMess
             }
 
             goButton.interactable = studio.IsServer;
+            levelRow.Show(Enumerable.Range(1, studio.Levels).Select(GameText.Level).ToArray(), studio.Level - 1);
+            levelRow.interactable = studio.IsServer && studio.Levels > 1;
+            levelNote.text = studio.Levels < GroupProgress.LevelCount && studio.Level == studio.Levels
+                ? GameText.AboutLevel(studio.Level) + " " + GameText.WinForNextLevel
+                : GameText.AboutLevel(studio.Level);
             goLabel.text = studio.IsServer ? GameText.ToTheForest : GameText.HostDecides;
             people.text = string.Join("     ", Enumerable.Range(0, studio.Count).Select(i =>
                 GameText.Photographer(studio[i].Slot) + ": " + GameText.Of(CameraModel.Of(studio[i].Camera).Item)));

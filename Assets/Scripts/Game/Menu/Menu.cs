@@ -20,6 +20,9 @@ namespace DontMess
         ControlSettings,
         /// <summary>Which button does what.</summary>
         Controls,
+        /// <summary>Between two matches.</summary>
+        Studio,
+        Albums,
     }
 
     /// <summary>
@@ -84,6 +87,17 @@ namespace DontMess
         [Tooltip("The ones that go back from the settings and from each of their pages.")]
         [SerializeField] Button[] settingsBackButtons;
 
+        [Header("Studio")]
+        [SerializeField] StudioPage studio;
+        [SerializeField] GameObject studioPage;
+        [SerializeField] GameObject albumsPage;
+        [SerializeField] Button albumsButton;
+        [SerializeField] Button studioSettingsButton;
+        [SerializeField] Button studioLeaveButton;
+        [SerializeField] Button albumsBackButton;
+        [SerializeField] GameObject studioAddress;
+        [SerializeField] Text studioAddressLabel;
+
         [Header("Messages")]
         [SerializeField] GameObject message;
         [SerializeField] Text messageLabel;
@@ -96,10 +110,14 @@ namespace DontMess
         SessionStatus? known;
         string listenAddress = AnyAddress;
         bool takesCursor = true;
+        bool skipsStudio;
         float viewAngle;
         bool suspended;
+        bool wasInStudio;
 
         public MenuPage Page { get; private set; }
+
+        static bool IsInStudio => Studio.Current != null && Studio.Current.IsOpen;
 
         /// <summary>The controls page wants the next button for itself, whatever it is.</summary>
         public bool IsWaitingForAButton => controlsPage.IsBusy;
@@ -131,6 +149,11 @@ namespace DontMess
             controlSettingsButton.onClick.AddListener(() => Open(MenuPage.ControlSettings));
             controlsButton.onClick.AddListener(() => Open(MenuPage.Controls));
             resetButton.onClick.AddListener(ResetSettings);
+            studio.GoButton.onClick.AddListener(session.GetComponent<MatchLoop>().GoToForest);
+            albumsButton.onClick.AddListener(() => Open(MenuPage.Albums));
+            studioSettingsButton.onClick.AddListener(() => Open(MenuPage.Settings));
+            studioLeaveButton.onClick.AddListener(session.Leave);
+            albumsBackButton.onClick.AddListener(Back);
             foreach (Button one in settingsBackButtons)
             {
                 one.onClick.AddListener(Back);
@@ -158,6 +181,7 @@ namespace DontMess
         public void StayOutOfTheWay()
         {
             takesCursor = false;
+            skipsStudio = LaunchOptions.Current.Get("scenario") != "studio";
             listenAddress = Session.LocalAddress;
         }
 
@@ -167,6 +191,17 @@ namespace DontMess
             {
                 known = session.State;
                 Follow(session.State);
+            }
+
+            if (IsInStudio != wasInStudio)
+            {
+                // Whatever they were doing, the van leaves or the match is over.
+                wasInStudio = IsInStudio;
+                if (session.State == SessionStatus.Playing)
+                {
+                    paused = null;
+                    Show(wasInStudio ? MenuPage.Studio : MenuPage.None);
+                }
             }
 
             if (suspended || controlsPage.IsBusy)
@@ -198,7 +233,7 @@ namespace DontMess
         // After the game had its say, because the player's view is gone but its last place isn't.
         void LateUpdate()
         {
-            if (session.State != SessionStatus.Playing && Camera.main != null)
+            if ((session.State != SessionStatus.Playing || IsInStudio) && Camera.main != null)
             {
                 Camera.main.transform.SetPositionAndRotation(view.position, view.rotation);
                 Camera.main.fieldOfView = viewAngle;
@@ -245,11 +280,14 @@ namespace DontMess
                     break;
                 case MenuPage.Settings:
                     PlayerPrefs.Save();
-                    Open(session.State == SessionStatus.Playing ? MenuPage.Pause : MenuPage.Main);
+                    Open(IsInStudio ? MenuPage.Studio : session.State == SessionStatus.Playing ? MenuPage.Pause : MenuPage.Main);
                     break;
                 case MenuPage.GameSettings or MenuPage.ScreenSettings or MenuPage.ControlSettings:
                     PlayerPrefs.Save();
                     Open(MenuPage.Settings);
+                    break;
+                case MenuPage.Albums:
+                    Open(MenuPage.Studio);
                     break;
                 case MenuPage.Controls:
                     PlayerPrefs.Save();
@@ -276,6 +314,14 @@ namespace DontMess
             screenSettingsPage.SetActive(page == MenuPage.ScreenSettings);
             controlSettingsPage.SetActive(page == MenuPage.ControlSettings);
             controlsPage.gameObject.SetActive(page == MenuPage.Controls);
+            studioPage.SetActive(page == MenuPage.Studio);
+            albumsPage.SetActive(page == MenuPage.Albums);
+            if (page is MenuPage.Studio or MenuPage.Albums)
+            {
+                studio.Write();
+                WriteAddress(studioAddress, studioAddressLabel);
+            }
+
             if (!open && paused != null)
             {
                 paused.SetPaused(false);
@@ -299,8 +345,7 @@ namespace DontMess
 
             if (page == MenuPage.Pause)
             {
-                hostAddress.SetActive(session.Code.Length > 0 || session.HostAddress.Length > 0);
-                hostAddressLabel.text = session.Code.Length > 0 ? GameText.JoinWith(session.Code) : GameText.JoinAt(session.HostAddress);
+                WriteAddress(hostAddress, hostAddressLabel);
             }
 
             system.SetSelectedGameObject(First(page));
@@ -351,10 +396,19 @@ namespace DontMess
             MenuPage.ScreenSettings => FirstOf(screenSettingsPage),
             MenuPage.ControlSettings => FirstOf(controlSettingsPage),
             MenuPage.Controls => controlsPage.First,
+            MenuPage.Studio => studio.First,
+            MenuPage.Albums => albumsBackButton.gameObject,
             _ => null,
         };
 
         static GameObject FirstOf(GameObject page) => page.GetComponentInChildren<Selectable>().gameObject;
+
+        /// <summary>What friends write to join, if they can.</summary>
+        void WriteAddress(GameObject note, Text label)
+        {
+            note.SetActive(session.Code.Length > 0 || session.HostAddress.Length > 0);
+            label.text = session.Code.Length > 0 ? GameText.JoinWith(session.Code) : GameText.JoinAt(session.HostAddress);
+        }
 
         void Say(string words)
         {
@@ -371,6 +425,7 @@ namespace DontMess
 
         void Host()
         {
+            session.GetComponent<MatchLoop>().StartsInStudio = !skipsStudio;
             // Without the servers, only the ones in the same network can join.
             if (OnlineMatch.IsAvailable && listenAddress == AnyAddress)
             {

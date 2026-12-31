@@ -135,7 +135,9 @@ namespace DontMess.Editor
             view.SetPositionAndRotation(
                 ForestBuilder.OnGround(ground, ForestLayout.Load().cabin + new Vector2(5f, -21f)) + 1.7f * Vector3.up,
                 Quaternion.Euler(-4f, -27f, 0f));
-            MenuInterface.Build(holder, GameObject.Find("/Session").GetComponent<Session>(), view);
+            var session = GameObject.Find("/Session").GetComponent<Session>();
+            Fields.Set(GetOrAdd<MatchLoop>(session.gameObject), "studioPrefab", StudioInterface.RebuildPrefab());
+            MenuInterface.Build(holder, session, view);
         }
 
         /// <summary>

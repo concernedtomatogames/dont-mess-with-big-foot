@@ -210,3 +210,24 @@ BigFootActivity.MakingYogurt = Haciendo yogur
 BigFootActivity.PettingDog = Mimando a su perro
 BigFootActivity.Sleeping = Durmiendo
 BigFootActivity.Dancing = Bailando
+
+# The studio, between two matches.
+BackToStudio = VOLVER AL ESTUDIO
+StudioTitle = EL ESTUDIO
+CameraRow = Cámara
+ToTheForest = ¡AL BOSQUE!
+HostDecides = El anfitrión arranca la camioneta
+AlbumsTitle = ÁLBUMES
+LeaveGroup = DEJAR EL GRUPO
+EmptyWall = Acá se cuelgan las mejores fotos de cada partida. Todavía no hay ninguna.
+Camera.Standard = 15 fotos, zoom x3. Buena para todo.
+Camera.Zoom = 10 fotos, zoom x4,8. Más viajes a la camioneta.
+Camera.Steady = 15 fotos, zoom x2. Perdona correr y saltar.
+Camera.Night = 12 fotos. Su flash llega más lejos, y también se ve desde más lejos.
+AlbumNeeds.morning-jog = 3 fotos de él corriendo
+AlbumNeeds.green-thumb = 3 fotos de él regando las plantas
+AlbumNeeds.splash-zone = 3 fotos de él festejando un golpe
+AlbumNeeds.best-friends = 3 fotos de él acariciando a su perro, una de ellas centrada
+AlbumNeeds.couch-potato = 4 fotos de él mirando la tele, una de ellas de noche
+AlbumNeeds.night-shift = 4 actividades distintas de noche
+AlbumNeeds.secret-life = Bailando, durmiendo, haciendo yogur, acariciando a su perro y atrapado en un pozo

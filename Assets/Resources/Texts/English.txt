@@ -209,3 +209,24 @@ BigFootActivity.MakingYogurt = Making yogurt
 BigFootActivity.PettingDog = Petting his dog
 BigFootActivity.Sleeping = Sleeping
 BigFootActivity.Dancing = Dancing
+
+# The studio, between two matches.
+BackToStudio = BACK TO THE STUDIO
+StudioTitle = THE STUDIO
+CameraRow = Camera
+ToTheForest = TO THE FOREST!
+HostDecides = The host starts the van
+AlbumsTitle = ALBUMS
+LeaveGroup = LEAVE THE GROUP
+EmptyWall = The best photos of each match hang here. The wall is still empty.
+Camera.Standard = 15 shots, zoom x3. Good at everything.
+Camera.Zoom = 10 shots, zoom x4.8. More trips to the van.
+Camera.Steady = 15 shots, zoom x2. Forgives running and jumping.
+Camera.Night = 12 shots. Its flash reaches further, and is seen from further.
+AlbumNeeds.morning-jog = 3 photos of him running
+AlbumNeeds.green-thumb = 3 photos of him watering plants
+AlbumNeeds.splash-zone = 3 photos of him celebrating a hit
+AlbumNeeds.best-friends = 3 photos of him petting his dog, one of them a bullseye
+AlbumNeeds.couch-potato = 4 photos of him watching TV, one of them at night
+AlbumNeeds.night-shift = 4 different activities at night
+AlbumNeeds.secret-life = Dancing, sleeping, making yogurt, petting his dog and stuck in a pit

@@ -72,6 +72,7 @@ namespace DontMess.Editor
 
             Button back = BuildControls(menu, events);
             BuildSettings(menu, back);
+            StudioInterface.Build(menu);
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);
@@ -282,7 +283,7 @@ namespace DontMess.Editor
             input.trackedDeviceOrientation = null;
         }
 
-        static Transform Page(Menu menu, string name, string field)
+        internal static Transform Page(Menu menu, string name, string field)
         {
             GameObject page = Child(menu.transform, name);
             FillParent(page);
@@ -292,7 +293,7 @@ namespace DontMess.Editor
 
         internal static void FillParent(GameObject thing) => Fill((RectTransform)thing.transform, 0f, 0f, 0f, 0f);
 
-        static void Title(Transform parent, string name, string key, int size, float height)
+        internal static void Title(Transform parent, string name, string key, int size, float height)
         {
             Text text = Write(parent, name, Chunky, size, Cream, TextAnchor.MiddleCenter);
             Say(text, key);
@@ -388,13 +389,13 @@ namespace DontMess.Editor
         }
 
         /// <summary>One line of a page with many: lower than the others, and higher on the screen.</summary>
-        static Image Row(Transform parent, string name, float width, int row)
+        internal static Image Row(Transform parent, string name, float width, int row)
         {
             // Under the proof meter, which stays there during a match.
             return Strip(parent, name, 262f - row * 90f, new Vector2(width, 84f), TiltOf(row) * 0.5f);
         }
 
-        static Button SmallButton(Transform parent, string name, string key, int row)
+        internal static Button SmallButton(Transform parent, string name, string key, int row)
         {
             Image paper = Row(parent, name, 520f, row);
             Text label = Write(paper.transform, "Label", Chunky, 38, Brown, TextAnchor.MiddleCenter);
@@ -413,7 +414,7 @@ namespace DontMess.Editor
             return paper;
         }
 
-        static MenuOption MakeOption(Transform parent, string name, string key, int row)
+        internal static MenuOption MakeOption(Transform parent, string name, string key, int row)
         {
             Image paper = NamedRow(parent, name, key, row);
             Text value = Write(paper.transform, "Value", Chunky, 32, Brown, TextAnchor.MiddleCenter);

@@ -175,18 +175,40 @@ namespace DontMess
             if (leavesAt <= 0f && controls.Interact.WasPressedThisFrame())
             {
                 leavesAt = Time.time + (me.IsServer ? HostWaits : 0f);
+                FrontPage.Current.Read();
+            }
+
+            bool goesHome = Studio.Current != null && Studio.Current.IsHome;
+            if (goesHome && leavesAt > 0f)
+            {
+                if (me.IsServer && (Time.time >= leavesAt || FrontPage.Current.WasReadByEveryone))
+                {
+                    // It takes everyone, and this page closes when the match disappears.
+                    me.NetworkManager.GetComponent<MatchLoop>().GoToStudio();
+                    return;
+                }
+
+                Say(controls, GameText.WaitForOthers);
+                return;
             }
 
             if (leavesAt > 0f && (Time.time >= leavesAt || (me.IsServer && me.NetworkManager.ConnectedClientsIds.Count <= 1)))
             {
                 wasRead = true;
                 Close();
-                // Until the studio of TO-DO 4.5 exists, the group splits up here.
                 me.NetworkManager.GetComponent<Session>().Leave();
             }
-            else if (Prompt.Current != null)
+            else
             {
-                Prompt.Current.Show(controls.NameOf(controls.Interact), leavesAt > 0f ? GameText.WaitForOthers : GameText.BackToMenu);
+                Say(controls, leavesAt > 0f ? GameText.WaitForOthers : goesHome ? GameText.BackToStudio : GameText.BackToMenu);
+            }
+        }
+
+        static void Say(PlayerControls controls, string words)
+        {
+            if (Prompt.Current != null)
+            {
+                Prompt.Current.Show(controls.NameOf(controls.Interact), words);
             }
         }
 

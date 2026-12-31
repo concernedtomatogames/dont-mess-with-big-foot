@@ -57,6 +57,14 @@ namespace DontMess
         public static string Loss => Get();
         public static string NoPhotos => Get();
         public static string BackToMenu => Get();
+        public static string BackToStudio => Get();
+        public static string StudioTitle => Get();
+        public static string CameraRow => Get();
+        public static string ToTheForest => Get();
+        public static string HostDecides => Get();
+        public static string AlbumsTitle => Get();
+        public static string LeaveGroup => Get();
+        public static string EmptyWall => Get();
         public static string WaitForOthers => Get();
 
         // The menu.
@@ -207,6 +215,12 @@ namespace DontMess
         public static string Of(Album album) => Get("Album." + album.Id);
 
         public static string Of(Unlock item) => Get("Unlock." + item.Id);
+
+        /// <summary>What a camera is good and bad at.</summary>
+        public static string About(CameraKind camera) => Get("Camera." + camera);
+
+        /// <summary>Which photos an album is waiting for.</summary>
+        public static string AlbumNeeds(Album album) => Get("AlbumNeeds." + album.Id);
 
         public static string Of(ScoreReason reason) => Get("ScoreReason." + reason);
 

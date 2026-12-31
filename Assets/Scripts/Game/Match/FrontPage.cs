@@ -37,6 +37,7 @@ namespace DontMess
         }
 
         readonly NetworkVariable<Fall> worst = new();
+        readonly HashSet<ulong> readers = new();
         readonly NetworkList<Person> people = new();
 
         /// <summary>The one of the match, or null.</summary>
@@ -47,6 +48,29 @@ namespace DontMess
 
         /// <summary>The place in the group of whoever fell like that.</summary>
         public int WorstFallOf => worst.Value.Slot;
+
+        /// <summary>Everyone has finished with the newspaper. Only the host knows it.</summary>
+        public bool WasReadByEveryone
+        {
+            get
+            {
+                foreach (ulong client in NetworkManager.ConnectedClientsIds)
+                {
+                    if (!readers.Contains(client))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>The player at this computer has finished with the newspaper.</summary>
+        public void Read() => ReadRpc();
+
+        [Rpc(SendTo.Server)]
+        void ReadRpc(RpcParams rpc = default) => readers.Add(rpc.Receive.SenderClientId);
 
         public override void OnNetworkSpawn() => Current = this;
 

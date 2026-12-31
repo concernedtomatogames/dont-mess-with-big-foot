@@ -32,6 +32,7 @@ namespace DontMess
         }
 
         readonly NetworkVariable<bool> open = new();
+        readonly NetworkVariable<bool> home = new();
         readonly NetworkList<Member> members = new();
         readonly List<Frame> wall = new();
         Session session;
@@ -41,6 +42,9 @@ namespace DontMess
 
         /// <summary>The group is here and not in the forest.</summary>
         public bool IsOpen => IsSpawned && open.Value;
+
+        /// <summary>The group comes back here after each match. Otherwise the match is all there is.</summary>
+        public bool IsHome => IsSpawned && home.Value;
 
         public int Count => members.Count;
 
@@ -148,7 +152,7 @@ namespace DontMess
         /// <summary>Only for the host: the match is over, or the group has just met.</summary>
         public void Open()
         {
-            open.Value = true;
+            open.Value = home.Value = true;
             foreach (ulong client in NetworkManager.ConnectedClientsIds)
             {
                 SendWall(client);

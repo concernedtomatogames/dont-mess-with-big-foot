@@ -72,6 +72,7 @@ namespace DontMess.Playtest
             yield return test.LookAt(belly);
             yield return test.Wait(0.3f);
             test.Check(camera.Zoom > 1.5f, "to zoom");
+            yield return test.Shot("zoomed");
             PhotoFacts zoomed = BigFootBody.Current.Look(Camera.main);
             yield return Shoot(test, camera);
             test.Check(Has(camera.LastScore, ScoreReason.Bullseye), "a bullseye, not " + Describe(camera.LastScore) + ". Zoom " + camera.Zoom

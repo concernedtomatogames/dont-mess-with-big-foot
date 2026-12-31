@@ -22,6 +22,7 @@ namespace DontMess
         MatchFlow flow;
         float savesAt = float.PositiveInfinity;
         float nextNews;
+        bool isNewsOver;
         bool isWallDone;
 
         /// <summary>A number that is different in every match.</summary>
@@ -85,7 +86,18 @@ namespace DontMess
                 Save();
             }
 
-            if (news.Count > 0 && Time.time >= nextNews && Caption.Current != null && Caption.Current.Text == "")
+            if (flow.IsOver && !isNewsOver)
+            {
+                // It would cover the newspaper and the studio, where the albums show it anyway.
+                isNewsOver = true;
+                news.Clear();
+                if (Caption.Current != null)
+                {
+                    Caption.Current.Show("", 0f);
+                }
+            }
+
+            if (!isNewsOver && news.Count > 0 && Time.time >= nextNews && Caption.Current != null && Caption.Current.Text == "")
             {
                 nextNews = Time.time + NewsStays;
                 Caption.Current.Show(news.Dequeue(), NewsStays);

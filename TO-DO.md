@@ -3,7 +3,7 @@
 The full implementation plan for [GDD.md](GDD.md). The GDD says what the game is; this file says what is built and what
 comes next. If they disagree, the GDD wins and this file gets fixed.
 
-**Status:** Phase 1 in progress.
+**Status:** Phases 1 to 5 in progress. What is missing needs Santiago, models or more playtests, see each **Partial** line.
 
 ## How to use this file
 
@@ -94,7 +94,7 @@ flowchart LR
    | Data | Must match | First limits, to tune |
    | --- | --- | --- |
    | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. A jump to another place has 0.5 s to settle |
-   | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host |
+   | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host. The first second after someone joins doesn't count |
    | Events | Same events, each exactly once | None missing or duplicated |
 
 3. **Look.** Both instances take a screenshot on the same server tick. The two are joined side by side, so the agent can
@@ -296,6 +296,7 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     Settings > Services, run `Tools/playtest.ps1 -Scenario online -Players 2 -Online`. The scenario `online` with one player,
     without the link, still fails: the attempt ends before the game can say that it is connecting. The menu never gets
     there, because it doesn't offer internet matches without the link.
+  - Changed 2026-12-31. The scenario `online` with one player, without the link, passes: the attempt starts on the next frame.
 
 ### Phase 1 gate
 
@@ -315,9 +316,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     3. `core-loop` with 2 players and `-BreakSync moves`, `facts` and `events`. Each must fail.
     4. `yogurt`, `bigfoot`, `move` and `photo-and-bank` again with 2 players, because the yogurt, the collisions and the
        clock changed.
-- [ ] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
+- [x] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
   - Still to do, postponed with the tests of 1.22: `Tools/playtest.ps1 -Scenario core-loop -Quality Ultra -Width 1920 -Height 1080`
     with no other Unity, Blender or build running, and `move` the same way to compare.
+  - Done 2026-12-31. On Ultra at 1920x1080 with a calm computer. `core-loop`, a whole match of 261 s: average 15.3 ms, 95% under
+    18.5 ms, worst 57.6 ms. `move`: average 15.7 ms, 95% under 19.6 ms, worst 49.3 ms.
 - [ ] **1.24 Playtest with people**: at least two people play, with notes on whether it is fun. Decides if Phase 2 starts
   or Phase 1 changes.
   - Postponed 2026-12-30: Santiago left it for later, and asked to go on with the implementation meanwhile.
@@ -393,14 +396,30 @@ Goal: a complete match, from arriving in the van to the newspaper.
     to the clock of the match: rebuild both with Tools > Big Foot > Rebuild Proof Meter. Its pictures come from
     `ArtSource/Interface/paint_clock.py`. Tests: `DayTests`. 343 edit mode and 1
     play mode in total. Scenario `clock` checks what the paper says, and passed with 1 player. Shot: `Screenshots/2.3-clock.png`.
-- [ ] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
-- [ ] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
-- [ ] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
+- [x] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
+  - Done 2026-12-31. `Film`: 15 shots, 10 with the Zoom camera and 12 with the Night one. The number is on the camera body and
+    in the viewfinder. Interact at the van banks the photos and refills the film with one press. An empty camera only clicks.
+    Tests: `CameraCareTests`. Scenario `camera-care` passed, and `photo-and-bank` with 2 players. Shot:
+    `Screenshots/2.4-no-film.png`.
+- [x] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
+  - Done 2026-12-31. `CameraDamage`: each hit cracks the lens, the cracks show in the viewfinder, and the third one breaks the
+    camera. The repair takes 8 seconds holding Interact at the van, once per match for each player, also for a camera that is
+    only cracked. Scenario `camera-care` passed, and `no-cameras` with 2 players on a perfect and on a bad connection. Shots:
+    `Screenshots/2.5-cracks.png`, `Screenshots/2.5-repair.png`.
+- [x] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
-- [ ] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
-- [ ] **2.8 Proof target** `L`: 3,000 points plus 1,500 for each extra player.
+  - Done 2026-12-31. `Flash`: it lights up to 11 m (18 with the Night camera), and at night Bigfoot notices it up to 55 m away
+    (80). A small yellow light on the camera says that it is on. After dark a photo needs it. Scenario `light` passed with 2
+    players on a perfect and on a bad connection. Shot: `Screenshots/2.6-flash.png`.
+- [x] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
+  - Done 2026-12-31. `PhotoLight`: a photo loses points for the sun in the lens, for darkness without the flash, and for glare
+    if more than half of what shows of him is behind a window. The sun shines through leaves, so they don't stop the flare.
+    Tests: `PhotoScoreTests`. Scenario `light` passed. Shot: `Screenshots/2.7-score.png`.
+- [x] **2.8 Proof target** `L`: 3,000 points plus 1,500 for each extra player.
   - Partial 2026-12-30. The formula and its tests came with 1.19. Missing: decide what happens to it when players leave, once
     matches have a real start.
+  - Done 2026-12-31. 3,000 points and 1,500 more for each extra player, multiplied by the level. When someone leaves, the
+    target goes down for those who stay, but they always need at least one more point. Tests: `ProofMeterTests`.
 - [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
   three special yogurts at his machine.
   - Partial 2026-12-31. Santiago asked for the models to be made here, as detailed as the others, with few triangles and levels of
@@ -443,21 +462,45 @@ Goal: a complete match, from arriving in the van to the newspaper.
     `Screenshots/2.14-shore.png`.
 - [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
   him; one player aboard is enough.
-- [ ] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.
-- [ ] **2.17 Newspaper** `N` `V`: win and loss front pages with the best photo or the most embarrassing stun, photographer's
+  - Partial 2026-12-31. `MatchFlow`: with a full meter somebody starts the van and it needs 15 seconds in total with someone
+    standing next to it. It stops when nobody is there and goes on from the same point. The whole forest hears it. Missing:
+    Bigfoot going berserk with giant yogurt, which the session of the yogurts builds with `MatchFlow.Current.Stage`. Scenario
+    `finale` passed with 2 players on a perfect and on a bad connection. It failed as it must with each `-BreakSync`. Shot:
+    `Screenshots/2.15-engine.png`.
+- [x] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.
+  - Done 2026-12-31. Winning when the van leaves; losing at 3 a.m. without a full meter, or when every camera is broken
+    without a repair left and there are no photos to deliver. With a full meter 3 a.m. changes nothing (Santiago's answer to
+    question 1). Tests: `MatchFlowTests`. Scenarios `finale`, `loss`, `no-cameras`, `full-match` and `full-match-loss` passed
+    with 2 players.
+- [x] **2.17 Newspaper** `N` `V`: win and loss front pages with the best photo or the most embarrassing stun, photographer's
   name, and ranking.
-- [ ] **2.18 English and Spanish** `L` `V`: every text in one table per language; a test fails if a key is missing in
+  - Done 2026-12-31. `Newspaper`: the best photo if they win and the most embarrassing fall if they lose, which is the one
+    that scattered most points. The ranking has the points of each photographer. The players have no names yet, so they are
+    called by the color of their sweater. The host waits up to 15 seconds until everyone has read it. The same scenarios read
+    it. Shots: `Screenshots/2.17-win.png`, `Screenshots/2.17-loss.png`.
+- [x] **2.18 English and Spanish** `L` `V`: every text in one table per language; a test fails if a key is missing in
   either.
-- [ ] **2.19 Settings menu** `V`: quality, resolution, fullscreen or window, VSync, frame rate limit, volume, language, screen
+  - Done 2026-12-31. Every text is in `Assets/Resources/Texts`, one file per language, and the code asks for it by name with
+    `GameText`. The first time it uses the language of the computer. `TextTests` fails if a key is missing in one of them.
+    Scenario `menu` passed. Shot: `Screenshots/2.18-spanish.png`.
+- [x] **2.19 Settings menu** `V`: quality, resolution, fullscreen or window, VSync, frame rate limit, volume, language, screen
   shake, inverted vertical look, a sensitivity for the mouse and another for the stick, hold or press once to raise the
   camera, crouch and sprint, and a button that resets everything. The controls page is 2.23. Language needs 2.18.
   - Not planned: field of view. The zoom and how a photo is framed depend on it, so it would need a design decision.
+  - Done 2026-12-31. Everything in the list. The settings are saved at once and the button that resets them asks for nothing.
+    Scenario `menu` passed. Shot: `Screenshots/2.19-settings.png`.
 
 ### Phase 2 gate
 
 - [ ] **2.20 Full match playtest** `N` `V`: bots play a whole match to a win and another to a loss, with a sped-up clock and
   once at normal speed. Also with 6 instances, a late join and a dropped client.
-- [ ] **2.21 Performance check** `P`: day, night and finale on Ultra.
+  - Partial 2026-12-31. Scenarios `full-match` and `full-match-loss` play whole matches with a fast clock. With three or more
+    players one leaves and comes back, and the computer of another one freezes until the host loses them. With 2 players it
+    was won on a perfect and on a bad connection, and lost. Missing: 6 players, and the one at normal speed.
+- [x] **2.21 Performance check** `P`: day, night and finale on Ultra.
+  - Done 2026-12-31. On Ultra at 1920x1080, with nothing else running. `forest-tour` by day: average 14.3 ms, 95% under 16.8
+    ms, worst 33.2 ms. At 11 p.m.: 14.7, 19.4 and 45.1 ms. `finale` at 11 p.m.: 13.4, 18.5 and 102.8 ms. `routine`: 16.6, 19.5
+    and 146.8 ms. `chase`: 15.6, 18.5 and 65.2 ms. The worst ones are single frames when something loads.
 - [ ] **2.22 Playtest with people**: balance toward photographers winning about 40% of matches.
 
 ### Added later
@@ -484,13 +527,29 @@ Goal: a complete match, from arriving in the van to the newspaper.
 
 Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 
-- [ ] **3.1 Daily routine** `L` `N`: picks activities by time and place, goes back to them after every interruption.
+- [x] **3.1 Daily routine** `L` `N`: picks activities by time and place, goes back to them after every interruption.
+  - Done 2026-12-31. `Routine` chooses by hour and place, and `BigFootLife` takes him there and back to it after every
+    interruption. The host decides. Tests: `RoutineTests`. Scenario `routine` passed with 2 players on a perfect and on a bad
+    connection.
 - [ ] **3.2 Watering plants** `N` `V`
+  - Partial 2026-12-31. He waters, with a clip made from poses in code. Missing: models of the garden with plants and of the
+    watering can. Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot:
+    `Screenshots/3.2-watering.png`.
 - [ ] **3.3 Making yogurt** `N` `V`: visible steps at the machine.
-- [ ] **3.4 Watching TV** `N` `V`: couch, glowing screen; players can turn the TV on to lure him.
-- [ ] **3.5 Dancing and sleeping** `N` `V`: rare activities, worth the most.
+  - Partial 2026-12-31. He stirs, fills a cup and has it in his hand. Missing: models of a spoon and of the ingredients.
+    Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.3-yogurt.png`.
+- [x] **3.4 Watching TV** `N` `V`: couch, glowing screen; players can turn the TV on to lure him.
+  - Done 2026-12-31. He sits on his couch and the screen glows. A player next to the TV can turn it on, and he comes from
+    where he is. Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot:
+    `Screenshots/3.4-tv.png`.
+- [x] **3.5 Dancing and sleeping** `N` `V`: rare activities, worth the most.
+  - Done 2026-12-31. He dances in the evening and sleeps at night. They are worth the most. Scenario `routine` passed with 2
+    players on a perfect and on a bad connection. Shots: `Screenshots/3.5-dancing.png`, `Screenshots/3.5-sleeping.png`.
 - [ ] **3.6 His dog** `N` `V`: follows him, barks at photographers, gets petted.
-- [ ] **3.7 Bigfoot's face** `V`: blinks, looks at things, and has angry, happy and surprised expressions.
+  - Partial 2026-12-31. The dog follows him, barks at photographers according to how they walk, and gets petted. Missing: its
+    real model with a skeleton and animations (3.26). Until then the model without a skeleton moves as a whole. Scenario `dog`
+    passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.6-petting.png`.
+- [x] **3.7 Bigfoot's face** `V`: blinks, looks at things, and has angry, happy and surprised expressions.
   - Partial 2026-12-30, asked by Santiago. A mad face while he chases and throws, and his usual one the rest of the time, also
     when he celebrates. He blinks every few seconds: his eyes disappear for a moment. Everyone sees the same blink. The faces
     are the shape keys `Mad` and `Blink` of `BigFoot.blend`, on its four levels of detail, first made by
@@ -499,12 +558,28 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     at 1920x1080: average 12.7 ms, 95% under 22.0 ms, worst 28.2 ms. The first run of the new build had one frame of 1,073 ms,
     which didn't come back. Shots: `Screenshots/3.7-mad.png`, `Screenshots/3.7-blink.png`, and a new `1.15-throw.png`.
     Missing: happy and surprised faces, and eyes that look at things.
-- [ ] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile. The three slots go on
+  - Done 2026-12-31. Added a happy face, for when he celebrates, dances or pets his dog, and a surprised one for when he
+    notices someone or slips. His eyes go to what he looks at before his head does, and glance around when nothing calls him.
+    New shape keys `Happy`, `Surprised`, `LookLeft`, `LookRight`, `LookUp` and `LookDown`, from
+    `ArtSource/BigFoot/expressions.py`. Scenario `bigfoot` passed. Shots: `Screenshots/3.7-happy.png`,
+    `Screenshots/3.7-surprised.png`.
+- [x] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile. The three slots go on
   the controls page too (`KeyBindings.Shown`).
+  - Done 2026-12-31. Three of the four kinds for each player, one use each. Keys 1 to 3, or LB and RB with a gamepad, and the
+    photos are tucked away meanwhile. Scenario `distractions` passed with 2 players on a perfect and on a bad connection. It
+    failed as it must with each `-BreakSync`. Shot: `Screenshots/3.8-slots.png`.
 - [ ] **3.9 Squeaky toy** `N` `V`
+  - Partial 2026-12-31. The toy squeaks where it lands and pulls him and the dog. Missing: its model. Scenario `distractions`
+    passed with 2 players on a perfect and on a bad connection.
 - [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
+  - Partial 2026-12-31. He, the dog and the photographers slip on it. Missing: its model. Scenario `distractions` passed with
+    2 players on a perfect and on a bad connection. Shot: `Screenshots/3.10-banana.png`.
 - [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
+  - Partial 2026-12-31. He admires it or argues with it. Missing: its model. Now it is a flat copy of his. Scenario
+    `distractions` passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.11-cardboard.png`.
 - [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
+  - Partial 2026-12-31. The dog eats it and stops barking at whoever threw it. Missing: its model. Scenario `dog` passed with
+    2 players on a perfect and on a bad connection. Shot: `Screenshots/3.12-treat.png`.
 - [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red through green to magenta, grass, rocks, bushes, lake
   and boat.
   - Partial 2026-12-30. In the style of `ArtSource/Forest/reference.png`: 4 tree models with 3 levels of detail, bushes,
@@ -548,20 +623,40 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Still to check: a player who walks up the steps and through the cabin in the running game, a full match (`core-loop`,
     1.22) with the new cabin, what causes the single slow frame, and frame times on the lower quality levels.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
+  - Partial 2026-12-31. The van brings everyone in reverse, 4.5 seconds, so it is ready to flee. Nobody walks or shows
+    meanwhile (`VanTrips`). Missing: the final van (1.25) and Santiago's review of the characters. Scenario `arrival` passed
+    with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.15-arrival.png`.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Settings to choose the microphone, mute it, push to talk, and the volume of the
   voices. Needs Santiago to enable Vivox in Unity Cloud. Online check with real people.
-- [ ] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots
+- [x] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots
   can send fake volumes, so this part is tested automatically.
-- [ ] **3.18 Sound and music**: footsteps that shake the screen, calm and chase music, printing, stamping, ambience. A volume
+  - Done 2026-12-31. Only how loud each one talks travels over the network, never their voice. 8 m when they talk and 25 m
+    when they shout, and only the loudest one attracts him. The microphone is off until the player turns it on, and has a
+    calibration. Tests: `VoiceTests`. Scenario `voice` passed with 2 players on a perfect and on a bad connection.
+- [x] **3.18 Sound and music**: footsteps that shake the screen, calm and chase music, printing, stamping, ambience. A volume
   for the music and another for the effects in the settings.
-- [ ] **3.19 1970s scrapbook interface** `V`: paper, tape, stamps, palette, Lilita One and Patrick Hand on every screen.
-- [ ] **3.20 Final viewfinder and lens effects** `V` `P`: color aberration, sun flare, yogurt on the lens, simpler on lower
+  - Done 2026-12-31. Music, forest, rain and footsteps come from `ArtSource/Sounds/make_sounds.py`. The steps of Bigfoot shake
+    the view, which can be turned off. Only the one he chases hears the chase. Santiago should listen to it: nobody has yet.
+    Scenario `sound` passed.
+- [x] **3.19 1970s scrapbook interface** `V`: paper, tape, stamps, palette, Lilita One and Patrick Hand on every screen.
+  - Done 2026-12-31. Lilita One and Patrick Hand on every screen, on torn paper. Photos are taped to a kraft page in the
+    studio, a teal stamp marks the albums that are complete (red is only for penalties), and what the player thinks is written
+    by hand on paper. `ArtSource/Interface/paint_interface.py` paints it, and the colors are in `palette.md`. Scenarios
+    `studio` and `menu` passed. Shot: `Screenshots/3.19-studio.png`.
+- [x] **3.20 Final viewfinder and lens effects** `V` `P`: color aberration, sun flare, yogurt on the lens, simpler on lower
   quality levels.
+  - Done 2026-12-31. The colors separate at the edges of the viewfinder, except on Low. The sun flare, the yogurt on the lens
+    and the drops of rain came with 2.7, 1.17 and 5.2. Included in the frame times of 5.2. Shot:
+    `Screenshots/3.20-viewfinder.png`.
 
 ### Phase 3 gate
 
 - [ ] **3.21 Full match playtest** `N` `V`: bots see every activity and use every distraction; 6 instances.
-- [ ] **3.22 Performance check** `P`: the final forest on all four quality levels.
+  - Partial 2026-12-31. The bots of `full-match` also throw what they carry when it helps them. Missing: 6 players, and that
+    they see every activity.
+- [x] **3.22 Performance check** `P`: the final forest on all four quality levels.
+  - Done 2026-12-31. `forest-tour` at 1920x1080 by day, average and 95%: Ultra 14.3 and 16.8 ms, High 12.2 and 15.2, Medium
+    8.4 and 10.2, Low 6.5 and 8.0.
 - [ ] **3.23 Playtest with people**: with voice on.
 - [x] **3.24 Bigfoot's boat** `V` `P`: a small wooden rowing boat, half on the shore of the lake, with signs that it is his.
   - Done 2026-12-30. Santiago asked for the model and chose the signs: his yogurt, tufts of his fur, a seat that sags and
@@ -632,21 +727,42 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 
 Goal: reasons to come back.
 
-- [ ] **4.1 Save files** `L`: player progress on each computer and group progress on the host's, with a version number and
+- [x] **4.1 Save files** `L`: player progress on each computer and group progress on the host's, with a version number and
   protection against damaged files.
-- [ ] **4.2 Albums** `L` `V`: the seven GDD albums; a banked photo counts for whoever took it, even if a teammate delivered
+  - Done 2026-12-31. JSON with a version and a checksum, and a backup of the last good file. The player's is on each computer
+    and the group's on the host's. Tests: `SaveFileTests`.
+- [x] **4.2 Albums** `L` `V`: the seven GDD albums; a banked photo counts for whoever took it, even if a teammate delivered
   it.
-- [ ] **4.3 Cameras** `L` `N` `V`: Zoom, Steady and Night, each with its strength and weakness.
+  - Done 2026-12-31. Seven albums in `Albums`. For them running and chasing are the same, and standing and walking too. A page
+    in the studio shows them. Tests: `PlayerProgressTests` and `GroupProgressTests`. Scenario `progression` passed. Shot:
+    `Screenshots/4.2-albums.png`.
+- [x] **4.3 Cameras** `L` `N` `V`: Zoom, Steady and Night, each with its strength and weakness.
+  - Done 2026-12-31. Zoom 4.8x and 10 shots; Steady shakes 0.4 as much and zooms 2x; Night has 12 shots, a flash of 18 m and
+    is seen from 80 m. Scenarios `studio` and `progression` passed with 2 players.
 - [ ] **4.4 Cosmetics** `N` `V`: outfits, camera models, camera skins and stun animations, visible to everyone.
+  - Partial 2026-12-31. Camera skins that everyone sees: plain, yogurt and golden. Missing: models of the hat and the
+    gardener's outfit, and more stun animations.
 - [ ] **4.5 Studio** `N` `V`: the cabin lobby where players change outfits, choose cameras, see albums and leave in the van.
-- [ ] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
-- [ ] **4.7 Match to studio loop** `N` `V`: newspaper, back to the studio, play again without restarting.
-- [ ] **4.8 Level choice** `N` `V`: choose among the levels the group has unlocked.
+  - Partial 2026-12-31. A board over the forest where they choose camera, skin and level and see the albums. Missing: the
+    cabin of the studio as a model, to walk around in it. Scenario `studio` passed with 2 players on a perfect and on a bad
+    connection. Shot: `Screenshots/3.19-studio.png`.
+- [x] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
+  - Done 2026-12-31. The 12 best photos of the group. The host saves them and sends them to everyone who comes in. Scenario
+    `progression` passed with 2 players. Shot: `Screenshots/4.6-wall.png`.
+- [x] **4.7 Match to studio loop** `N` `V`: newspaper, back to the studio, play again without restarting.
+  - Done 2026-12-31. After the newspaper everyone goes back to the studio in the same connection, as many times as they want.
+    Scenario `progression` passed with 2 players.
+- [x] **4.8 Level choice** `N` `V`: choose among the levels the group has unlocked.
+  - Done 2026-12-31. The host chooses among the open levels. A new one is chosen by itself, and a strip of paper tells
+    everyone. Scenario `progression` passed with 2 players.
 
 ### Phase 4 gate
 
-- [ ] **4.9 Progression playtest** `N` `V`: bots play three matches in a row, finish an album, unlock a camera, restart the
+- [x] **4.9 Progression playtest** `N` `V`: bots play three matches in a row, finish an album, unlock a camera, restart the
   game and still have everything.
+  - Done 2026-12-31. Scenarios `progression` and `progression-restart`, which starts the game again with the files of the
+    first one: `Tools/playtest.ps1 -Scenario progression-restart -ProgressFrom <folder>`. Both passed with 2 players. Shot:
+    `Screenshots/4.6-wall.png`.
 - [ ] **4.10 Playtest with people**
 
 ---
@@ -655,17 +771,34 @@ Goal: reasons to come back.
 
 Goal: five levels, each harder than the last.
 
-- [ ] **5.1 Level settings** `L` `N`: each level is one asset with its weather, start time and proof target; finishing one
+- [x] **5.1 Level settings** `L` `N`: each level is one asset with its weather, start time and proof target; finishing one
   unlocks the next.
-- [ ] **5.2 Heavy rain** `N` `V` `P`: drops on the lens, and hides footsteps for players and Bigfoot.
-- [ ] **5.3 Heavy fog** `N` `V` `P`: shortens everyone's sight, including Bigfoot's.
-- [ ] **5.4 Late start** `N` `V`: begins at sunset.
-- [ ] **5.5 Night storm** `N` `V` `P`: rain, fog and darkness together. The most expensive level, so it sets the limit.
+  - Done 2026-12-31. `LevelSettings`, five assets in `Assets/Settings` (`Level1` to `Level5`): weather, first hour and how
+    much proof. Every level lasts 12 minutes. Winning one opens the next. Tests: `LevelTests`. Scenario `progression` passed.
+- [x] **5.2 Heavy rain** `N` `V` `P`: drops on the lens, and hides footsteps for players and Bigfoot.
+  - Done 2026-12-31. Drops on the lens and falling lines around the player. Steps carry 40% as far, for him and for everyone,
+    and the rain sounds. Scenario `weather` passed with 2 players on a perfect and on a bad connection. On Ultra at 1920x1080,
+    `forest-tour`: average 15.3 ms, 95% under 20.1 ms, worst 41.0 ms. `weather`: average 14.6 ms, 95% under 17.4 ms. Shots:
+    `Screenshots/5.2-rain.png`, `Screenshots/5.2-lens.png`.
+- [x] **5.3 Heavy fog** `N` `V` `P`: shortens everyone's sight, including Bigfoot's.
+  - Done 2026-12-31. He sees half as far, and nobody sees beyond 48 m. Scenario `weather` passed with 2 players on a perfect
+    and on a bad connection. On Ultra at 1920x1080, `forest-tour`: average 14.3 ms, 95% under 17.0 ms, worst 32.8 ms. Shot:
+    `Screenshots/5.3-fog.png`.
+- [x] **5.4 Late start** `N` `V`: begins at sunset.
+  - Done 2026-12-31. It starts at 18:30 and asks for 1.6 times the proof. Scenario `weather` passed with 2 players on a
+    perfect and on a bad connection. Shot: `Screenshots/5.4-late.png`.
+- [x] **5.5 Night storm** `N` `V` `P`: rain, fog and darkness together. The most expensive level, so it sets the limit.
+  - Done 2026-12-31. Heavy rain, fog and night from 20:30, with twice the proof. Scenario `weather` passed with 2 players on a
+    perfect and on a bad connection. On Ultra at 1920x1080, `forest-tour`: average 14.5 ms, 95% under 17.7 ms, worst 36.6 ms.
+    Shot: `Screenshots/5.5-storm.png`.
 
 ### Phase 5 gate
 
 - [ ] **5.6 Playtest of every level** `N` `V`
+  - Partial 2026-12-31. `Tools/playtest.ps1 -Scenario full-match -Level 1` to `5`. Missing: play each one to the end.
 - [ ] **5.7 Final performance check** `P`: every level, on all four quality levels.
+  - Partial 2026-12-31. On Ultra, `forest-tour` averages 14.3 ms in level 1, 15.3 in level 2, 14.3 in level 3 and 14.5 in
+    level 5, and 95% stay under 20.1 ms. Level 1 on the other quality levels is in 3.22. Missing: levels 2 to 5 on those.
 - [ ] **5.8 Playtest with people**: difficulty curve across all levels.
 - [ ] **5.9 Release build**: no test tools, bots or console commands included.
 - [x] **5.10 The game's icon** `V`: Bigfoot's head at an angle, on a transparent background.

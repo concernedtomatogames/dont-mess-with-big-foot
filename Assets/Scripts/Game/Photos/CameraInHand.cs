@@ -161,6 +161,8 @@ namespace DontMess
             PhotoFacts facts = BigFootBody.Current != null ? BigFootBody.Current.Look(view) : default;
             facts.Stance = movement.Stance;
             facts.TimesBanked = ProofMeter.Current != null ? ProofMeter.Current.TimesBanked(facts.Activity) : 0;
+            YogurtLens yogurt = YogurtLens.Current != null && YogurtLens.Current.IsDirty ? YogurtLens.Current : null;
+            facts.YogurtOnLens = yogurt != null;
             LastScore = PhotoScore.Of(facts, rules);
 
             Vector2 blur = movement.Stance switch
@@ -170,7 +172,7 @@ namespace DontMess
                 _ => Vector2.zero,
             };
             RenderTexture image = PhotoCapture.Take(view, art.capture, blur);
-            PhotoPrint print = hand.Take(LastScore, image);
+            PhotoPrint print = hand.Take(LastScore, image, yogurt);
             shotAt = Time.time;
             PlayShutter();
             ShutterRpc();

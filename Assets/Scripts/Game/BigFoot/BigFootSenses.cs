@@ -15,6 +15,9 @@ namespace DontMess
         public const float CloseRange = 5f;
         public const float CloseHalfCone = 100f;
 
+        /// <summary>From this far he can tell that something in the grass is a photo.</summary>
+        public const float PhotoRange = 18f;
+
         /// <summary>True if the point is in front of his eyes. Something may still be in between.</summary>
         public static bool InCone(Vector3 eyes, Vector3 looks, Vector3 point)
         {
@@ -35,6 +38,9 @@ namespace DontMess
         public static bool IsClear(Vector3 eyes, Vector3 point) =>
             // Bushes are triggers.
             !Physics.Linecast(eyes, point, Layers.BlocksSight, QueryTriggerInteraction.Collide);
+
+        public static bool SeesPhoto(Vector3 eyes, Vector3 looks, Vector3 photo) =>
+            InCone(eyes, looks, photo) && Vector3.Distance(eyes, photo) <= PhotoRange && IsClear(eyes, photo + Vector3.up * 0.25f);
 
         /// <summary>How much of a person he sees: 0 is nothing, and 1 their head, chest and legs.</summary>
         public static float ShareSeen(Vector3 eyes, Vector3 looks, Vector3 feet, float height)

@@ -89,7 +89,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => PhotoAlbum.Images.ContainsKey(best.Id), 5f, "the image of the best photo");
             test.Check(PictureCheck.ShowsSomething(PhotoAlbum.Images[best.Id]), "something in the best photo");
             yield return test.WaitUntil(() => PhotoAlbum.PrintOf(null, best).IsDeveloped, 4f, "the best photo to develop");
-            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.KeepPlaying, 2f, "to be told how to go on");
+            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.KeepPlaying, 4f, "to be told how to go on");
             yield return test.WaitUntil(() => ProofBar.Current.IsSettled, 5f, "the bar to fill");
             yield return test.Wait(0.4f);
             yield return test.SharedShot("win");
@@ -98,6 +98,8 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => !WinScreen.Current.IsOpen, 0.5f, "the win screen to close");
             yield return test.Wait(0.5f);
             test.Check(!WinScreen.Current.IsOpen && hand.Count == left, "the button to do only one thing");
+            test.Check(ProofBar.Current.Title == GameText.Won, "the bar to keep saying that they won, not " + ProofBar.Current.Title);
+            yield return test.Shot("after-win");
             yield return test.Wait(1f);
         }
 

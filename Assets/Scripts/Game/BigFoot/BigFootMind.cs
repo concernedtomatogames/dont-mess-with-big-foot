@@ -14,6 +14,8 @@ namespace DontMess
         Chase,
         Throw,
         Celebrate,
+        /// <summary>Ruins a photo that he found on the ground.</summary>
+        Stomp,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -43,6 +45,11 @@ namespace DontMess
         /// <summary>A glimpse of someone makes him look. At 1 he is sure.</summary>
         public const float Glimpse = 0.3f;
 
+        /// <summary>He starts to stomp on a photo from this far.</summary>
+        public const float StompReach = 1.3f;
+        /// <summary>If he can't get to a photo in this time, he leaves it.</summary>
+        public const float LongestPhotoWalk = 12f;
+
         const float Forgets = 0.2f;
         const float ThrowPause = 1.6f;
         const float ListenTime = 1.3f;
@@ -57,6 +64,7 @@ namespace DontMess
         readonly Func<float> restTime;
         readonly Dictionary<ulong, float> suspicion = new();
         readonly List<ulong> forgotten = new();
+        readonly HashSet<ulong> donePhotos = new();
 
         float unseen;
         float pause;
@@ -67,6 +75,8 @@ namespace DontMess
         bool released;
         bool? hit;
         bool angry;
+        float photoWalk;
+        bool stomped;
 
         /// <param name="nextPlace">Where he wants to go next, when nothing worries him.</param>
         /// <param name="restTime">How many seconds he stays there.</param>
@@ -98,6 +108,36 @@ namespace DontMess
 
         /// <summary>Raised when the yogurt leaves his hand. Answer with <see cref="Landed"/>.</summary>
         public event Action Released;
+
+        /// <summary>The photo on the ground that he goes to, or stomps on. 0 is none.</summary>
+        public ulong Photo { get; private set; }
+
+        /// <summary>Raised when his foot hits <see cref="Photo"/>.</summary>
+        public event Action Stomped;
+
+        /// <summary>True if he would go to this photo if he saw it now.</summary>
+        public bool WantsPhoto(ulong id) => State == BigFootState.Wander && Photo == 0 && !donePhotos.Contains(id);
+
+        /// <summary>He sees a photo on the ground.</summary>
+        public void FindPhoto(ulong id, Vector3 place)
+        {
+            if (WantsPhoto(id))
+            {
+                Photo = id;
+                Goal = place;
+                photoWalk = 0f;
+                rest = 0f;
+            }
+        }
+
+        /// <summary>Someone was faster and took it.</summary>
+        public void LosePhoto()
+        {
+            if (State == BigFootState.Wander && Photo != 0)
+            {
+                GoHome();
+            }
+        }
 
         /// <summary>Something made a noise at this place, or so he thinks.</summary>
         public void Hear(Vector3 place)
@@ -134,8 +174,23 @@ namespace DontMess
             switch (State)
             {
                 case BigFootState.Wander:
-                    Wander(seconds, arrived);
-                    LookForSomeone(position, sightings);
+                    if (Photo != 0)
+                    {
+                        GoToPhoto(seconds, position);
+                    }
+                    else
+                    {
+                        Wander(seconds, arrived);
+                    }
+
+                    if (State == BigFootState.Wander)
+                    {
+                        LookForSomeone(position, sightings);
+                    }
+
+                    break;
+                case BigFootState.Stomp:
+                    StompOnPhoto();
                     break;
                 case BigFootState.Suspicious:
                     Search(seconds, arrived);
@@ -262,6 +317,40 @@ namespace DontMess
             }
         }
 
+        void GoToPhoto(float seconds, Vector3 position)
+        {
+            Speed = Speeds.BigFootSearch;
+            photoWalk += seconds;
+            Vector3 way = Goal - position;
+            way.y = 0f;
+            if (way.magnitude <= StompReach)
+            {
+                Enter(BigFootState.Stomp);
+                Speed = 0f;
+                stomped = false;
+            }
+            else if (photoWalk > LongestPhotoWalk)
+            {
+                donePhotos.Add(Photo);
+                GoHome();
+            }
+        }
+
+        void StompOnPhoto()
+        {
+            if (!stomped && Since >= BigFootMoves.StompHit)
+            {
+                stomped = true;
+                donePhotos.Add(Photo);
+                Stomped?.Invoke();
+            }
+
+            if (Since >= BigFootMoves.Stomp)
+            {
+                GoHome();
+            }
+        }
+
         void Investigate(Vector3 place)
         {
             Goal = place;
@@ -314,6 +403,7 @@ namespace DontMess
         {
             angry = false;
             rest = 0f;
+            Photo = 0;
             Goal = nextPlace();
             Enter(BigFootState.Wander);
         }
@@ -420,6 +510,12 @@ namespace DontMess
 
         void Enter(BigFootState state)
         {
+            if (state != BigFootState.Stomp)
+            {
+                // Someone matters more than a photo. If it is still there later, he finds it again.
+                Photo = 0;
+            }
+
             State = state;
             Since = 0f;
         }

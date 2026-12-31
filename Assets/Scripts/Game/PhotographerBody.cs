@@ -96,7 +96,11 @@ namespace DontMess
         void LateUpdate()
         {
             // While they tumble, PhotographerStun moves the body.
-            if (IsSpawned && !stun.IsStunned)
+            if (IsSpawned && stun.IsStunned)
+            {
+                items.KeepPhotos(photos.Count);
+            }
+            else if (IsSpawned)
             {
                 Place(bones, items, view.Crouch, tuck, movement.Pitch, raising, looking, photos.Prints);
             }

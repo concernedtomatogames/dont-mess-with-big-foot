@@ -60,6 +60,52 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void StompsOnAPhotoThatHeFinds()
+        {
+            int stomps = 0;
+            mind.Stomped += () => stomps++;
+            var photo = new Vector3(0f, 0f, 6f);
+            mind.FindPhoto(7, photo);
+            Live(0.5f);
+            Assert.AreEqual(BigFootState.Wander, mind.State);
+            Assert.AreEqual(photo, mind.Goal);
+            Assert.Greater(mind.Speed, 0f);
+            position = new Vector3(0f, 0f, 5f);
+            LiveUntil(BigFootState.Stomp, 0.2f);
+            Live(BigFootMoves.StompHit - 0.2f);
+            Assert.AreEqual(0, stomps, "his foot is still in the air");
+            Live(0.3f);
+            Assert.AreEqual(1, stomps);
+            LiveUntil(BigFootState.Wander, BigFootMoves.Stomp);
+            Assert.AreEqual(1, stomps);
+            Assert.AreEqual(Place, mind.Goal, "goes on with his life");
+            Assert.IsFalse(mind.WantsPhoto(7), "once is enough");
+            Assert.IsTrue(mind.WantsPhoto(8));
+        }
+
+        [Test]
+        public void SomeoneMattersMoreThanAPhoto()
+        {
+            mind.FindPhoto(7, new Vector3(0f, 0f, 6f));
+            StartChase();
+            Assert.AreEqual(0, mind.Photo);
+            Assert.IsFalse(mind.WantsPhoto(8), "not now");
+        }
+
+        [Test]
+        public void LeavesAPhotoThatSomeoneTookOrThatHeCanNotReach()
+        {
+            mind.FindPhoto(7, new Vector3(0f, 0f, 6f));
+            mind.LosePhoto();
+            Assert.AreEqual(Place, mind.Goal);
+            Assert.IsTrue(mind.WantsPhoto(7), "it may fall again");
+            mind.FindPhoto(7, new Vector3(0f, 0f, 6f));
+            Live(BigFootMind.LongestPhotoWalk + 0.5f);
+            Assert.AreEqual(Place, mind.Goal);
+            Assert.IsFalse(mind.WantsPhoto(7));
+        }
+
+        [Test]
         public void WandersAndRestsWhenNothingHappens()
         {
             Live(1f);

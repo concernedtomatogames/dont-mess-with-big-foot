@@ -18,7 +18,7 @@ namespace DontMess.Editor
         public const string Folder = "Assets/Animations/BigFoot/Fitted/";
 
         public static readonly string[] Names =
-            { "Stand", "Idle", "Scratch", "Walk", "Run", "Step", "Search", "Notice", "Throw", "Celebrate" };
+            { "Stand", "Idle", "Scratch", "Walk", "Run", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp" };
 
         [MenuItem("Tools/Big Foot/Rebuild Animations")]
         public static void Rebuild()
@@ -36,6 +36,7 @@ namespace DontMess.Editor
             Make(puppet, "Notice", BigFootMoves.Notice, false, time => Apply(puppet, At(Notice, time)));
             Make(puppet, "Throw", BigFootMoves.Throw, false, time => Apply(puppet, At(Throw, time)));
             Make(puppet, "Celebrate", BigFootMoves.Celebrate, false, time => Apply(puppet, At(Celebrate, time)));
+            Make(puppet, "Stomp", BigFootMoves.Stomp, false, time => Apply(puppet, At(Stomp, time)));
             AssetDatabase.SaveAssets();
         }
 
@@ -485,6 +486,49 @@ namespace DontMess.Editor
                     LeftFoot = new Vector3(0f, 0.09f, 0.14f), Rolls = new Vector2(8f, 0f),
                 }),
                 (BigFootMoves.Throw, new Pose()),
+            };
+        }
+
+        /// <summary>His right foot goes up high, comes down on the photo and grinds it into the ground.</summary>
+        static readonly (float, Pose)[] Stomp = MakeStomp();
+
+        static (float, Pose)[] MakeStomp()
+        {
+            var raised = new Pose
+            {
+                Hips = new Vector3(-0.16f, -0.05f, -0.04f), HipsTurn = new Vector3(-8f, 0f, 5f), Chest = new Vector3(4f, 0f, 4f),
+                Head = new Vector3(20f, 0f, 0f), LeftHand = new Vector3(-1.0f, 2.35f, 0.25f), RightHand = new Vector3(1.0f, 2.35f, 0.25f),
+                LeftElbow = new Vector3(-1f, -0.5f, 0f), RightElbow = new Vector3(1f, -0.5f, 0f),
+                LeftGrip = new Vector3(0f, 0f, 0.9f), RightGrip = new Vector3(0f, 0f, 0.9f),
+                RightFoot = new Vector3(0f, 0.5f, 0.26f), Rolls = new Vector2(0f, -8f),
+            };
+            var hit = new Pose
+            {
+                Hips = new Vector3(0.05f, -0.2f, 0.1f), HipsTurn = new Vector3(10f, 0f, -3f), Chest = new Vector3(24f, 0f, -4f),
+                Head = new Vector3(30f, 0f, 0f), LeftHand = new Vector3(-1.0f, 1.4f, -0.1f), RightHand = new Vector3(1.0f, 1.4f, -0.1f),
+                LeftGrip = new Vector3(0f, 0f, 0.9f), RightGrip = new Vector3(0f, 0f, 0.9f),
+                RightFoot = new Vector3(0f, 0f, 0.36f),
+            };
+            Pose Grind(float side) => hit with
+            {
+                Hips = new Vector3(0.05f + 0.05f * side, -0.17f, 0.1f), HipsTurn = new Vector3(10f, 12f * side, -3f),
+                Chest = new Vector3(22f, 16f * side, -4f),
+            };
+            return new[]
+            {
+                (0f, new Pose()),
+                (0.3f, raised),
+                (0.48f, raised with { RightFoot = new Vector3(0f, 0.6f, 0.3f), Head = new Vector3(24f, 0f, 0f) }),
+                (BigFootMoves.StompHit, hit),
+                (0.8f, Grind(1f)),
+                (0.98f, Grind(-1f)),
+                (1.14f, Grind(0.6f)),
+                (1.32f, new Pose
+                {
+                    Hips = new Vector3(-0.07f, -0.08f, 0.04f), Chest = new Vector3(8f, 0f, 0f), Head = new Vector3(10f, 0f, 0f),
+                    RightFoot = new Vector3(0f, 0.09f, 0.18f), Rolls = new Vector2(0f, 8f),
+                }),
+                (BigFootMoves.Stomp, new Pose()),
             };
         }
 

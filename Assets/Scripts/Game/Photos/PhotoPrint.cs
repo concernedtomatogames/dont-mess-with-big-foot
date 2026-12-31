@@ -22,6 +22,7 @@ namespace DontMess
         readonly PhotoInfo info;
         Texture picture;
         float developed;
+        bool ruined;
 
         public PhotoPrint(CameraArt art, PhotoInfo info)
         {
@@ -55,6 +56,16 @@ namespace DontMess
             }
 
             picture = image;
+        }
+
+        /// <summary>Leaves the mark of Bigfoot's foot on it, for good.</summary>
+        public void Ruin()
+        {
+            if (!ruined)
+            {
+                ruined = true;
+                Paint();
+            }
         }
 
         /// <summary>Call it once per frame.</summary>
@@ -109,6 +120,11 @@ namespace DontMess
             {
                 Draw(new Rect(x, middle - tall / 2f, wide, tall), art.digits, new Rect((digit - '0') / 10f, 0f, 0.1f, 1f), Ink);
                 x += step;
+            }
+
+            if (ruined)
+            {
+                Draw(new Rect(0f, 0f, Width, Height), art.footprint, new Rect(0f, 0f, 1f, 1f), Color.white);
             }
 
             GL.PopMatrix();

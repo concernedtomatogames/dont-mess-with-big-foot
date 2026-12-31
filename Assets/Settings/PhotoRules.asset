@@ -57,6 +57,7 @@ MonoBehaviour:
   crouching: 1.25
   jumping: 0.5
   sprinting: 0.4
+  yogurt: 0.5
   repeats:
   - 0.7
   - 0.5

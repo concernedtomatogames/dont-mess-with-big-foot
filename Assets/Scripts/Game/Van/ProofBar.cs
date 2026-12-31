@@ -27,6 +27,7 @@ namespace DontMess
         [SerializeField] Color filling = Color.cyan;
         [SerializeField] Color full = Color.yellow;
 
+        Text title;
         Canvas canvas;
         CanvasGroup gainGroup;
         AudioSource voice;
@@ -43,10 +44,13 @@ namespace DontMess
         /// <summary>What it says. For the playtests.</summary>
         public string Words => amount.text;
 
+        public string Title => title.text;
+
         void Awake()
         {
             canvas = GetComponent<Canvas>();
             canvas.enabled = false;
+            title = paper.Find("Title").GetComponent<Text>();
             voice = GetComponent<AudioSource>();
             gainGroup = gain.GetComponent<CanvasGroup>();
             tilt = gain.localEulerAngles.z;
@@ -93,7 +97,7 @@ namespace DontMess
                 shown = landedPoints;
             }
 
-            Draw(meter.Target);
+            Draw(meter.Target, meter.IsWon);
         }
 
         void Land(PhotoInfo photo)
@@ -107,9 +111,13 @@ namespace DontMess
             gainLabel.text = "+" + GameText.Number(photo.Points);
         }
 
-        void Draw(int target)
+        void Draw(int target, bool isWon)
         {
-            amount.text = GameText.Number(Mathf.RoundToInt(shown)) + " / " + GameText.Number(target);
+            // The match goes on after the win card, so this keeps saying it.
+            bool celebrates = isWon && shown >= target;
+            title.text = celebrates ? GameText.Won : GameText.ProofMeter;
+            string points = GameText.Number(Mathf.RoundToInt(shown));
+            amount.text = celebrates ? points : points + " / " + GameText.Number(target);
             float share = Mathf.Clamp01(shown / target);
             fill.rectTransform.anchorMax = new Vector2(share, 1f);
             fill.color = share >= 1f ? full : filling;

@@ -24,6 +24,8 @@ namespace DontMess
         readonly NetworkVariable<PhotoInfo> photo = new();
         readonly NetworkVariable<Vector3> fallsFrom = new();
 
+        readonly NetworkVariable<bool> ruined = new();
+
         float age;
         float lift;
         float flutter;
@@ -31,6 +33,9 @@ namespace DontMess
         public static IReadOnlyList<DroppedPhoto> All => Everything;
 
         public PhotoInfo Photo => photo.Value;
+
+        /// <summary>Bigfoot stomped on it. It stays there, but nobody can pick it up.</summary>
+        public bool IsRuined => ruined.Value;
 
         public bool IsFalling => age < FallTime;
 
@@ -62,17 +67,29 @@ namespace DontMess
             Everything.Add(this);
             flutter = Photo.Id % 7;
             SyncEvents.Raise("photo " + Photo.Id + ", move " + Photo.Moves + ", on the ground");
+            ruined.OnValueChanged += OnRuined;
             Place();
+        }
+
+        /// <summary>Only for the host.</summary>
+        public void Ruin() => ruined.Value = true;
+
+        // Every computer notices it once. Whoever joins later only sees it.
+        void OnRuined(bool before, bool now)
+        {
+            SyncEvents.Raise("photo " + Photo.Id + ", move " + Photo.Moves + ", ruined");
+            AudioSource.PlayClipAtPoint(art.stomp, transform.position, 1f);
         }
 
         public override void OnNetworkDespawn()
         {
+            ruined.OnValueChanged -= OnRuined;
             Everything.Remove(this);
         }
 
         public void ReportFacts(Dictionary<string, string> facts)
         {
-            facts["photo"] = Photo.Id + " " + Photo.Points + " points " + Photo.Stars + " stars";
+            facts["photo"] = Photo.Id + " " + Photo.Points + " points " + Photo.Stars + " stars" + (IsRuined ? ", ruined" : "");
         }
 
         void Update()
@@ -87,7 +104,13 @@ namespace DontMess
             bool chosen = me != null && me.TryGetComponent(out PhotoHand hand) && hand.InReach == this;
             lift = Mathf.MoveTowards(lift, chosen ? 1f : 0f, Time.deltaTime / LiftTime);
             var block = new MaterialPropertyBlock();
-            Texture front = PhotoAlbum.PrintOf(art, Photo).Texture;
+            PhotoPrint paper = PhotoAlbum.PrintOf(art, Photo);
+            if (IsRuined)
+            {
+                paper.Ruin();
+            }
+
+            Texture front = paper.Texture;
             block.SetTexture(BaseMap, front);
             block.SetTexture(EmissionMap, front);
             print.SetPropertyBlock(block, 0);

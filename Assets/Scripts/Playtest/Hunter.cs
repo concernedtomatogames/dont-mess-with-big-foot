@@ -139,7 +139,7 @@ namespace DontMess.Playtest
             {
                 float distance = Vector3.Distance(one.transform.position, me.transform.position);
                 searched.TryGetValue(one.Photo.Id, out float spent);
-                if (one.Photo.Points > 0 && distance < nearest && spent < GivesUpPhotoAfter)
+                if (one.Photo.Points > 0 && !one.IsRuined && distance < nearest && spent < GivesUpPhotoAfter)
                 {
                     (best, nearest) = (one, distance);
                 }
@@ -167,7 +167,7 @@ namespace DontMess.Playtest
             float start = Time.time;
             test.Bot.ReleaseEverything();
             int before = hand.Count;
-            for (float limit = Time.time + 1.2f; Time.time < limit && !Interrupted && DroppedPhoto.Find(id) != null
+            for (float limit = Time.time + 1.2f; Time.time < limit && !Interrupted && DroppedPhoto.Find(id) is { IsRuined: false }
                 && (hand.InReach == null || hand.InReach.Photo.Id != id);)
             {
                 test.TurnTo(place);

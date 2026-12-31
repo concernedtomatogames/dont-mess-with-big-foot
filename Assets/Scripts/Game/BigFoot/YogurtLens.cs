@@ -102,6 +102,42 @@ namespace DontMess
             Draw();
         }
 
+        /// <summary>Leaves the yogurt in a photo, where it covered the view. Call it at the end of the frame of the photo.</summary>
+        public void Smear(RenderTexture photo, Material ink)
+        {
+            var paint = new Material(ink);
+            var corners = new Vector3[4];
+            RenderTexture before = RenderTexture.active;
+            RenderTexture.active = photo;
+            GL.PushMatrix();
+            GL.LoadProjectionMatrix(Matrix4x4.Ortho(0f, 1f, 0f, 1f, -1f, 1f));
+            GL.modelview = Matrix4x4.identity;
+            foreach (Image one in smears)
+            {
+                paint.mainTexture = one.sprite.texture;
+                paint.SetPass(0);
+                Rect part = one.sprite.textureRect;
+                var size = new Vector2(one.sprite.texture.width, one.sprite.texture.height);
+                // From the bottom left corner, clockwise. This canvas measures in pixels of the screen.
+                one.rectTransform.GetWorldCorners(corners);
+                GL.Begin(GL.QUADS);
+                GL.Color(one.color);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 at = PhotoFrame.FromViewport(
+                        new Vector2(corners[i].x / Screen.width, corners[i].y / Screen.height), (float)Screen.width / Screen.height);
+                    GL.TexCoord2((i < 2 ? part.xMin : part.xMax) / size.x, (i is 0 or 3 ? part.yMin : part.yMax) / size.y);
+                    GL.Vertex3(at.x, at.y, 0f);
+                }
+
+                GL.End();
+            }
+
+            GL.PopMatrix();
+            RenderTexture.active = before;
+            Destroy(paint);
+        }
+
         void Hide()
         {
             canvas.enabled = false;

@@ -18,6 +18,7 @@ namespace DontMess
         /// <summary>Meters from the camera to the nearest part of him in the photo. The zoom doesn't change it.</summary>
         public float Distance;
         public Stance Stance;
+        public bool YogurtOnLens;
         /// <summary>How many photos of the same activity the group already banked.</summary>
         public int TimesBanked;
     }
@@ -36,6 +37,7 @@ namespace DontMess
         Shaky,
         Blurry,
         SeenIt,
+        Yogurt,
     }
 
     /// <summary>One line of the list that appears after the click.</summary>
@@ -129,6 +131,11 @@ namespace DontMess
             else if (photo.Stance == Stance.Sprinting)
             {
                 score.Add(ScoreReason.Blurry, rules.sprinting);
+            }
+
+            if (photo.YogurtOnLens)
+            {
+                score.Add(ScoreReason.Yogurt, rules.yogurt);
             }
 
             if (photo.TimesBanked > 0)

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>
-    /// Bigfoot's face on every computer: mad while he chases and throws, and his usual one the rest of the time. He also
+    /// Bigfoot's face on every computer: mad while he chases, throws and stomps on photos, and his usual one the rest of the time. He also
     /// blinks. The expressions are shape keys, made by ArtSource/BigFoot/expressions.py.
     /// </summary>
     [RequireComponent(typeof(BigFoot))]
@@ -32,7 +32,7 @@ namespace DontMess
 
         public bool IsBlinking { get; private set; }
 
-        public static bool IsMadWhen(BigFootState state) => state is BigFootState.Chase or BigFootState.Throw;
+        public static bool IsMadWhen(BigFootState state) => state is BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp;
 
         /// <summary>Only depends on the clock of the match, so everyone sees the same, also in their photos.</summary>
         public static bool BlinksAt(double time)

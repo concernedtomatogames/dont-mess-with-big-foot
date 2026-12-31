@@ -33,6 +33,16 @@ namespace DontMess.Tests
         ScoreReason[] Reasons(PhotoFacts photo) => Score(photo).Lines.Select(one => one.Reason).ToArray();
 
         [Test]
+        public void YogurtOnTheLensTakesHalfOfThePoints()
+        {
+            PhotoFacts photo = Plain(BigFootActivity.Celebrating);
+            int clean = Score(photo).Points;
+            photo.YogurtOnLens = true;
+            Assert.AreEqual(clean / 2, Score(photo).Points);
+            CollectionAssert.AreEqual(new[] { ScoreReason.Yogurt }, Reasons(photo));
+        }
+
+        [Test]
         public void PanicShotOfTheDesignIsWorth30()
         {
             PhotoFacts photo = Plain(BigFootActivity.Chasing);

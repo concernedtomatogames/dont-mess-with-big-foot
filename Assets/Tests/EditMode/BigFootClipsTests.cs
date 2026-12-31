@@ -148,6 +148,7 @@ namespace DontMess.Tests
         {
             Assert.AreEqual(BigFootMoves.Throw, BigFootClips.Load("Throw").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Celebrate, BigFootClips.Load("Celebrate").length, 0.02f);
+            Assert.AreEqual(BigFootMoves.Stomp, BigFootClips.Load("Stomp").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Notice, BigFootClips.Load("Notice").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Search, BigFootClips.Load("Search").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Scratch, BigFootClips.Load("Scratch").length, 0.02f);
@@ -168,7 +169,7 @@ namespace DontMess.Tests
             Assert.IsFalse(animator.applyRootMotion);
             var controller = (AnimatorController)animator.runtimeAnimatorController;
             ChildAnimatorState[] states = controller.layers[0].stateMachine.states;
-            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Move" },
+            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Move" },
                 states.Select(one => one.state.name));
             Assert.IsTrue(states.All(one => one.state.motion != null));
         }

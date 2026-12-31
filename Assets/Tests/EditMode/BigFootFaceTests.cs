@@ -22,7 +22,8 @@ namespace DontMess.Tests
         [TestCase(BigFootState.Chase, true)]
         [TestCase(BigFootState.Throw, true)]
         [TestCase(BigFootState.Celebrate, false)]
-        public void IsMadOnlyWhenHeChasesAndThrows(BigFootState state, bool isMad) => Assert.AreEqual(isMad, BigFootFace.IsMadWhen(state));
+        [TestCase(BigFootState.Stomp, true)]
+        public void IsMadOnlyWhenHeIsAngry(BigFootState state, bool isMad) => Assert.AreEqual(isMad, BigFootFace.IsMadWhen(state));
 
         [TestCaseSource(nameof(Expressions))]
         public void EveryLevelHasTheExpressionAndItOnlyMovesHisFace(string expression)

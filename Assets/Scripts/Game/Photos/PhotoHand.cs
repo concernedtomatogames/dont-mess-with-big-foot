@@ -239,7 +239,7 @@ namespace DontMess
             {
                 Vector3 way = one.transform.position - eyes.position;
                 float angle = Vector3.Angle(eyes.forward, way);
-                if (way.magnitude < Reach && angle < best && !one.IsFalling)
+                if (way.magnitude < Reach && angle < best && !one.IsFalling && !one.IsRuined)
                 {
                     best = angle;
                     InReach = one;
@@ -284,7 +284,8 @@ namespace DontMess
         }
 
         /// <summary>Puts a new photo in the owner's hand and sends its image to the others.</summary>
-        public PhotoPrint Take(PhotoScore score, RenderTexture image)
+        /// <param name="yogurt">What is on the lens, or null if it is clean.</param>
+        public PhotoPrint Take(PhotoScore score, RenderTexture image, YogurtLens yogurt)
         {
             var photo = new PhotoInfo
             {
@@ -297,17 +298,22 @@ namespace DontMess
             PhotoPrint print = PhotoAlbum.PrintOf(art, photo);
             print.SetPicture(image);
             TakeRpc(photo);
-            StartCoroutine(Send(photo.Id, image));
+            StartCoroutine(Send(photo.Id, image, yogurt));
             return print;
         }
 
-        System.Collections.IEnumerator Send(ulong id, RenderTexture image)
+        System.Collections.IEnumerator Send(ulong id, RenderTexture image, YogurtLens yogurt)
         {
             // The camera draws it at the end of this frame.
             yield return new WaitForEndOfFrame();
             if (image == null)
             {
                 yield break;
+            }
+
+            if (yogurt != null)
+            {
+                yogurt.Smear(image, art.ink);
             }
 
             RenderTexture small = RenderTexture.GetTemporary(SentSize, SentSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -346,7 +352,12 @@ namespace DontMess
             }
 
             carried.Add(photo);
-            if (carried.Count > MaxPhotos)
+            if (stun.IsStunned)
+            {
+                // Taken in the last moment before the hit. It falls like the others.
+                ScatterAll();
+            }
+            else if (carried.Count > MaxPhotos)
             {
                 LetGo(WorstOf(carried), InFront());
             }
@@ -367,7 +378,7 @@ namespace DontMess
         {
             DroppedPhoto photo = DroppedPhoto.Find(id);
             // Someone else may have been faster. The distance allows for a slow connection.
-            if (rpc.Receive.SenderClientId != OwnerClientId || photo == null
+            if (rpc.Receive.SenderClientId != OwnerClientId || photo == null || photo.IsRuined
                 || Vector3.Distance(photo.transform.position, transform.position) > Reach + 2f)
             {
                 return;

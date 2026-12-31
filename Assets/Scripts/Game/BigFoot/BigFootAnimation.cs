@@ -22,6 +22,7 @@ namespace DontMess
         static readonly int Notice = Animator.StringToHash("Notice");
         static readonly int Throw = Animator.StringToHash("Throw");
         static readonly int Celebrate = Animator.StringToHash("Celebrate");
+        static readonly int Stomp = Animator.StringToHash("Stomp");
 
         const float MovesOver = 0.35f;
         const float TurnsOver = 40f;
@@ -38,6 +39,8 @@ namespace DontMess
         [SerializeField] GameObject cup;
         [Tooltip("Where the cup is when he lets go of it, from his feet. The clips decide it.")]
         [SerializeField] Vector3 releasePoint;
+        [Tooltip("The middle of the foot that hits a photo, from where he stands. The clips decide it.")]
+        [SerializeField] Vector3 stompPoint;
 
         BigFoot self;
         BigFootBody body;
@@ -70,6 +73,8 @@ namespace DontMess
         public float Speed => speed;
 
         public Vector3 ReleasePoint => releasePoint;
+
+        public Vector3 StompPoint => stompPoint;
 
         void Awake()
         {
@@ -154,6 +159,9 @@ namespace DontMess
                     return;
                 case BigFootState.Celebrate:
                     PlayOnce(Celebrate, 0.15f);
+                    return;
+                case BigFootState.Stomp:
+                    PlayOnce(Stomp, 0.12f);
                     return;
             }
 

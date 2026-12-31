@@ -29,6 +29,7 @@ namespace DontMess.Playtest
             ["photos-shared"] = new SharedPhotosScenario(),
             ["photos-late"] = new LatePhotosScenario(),
             ["photo-and-bank"] = new PhotoAndBankScenario(),
+            ["ruined-photos"] = new RuinedPhotosScenario(),
             ["core-loop"] = new CoreLoopScenario(),
         };
 

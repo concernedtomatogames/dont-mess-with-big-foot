@@ -108,7 +108,7 @@ namespace DontMess.Editor
             };
 
             states.defaultState = AddState(states, "Idle", BigFootClips.Load("Idle"));
-            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate" })
+            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp" })
             {
                 AddState(states, name, BigFootClips.Load(name));
             }
@@ -208,6 +208,7 @@ namespace DontMess.Editor
             Fields.Set(figure, "cup", cup.gameObject);
             var serialized = new SerializedObject(figure);
             serialized.FindProperty("releasePoint").vector3Value = FindReleasePoint(cup.localPosition);
+            serialized.FindProperty("stompPoint").vector3Value = FindStompPoint();
             serialized.ApplyModifiedPropertiesWithoutUndo();
             foreach (Transform one in instance.GetComponentsInChildren<Transform>())
             {
@@ -224,6 +225,25 @@ namespace DontMess.Editor
             cup.SetPositionAndRotation(hand.position + new Vector3(0.17f, -0.07f, 0f), Quaternion.Euler(180f, 0f, 0f));
             cup.SetParent(hand, true);
             return cup;
+        }
+
+        /// <summary>Under the middle of his right foot when it hits the ground, from where he stands.</summary>
+        static Vector3 FindStompPoint()
+        {
+            var figure = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+            try
+            {
+                BigFootClips.Load("Stomp").SampleAnimation(figure, BigFootMoves.StompHit);
+                figure.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = figure.GetComponent<Animator>();
+                Vector3 middle = (animator.GetBoneTransform(HumanBodyBones.RightFoot).position
+                    + animator.GetBoneTransform(HumanBodyBones.RightToes).position) / 2f;
+                return new Vector3(middle.x, 0f, middle.z);
+            }
+            finally
+            {
+                Object.DestroyImmediate(figure);
+            }
         }
 
         /// <summary>Where the throw has his hand when he lets go, from his feet.</summary>

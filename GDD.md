@@ -113,12 +113,12 @@ Film limits how many attempts you get. Your hand limits how many photos you keep
 - Every photo shows 1 to 5 stars on its front, with the exact points in smaller print, so its value is clear at a glance.
 - With a full hand, the newest photo replaces the worst one by default. The extra photo falls to the ground.
 - Players can choose a different photo to drop at any time, or swap one for a photo on the ground. On the walk back to the van, a lucky encounter can still improve the set.
-- A stun scatters all carried photos. Anyone can pick them up and bank them, if they get there before Bigfoot shreds them.
+- A stun scatters all carried photos. Anyone can pick them up and bank them, if they get there before Bigfoot stomps on them.
 
 ### Getting hit
 
 - The view switches to third person so you see your floppy body fly, then returns to first person when you stand up.
-- Yogurt stays on the lens until you wipe it.
+- Yogurt stays on the lens until you wipe it, and ends up in the photos you take until then.
 - Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos.
 - A player with a broken camera can still carry photos and distract Bigfoot. The van offers each player one slow repair per match.
 - After standing up, players can’t be stunned again for 3 seconds (*proposed*), so nobody gets stuck on the floor.
@@ -173,6 +173,7 @@ All values below are *proposed*.
 | Only a hand or a foot visible | IS THAT A FOOT? | ×0.1 |
 | Taken while jumping | SHAKY | ×0.5 |
 | Taken while sprinting | BLURRY | ×0.4 |
+| Taken with yogurt on the lens, which also covers part of the photo | YOGURT! | ×0.5 |
 | Sun directly in the lens | SUN FLARE | ×0.6 |
 | Through a window | WINDOW GLARE | ×0.4 |
 | At night, beyond the flash range | TOO DARK | ×0.1 |
@@ -229,7 +230,7 @@ flowchart LR
 
 A distraction pulls him out of a search or a chase. After a hit he always stops to celebrate, which gives the victim time to escape and everyone else a photo.
 
-When he finds a photo on the ground, he leans down, grabs it with both hands and shreds it. That photo is gone for good, so every dropped photo becomes a race.
+When he finds a photo on the ground, he walks to it and stomps on it. The ruined photo stays there with his footprint, but nobody can pick it up, so every dropped photo becomes a race.
 
 ### How he notices you
 

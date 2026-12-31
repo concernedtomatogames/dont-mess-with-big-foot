@@ -24,6 +24,8 @@ namespace DontMess
         const float Chest = 0.95f;
         // Places closer than this are not worth the walk.
         const float ShortestWalk = 14f;
+        // His foot is huge, but a photo further from its middle than this is safe.
+        const float MostMiss = 0.6f;
 
         /// <summary>What he does now, for everyone.</summary>
         struct Doing : INetworkSerializeByMemcpy
@@ -96,6 +98,7 @@ namespace DontMess
             attention.Value = transform.position + transform.forward * 5f;
             mind = new BigFootMind(NextPlace, () => Random.Range(RestShortest, RestLongest));
             mind.Released += ThrowYogurt;
+            mind.Stomped += RuinPhoto;
             Noises.Made += OnNoise;
             lastSense = Time.time;
         }
@@ -126,10 +129,16 @@ namespace DontMess
             {
                 nextSense = Time.time + SenseEvery;
                 Sense();
+                LookForPhotos();
             }
 
             mind.Think(Time.deltaTime, transform.position, HasArrived(), sightings);
             Go();
+            if (mind.State == BigFootState.Stomp && mind.Since < BigFootMoves.StompHit)
+            {
+                StepTowards(mind.Goal);
+            }
+
             Tell(mind.State, mind.HasTarget, mind.Target);
         }
 
@@ -173,6 +182,40 @@ namespace DontMess
                     CanHit = share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
                         && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
                 });
+            }
+        }
+
+        void LookForPhotos()
+        {
+            if (mind.Photo != 0)
+            {
+                DroppedPhoto wantedPhoto = DroppedPhoto.Find(mind.Photo);
+                if (wantedPhoto == null || wantedPhoto.IsRuined)
+                {
+                    mind.LosePhoto();
+                }
+
+                return;
+            }
+
+            Vector3 eyes = transform.position + Vector3.up * BigFootSenses.EyeHeight;
+            DroppedPhoto nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (DroppedPhoto one in DroppedPhoto.All)
+            {
+                Vector3 place = one.transform.position;
+                float distance = Vector3.Distance(transform.position, place);
+                // Not the ones where his feet can't go, like on top of a rock.
+                if (distance < best && !one.IsRuined && !one.IsFalling && mind.WantsPhoto(one.Photo.Id)
+                    && BigFootSenses.SeesPhoto(eyes, figure.Looks, place) && NavMesh.SamplePosition(place, out _, 0.8f, NavMesh.AllAreas))
+                {
+                    (nearest, best) = (one, distance);
+                }
+            }
+
+            if (nearest != null)
+            {
+                mind.FindPhoto(nearest.Photo.Id, nearest.transform.position);
             }
         }
 
@@ -223,7 +266,7 @@ namespace DontMess
             way.y = 0f;
             // A rest is a rest: he doesn't turn to where he will go later.
             bool turns = way.sqrMagnitude > 0.04f && (mind.State != BigFootState.Wander || mind.Speed > 0f);
-            if (turns && mind.State != BigFootState.Celebrate)
+            if (turns && mind.State is not (BigFootState.Celebrate or BigFootState.Stomp))
             {
                 float speed = mind.State is BigFootState.Chase or BigFootState.Notice or BigFootState.Throw ? TurnSpeedAngry : TurnSpeed;
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), speed * Time.deltaTime);
@@ -234,6 +277,22 @@ namespace DontMess
             {
                 attention.Value = interest;
             }
+        }
+
+        /// <summary>While his foot is in the air, he moves so that it comes down on the photo.</summary>
+        void StepTowards(Vector3 photo)
+        {
+            Vector3 foot = figure.StompPoint;
+            Vector3 way = photo - transform.position;
+            way.y = 0f;
+            // His foot isn't in the middle, so he doesn't look exactly at it.
+            Quaternion facing = way.sqrMagnitude > 0.01f
+                ? Quaternion.LookRotation(way) * Quaternion.Euler(0f, -Mathf.Atan2(foot.x, foot.z) * Mathf.Rad2Deg, 0f)
+                : transform.rotation;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, TurnSpeedAngry * Time.deltaTime);
+            Vector3 off = photo - transform.TransformPoint(foot);
+            off.y = 0f;
+            agent.Move(Vector3.ClampMagnitude(off, 1.8f * Time.deltaTime));
         }
 
         bool HasArrived() => hasPath && !agent.pathPending && agent.remainingDistance < 1.2f;
@@ -314,6 +373,21 @@ namespace DontMess
 
             Vector3 aim = Aim(target, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f);
             Throw(aim);
+        }
+
+        void RuinPhoto()
+        {
+            DroppedPhoto photo = DroppedPhoto.Find(mind.Photo);
+            // Someone may have taken it from under his foot.
+            if (photo != null)
+            {
+                Vector3 off = photo.transform.position - transform.TransformPoint(figure.StompPoint);
+                off.y = 0f;
+                if (off.magnitude < MostMiss)
+                {
+                    photo.Ruin();
+                }
+            }
         }
 
         void Throw(Vector3 aim)

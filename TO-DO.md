@@ -224,6 +224,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     the whole computer froze, both games at once; every calm one passed. `photos-late`: a player who comes back gets the images
     they missed, on both connections. Known limit: the photos of a player who leaves are lost.
     Shot: `Screenshots/1.13-everyone-sees.png`, what the host and the client see.
+  - Changed 2026-12-31, from a bug report. Whoever lies on the floor no longer seems to hold the photos that just fell. A photo
+    taken in the last moment before the hit falls too. Checked in `ruined-photos` (see 2.12).
 - [x] **1.14 Drop, swap and pick up photos** `N` `V`: choose which photo to drop, and take one from the ground.
   - Done 2026-12-30. Two players who reach for the same photo: only one gets it. `PhotoHand.ScatterAll` is ready for the yogurt.
     Tested in `photo` and `photos-shared`. Shots: `Screenshots/1.14-choose.png`, `Screenshots/1.14-swap.png`.
@@ -255,6 +257,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     (6 events), and failed as it must with `-BreakSync facts` and `events`. Tests: `YogurtTests`. The yogurt has its own small
     shader, because Unity's for particles adds a quarter of an hour to a build.
     Shots: `Screenshots/1.18-hit.png`, `Screenshots/1.18-lens.png`.
+  - Changed 2026-12-31, from a bug report. The yogurt on the lens also ends up in the photo, where it covered the view, and
+    takes half of the points: YOGURT! x0.5. The number is in `PhotoRules.asset`. Tests: `PhotoScoreTests`, and `ruined-photos`.
+    New shot for the lens, with a dirty photo.
 
 ### Loop
 
@@ -269,6 +274,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     `-BreakSync`. `photos-late` now also checks the meter of whoever comes back. The bots of `photos-shared` got stuck on a
     tree, so they follow the path now. To change only the van, the meter and its interface, use Tools > Big Foot > Rebuild
     Proof Meter In Scene. Shots: `Screenshots/1.19-bank.png`, and `Screenshots/1.19-win.png`, what the host and the client see.
+  - Changed 2026-12-31, from a bug report: a player with a full meter didn't know that they had won. The card says it now, and
+    can't be closed in its first 2.5 s. After that the meter says YOU WON! for the rest of the match. `photo-and-bank` passed
+    with 1 player, and with 2 on a bad connection.
 - [x] **1.20 Minimal menu** `V`: host, join, quit, mouse sensitivity and volume.
   - Done 2026-12-30. Everything works with the mouse, the keyboard or the gamepad. Escape or Start opens it during a match, which
     goes on for everyone. Whoever hosts from the menu accepts players of the same network, and the pause page says the address
@@ -359,7 +367,14 @@ Goal: a complete match, from arriving in the van to the newspaper.
   three special yogurts at his machine.
 - [ ] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
 - [ ] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
-- [ ] **2.12 Bigfoot shreds photos** `N` `V`: picks up photos from the ground with both hands and destroys them.
+- [x] **2.12 Bigfoot ruins photos** `N` `V`: stomps on the photos that he finds on the ground, and nobody can pick them up.
+  - Done 2026-12-31. Santiago's call, in a bug report: he stomps on them instead of shredding them. When nobody bothers him, he
+    goes to the photos he sees up to 18 m away. Someone in sight matters more, and a photo can be saved until his foot comes
+    down. The ruined one stays there with his footprint. The numbers are in `BigFootMind` and `BigFootSenses`. Tests:
+    `BigFootMindTests`, 299 edit mode and 1 play mode in total. Scenario `ruined-photos` passed with 1 player, and with 2 on a
+    perfect and a bad connection (5 events), and failed as it must with each `-BreakSync`. `yogurt` and `photos-shared` passed
+    with 2 players on a bad connection, and `core-loop` with 1, and with 2 on a bad connection. Some runs failed with four
+    games open at once; alone they passed. Shot: `Screenshots/2.12-stomp.png`.
 - [ ] **2.13 Pits** `N` `V`: trap players and Bigfoot for a moment; ramp to walk out.
 - [ ] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
 - [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws

@@ -63,6 +63,9 @@ namespace DontMess
         public float jumping = 0.5f;
         public float sprinting = 0.4f;
 
+        [Header("What is on the lens")]
+        public float yogurt = 0.5f;
+
         [Header("The same activity again")]
         [Tooltip("After banking it once, twice and so on. The last one stays.")]
         public float[] repeats = { 0.7f, 0.5f };

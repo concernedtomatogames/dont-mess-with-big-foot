@@ -986,6 +986,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DontMess.Game::DontMess.BigFootAnimation
   cup: {fileID: 3653251232022434059}
   releasePoint: {x: 0.31110385, y: 2.7587917, z: 0.7691903}
+  stompPoint: {x: 0.51381546, y: 0, z: 0.46874332}
 --- !u!114 &2854457023656906121
 MonoBehaviour:
   m_ObjectHideFlags: 0

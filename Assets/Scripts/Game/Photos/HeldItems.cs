@@ -24,6 +24,18 @@ namespace DontMess
         /// <summary>Puts the camera there, in world space.</summary>
         public void PlaceCamera(Vector3 position, Quaternion rotation) => polaroid.SetPositionAndRotation(position, rotation);
 
+        /// <summary>Hides the photos that are no longer in the hand, and leaves the rest where they are.</summary>
+        public void KeepPhotos(int count)
+        {
+            for (int i = count; i < prints.Length; i++)
+            {
+                prints[i].gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>How many photos can be seen. For the playtests.</summary>
+        public int PhotosShown => System.Array.FindAll(prints, one => one.gameObject.activeSelf).Length;
+
         /// <summary>
         /// Opens the photos like a fan, or puts them side by side, in world space. The place is the bottom of the fan, and its forward is where the
         /// photos look.

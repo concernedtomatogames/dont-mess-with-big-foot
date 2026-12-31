@@ -15,6 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, "Assets/Interface")
 SOUNDS = os.path.join(ROOT, "Assets/Sounds")
 CREAM, BROWN, ORANGE = (255, 243, 220), (59, 42, 32), (232, 132, 60)
+RATE = 44100
 BIG = 4             # painted this many times larger, then reduced
 rng = np.random.default_rng(1974)
 
@@ -141,6 +142,44 @@ def print_paper():
     save(np.clip(rgb, 0, 255), (1 - inside) * 255, "PrintPaper", (512, 622))
 
 
+def footprint():
+    """What Bigfoot's foot leaves on a print: mud, creases and dirt. It goes over the whole print."""
+    w, h = 1024, 1244
+    foot = Image.new("L", (w, h), 0)
+    pen = ImageDraw.Draw(foot)
+    # The sole, narrower in the middle, and five fat toes.
+    pen.ellipse([330, 760, 690, 1190], fill=255)
+    pen.ellipse([270, 330, 750, 880], fill=255)
+    pen.polygon([(290, 640), (345, 960), (675, 960), (735, 640)], fill=255)
+    for x, y, r in ((285, 235, 92), (440, 165, 74), (570, 170, 66), (685, 220, 60), (780, 305, 54)):
+        pen.ellipse([x - r, y - r * 1.15, x + r, y + r * 1.15], fill=255)
+    foot = foot.filter(ImageFilter.GaussianBlur(7)).rotate(-13, Image.BICUBIC, center=(w / 2, h / 2))
+    mud = np.asarray(foot, float) / 255
+    # The mud is thicker in some places, and at the edge.
+    thick = np.clip(0.8 + cloud(w, h, 60) * 0.22 + cloud(w, h, 14) * 0.16, 0.35, 0.97)
+    rim = np.clip(mud - np.asarray(foot.filter(ImageFilter.GaussianBlur(26)), float) / 255, 0, 1)
+    alpha = mud * np.clip(thick + rim * 0.5, 0, 1)
+    rgb = np.ones((h, w, 3)) * np.array([92, 62, 40.0]) + (cloud(w, h, 18) * 13)[..., None] - (rim * 45)[..., None]
+    # The paper is dirty everywhere, and creased.
+    dirt = np.clip(0.2 + cloud(w, h, 130) * 0.16, 0, 1)
+    folds = Image.new("L", (w, h), 0)
+    lights = Image.new("L", (w, h), 0)
+    for _ in range(9):
+        a, x, y = rng.uniform(0, math.pi), rng.uniform(150, w - 150), rng.uniform(150, h - 150)
+        points = [(x + math.cos(a) * d + rng.uniform(-14, 14), y + math.sin(a) * d + rng.uniform(-14, 14)) for d in range(-520, 521, 130)]
+        ImageDraw.Draw(folds).line(points, fill=190, width=6)
+        ImageDraw.Draw(lights).line([(px + 6, py + 6) for px, py in points], fill=170, width=5)
+    spots = ImageDraw.Draw(folds)
+    for _ in range(90):
+        x, y, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(2, 11)
+        spots.ellipse([x - r, y - r, x + r, y + r], fill=220)
+    fold, light = (np.asarray(one.filter(ImageFilter.GaussianBlur(1.6)), float) / 255 for one in (folds, lights))
+    alpha = np.maximum.reduce([alpha, dirt, fold * 0.8, light * 0.6])
+    rgb = rgb * (1 - light[..., None] * 0.7) + np.array([235, 224, 204]) * light[..., None] * 0.7
+    rgb = rgb * (1 - fold[..., None] * 0.4)
+    save(np.clip(rgb, 0, 255), alpha * 255, "Footprint", (512, 622))
+
+
 def sound(name, samples, peak):
     samples = samples / np.abs(samples).max() * peak
     with wave.open(os.path.join(SOUNDS, name + ".wav"), "wb") as file:
@@ -182,6 +221,16 @@ def sounds():
     sound("paper", rub * np.sin(np.pi * np.clip(t / 0.16, 0, 1)) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t)), 0.5)
 
 
+def stomp_sound():
+    """A huge foot on the ground, and paper that crumples under it."""
+    t = np.arange(int(RATE * 0.6)) / RATE
+    noise = rng.normal(size=len(t))
+    boom = np.sin(2 * np.pi * (44 * t + 60 * (1 - np.exp(-t * 26)) / 26)) * np.exp(-t * 11)
+    slap = low(noise, 900) * np.exp(-t * 45) * 2.2
+    crackle = (low(noise, 6000) - low(noise, 1500)) * (rng.random(len(t) // 400 + 1).repeat(400)[:len(t)] ** 3)
+    sound("stomp", boom + slap + crackle * np.exp(-t * 7) * np.clip(t / 0.02, 0, 1) * 0.9, 0.9)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     strip()
@@ -189,3 +238,6 @@ if __name__ == "__main__":
     digits()
     print_paper()
     sounds()
+    # Last, so that the images and sounds before them stay the same.
+    footprint()
+    stomp_sound()

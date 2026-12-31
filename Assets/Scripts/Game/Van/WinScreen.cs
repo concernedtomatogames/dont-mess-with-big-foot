@@ -13,8 +13,8 @@ namespace DontMess
         // First everyone sees the meter fill.
         const float OpensAfter = 1.6f;
         const float SlamTime = 0.16f;
-        // Whoever just banked is still pressing the same button.
-        const float StaysAtLeast = 1f;
+        // Whoever just banked is still pressing the same button, and nobody should close it by mistake without reading it.
+        const float StaysAtLeast = 2.5f;
 
         /// <summary>The one in the scene, or null.</summary>
         public static WinScreen Current { get; private set; }

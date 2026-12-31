@@ -13,11 +13,14 @@ namespace DontMess
         public Texture2D star;
         public Texture2D starEmpty;
         public Texture2D digits;
+        [Tooltip("Goes over a print that Bigfoot stomped on.")]
+        public Texture2D footprint;
 
         [Header("Sounds")]
         public AudioClip shutter;
         public AudioClip print;
         public AudioClip paperSlide;
         public AudioClip stamp;
+        public AudioClip stomp;
     }
 }

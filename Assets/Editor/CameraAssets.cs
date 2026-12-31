@@ -57,10 +57,12 @@ namespace DontMess.Editor
             art.star = Load<Texture2D>(InterfaceImport.Folder + "Star.png");
             art.starEmpty = Load<Texture2D>(InterfaceImport.Folder + "StarEmpty.png");
             art.digits = Load<Texture2D>(InterfaceImport.Folder + "Digits.png");
+            art.footprint = Load<Texture2D>(InterfaceImport.Folder + "Footprint.png");
             art.shutter = Load<AudioClip>("Assets/Sounds/shutter.wav");
             art.print = Load<AudioClip>("Assets/Sounds/print.wav");
             art.paperSlide = Load<AudioClip>("Assets/Sounds/paper.wav");
             art.stamp = Load<AudioClip>("Assets/Sounds/stamp.wav");
+            art.stomp = Load<AudioClip>("Assets/Sounds/stomp.wav");
             EditorUtility.SetDirty(art);
         }
 

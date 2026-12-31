@@ -38,6 +38,11 @@ namespace DontMess
 
         public const float Celebrate = 3.6f;
 
+        public const float Stomp = 1.5f;
+
+        /// <summary>When his foot hits the photo.</summary>
+        public const float StompHit = 0.62f;
+
         /// <param name="side">0 for the left foot, 1 for the right one.</param>
         /// <param name="phase">How many cycles of steps he has done.</param>
         public static bool IsOnTheGround(int side, float phase, float speed)

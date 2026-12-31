@@ -14,6 +14,7 @@ namespace DontMess
         public const string WipeLens = "WIPE THE LENS";
         public const string Bank = "BANK PHOTOS";
         public const string ProofMeter = "PROOF";
+        public const string Won = "YOU WON!";
         public const string Win = "BIGFOOT IS REAL!";
         public const string KeepPlaying = "KEEP PLAYING";
 
@@ -92,7 +93,7 @@ namespace DontMess
         };
 
         /// <summary>What the group delivered, for the win screen.</summary>
-        public static string Proof(int photos, int points) => $"{photos} photos, {Number(points)} points of proof";
+        public static string Proof(int photos, int points) => $"You won with {photos} photos and {Number(points)} points!";
 
         public static string Number(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
 
@@ -109,6 +110,7 @@ namespace DontMess
             ScoreReason.Shaky => "SHAKY",
             ScoreReason.Blurry => "BLURRY",
             ScoreReason.SeenIt => "SEEN IT",
+            ScoreReason.Yogurt => "YOGURT!",
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null),
         };
 

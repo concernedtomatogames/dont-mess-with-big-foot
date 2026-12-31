@@ -25,7 +25,7 @@ namespace DontMess.Tests
             Middle = new Vector2(0.78f, 0.5f),
             Height = 0.2f,
             Distance = 30f,
-            Stance = Stance.Standing,
+            Stance = Stance.Standing, Shaking = 1f,
         };
 
         PhotoScore Score(PhotoFacts photo) => PhotoScore.Of(photo, rules);

@@ -42,7 +42,7 @@ namespace DontMess.Editor
             // On the other side of the zoom, and the bolt over it.
             Text film = Write(holder.transform, "Film", Hand, 44, Cream, TextAnchor.LowerLeft);
             Place(film.rectTransform, new Vector2(108f - HalfPhoto, 40f - HalfPhoto), new Vector2(160f, 60f));
-            film.text = Film.Size.ToString();
+            film.text = CameraModel.Of(CameraKind.Standard).Film.ToString();
             Image flash = Child(holder.transform, "Flash").AddComponent<Image>();
             flash.sprite = Picture("Bolt");
             flash.color = FlashYellow;

@@ -11,12 +11,10 @@ namespace DontMess
     [DefaultExecutionOrder(15)] // After CameraInHand, which fires it in the same frame as the photo.
     public sealed class CameraFlash : NetworkBehaviour, IReportsFacts
     {
-        /// <summary>How far it lights well enough for a photo, in meters.</summary>
-        public const float Range = 11f;
-
-        // The light goes on a bit further, so there is no hard edge where a photo stops being good.
-        const float Reach = 20f;
-        const float Strength = 60f;
+        // The light goes on a bit further than its range, so there is no hard edge where a photo stops being good.
+        const float Beyond = 1.8f;
+        // For each square meter of distance, so a longer range is as bright at its end.
+        const float Strength = 0.5f;
         const float FadeTime = 0.16f;
 
         readonly NetworkVariable<bool> on = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -24,6 +22,7 @@ namespace DontMess
         PhotographerStun stun;
         Light lamp;
         float age;
+        float brightest;
 
         /// <summary>The next photo will use it.</summary>
         public bool IsOn => on.Value;
@@ -48,14 +47,14 @@ namespace DontMess
         }
 
         /// <summary>Lights this computer's forest from there. The frame that is about to be drawn has all of the light.</summary>
-        public void Fire(Vector3 place, Quaternion direction)
+        /// <param name="range">How far it lights well enough for a photo, in meters.</param>
+        public void Fire(float range, Vector3 place, Quaternion direction)
         {
             if (lamp == null)
             {
                 lamp = new GameObject("Flash").AddComponent<Light>();
                 lamp.transform.SetParent(transform, false);
                 lamp.type = LightType.Spot;
-                lamp.range = Reach;
                 lamp.spotAngle = 95f;
                 lamp.innerSpotAngle = 50f;
                 lamp.color = new Color(1f, 0.96f, 0.88f);
@@ -64,7 +63,8 @@ namespace DontMess
             }
 
             lamp.transform.SetPositionAndRotation(place, direction);
-            lamp.intensity = Strength;
+            lamp.range = range * Beyond;
+            lamp.intensity = brightest = Strength * range * range;
             lamp.enabled = true;
             age = 0f;
         }
@@ -76,7 +76,7 @@ namespace DontMess
                 return;
             }
 
-            lamp.intensity = Strength * Mathf.Pow(1f - Mathf.Clamp01(age / FadeTime), 2f);
+            lamp.intensity = brightest * Mathf.Pow(1f - Mathf.Clamp01(age / FadeTime), 2f);
             lamp.enabled = age < FadeTime;
             age += Time.deltaTime;
         }

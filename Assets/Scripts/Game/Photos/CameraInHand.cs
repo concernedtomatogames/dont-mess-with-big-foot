@@ -8,7 +8,6 @@ namespace DontMess
     [DefaultExecutionOrder(10)] // After PhotographerView has put the camera in its place for this frame.
     public sealed class CameraInHand : NetworkBehaviour, IReportsFacts
     {
-        public const float MaxZoom = 3f;
         const float ZoomStep = 1.25f;
         const float ZoomTime = 0.09f;
         const float RaiseTime = 0.2f;
@@ -23,6 +22,8 @@ namespace DontMess
 
         readonly NetworkVariable<bool> raised = new(writePerm: NetworkVariableWritePermission.Owner);
 
+        readonly NetworkVariable<CameraKind> kind = new(writePerm: NetworkVariableWritePermission.Owner);
+
         PhotographerMovement movement;
         PhotographerStun stun;
         PhotoHand hand;
@@ -36,6 +37,9 @@ namespace DontMess
 
         /// <summary>The button is held. Everyone knows.</summary>
         public bool IsRaised => raised.Value;
+
+        /// <summary>The camera they brought. It doesn't change during a match.</summary>
+        public CameraModel Model => CameraModel.Of(kind.Value);
 
         /// <summary>From 0, at the chest, to 1, at the eye. Only for the owner.</summary>
         public float Raising { get; private set; }
@@ -76,7 +80,7 @@ namespace DontMess
                     _ => movement.Velocity.sqrMagnitude > 10f ? (0.45f, 3f) : (0.14f, 0.7f),
                 };
                 float time = Time.time * speed;
-                return new Vector3(Wave(time, 0.3f), Wave(time, 7.7f), Wave(time, 15.1f) * 0.8f) * (strength * Raising);
+                return new Vector3(Wave(time, 0.3f), Wave(time, 7.7f), Wave(time, 15.1f) * 0.8f) * (strength * Raising * Model.Shaking);
 
                 static float Wave(float time, float row) => Mathf.PerlinNoise(time, row) * 2f - 1f;
             }
@@ -95,6 +99,15 @@ namespace DontMess
         public void ReportFacts(Dictionary<string, string> facts)
         {
             facts["camera"] = IsRaised ? "raised" : "lowered";
+            facts["model"] = Model.Kind.ToString();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsOwner)
+            {
+                kind.Value = CameraModel.Chosen;
+            }
         }
 
         public override void OnNetworkDespawn()
@@ -125,7 +138,7 @@ namespace DontMess
             {
                 if (controls.Next.WasPressedThisFrame())
                 {
-                    wantedZoom = Mathf.Min(MaxZoom, wantedZoom * ZoomStep);
+                    wantedZoom = Mathf.Min(Model.MaxZoom, wantedZoom * ZoomStep);
                 }
 
                 if (controls.Previous.WasPressedThisFrame())
@@ -177,11 +190,12 @@ namespace DontMess
         {
             PhotoFacts facts = BigFootBody.Current != null ? BigFootBody.Current.Look(view) : default;
             facts.Stance = movement.Stance;
+            facts.Shaking = Model.Shaking;
             facts.TimesBanked = ProofMeter.Current != null ? ProofMeter.Current.TimesBanked(facts.Activity) : 0;
             YogurtLens yogurt = YogurtLens.Current != null && YogurtLens.Current.IsDirty ? YogurtLens.Current : null;
             facts.YogurtOnLens = yogurt != null;
             facts.Night = PhotoLight.IsNight;
-            facts.TooDark = PhotoLight.IsTooDark(PhotoLight.Hour, flash.IsOn, facts.Distance);
+            facts.TooDark = PhotoLight.IsTooDark(PhotoLight.Hour, flash.IsOn, facts.Distance, Model.FlashRange);
             facts.SunInLens = PhotoLight.TryFindSun(view, out Vector2 sun);
             LastScore = PhotoScore.Of(facts, rules);
 
@@ -191,7 +205,7 @@ namespace DontMess
                 Stance.Airborne => new Vector2(0.004f, 0.03f),
                 _ => Vector2.zero,
             };
-            RenderTexture image = PhotoCapture.Take(view, art.capture, blur, facts.SunInLens ? sun : null);
+            RenderTexture image = PhotoCapture.Take(view, art.capture, blur * Model.Shaking, facts.SunInLens ? sun : null);
             film.Use();
             PhotoPrint print = hand.Take(LastScore, image, yogurt);
             shotAt = Time.time;
@@ -212,13 +226,13 @@ namespace DontMess
             AudioSource.PlayClipAtPoint(art.shutter, place, 1f);
             if (withFlash)
             {
-                flash.Fire(place, IsOwner ? Camera.main.transform.rotation : transform.rotation * Quaternion.Euler(movement.Pitch, 0f, 0f));
+                flash.Fire(Model.FlashRange, place, IsOwner ? Camera.main.transform.rotation : transform.rotation * Quaternion.Euler(movement.Pitch, 0f, 0f));
             }
 
             if (IsServer)
             {
                 // Bigfoot lives on the host, so he hears it there.
-                Noises.Make(transform.position, withFlash && PhotoLight.IsNight ? Noises.FlashAtNight : Noises.Shutter);
+                Noises.Make(transform.position, withFlash && PhotoLight.IsNight ? Model.FlashSeen : Noises.Shutter);
             }
         }
     }

@@ -18,6 +18,8 @@ namespace DontMess
         /// <summary>Meters from the camera to the nearest part of him in the photo. The zoom doesn't change it.</summary>
         public float Distance;
         public Stance Stance;
+        /// <summary>How much running and jumping matter with this camera. 1 is all.</summary>
+        public float Shaking;
         public bool YogurtOnLens;
         /// <summary>The sun is in the photo, with nothing in front.</summary>
         public bool SunInLens;
@@ -141,11 +143,11 @@ namespace DontMess
 
             if (photo.Stance == Stance.Airborne)
             {
-                score.Add(ScoreReason.Shaky, rules.jumping);
+                score.Add(ScoreReason.Shaky, Eased(rules.jumping, photo.Shaking));
             }
             else if (photo.Stance == Stance.Sprinting)
             {
-                score.Add(ScoreReason.Blurry, rules.sprinting);
+                score.Add(ScoreReason.Blurry, Eased(rules.sprinting, photo.Shaking));
             }
 
             if (photo.YogurtOnLens)
@@ -198,6 +200,9 @@ namespace DontMess
 
             return stars;
         }
+
+        // A steadier camera loses less.
+        static float Eased(float penalty, float shaking) => Mathf.Round(Mathf.Lerp(1f, penalty, shaking) * 100f) / 100f;
 
         // In steps of 0.05, so the number on the strip is the one that counts.
         static float UpTo(float most, float share) => Mathf.Round(Mathf.Lerp(1f, most, share) * 20f) / 20f;

@@ -27,7 +27,7 @@ namespace DontMess.Playtest
             // Every shot, and one more.
             yield return RaiseCamera(test, camera);
             yield return test.LookAt(start + new Vector3(0f, 6f, 20f));
-            for (int left = Film.Size - 1; left >= 0; left--)
+            for (int left = film.Size - 1; left >= 0; left--)
             {
                 yield return test.WaitUntil(() => !camera.IsLensBusy, 2f, "the lens to open");
                 yield return test.Bot.Tap(BotButton.Primary);
@@ -56,7 +56,7 @@ namespace DontMess.Playtest
             // One more photo, only to be offered film and nothing else.
             yield return RaiseCamera(test, camera);
             yield return test.Bot.Tap(BotButton.Primary);
-            yield return test.WaitUntil(() => film.Left == Film.Size - 1 && hand.Count == 1, 2f, "a photo");
+            yield return test.WaitUntil(() => film.Left == film.Size - 1 && hand.Count == 1, 2f, "a photo");
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => hand.CanBank, 2f, "the offer to bank");
             yield return test.Bot.Tap(BotButton.Interact);

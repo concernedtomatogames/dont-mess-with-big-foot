@@ -17,7 +17,8 @@ namespace DontMess
         public static bool NeedsFlashAt(float hour) => DayTime.Darkness(hour) >= NeedsFlash;
 
         /// <param name="distance">From the camera to Bigfoot, in meters.</param>
-        public static bool IsTooDark(float hour, bool flash, float distance) => NeedsFlashAt(hour) && !(flash && distance <= CameraFlash.Range);
+        /// <param name="range">How far the flash of that camera reaches.</param>
+        public static bool IsTooDark(float hour, bool flash, float distance, float range) => NeedsFlashAt(hour) && !(flash && distance <= range);
 
         /// <summary>
         /// Where the sun is in the photo, from (0, 0) in its bottom left corner to (1, 1). False if it isn't in it, or if

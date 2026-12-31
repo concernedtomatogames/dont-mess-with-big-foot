@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+
+namespace DontMess
+{
+    /// <summary>What a photo did for one album.</summary>
+    public readonly struct AlbumNews
+    {
+        public readonly Album Album;
+        /// <summary>It was the last one that the album needed.</summary>
+        public readonly bool Completed;
+
+        public AlbumNews(Album album, bool completed)
+        {
+            Album = album;
+            Completed = completed;
+        }
+
+        /// <summary>What the player has just got, or null.</summary>
+        public Unlock Unlocked => Completed ? Album.Reward : null;
+    }
+
+    /// <summary>What is saved for the person at this computer.</summary>
+    [Serializable]
+    public sealed class PlayerData
+    {
+        /// <summary>From the first to the last. The albums are filled again from them each time.</summary>
+        public List<AlbumPhoto> photos = new();
+        public List<string> unlocked = new();
+        public string camera = "";
+        public string outfit = "";
+        public string cameraSkin = "";
+        public string stunAnimation = "";
+    }
+
+    /// <summary>
+    /// The albums, cameras and cosmetics of the person at this computer. They keep them with any group. Nothing goes to the disk
+    /// until <see cref="Save"/>.
+    /// </summary>
+    public sealed class PlayerProgress
+    {
+        // Nothing to upgrade yet. See SaveFile.
+        static readonly Func<string, string>[] Upgrades = { };
+
+        readonly SavedData<PlayerData> file;
+
+        /// <param name="folder">The game uses <see cref="ProgressFolder.Default"/>.</param>
+        public PlayerProgress(string folder) => file = new SavedData<PlayerData>(folder, "player.save", Upgrades);
+
+        public SaveState State => file.State;
+
+        /// <summary>Returns false if it could not save.</summary>
+        public bool Save() => file.Save();
+
+        /// <summary>
+        /// Looks at a photo that reached the van. It counts only for who took it, whoever delivered it, and only once.
+        /// </summary>
+        /// <param name="me">The author's number of the person at this computer.</param>
+        /// <returns>The albums where the photo is new. Empty if it changed nothing.</returns>
+        public List<AlbumNews> Bank(in BankedPhoto photo, ulong me)
+        {
+            var news = new List<AlbumNews>();
+            string key = photo.Key;
+            if (photo.Author != me || !photo.ShowsBigFoot || file.Data.photos.Exists(one => one.key == key))
+            {
+                return news;
+            }
+
+            AlbumPhoto added = AlbumPhoto.Of(photo);
+            var photos = new List<AlbumPhoto>(file.Data.photos) { added };
+            foreach (Album album in Albums.All)
+            {
+                AlbumPhoto[] filled = album.Fill(photos);
+                if (Array.IndexOf(filled, added) < 0)
+                {
+                    continue;
+                }
+
+                bool completed = Array.IndexOf(filled, null) < 0;
+                if (completed && !Has(album.Reward))
+                {
+                    file.Data.unlocked.Add(album.Reward.Id);
+                }
+
+                news.Add(new AlbumNews(album, completed));
+            }
+
+            if (news.Count > 0)
+            {
+                file.Data.photos.Add(added);
+            }
+
+            return news;
+        }
+
+        /// <summary>One photo for each place of the album, and null where it is missing.</summary>
+        public AlbumPhoto[] PhotosOf(Album album) => album.Fill(file.Data.photos);
+
+        public bool IsComplete(Album album) => Array.IndexOf(PhotosOf(album), null) < 0;
+
+        public bool Has(Unlock item) => item.IsFree || file.Data.unlocked.Contains(item.Id);
+
+        /// <summary>Returns false if the player doesn't have it.</summary>
+        public bool Choose(Unlock item)
+        {
+            if (!Has(item))
+            {
+                return false;
+            }
+
+            ChosenId(item.Kind) = item.Id;
+            return true;
+        }
+
+        /// <summary>What the player uses now. Until they choose, the one that everyone has.</summary>
+        public Unlock Chosen(UnlockKind kind)
+        {
+            string id = ChosenId(kind);
+            Unlock free = null;
+            foreach (Unlock item in Unlocks.All)
+            {
+                if (item.Kind != kind)
+                {
+                    continue;
+                }
+
+                if (item.Id == id && Has(item))
+                {
+                    return item;
+                }
+
+                if (item.IsFree)
+                {
+                    free = item;
+                }
+            }
+
+            return free;
+        }
+
+        ref string ChosenId(UnlockKind kind)
+        {
+            switch (kind)
+            {
+                case UnlockKind.Camera:
+                    return ref file.Data.camera;
+                case UnlockKind.Outfit:
+                    return ref file.Data.outfit;
+                case UnlockKind.CameraSkin:
+                    return ref file.Data.cameraSkin;
+                case UnlockKind.StunAnimation:
+                    return ref file.Data.stunAnimation;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+    }
+}

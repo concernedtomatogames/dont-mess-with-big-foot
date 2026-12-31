@@ -43,6 +43,7 @@ namespace DontMess
         public static string Bank => Get();
         public static string Refill => Get();
         public static string Repair => Get();
+        public static string TurnOnTv => Get();
         public static string ProofMeter => Get();
         public static string ToTheVan => Get();
         public static string StartTheVan => Get();

@@ -66,7 +66,7 @@ namespace DontMess
             }
 
             float madness = Mathf.MoveTowards(Madness, IsMadWhen(self.State) ? 1f : 0f, Time.deltaTime / ChangeTime);
-            Show(madness, BlinksAt(self.NetworkManager.ServerTime.Time));
+            Show(madness, self.State == BigFootState.Sleeping || BlinksAt(self.NetworkManager.ServerTime.Time));
         }
 
         void Show(float madness, bool blinks)

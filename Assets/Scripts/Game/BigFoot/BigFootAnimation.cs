@@ -23,6 +23,11 @@ namespace DontMess
         static readonly int Throw = Animator.StringToHash("Throw");
         static readonly int Celebrate = Animator.StringToHash("Celebrate");
         static readonly int Stomp = Animator.StringToHash("Stomp");
+        static readonly int Water = Animator.StringToHash("Water");
+        static readonly int Yogurt = Animator.StringToHash("Yogurt");
+        static readonly int WatchTv = Animator.StringToHash("WatchTv");
+        static readonly int Dance = Animator.StringToHash("Dance");
+        static readonly int Sleep = Animator.StringToHash("Sleep");
 
         const float MovesOver = 0.35f;
         const float TurnsOver = 40f;
@@ -114,7 +119,8 @@ namespace DontMess
             animator.SetFloat(SpeedId, speed);
             animator.SetFloat(RateId, BigFootMoves.StepRate(speed));
             Choose();
-            cup.SetActive(self.State == BigFootState.Throw && self.Since < BigFootMoves.ThrowRelease);
+            cup.SetActive((self.State == BigFootState.Throw && self.Since < BigFootMoves.ThrowRelease)
+                || (self.State == BigFootState.MakingYogurt && BigFootMoves.HasCup(self.Since)));
         }
 
         // For the points of a photo.
@@ -122,7 +128,7 @@ namespace DontMess
         {
             BigFootState.Notice or BigFootState.Chase or BigFootState.Throw => BigFootActivity.Chasing,
             BigFootState.Celebrate => BigFootActivity.Celebrating,
-            _ => speed > MovesOver ? BigFootActivity.Walking : BigFootActivity.Standing,
+            _ => BigFootStates.ActivityOf(self.State) ?? (speed > MovesOver ? BigFootActivity.Walking : BigFootActivity.Standing),
         };
 
         // From his place, because only the host knows how fast he wants to go.
@@ -162,6 +168,22 @@ namespace DontMess
                     return;
                 case BigFootState.Stomp:
                     PlayOnce(Stomp, 0.12f);
+                    return;
+                // These go on and on, and everyone sees the same moment of them.
+                case BigFootState.Watering:
+                    PlayOnce(Water, 0.4f);
+                    return;
+                case BigFootState.MakingYogurt:
+                    PlayOnce(Yogurt, 0.4f);
+                    return;
+                case BigFootState.WatchingTv:
+                    PlayOnce(WatchTv, 0.5f);
+                    return;
+                case BigFootState.Dancing:
+                    PlayOnce(Dance, 0.4f);
+                    return;
+                case BigFootState.Sleeping:
+                    PlayOnce(Sleep, 0.6f);
                     return;
             }
 
@@ -221,7 +243,8 @@ namespace DontMess
 
             TurnHead();
             Camera view = Camera.main;
-            if (view != null && (view.transform.position - transform.position).sqrMagnitude < CareDistance * CareDistance)
+            // Sitting down, his feet hang wherever the clip has them.
+            if (!self.State.IsSeated() && view != null && (view.transform.position - transform.position).sqrMagnitude < CareDistance * CareDistance)
             {
                 StandOnTheGround();
                 HoldTheGround();

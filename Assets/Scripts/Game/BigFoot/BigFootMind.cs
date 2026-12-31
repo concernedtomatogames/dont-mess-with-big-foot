@@ -7,7 +7,7 @@ namespace DontMess
     /// <summary>The boxes of the diagram "How he behaves" in GDD.md, and the moment in which he notices someone.</summary>
     public enum BigFootState : byte
     {
-        /// <summary>His own life. Until his daily routine exists, he walks from place to place and rests.</summary>
+        /// <summary>His own life: he walks from place to place and rests. The things of his routine are at the end of this list.</summary>
         Wander,
         Suspicious,
         Notice,
@@ -16,6 +16,12 @@ namespace DontMess
         Celebrate,
         /// <summary>Ruins a photo that he found on the ground.</summary>
         Stomp,
+        // What he does in his own life. For the mind they are all Wander. BigFootLife tells everyone which one it is.
+        Watering,
+        MakingYogurt,
+        WatchingTv,
+        Dancing,
+        Sleeping,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -137,6 +143,20 @@ namespace DontMess
             {
                 GoHome();
             }
+        }
+
+        /// <summary>There is something better to do, so he asks again where to go. Not while he is busy with someone.</summary>
+        /// <param name="evenAngry">Also if he is running after someone.</param>
+        public bool ChangePlans(bool evenAngry)
+        {
+            if (State is not (BigFootState.Wander or BigFootState.Suspicious) && !(evenAngry && State == BigFootState.Chase))
+            {
+                return false;
+            }
+
+            suspicion.Clear();
+            GoHome();
+            return true;
         }
 
         /// <summary>Something made a noise at this place, or so he thinks.</summary>

@@ -14,6 +14,7 @@ RepairingNow = REPARANDO... {0}
 StartTheVan = ARRANCAR LA CAMIONETA
 StayAtTheVan = ESPERAR AL LADO HASTA QUE ARRANQUE
 BackToMenu = VOLVER AL MENÚ
+TurnOnTv = ENCENDER LA TELE
 WaitForOthers = LOS DEMÁS TODAVÍA ESTÁN LEYENDO...
 
 # The proof meter, and what it says in the finale.

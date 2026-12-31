@@ -10,12 +10,10 @@ namespace DontMess
     /// Bigfoot. The host's one perceives, decides and walks; the others copy his place and what he is doing. How that looks
     /// is in <see cref="BigFootAnimation"/>.
     /// </summary>
-    [RequireComponent(typeof(NavMeshAgent), typeof(BigFootAnimation))]
+    [RequireComponent(typeof(NavMeshAgent), typeof(BigFootAnimation), typeof(BigFootLife))]
     public sealed class BigFoot : NetworkBehaviour, IReportsFacts
     {
         const float SenseEvery = 0.1f;
-        const float RestShortest = 4f;
-        const float RestLongest = 9f;
         const float TurnSpeed = 170f;
         const float TurnSpeedAngry = 330f;
         // A noise sounds the same to him for a while, so he doesn't turn at every step.
@@ -76,7 +74,10 @@ namespace DontMess
         /// <summary>How fast he goes, measured on this computer.</summary>
         public float Speed => figure.Speed;
 
-        static float Sight => BigFootSenses.SightAt(MatchClock.Current != null ? MatchClock.Current.Hour : DayTime.Start);
+        /// <summary>What he does when nobody bothers him. Only on the host.</summary>
+        public BigFootLife Life { get; private set; }
+
+        float Sight => BigFootSenses.SightAt(MatchClock.Current != null ? MatchClock.Current.Hour : DayTime.Start) * Life.Eyes;
 
         /// <summary>For playtests: he stays where he is and notices nobody. Only on the host.</summary>
         public bool IsPuppet { get; private set; }
@@ -85,6 +86,7 @@ namespace DontMess
         {
             agent = GetComponent<NavMeshAgent>();
             figure = GetComponent<BigFootAnimation>();
+            Life = GetComponent<BigFootLife>();
             agent.enabled = false;
         }
 
@@ -102,7 +104,7 @@ namespace DontMess
             agent.enabled = true;
             agent.updateRotation = false;
             attention.Value = transform.position + transform.forward * 5f;
-            mind = new BigFootMind(NextPlace, () => Random.Range(RestShortest, RestLongest));
+            mind = Life.MakeMind(NextPlace, OnNavMesh);
             mind.Released += ThrowYogurt;
             mind.Stomped += RuinPhoto;
             Noises.Made += OnNoise;
@@ -152,7 +154,7 @@ namespace DontMess
                 StepTowards(mind.Goal);
             }
 
-            Tell(mind.State, mind.HasTarget, mind.Target);
+            Tell(Life.Live(Time.deltaTime), mind.HasTarget, mind.Target);
         }
 
         // --- What he perceives ---
@@ -192,7 +194,7 @@ namespace DontMess
                     Id = one.OwnerClientId,
                     Position = feet,
                     ShareSeen = share,
-                    Suspicion = BigFootSenses.Suspicion(share, distance, stance, sight),
+                    Suspicion = BigFootSenses.Suspicion(share, distance, stance, sight) * Life.Eyes,
                     CanHit = share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
                         && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
                 });
@@ -235,7 +237,7 @@ namespace DontMess
 
         void OnNoise(Vector3 place, float reach)
         {
-            if (!IsPuppet && Time.time >= nextListen && BigFootSenses.Hears(transform.position, place, reach))
+            if (!IsPuppet && Time.time >= nextListen && BigFootSenses.Hears(transform.position, place, reach * Life.Ears))
             {
                 nextListen = Time.time + ListenPause;
                 mind.Hear(OnNavMesh(BigFootSenses.Guess(transform.position, place, Random.insideUnitCircle)));
@@ -309,7 +311,7 @@ namespace DontMess
             agent.Move(Vector3.ClampMagnitude(off, 1.8f * Time.deltaTime));
         }
 
-        bool HasArrived() => hasPath && !agent.pathPending && agent.remainingDistance < 1.2f;
+        bool HasArrived() => hasPath && !agent.pathPending && agent.remainingDistance < Life.Closeness;
 
         Vector3 NextPlace()
         {
@@ -422,6 +424,7 @@ namespace DontMess
         public void MakePuppet(bool puppet)
         {
             IsPuppet = puppet;
+            Life.StandUp();
             agent.isStopped = puppet;
             agent.updateRotation = false;
             agent.velocity = Vector3.zero;
@@ -445,6 +448,7 @@ namespace DontMess
         public void PutAt(Vector3 place, float turn)
         {
             agent.updateRotation = false;
+            Life.StandUp();
             agent.Warp(OnNavMesh(place));
             // Without this, the others would see him glide there.
             GetComponent<NetworkTransform>().Teleport(transform.position, Quaternion.Euler(0f, turn, 0f), transform.localScale);

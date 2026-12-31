@@ -13,6 +13,7 @@ RepairingNow = REPAIRING... {0}
 StartTheVan = START THE VAN
 StayAtTheVan = STAY HERE UNTIL IT STARTS
 BackToMenu = BACK TO THE MENU
+TurnOnTv = TURN ON THE TV
 WaitForOthers = THE OTHERS ARE STILL READING...
 
 # The proof meter, and what it says in the finale.

@@ -43,6 +43,23 @@ namespace DontMess
         /// <summary>When his foot hits the photo.</summary>
         public const float StompHit = 0.62f;
 
+        // His routine. These repeat until he is done.
+        public const float Water = 4.8f;
+        public const float WatchTv = 7.2f;
+        public const float Dance = 4f;
+        public const float Sleep = 5.2f;
+
+        /// <summary>He stirs the bucket, fills a cup at the tap and tastes it.</summary>
+        public const float Yogurt = 9f;
+
+        /// <summary>When he takes the cup, when it is full, and when he puts it away.</summary>
+        public const float YogurtCup = 2.9f;
+        public const float YogurtFull = 5.4f;
+        public const float YogurtTasted = 8.5f;
+
+        /// <summary>True if there is a cup in his hand, this long after he started to make yogurt.</summary>
+        public static bool HasCup(float since) => Mathf.Repeat(since, Yogurt) is >= YogurtCup and < YogurtTasted;
+
         /// <param name="side">0 for the left foot, 1 for the right one.</param>
         /// <param name="phase">How many cycles of steps he has done.</param>
         public static bool IsOnTheGround(int side, float phase, float speed)

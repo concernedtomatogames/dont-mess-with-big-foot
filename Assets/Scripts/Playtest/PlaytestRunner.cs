@@ -280,12 +280,10 @@ namespace DontMess.Playtest
         public IEnumerator Shot(string name)
         {
             yield return new WaitForEndOfFrame();
-            Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
-            Texture2D small = Shrink(screen);
+            Texture2D small = ScreenPicture.Take(MaxShotWidth);
             string file = name + ".png";
             File.WriteAllBytes(Path.Combine(folder, file), small.EncodeToPNG());
             result.screenshots.Add(file);
-            Destroy(screen);
             Destroy(small);
             framesToSkip = FramesToSkipAfterHitch;
         }
@@ -329,25 +327,6 @@ namespace DontMess.Playtest
                 reader.ReadValueSafe(out int tick);
                 sharedShots[name] = tick;
             });
-        }
-
-        static Texture2D Shrink(Texture2D source)
-        {
-            int width = Mathf.Min(source.width, MaxShotWidth);
-            int height = Mathf.RoundToInt((float)source.height * width / source.width);
-            // The capture holds screen colors but may not say so. Converting them again would wash out the image.
-            RenderTextureReadWrite colors = source.isDataSRGB ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear;
-            RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, colors);
-            RenderTexture before = RenderTexture.active;
-            Graphics.Blit(source, target);
-            RenderTexture.active = target;
-            // No alpha: the screen's alpha is leftover data and would make parts of the image see-through.
-            var small = new Texture2D(width, height, TextureFormat.RGB24, false);
-            small.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            small.Apply();
-            RenderTexture.active = before;
-            RenderTexture.ReleaseTemporary(target);
-            return small;
         }
 
         void OnLog(string message, string stackTrace, LogType type)

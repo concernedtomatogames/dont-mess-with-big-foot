@@ -347,7 +347,7 @@ Goal: a complete match, from arriving in the van to the newspaper.
 - [ ] **2.3 Wristwatch** `V`: the only clock the player has.
 - [ ] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
 - [ ] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
-- [ ] **2.6 Flash** `N` `V`: turns on and off, lights the night photo up to its range, small yellow light on the camera,
+- [ ] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
 - [ ] **2.7 Light conditions in scoring** `L` `V`: sun flare, too dark and window glare.
 - [ ] **2.8 Proof target** `L`: 3,000 points plus 1,500 for each extra player.
@@ -367,7 +367,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
   name, and ranking.
 - [ ] **2.18 English and Spanish** `L` `V`: every text in one table per language; a test fails if a key is missing in
   either.
-- [ ] **2.19 Settings menu** `V`: quality, resolution, volume, sensitivity, language, controls page.
+- [ ] **2.19 Settings menu** `V`: quality, resolution, fullscreen or window, VSync, frame rate limit, volume, language, screen
+  shake, inverted vertical look, a sensitivity for the mouse and another for the stick, hold or press once to raise the
+  camera, crouch and sprint, and a button that resets everything. The controls page is 2.23. Language needs 2.18.
+  - Not planned: field of view. The zoom and how a photo is framed depend on it, so it would need a design decision.
 
 ### Phase 2 gate
 
@@ -375,6 +378,24 @@ Goal: a complete match, from arriving in the van to the newspaper.
   once at normal speed. Also with 6 instances, a late join and a dropped client.
 - [ ] **2.21 Performance check** `P`: day, night and finale on Ultra.
 - [ ] **2.22 Playtest with people**: balance toward photographers winning about 40% of matches.
+
+### Added later
+
+- [x] **2.23 Change the buttons** `L` `V`: a controls page in the settings, for keyboard and mouse and for the gamepad. Asked by
+  Santiago.
+  - Done 2026-12-30. Choose a button and press the new one; if it was taken, the two actions swap. Escape and Start cancel, and
+    always open the menu. Saved on each computer; the bots always use the original ones. Tests: `KeyBindingsTests`, 291 edit
+    mode and 1 play mode in total. Scenario `menu` changes buttons, plays with them and resets them: passed with the gamepad,
+    with keyboard and mouse, and with 2 players. `controls` passed with the gamepad. Not tested by the bots: that the buttons
+    are still there after closing the game. Without a gamepad connected, its buttons have generic names, such as "Button
+    South". Shot: `Screenshots/2.23-controls.png`.
+- [x] **2.24 Report a bug** `L` `V`: F8 opens a window with a picture of the screen and a field to write what is wrong. Control + Enter
+  saves and Escape cancels. The saved report also says where the player, Bigfoot and everything else of the match was. Not in
+  a release build. Asked by Santiago, like the one of Dreams Crafter.
+  - Done 2026-12-30. Each report is a folder with `report.md` and `picture.png`; `Tools/bugs.ps1` prints them, and moves away the
+    fixed ones. The match goes on while the player writes. Tests: `BugReportTests`. Scenario `bug-report`, with
+    `-Device keyboard`, passed. Not tested by the bots: writing with a real keyboard, and that it isn't in a release build. To
+    change only the window, use Tools > Big Foot > Rebuild Bug Reporter In Scene. Shot: `Screenshots/2.24-bug-report.png`.
 
 ---
 
@@ -397,7 +418,8 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     at 1920x1080: average 12.7 ms, 95% under 22.0 ms, worst 28.2 ms. The first run of the new build had one frame of 1,073 ms,
     which didn't come back. Shots: `Screenshots/3.7-mad.png`, `Screenshots/3.7-blink.png`, and a new `1.15-throw.png`.
     Missing: happy and surprised faces, and eyes that look at things.
-- [ ] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile.
+- [ ] **3.8 Distraction slots** `N` `V`: carry, choose with 1 to 3, throw; photos are tucked away meanwhile. The three slots go on
+  the controls page too (`KeyBindings.Shown`).
 - [ ] **3.9 Squeaky toy** `N` `V`
 - [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
 - [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
@@ -445,11 +467,12 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Still to check: a player who walks up the steps and through the cabin in the running game, a full match (`core-loop`,
     1.22) with the new cabin, what causes the single slow frame, and frame times on the lower quality levels.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
-- [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
-  with real people.
+- [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Settings to choose the microphone, mute it, push to talk, and the volume of the
+  voices. Needs Santiago to enable Vivox in Unity Cloud. Online check with real people.
 - [ ] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots
   can send fake volumes, so this part is tested automatically.
-- [ ] **3.18 Sound and music**: footsteps that shake the screen, calm and chase music, printing, stamping, ambience.
+- [ ] **3.18 Sound and music**: footsteps that shake the screen, calm and chase music, printing, stamping, ambience. A volume
+  for the music and another for the effects in the settings.
 - [ ] **3.19 1970s scrapbook interface** `V`: paper, tape, stamps, palette, Lilita One and Patrick Hand on every screen.
 - [ ] **3.20 Final viewfinder and lens effects** `V` `P`: color aberration, sun flare, yogurt on the lens, simpler on lower
   quality levels.

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// Alone: goes through every page, changes the settings, writes wrong addresses, hosts, pauses and leaves.
+    /// Alone: goes through every page, changes the settings and a button, writes wrong addresses, hosts, pauses and leaves.
     /// With two: the one who joined leaves from the menu and joins again from it.
     /// </summary>
     public sealed class MenuScenario : Scenario
@@ -18,7 +18,7 @@ namespace DontMess.Playtest
 
         public override bool UsesMenu => true;
 
-        public override float TimeLimit => 90f;
+        public override float TimeLimit => 150f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -34,6 +34,7 @@ namespace DontMess.Playtest
                 yield return JoinNobody(test, menu, session);
                 yield return Press(test, "Main/Host");
                 yield return test.WaitUntil(() => session.State == SessionStatus.Playing, 5f, "to host from the menu");
+                yield return PlayWithOtherButtons(test, menu);
             }
 
             yield return test.WaitForEveryone();
@@ -76,8 +77,82 @@ namespace DontMess.Playtest
             yield return Raise(test, "Settings/Volume");
             test.Check(AudioListener.volume > loudness, "to hear more than " + loudness);
             yield return test.Shot("settings");
+            yield return ChangeControls(test, menu);
             yield return Press(test, "Settings/Back");
             test.Check(menu.Page == MenuPage.Main, "to go back, not to " + menu.Page);
+        }
+
+        /// <summary>Jumping and picking up change places. On the gamepad, the new button also means something for the menu.</summary>
+        static IEnumerator ChangeControls(PlaytestRunner test, Menu menu)
+        {
+            yield return Press(test, "Settings/Controls");
+            test.Check(menu.Page == MenuPage.Controls, "the controls, not " + menu.Page);
+            bool gamepad = test.Bot.Device == BotDevice.Gamepad;
+            string side = gamepad ? "Pad" : "Key";
+            var page = Find("Controls").GetComponent<ControlsPage>();
+            string jump = LabelOf("Controls/Jump" + side);
+            string interact = LabelOf("Controls/Interact" + side);
+            test.Check(jump.Length > 0 && interact.Length > 0 && jump != interact, "a name on each button, not " + jump + " and " + interact);
+
+            yield return Press(test, "Controls/Jump" + side);
+            test.Check(page.IsBusy, "to wait for a button");
+            yield return test.Bot.Tap(BotButton.Pause);
+            yield return test.WaitUntil(() => !page.IsBusy, 0.5f, "to cancel");
+            yield return test.Wait(0.2f);
+            test.Check(menu.Page == MenuPage.Controls && LabelOf("Controls/Jump" + side) == jump, "canceling to change nothing");
+
+            // B on the gamepad goes back, and here it must not.
+            yield return Press(test, "Controls/Jump" + side);
+            yield return test.Bot.Tap(BotButton.Crouch);
+            yield return test.WaitUntil(() => !page.IsBusy, 0.5f, "to take the button of crouching");
+            yield return test.Wait(0.2f);
+            test.Check(menu.Page == MenuPage.Controls && LabelOf("Controls/Crouch" + side) == jump, "crouching to get the old button");
+            yield return Press(test, "Controls/Reset");
+            test.Check(LabelOf("Controls/Jump" + side) == jump, "the original button of jumping");
+
+            yield return Press(test, "Controls/Jump" + side);
+            yield return test.Bot.Tap(BotButton.Interact);
+            yield return test.WaitUntil(() => !page.IsBusy, 0.5f, "to take the button of picking up");
+            test.Check(LabelOf("Controls/Jump" + side) == interact && LabelOf("Controls/Interact" + side) == jump, "both to change places");
+            test.Check(page.Hint.Contains(GameText.Interact), "to say what happened, not " + page.Hint);
+            yield return test.Shot("controls");
+            yield return Press(test, "Controls/Back");
+            test.Check(menu.Page == MenuPage.Settings, "to go back to the settings, not to " + menu.Page);
+        }
+
+        /// <summary>The new button jumps and the old one doesn't, until they are reset from the pause.</summary>
+        static IEnumerator PlayWithOtherButtons(PlaytestRunner test, Menu menu)
+        {
+            yield return test.WaitUntil(() => menu.Page == MenuPage.None && Photographer.Local != null, 5f, "to be in the match");
+            yield return test.Wait(1f);
+            yield return Jump(test, BotButton.Interact, true);
+            yield return Jump(test, BotButton.Jump, false);
+
+            yield return test.Bot.Tap(BotButton.Pause);
+            yield return Press(test, "Pause/Settings");
+            yield return Press(test, "Settings/Controls");
+            yield return Press(test, "Controls/Reset");
+            yield return Press(test, "Controls/Back");
+            yield return Press(test, "Settings/Back");
+            yield return Press(test, "Pause/Resume");
+            yield return test.Wait(0.5f);
+            yield return Jump(test, BotButton.Interact, false);
+            yield return Jump(test, BotButton.Jump, true);
+        }
+
+        static IEnumerator Jump(PlaytestRunner test, BotButton button, bool expected)
+        {
+            Transform me = Photographer.Local.transform;
+            float ground = me.position.y;
+            float highest = ground;
+            yield return test.Bot.Tap(button);
+            for (float until = Time.time + 1.2f; Time.time < until;)
+            {
+                highest = Mathf.Max(highest, me.position.y);
+                yield return null;
+            }
+
+            test.Check(highest > ground + 0.3f == expected, button + (expected ? " to jump" : " not to jump"));
         }
 
         static IEnumerator JoinNobody(PlaytestRunner test, Menu menu, Session session)
@@ -148,6 +223,8 @@ namespace DontMess.Playtest
 
         static GameObject Find(string path) => Menu.Current.transform.Find(path).gameObject;
 
+        static string LabelOf(string path) => Find(path).GetComponentInChildren<Text>().text;
+
         static InputField FieldOf(string path) => Find(path).GetComponent<InputField>();
 
         /// <summary>The way a person does it: with the stick and A, or with the mouse.</summary>
@@ -189,11 +266,13 @@ namespace DontMess.Playtest
                 yield break;
             }
 
-            for (int i = 0; i < 8 && EventSystem.current.currentSelectedGameObject != wanted; i++)
+            for (int i = 0; i < 40 && EventSystem.current.currentSelectedGameObject != wanted; i++)
             {
                 GameObject now = EventSystem.current.currentSelectedGameObject;
                 test.Check(now != null, "something to be chosen on the way to " + path);
-                yield return Push(test, wanted.transform.position.y > now.transform.position.y ? Vector2.up : Vector2.down);
+                Vector3 way = wanted.transform.position - now.transform.position;
+                // In a table, first to the row and then along it.
+                yield return Push(test, Mathf.Abs(way.y) > 2f ? new Vector2(0f, Mathf.Sign(way.y)) : new Vector2(Mathf.Sign(way.x), 0f));
             }
 
             test.Check(EventSystem.current.currentSelectedGameObject == wanted, "to get to " + path + " with the stick");

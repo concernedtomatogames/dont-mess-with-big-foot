@@ -94,6 +94,8 @@ Keyboard and gamepad are both supported from the first build. The gamepad column
 | Drop or swap a photo | While looking at photos: mouse wheel to choose, left click to drop | While looking at photos: LB / RB to choose, RT to drop |
 | Wipe the lens | R | D-pad down |
 
+These are the buttons a new player finds. Each one can be changed in the settings, separately for keyboard and mouse and for the gamepad. If the new button already did something, the two actions swap. The sticks, and Escape and Start for the menu, never change.
+
 ### Taking a photo
 
 - Players walk with the camera in hand. Holding right click raises it to the eye, and the whole view becomes the viewfinder.

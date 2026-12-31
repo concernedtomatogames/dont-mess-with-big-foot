@@ -144,6 +144,26 @@ namespace DontMess.Playtest
             yield return null;
         }
 
+        /// <summary>Presses keys that are not in the control table, one after the other, and lets go of all. Only for the keyboard.</summary>
+        public IEnumerator Tap(params Key[] together)
+        {
+            foreach (Key key in together)
+            {
+                keys.Set(key, true);
+                Send();
+                yield return null;
+            }
+
+            yield return null;
+            foreach (Key key in together)
+            {
+                keys.Set(key, false);
+            }
+
+            Send();
+            yield return null;
+        }
+
         public void ReleaseEverything()
         {
             pad = default;

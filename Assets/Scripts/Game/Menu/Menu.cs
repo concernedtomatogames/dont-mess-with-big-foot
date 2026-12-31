@@ -14,6 +14,7 @@ namespace DontMess
         Connecting,
         Pause,
         Settings,
+        Controls,
     }
 
     /// <summary>
@@ -42,6 +43,7 @@ namespace DontMess
         [SerializeField] GameObject connectingPage;
         [SerializeField] GameObject pausePage;
         [SerializeField] GameObject settingsPage;
+        [SerializeField] ControlsPage controlsPage;
 
         [Header("Main")]
         [SerializeField] Button hostButton;
@@ -65,7 +67,9 @@ namespace DontMess
         [Header("Settings")]
         [SerializeField] Slider sensitivitySlider;
         [SerializeField] Slider volumeSlider;
+        [SerializeField] Button controlsButton;
         [SerializeField] Button settingsBackButton;
+        [SerializeField] Button controlsBackButton;
 
         [Header("Messages")]
         [SerializeField] GameObject message;
@@ -80,8 +84,12 @@ namespace DontMess
         string listenAddress = AnyAddress;
         bool takesCursor = true;
         float viewAngle;
+        bool suspended;
 
         public MenuPage Page { get; private set; }
+
+        /// <summary>The controls page wants the next button for itself, whatever it is.</summary>
+        public bool IsWaitingForAButton => controlsPage.IsBusy;
 
         /// <summary>What it says to the player, or nothing.</summary>
         public string Message => message.activeSelf ? messageLabel.text : "";
@@ -105,7 +113,9 @@ namespace DontMess
             resumeButton.onClick.AddListener(Back);
             pauseSettingsButton.onClick.AddListener(() => Open(MenuPage.Settings));
             leaveButton.onClick.AddListener(session.Leave);
+            controlsButton.onClick.AddListener(() => Open(MenuPage.Controls));
             settingsBackButton.onClick.AddListener(Back);
+            controlsBackButton.onClick.AddListener(Back);
 
             sensitivitySlider.minValue = Preferences.MinSensitivity;
             sensitivitySlider.maxValue = Preferences.MaxSensitivity;
@@ -142,6 +152,11 @@ namespace DontMess
             {
                 known = session.State;
                 Follow(session.State);
+            }
+
+            if (suspended || controlsPage.IsBusy)
+            {
+                return;
             }
 
             // WASD would leave the field in the middle of a word.
@@ -217,6 +232,10 @@ namespace DontMess
                     PlayerPrefs.Save();
                     Open(session.State == SessionStatus.Playing ? MenuPage.Pause : MenuPage.Main);
                     break;
+                case MenuPage.Controls:
+                    PlayerPrefs.Save();
+                    Open(MenuPage.Settings);
+                    break;
             }
         }
 
@@ -226,7 +245,7 @@ namespace DontMess
             Say("");
             bool open = page != MenuPage.None;
             canvas.enabled = open;
-            events.SetActive(open);
+            MenuEvents.Set(events, open && !suspended);
             // During a match, the proof meter is in its place.
             title.SetActive(page is MenuPage.Main or MenuPage.Join or MenuPage.Connecting);
             mainPage.SetActive(page == MenuPage.Main);
@@ -234,6 +253,7 @@ namespace DontMess
             connectingPage.SetActive(page == MenuPage.Connecting);
             pausePage.SetActive(page == MenuPage.Pause);
             settingsPage.SetActive(page == MenuPage.Settings);
+            controlsPage.gameObject.SetActive(page == MenuPage.Controls);
             if (!open && paused != null)
             {
                 paused.SetPaused(false);
@@ -253,10 +273,39 @@ namespace DontMess
             }
 
             system.SetSelectedGameObject(First(page));
+            ShowCursor();
+        }
+
+        /// <summary>
+        /// While the window of the bugs is open, the mouse and the buttons are for it, and not for the page or the match behind it.
+        /// </summary>
+        public void Suspend(bool wanted)
+        {
+            suspended = wanted;
+            bool open = Page != MenuPage.None;
+            GameObject chosen = system.currentSelectedGameObject;
+            MenuEvents.Set(events, open && !suspended);
+            if (open && !suspended)
+            {
+                system.SetSelectedGameObject(chosen != null ? chosen : First(Page));
+            }
+
+            Photographer me = Photographer.Local;
+            if (me != null && me.Movement.Controls != null)
+            {
+                me.Movement.Controls.SetPaused(open || suspended);
+            }
+
+            ShowCursor();
+        }
+
+        void ShowCursor()
+        {
             if (takesCursor && known != null)
             {
-                Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
-                Cursor.visible = open;
+                bool free = Page != MenuPage.None || suspended;
+                Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+                Cursor.visible = free;
             }
         }
 
@@ -267,6 +316,7 @@ namespace DontMess
             MenuPage.Connecting => cancelButton.gameObject,
             MenuPage.Pause => resumeButton.gameObject,
             MenuPage.Settings => sensitivitySlider.gameObject,
+            MenuPage.Controls => controlsPage.First,
             _ => null,
         };
 

@@ -3,13 +3,15 @@ using UnityEngine.InputSystem;
 
 namespace DontMess
 {
-    /// <summary>What the person at this computer wants to do, from the control table in GDD.md.</summary>
+    /// <summary>
+    /// What the person at this computer wants to do, from the control table in GDD.md or with the buttons they chose instead.
+    /// </summary>
     public sealed class PlayerControls
     {
         const float DegreesPerMousePixel = 0.08f;
         const float StickDegreesPerSecond = 170f;
 
-        readonly InputActionMap map = InputSystem.actions.FindActionMap("Player", true);
+        readonly InputActionMap map = KeyBindings.Map;
         readonly InputAction look;
         readonly InputAction lookStick;
 
@@ -73,7 +75,7 @@ namespace DontMess
             {
                 if (control.device is Gamepad == gamepad)
                 {
-                    return (control.shortDisplayName ?? control.displayName).ToUpperInvariant();
+                    return KeyBindings.NameOf(control);
                 }
             }
 

@@ -1,5 +1,6 @@
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DontMess
 {
@@ -12,6 +13,7 @@ namespace DontMess
 
         const string SensitivityKey = "sensitivity";
         const string VolumeKey = "volume";
+        const string BindingsKey = "bindings";
         const float DefaultSensitivity = 1f;
         const float DefaultVolume = 0.8f;
 
@@ -53,6 +55,16 @@ namespace DontMess
             }
         }
 
+        /// <summary>Saves the buttons that the player changed with <see cref="KeyBindings"/>.</summary>
+        public static void SaveBindings()
+        {
+            Load();
+            if (saves)
+            {
+                PlayerPrefs.SetString(BindingsKey, KeyBindings.Map.SaveBindingOverridesAsJson());
+            }
+        }
+
         /// <summary>Reads what was saved, the first time.</summary>
         public static void Load()
         {
@@ -64,6 +76,8 @@ namespace DontMess
             loaded = saves = true;
             sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey, DefaultSensitivity), MinSensitivity, MaxSensitivity);
             volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, DefaultVolume));
+            // It also takes out the changes that were there, and nothing saved means that nothing changed.
+            KeyBindings.Map.LoadBindingOverridesFromJson(PlayerPrefs.GetString(BindingsKey, ""));
             Apply();
         }
 
@@ -76,6 +90,7 @@ namespace DontMess
             saves = false;
             sensitivity = DefaultSensitivity;
             volume = DefaultVolume;
+            KeyBindings.Map.RemoveAllBindingOverrides();
             Apply();
         }
 

@@ -5,6 +5,7 @@
         "DontMess.Game",
         "DontMess.Editor",
         "DontMess.Playtest",
+        "Unity.InputSystem",
         "Unity.Netcode.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime",

@@ -50,6 +50,7 @@ namespace DontMess.Editor
             BuildSpawner(home, FavoritePlaces(world, ground, layout));
             BuildProofMeter();
             BuildMenu();
+            BugReportInterface.Build(Fresh("BugReporter"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
@@ -60,6 +61,15 @@ namespace DontMess.Editor
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             BuildMenu();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        [MenuItem("Tools/Big Foot/Rebuild Bug Reporter In Scene")]
+        public static void RebuildBugReporter()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BugReportInterface.Build(Fresh("BugReporter"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }

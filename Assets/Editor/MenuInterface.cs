@@ -13,6 +13,9 @@ namespace DontMess.Editor
         const float Middle = 420f;
         const float Step = 124f;
         const float Top = 90f;
+        const float RowStep = 60f;
+        const float RowHeight = 58f;
+        const float FirstRow = 390f;
 
         static readonly Color Highlight = ForestPalette.Parse("E8843C");
         static readonly Color Teal = ForestPalette.Parse("2F7F79");
@@ -69,7 +72,10 @@ namespace DontMess.Editor
             Transform settings = Page(menu, "Settings", "settingsPage");
             Fields.Set(menu, "sensitivitySlider", MakeSlider(settings, "Sensitivity", GameText.Sensitivity, 0));
             Fields.Set(menu, "volumeSlider", MakeSlider(settings, "Volume", GameText.Volume, 1));
-            Fields.Set(menu, "settingsBackButton", MakeButton(settings, "Back", GameText.Back, 2));
+            Fields.Set(menu, "settingsBackButton", MakeButton(settings, "Back", GameText.Back, 3));
+            Fields.Set(menu, "controlsButton", MakeButton(settings, "Controls", GameText.Controls, 2));
+
+            BuildControls(menu, events);
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);
@@ -78,8 +84,128 @@ namespace DontMess.Editor
             Fields.Set(menu, "messageLabel", words);
         }
 
-        /// <summary>The ones of the project, so 2.19 can change them all in one place.</summary>
-        static void UseActions(InputSystemUIInputModule input)
+        /// <summary>
+        /// A table in the middle of the screen, because it needs the whole height and the proof meter is on the left. The
+        /// names of the buttons are written by <see cref="ControlsPage"/>.
+        /// </summary>
+        static void BuildControls(Menu menu, GameObject events)
+        {
+            const float nameX = -270f;
+            const float keyX = 105f;
+            const float padX = 370f;
+            GameObject holder = Child(menu.transform, "Controls");
+            FillParent(holder);
+            Transform page = holder.transform;
+
+            Image top = Paper(page, "Hint", new Vector2(0f, 480f), new Vector2(1060f, 84f));
+            Text hint = Write(top.transform, "Words", Hand, 36, Brown, TextAnchor.MiddleCenter);
+            Shrinks(hint, 36);
+            Fill(hint.rectTransform, 36f, 4f, 36f, 10f);
+
+            int count = KeyBindings.Shown.Count;
+            var keys = new Button[count];
+            var pads = new Button[count];
+            int moves = 0;
+            for (int i = 0; i < count; i++)
+            {
+                PlayerAction action = KeyBindings.Shown[i];
+                float y = FirstRow - i * RowStep;
+                Image name = Small(page, action + "Name", new Vector2(nameX, y), 470f);
+                Text words = Write(name.transform, "Label", Hand, 34, Brown, TextAnchor.MiddleLeft);
+                Fill(words.rectTransform, 32f, 0f, 16f, 4f);
+                words.text = action.Name;
+                keys[i] = Cell(page, action + "Key", new Vector2(keyX, y), 270f, "");
+                if (action.HasGamepadButton)
+                {
+                    pads[i] = Cell(page, action + "Pad", new Vector2(padX, y), 250f, "");
+                }
+                else
+                {
+                    moves++;
+                }
+            }
+
+            // Moving is for the stick, and can't change.
+            float middle = FirstRow - (moves - 1) * RowStep / 2f;
+            Image stick = Paper(page, "Stick", new Vector2(padX, middle), new Vector2(250f, (moves - 1) * RowStep + RowHeight));
+            Text stickName = Write(stick.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
+            Fill(stickName.rectTransform, 0f, 0f, 0f, 4f);
+            stickName.text = GameText.LeftStick;
+
+            Button reset = Cell(page, "Reset", new Vector2(-190f, -482f), 360f, GameText.ResetControls);
+            Button back = Cell(page, "Back", new Vector2(190f, -482f), 360f, GameText.Back);
+            foreach (Button big in new[] { reset, back })
+            {
+                ((RectTransform)big.transform).sizeDelta = new Vector2(360f, 84f);
+                big.GetComponentInChildren<Text>().resizeTextMaxSize = 40;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                bool last = i == count - 1;
+                Go(keys[i], i == 0 ? back : keys[i - 1], last ? reset : keys[i + 1], null, pads[i]);
+                if (pads[i] != null)
+                {
+                    Go(pads[i], pads[i - 1] != null ? pads[i - 1] : keys[i - 1], last ? back : pads[i + 1], keys[i], null);
+                }
+            }
+
+            Go(reset, keys[count - 1], keys[0], null, back);
+            Go(back, pads[count - 1], keys[0], reset, null);
+
+            var controls = holder.AddComponent<ControlsPage>();
+            Fields.Set(controls, "art", CameraAssets.Load<CameraArt>(CameraAssets.ArtPath));
+            Fields.Set(controls, "events", events);
+            Fields.Set(controls, "voice", menu.GetComponent<AudioSource>());
+            Fields.Set(controls, "hint", hint);
+            Fields.Set(controls, "keys", (Object[])keys);
+            Fields.Set(controls, "gamepadButtons", (Object[])pads);
+            Fields.Set(controls, "resetButton", reset);
+            Fields.Set(menu, "controlsPage", controls);
+            Fields.Set(menu, "controlsBackButton", back);
+        }
+
+        // Unity guesses where each direction goes, and in a table with a hole it guesses wrong.
+        static void Go(Selectable from, Selectable up, Selectable down, Selectable left, Selectable right) =>
+            from.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = up,
+                selectOnDown = down,
+                selectOnLeft = left,
+                selectOnRight = right,
+            };
+
+        static Image Small(Transform parent, string name, Vector2 place, float width)
+        {
+            Image paper = Paper(parent, name, place, new Vector2(width, RowHeight));
+            // The torn edge of the big strips would eat a small one.
+            paper.pixelsPerUnitMultiplier = 2f;
+            return paper;
+        }
+
+        static Button Cell(Transform parent, string name, Vector2 place, float width, string words)
+        {
+            Image paper = Small(parent, name, place, width);
+            Text label = Write(paper.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
+            Shrinks(label, 28);
+            Fill(label.rectTransform, 14f, 2f, 14f, 6f);
+            label.text = words;
+            return Selectable<Button>(paper);
+        }
+
+        /// <summary>Long words get smaller instead of leaving the paper.</summary>
+        internal static void Shrinks(Text text, int size)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 14;
+            text.resizeTextMaxSize = size;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
+        /// <summary>The ones of the project. They stay the same whatever the player changes on the controls page.</summary>
+        internal static void UseActions(InputSystemUIInputModule input)
         {
             const string path = "Assets/InputSystem_Actions.inputactions";
             var asset = CameraAssets.Load<InputActionAsset>(path);
@@ -119,7 +245,7 @@ namespace DontMess.Editor
             return page.transform;
         }
 
-        static void FillParent(GameObject thing) => Fill((RectTransform)thing.transform, 0f, 0f, 0f, 0f);
+        internal static void FillParent(GameObject thing) => Fill((RectTransform)thing.transform, 0f, 0f, 0f, 0f);
 
         static void Title(Transform parent, string name, string words, int size, float height)
         {
@@ -160,7 +286,7 @@ namespace DontMess.Editor
             return Selectable<Button>(paper);
         }
 
-        static T Selectable<T>(Image paper) where T : Selectable
+        internal static T Selectable<T>(Image paper) where T : Selectable
         {
             paper.raycastTarget = true;
             var item = paper.gameObject.AddComponent<T>();
@@ -253,7 +379,7 @@ namespace DontMess.Editor
             return part.rectTransform;
         }
 
-        static Image Block(Transform parent, string name, Color color)
+        internal static Image Block(Transform parent, string name, Color color)
         {
             Image block = Child(parent, name).AddComponent<Image>();
             block.color = color;

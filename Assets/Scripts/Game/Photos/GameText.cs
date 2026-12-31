@@ -35,6 +35,49 @@ namespace DontMess
         public const string BadAddress = "That is not an address. It looks like 192.168.0.12";
         public const string CouldNotHost = "The match could not start. Is another one open on this computer?";
 
+        // The controls page.
+        public const string Controls = "CONTROLS";
+        public const string ResetControls = "RESET ALL";
+        public const string ChangeControls = "Choose a button to change it";
+        public const string ControlsRestored = "All the buttons are the original ones again";
+        public const string MoveForward = "Move forward";
+        public const string MoveBack = "Move back";
+        public const string MoveLeft = "Move left";
+        public const string MoveRight = "Move right";
+        public const string Sprint = "Sprint";
+        public const string Crouch = "Crouch";
+        public const string Jump = "Jump";
+        public const string RaiseCamera = "Raise the camera";
+        public const string Primary = "Take or drop a photo";
+        public const string Next = "Zoom in, next photo";
+        public const string Previous = "Zoom out, previous photo";
+        public const string Interact = "Pick up, bank photos";
+        public const string Photos = "Look at the photos";
+        public const string WipeTheLens = "Wipe the lens";
+        public const string LeftStick = "LEFT STICK";
+        public const string LeftClick = "LEFT CLICK";
+        public const string RightClick = "RIGHT CLICK";
+        public const string MiddleClick = "MIDDLE CLICK";
+        public const string WheelUp = "WHEEL UP";
+        public const string WheelDown = "WHEEL DOWN";
+
+        public static string PressFor(PlayerAction action, bool gamepad) =>
+            $"{action.Name}: press the new {(gamepad ? "gamepad button" : "key or mouse button")}. {(gamepad ? "Start" : "Escape")} cancels";
+
+        public static string Swapped(PlayerAction changed, PlayerAction other, string button) =>
+            $"{changed.Name}: done. That button was taken, so now \"{other.Name}\" is {button}";
+
+        public static string CanNotSwap(string button, PlayerAction owner) =>
+            $"{button} is \"{owner.Name}\", which can't be on the wheel. Change that one first";
+
+        // The window of F8. Only for whoever makes the game, so 2.18 doesn't need to translate it.
+        public const string BugTitle = "REPORT A BUG";
+        public const string BugQuestion = "What is wrong, or what should be fixed?";
+        public const string BugSave = "SAVE (CTRL + ENTER)";
+        public const string BugCancel = "CANCEL (ESC)";
+        public const string BugSaved = "Bug report saved";
+        public const string BugNotSaved = "IT COULD NOT BE SAVED. TRY AGAIN";
+
         /// <summary>What the host tells their friends.</summary>
         public static string JoinAt(string address) => "Friends join at " + address;
 

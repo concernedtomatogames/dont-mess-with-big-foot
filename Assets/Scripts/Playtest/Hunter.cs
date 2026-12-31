@@ -19,6 +19,8 @@ namespace DontMess.Playtest
         const float FarFromPhotos = 45f;
         const float GivesUpPhotoAfter = 12f;
         const float LongestStop = 40f;
+        // Nobody throws everything at once.
+        const float BetweenThrows = 12f;
         // Photos move once when they fall, again when someone picks them up, and again at the van.
         const int MovesInHand = 2;
         const int MovesInVan = 3;
@@ -30,12 +32,14 @@ namespace DontMess.Playtest
         readonly CameraInHand camera;
         readonly Film film;
         readonly CameraDamage damage;
+        readonly DistractionHand pockets;
         readonly List<string> story = new();
         readonly Dictionary<ulong, float> searched = new();
         readonly float startedAt = Time.time;
         readonly Vector3 vanSide;
         int hits;
         bool showedRecovery;
+        float mayThrowAt;
         Vector3 lastPlace;
         float lastMoved = Time.time;
 
@@ -48,11 +52,18 @@ namespace DontMess.Playtest
             camera = me.GetComponent<CameraInHand>();
             film = me.GetComponent<Film>();
             damage = me.GetComponent<CameraDamage>();
+            pockets = me.GetComponent<DistractionHand>();
             // Everyone has their own place next to it.
             vanSide = new Vector3(me.transform.position.x, 0f, -103.6f);
         }
 
         public float Seconds => Time.time - startedAt;
+
+        /// <summary>It also throws what it has in its pockets, when it helps.</summary>
+        public bool UsesDistractions { get; set; }
+
+        /// <summary>What this one threw.</summary>
+        public int Thrown { get; private set; }
 
         /// <summary>What happened so far, for the log.</summary>
         public string Story => string.Join("; ", story);
@@ -98,6 +109,10 @@ namespace DontMess.Playtest
             {
                 yield return Escape();
             }
+            else if (UsesDistractions && Time.time >= mayThrowAt && ChooseToThrow() is var (kind, place) && kind != DistractionKind.None)
+            {
+                yield return ThrowAt(kind, place);
+            }
             else if (hand.Count < PhotoHand.MaxPhotos && FindPhoto() is { } photo)
             {
                 yield return PickUp(photo);
@@ -136,6 +151,72 @@ namespace DontMess.Playtest
             if (Time.time - lastMoved > LongestStop)
             {
                 test.Check(false, $"to keep moving, but this player is stuck at {at} after: {Story}");
+            }
+        }
+
+        /// <summary>A treat for a dog that barks at them, and anything else for a Bigfoot who is after them.</summary>
+        (DistractionKind kind, Vector3 place) ChooseToThrow()
+        {
+            Vector3 at = me.transform.position;
+            Dog dog = Dog.Current;
+            if (dog != null && Has(DistractionKind.Treat) && dog.State == DogState.Bark && !dog.IsFriendOf(me)
+                && Vector3.Distance(dog.transform.position, at) < 11f)
+            {
+                return (DistractionKind.Treat, dog.transform.position);
+            }
+
+            Vector3 he = BigFoot.transform.position;
+            float distance = Vector3.Distance(he, at);
+            if (BigFoot.Target != me || BigFoot.State != BigFootState.Chase || distance is < 4f or > 16f
+                || !BigFootSenses.IsClear(at + 1.6f * Vector3.up, he + 1.2f * Vector3.up))
+            {
+                return default;
+            }
+
+            foreach (DistractionKind kind in new[] { DistractionKind.Banana, DistractionKind.Cutout, DistractionKind.Toy })
+            {
+                if (Has(kind))
+                {
+                    // The toy goes far to his side, so he turns away from them.
+                    Vector3 aside = kind == DistractionKind.Toy ? 12f * Vector3.Cross(Vector3.up, (he - at).normalized) : Vector3.zero;
+                    return (kind, he + aside);
+                }
+            }
+
+            return default;
+        }
+
+        bool Has(DistractionKind kind) => Enumerable.Range(0, DistractionSet.Slots).Any(slot => pockets[slot] == kind);
+
+        IEnumerator ThrowAt(DistractionKind kind, Vector3 place)
+        {
+            mayThrowAt = Time.time + BetweenThrows;
+            test.Bot.ReleaseEverything();
+            yield return For(0.5f, () => !camera.IsRaised);
+            for (int i = 0; i <= DistractionSet.Slots && pockets.InHand != kind && !me.Stun.IsStunned; i++)
+            {
+                yield return test.Bot.Tap(BotButton.Next);
+                yield return null;
+            }
+
+            for (float limit = Time.time + 0.7f; Time.time < limit && !me.Stun.IsStunned;)
+            {
+                test.TurnTo(place + 1.4f * Vector3.up);
+                yield return null;
+            }
+
+            test.Bot.LookStick(Vector2.zero);
+            if (pockets.InHand != kind)
+            {
+                yield break;
+            }
+
+            yield return test.Bot.Tap(BotButton.Primary);
+            yield return For(1f, () => !Has(kind));
+            if (!Has(kind))
+            {
+                Thrown++;
+                Tell("threw a " + kind);
             }
         }
 

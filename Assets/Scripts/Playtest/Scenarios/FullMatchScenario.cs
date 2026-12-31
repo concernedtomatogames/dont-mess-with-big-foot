@@ -46,7 +46,7 @@ namespace DontMess.Playtest
             bool someoneMisses = win && test.Players > 2;
             bool isLate = someoneMisses && test.Player == test.Players - 1;
             bool isDropped = someoneMisses && test.Player == 1;
-            var hunter = new Hunter(test);
+            var hunter = new Hunter(test) { UsesDistractions = true };
             string before = "";
             while (!MatchFlow.Current.IsOver)
             {
@@ -64,7 +64,7 @@ namespace DontMess.Playtest
                     yield return GoAndComeBack(test);
                     before = hunter.Story + "; left and came back; ";
                     // Their body is another one now.
-                    hunter = new Hunter(test);
+                    hunter = new Hunter(test) { UsesDistractions = true };
                 }
 
                 if (!win && test.Player == 0 && MatchClock.Current.Hour > DayTime.End - 1f && !Hunter.SomeoneWasHit)

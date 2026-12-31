@@ -72,6 +72,7 @@ namespace DontMess
 
             items = Instantiate(itemsPrefab, Camera.main.transform);
             SetUp(items);
+            GetComponent<PhotographerLook>().Dress(items);
             parts = items.GetComponentsInChildren<Renderer>(true);
             lastView = Camera.main.transform.rotation;
         }

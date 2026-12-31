@@ -63,6 +63,7 @@ namespace DontMess
         public static string ToTheForest => Get();
         public static string HostDecides => Get();
         public static string LevelRow => Get();
+        public static string SkinRow => Get();
         public static string WinForNextLevel => Get();
         public static string AlbumsTitle => Get();
         public static string LeaveGroup => Get();

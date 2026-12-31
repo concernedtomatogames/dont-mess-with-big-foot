@@ -120,7 +120,29 @@ namespace DontMess.Editor
             Put(((RawImage)cracks[1]).rectTransform, new Vector3(0.034f, 0.012f, back), Quaternion.Euler(0f, 0f, 70f), new Vector2(0.075f, 0.075f));
             Put(((RawImage)cracks[2]).rectTransform, new Vector3(0.012f, -0.026f, back), Quaternion.Euler(0f, 0f, 200f), new Vector2(0.1f, 0.1f));
 
+            var stains = new Object[5];
+            for (int i = 0; i < stains.Length; i++)
+            {
+                RawImage stain = Child(place, "Stain" + i).AddComponent<RawImage>();
+                stain.texture = CameraAssets.Load<Texture2D>("Assets/Textures/Yogurt/Yogurt_Splat" + i % 3 + ".png");
+                stain.raycastTarget = false;
+                stain.enabled = false;
+                stains[i] = stain;
+            }
+
+            // Two for whoever carries it, and the rest for the others, on both sides of the lens.
+            var half = new Vector2(0.034f, 0.034f);
+            Put(((RawImage)stains[0]).rectTransform, new Vector3(-0.026f, top + 0.0012f, 0.004f), lies, half);
+            Put(((RawImage)stains[1]).rectTransform, new Vector3(-0.036f, 0.004f, back - 0.0008f), Quaternion.Euler(0f, 0f, 40f), new Vector2(0.045f, 0.045f));
+            for (int i = 2; i < stains.Length; i++)
+            {
+                Vector2 at = new[] { new Vector2(-0.046f, -0.030f), new Vector2(0.048f, 0.030f), new Vector2(0.044f, -0.034f) }[i - 2];
+                Put(((RawImage)stains[i]).rectTransform, new Vector3(at.x, at.y, FrontOf(polaroid, body, at) + 0.0012f),
+                    Quaternion.Euler(0f, 180f, i * 75f), half);
+            }
+
             var display = holder.AddComponent<CameraDisplay>();
+            Fields.Set(display, "stains", stains);
             Fields.Set(display, "body", body);
             Fields.Set(display, "counter", counter);
             Fields.Set(display, "lamp", lamp);
@@ -133,6 +155,34 @@ namespace DontMess.Editor
                 thing.localPosition = at * pixels;
                 thing.localRotation = turn;
             }
+        }
+
+        /// <summary>How far forward the camera reaches there, seen from the front.</summary>
+        static float FrontOf(Transform polaroid, Renderer body, Vector2 at)
+        {
+            Mesh mesh = body.GetComponent<MeshFilter>().sharedMesh;
+            Matrix4x4 toCamera = polaroid.worldToLocalMatrix * body.transform.localToWorldMatrix;
+            Vector3[] points = System.Array.ConvertAll(mesh.vertices, toCamera.MultiplyPoint3x4);
+            int[] corners = mesh.triangles;
+            float front = float.NegativeInfinity;
+            for (int i = 0; i < corners.Length; i += 3)
+            {
+                Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                float whole = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+                if (Mathf.Abs(whole) < 1e-12f)
+                {
+                    continue;
+                }
+
+                float v = ((at.x - a.x) * (c.y - a.y) - (c.x - a.x) * (at.y - a.y)) / whole;
+                float w = ((b.x - a.x) * (at.y - a.y) - (at.x - a.x) * (b.y - a.y)) / whole;
+                if (v >= 0f && w >= 0f && v + w <= 1f)
+                {
+                    front = Mathf.Max(front, a.z + v * (b.z - a.z) + w * (c.z - a.z));
+                }
+            }
+
+            return float.IsInfinity(front) ? throw new System.InvalidOperationException("The camera has nothing at " + at) : front;
         }
 
         public static void BuildScore(GameObject holder)

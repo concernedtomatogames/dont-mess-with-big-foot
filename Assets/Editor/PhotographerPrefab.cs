@@ -83,6 +83,7 @@ namespace DontMess.Editor
             Fields.Set(body, "items", items);
             Fields.Set(body, "walkClipSpeed", SpeedOf("walking", animator));
             Fields.Set(body, "runClipSpeed", SpeedOf("run", animator));
+            Fields.Set(root.AddComponent<PhotographerLook>(), "items", items);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
             SetLayer(root, Layers.Photographer);

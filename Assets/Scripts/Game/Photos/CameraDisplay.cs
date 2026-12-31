@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace DontMess
 {
-    /// <summary>What the body of the camera shows: the shots left, the cracks and the small yellow light of the flash.</summary>
+    /// <summary>What the body of the camera shows: the shots left, the cracks, the small yellow light of the flash and its skin.</summary>
     [RequireComponent(typeof(Canvas))]
     public sealed class CameraDisplay : MonoBehaviour
     {
@@ -14,6 +14,10 @@ namespace DontMess
         [Tooltip("One for each hit.")]
         [SerializeField] RawImage[] cracks;
         [SerializeField] Image lamp;
+        [Tooltip("Only the yogurt skin has them.")]
+        [SerializeField] RawImage[] stains;
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         Canvas canvas;
         int shownFilm = -1;
@@ -37,6 +41,28 @@ namespace DontMess
             }
 
             lamp.enabled = flash;
+        }
+
+        /// <summary>The model has a plain color for each part, so gold is only another color for each of them.</summary>
+        public void Wear(CameraSkin skin)
+        {
+            Material[] parts = body.sharedMaterials;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                MaterialPropertyBlock block = null;
+                if (skin == CameraSkin.Golden)
+                {
+                    block = new MaterialPropertyBlock();
+                    block.SetColor(BaseColor, CameraSkins.Gild(parts[i].GetColor(BaseColor)));
+                }
+
+                body.SetPropertyBlock(block, i);
+            }
+
+            foreach (RawImage one in stains)
+            {
+                one.enabled = skin == CameraSkin.Yogurt;
+            }
         }
     }
 }

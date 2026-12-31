@@ -233,6 +233,7 @@ AlbumNeeds.best-friends = 3 fotos de él acariciando a su perro, una de ellas ce
 AlbumNeeds.couch-potato = 4 fotos de él mirando la tele, una de ellas de noche
 AlbumNeeds.night-shift = 4 actividades distintas de noche
 AlbumNeeds.secret-life = Bailando, durmiendo, haciendo yogur, acariciando a su perro y atrapado en un pozo
+SkinRow = Aspecto
 LevelRow = Nivel
 WinForNextLevel = Gánenlo para abrir el siguiente.
 Level.1 = 1. Un lindo día

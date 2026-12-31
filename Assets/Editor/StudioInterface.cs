@@ -33,18 +33,20 @@ namespace DontMess.Editor
             MenuOption camera = MakeOption(studio, "Camera", nameof(GameText.CameraRow), 0);
             Fields.Set(page, "cameraRow", camera);
             Fields.Set(page, "cameraNote", RowNote(studio, "CameraNote", 1));
-            Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 2));
-            Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 3));
-            Button go = SmallButton(studio, "Go", nameof(GameText.ToTheForest), 4);
+            Fields.Set(page, "skinRow", MakeOption(studio, "Skin", nameof(GameText.SkinRow), 2));
+            Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 3));
+            Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 4));
+            Button go = SmallButton(studio, "Go", nameof(GameText.ToTheForest), 5);
             Object.DestroyImmediate(go.GetComponentInChildren<GameLabel>());
             Text goLabel = go.GetComponentInChildren<Text>();
             Shrinks(goLabel, 38);
             Fields.Set(page, "goButton", go);
             Fields.Set(page, "goLabel", goLabel);
-            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 5));
-            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 6));
-            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 7));
-            Text address = RowNote(studio, "HostAddress", 8);
+            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 6));
+            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 7));
+            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 8));
+            // Over the title, because the column is full.
+            Text address = RowNote(studio, "HostAddress", -3);
             Fields.Set(menu, "studioAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "studioAddressLabel", address);
 

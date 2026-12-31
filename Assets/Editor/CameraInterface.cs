@@ -84,43 +84,55 @@ namespace DontMess.Editor
         /// The shots left, the cracks and the light of the flash, on the body of the camera. A canvas and not a model, because
         /// all of it changes during the match.
         /// </summary>
-        /// <param name="back">The middle of the back of the camera, looking at whoever holds it.</param>
-        /// <param name="size">Of that back, in meters.</param>
-        public static CameraDisplay BuildCameraDisplay(Transform polaroid, Renderer body, Pose back, Vector2 size)
+        public static CameraDisplay BuildCameraDisplay(Transform polaroid, Renderer body)
         {
+            // Measured on Polaroid.blend, in meters. Its lens looks forward.
+            const float top = 0.0503f;
+            const float back = -0.0203f;
             const float pixels = 4000f;
             GameObject holder = Child(polaroid, "Display");
             holder.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var place = (RectTransform)holder.transform;
-            place.sizeDelta = size * pixels;
+            place.sizeDelta = Vector2.zero;
             place.localScale = Vector3.one / pixels;
-            place.SetLocalPositionAndRotation(back.position, back.rotation);
+            place.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Quaternion lies = Quaternion.Euler(90f, 0f, 0f);
 
-            // Like the little window of a real one.
-            Image window = Child(place, "Window").AddComponent<Image>();
-            window.color = Cream;
-            window.raycastTarget = false;
-            Vector2 corner = new(place.sizeDelta.x * 0.5f - 62f, 70f - place.sizeDelta.y * 0.5f);
-            Place(window.rectTransform, corner, new Vector2(84f, 72f));
-            Text counter = Write(window.transform, "Counter", Chunky, 60, Brown, TextAnchor.MiddleCenter);
+            // Next to the slot on the top, which is what whoever carries it sees. Like the little window of a real one.
+            Image frame = Child(place, "Window").AddComponent<Image>();
+            frame.color = Brown;
+            frame.raycastTarget = false;
+            Put(frame.rectTransform, new Vector3(0.052f, top, -0.002f), lies, new Vector2(0.032f, 0.026f));
+            Image paper = Child(frame.transform, "Paper").AddComponent<Image>();
+            paper.color = Cream;
+            paper.raycastTarget = false;
+            Fill(paper.rectTransform, 7f, 7f, 7f, 7f);
+            Text counter = Write(frame.transform, "Counter", Chunky, 84, Brown, TextAnchor.MiddleCenter);
             Fill(counter.rectTransform, 0f, 0f, 0f, 0f);
             Image lamp = Child(place, "Lamp").AddComponent<Image>();
             lamp.sprite = Picture("Bolt");
             lamp.color = FlashYellow;
             lamp.raycastTarget = false;
-            Place(lamp.rectTransform, corner + new Vector2(-88f, 0f), new Vector2(56f, 56f));
+            Put(lamp.rectTransform, new Vector3(-0.052f, top, -0.002f), lies, new Vector2(0.026f, 0.026f));
+
+            Object[] cracks = Cracks(place, new Vector3[CameraDamage.Most]);
+            Put(((RawImage)cracks[0]).rectTransform, new Vector3(0.004f, top + 0.0018f, -0.003f), lies, new Vector2(0.05f, 0.05f));
+            Put(((RawImage)cracks[1]).rectTransform, new Vector3(0.034f, 0.012f, back), Quaternion.Euler(0f, 0f, 70f), new Vector2(0.075f, 0.075f));
+            Put(((RawImage)cracks[2]).rectTransform, new Vector3(0.012f, -0.026f, back), Quaternion.Euler(0f, 0f, 200f), new Vector2(0.1f, 0.1f));
 
             var display = holder.AddComponent<CameraDisplay>();
             Fields.Set(display, "body", body);
             Fields.Set(display, "counter", counter);
             Fields.Set(display, "lamp", lamp);
-            float side = Mathf.Min(place.sizeDelta.x, place.sizeDelta.y);
-            Fields.Set(display, "cracks", Cracks(place, new[]
-            {
-                new Vector3(-0.22f * side, 0.18f * side, 0.55f * side), new Vector3(0.2f * side, 0.1f * side, 0.6f * side),
-                new Vector3(-0.05f * side, -0.12f * side, 0.8f * side),
-            }));
+            Fields.Set(display, "cracks", cracks);
             return display;
+
+            static void Put(RectTransform thing, Vector3 at, Quaternion turn, Vector2 size)
+            {
+                Place(thing, Vector2.zero, size * pixels);
+                thing.localPosition = at * pixels;
+                thing.localRotation = turn;
+            }
         }
 
         public static void BuildScore(GameObject holder)

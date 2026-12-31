@@ -116,6 +116,7 @@ namespace DontMess.Editor
             }).ToArray();
             var items = parent.gameObject.AddComponent<HeldItems>();
             Fields.Set(items, "polaroid", polaroid);
+            Fields.Set(items, "display", CameraInterface.BuildCameraDisplay(polaroid, polaroid.GetComponentInChildren<Renderer>()));
             Fields.Set(items, "prints", prints.Cast<Object>().ToArray());
             foreach (Transform one in parent.GetComponentsInChildren<Transform>())
             {

@@ -58,7 +58,7 @@ At a 12-minute match (*proposed*), one in-game hour lasts about 34 seconds.
 ### Winning and losing
 
 - **Photographers win** by filling the proof meter and getting at least one player away in the van.
-- **Bigfoot wins** at 3 a.m. if the meter isn’t full.
+- **Bigfoot wins** at 3 a.m. if the meter isn’t full. If it is full, the van can still leave after 3 a.m.
 - **Bigfoot also wins** if every camera is broken, no repairs remain, and no photos are left to bank.
 
 Photographers win or lose together, but the newspaper ranks who took the best photo, so there is always a little rivalry. Bigfoot should win slightly more often: aim for photographers winning about 40% of matches (*proposed*).
@@ -479,5 +479,5 @@ The first playable should answer one question: is it fun to sneak up on Bigfoot,
 
 ### Open questions
 
-- [ ] What happens if 3 a.m. arrives after the proof meter is full but before the van leaves?
+- [x] What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Nobody loses: the van can still leave.
 - [x] What is the dog’s name? Yogurt.

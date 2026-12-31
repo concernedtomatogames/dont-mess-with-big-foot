@@ -38,6 +38,8 @@ namespace DontMess
         [Tooltip("The blobs that stick to someone.")]
         [SerializeField] ParticleSystem blobs;
 
+        static readonly RaycastHit[] Below = new RaycastHit[8];
+
         readonly List<Cup> cups = new();
         float trail;
         int nextCup;
@@ -199,7 +201,7 @@ namespace DontMess
             bool isWall = normal.y < 0.5f;
             if (!isWall)
             {
-                if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 6f, 1 << Layers.World, QueryTriggerInteraction.Ignore))
+                if (!FindFlatGround(from, out RaycastHit hit))
                 {
                     return;
                 }
@@ -218,6 +220,29 @@ namespace DontMess
                 startLifetime = seconds,
                 startColor = tint,
             }, 1);
+        }
+
+        /// <summary>
+        /// The first thing below that is flat enough. On the steep side of a small stone, a puddle would stand up like a wall.
+        /// </summary>
+        static bool FindFlatGround(Vector3 from, out RaycastHit ground)
+        {
+            const float flat = 0.8f;
+            ground = default;
+            bool found = false;
+            int count = Physics.RaycastNonAlloc(from, Vector3.down, Below, 6f, 1 << Layers.World, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = Below[i];
+                bool isFlat = hit.normal.y >= flat;
+                bool wasFlat = found && ground.normal.y >= flat;
+                if (!found || (isFlat && !wasFlat) || (isFlat == wasFlat && hit.distance < ground.distance))
+                {
+                    (ground, found) = (hit, true);
+                }
+            }
+
+            return found;
         }
 
         void DropCup(Vector3 from, Vector3 velocity)

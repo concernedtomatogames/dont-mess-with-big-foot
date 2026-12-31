@@ -381,11 +381,15 @@ Goal: a complete match, from arriving in the van to the newspaper.
     16.4 ms, worst 23.8 ms. After a last change of colors: 14.1 and 18.7 ms, with five frames of 49 to 188 ms in the first
     seconds and one of 33.4 ms later. `forest-tour` at 11 p.m.: average 13.4 ms, 95% under 15.7 ms, worst 21.1 ms. The
     measurements after that don't count: the whole computer had become slow, and a build from before this feature took 37 to
-    198 ms on average in `lake`, instead of 15. Measure `day` again on a calm computer, at the latest in 2.21. Shots: `Screenshots/2.2-day.png`, at 6 a.m., 3 p.m., 5:50 p.m.,
+    198 ms on average in `lake`, instead of 15. Again on a calm computer: average 19.0 ms, but 95% under 37.3 ms and worst 98.6 ms, with 68 slow
+    frames. Find out where they come from, at the latest in 2.21. Shots: `Screenshots/2.2-day.png`, at 6 a.m., 3 p.m., 5:50 p.m.,
     6:55 p.m., 7:35 p.m. and 11 p.m., and `Screenshots/2.2-moon.png`.
-- [ ] **2.3 Wristwatch** `V`: the only clock the player has.
-  - Blocked 2026-12-31 by open question 4: there is no model of a watch, and in first person there are no hands. Until then the
-    sky is the only clock.
+- [x] **2.3 Clock** `V`: the time of the match in the interface. It was a wristwatch until Santiago's answer to open question 4.
+  - Done 2026-12-31. A strip of paper in the top right corner, with a clock and the hour in steps of ten minutes. It jumps when
+    the afternoon, the night and the last hour start, and from 2 a.m. the hour is red. It is part of `ProofMeter.prefab`, next
+    to the clock of the match: rebuild both with Tools > Big Foot > Rebuild Proof Meter. Its pictures come from
+    `ArtSource/Interface/paint_clock.py`. Tests: `DayTests`. 343 edit mode and 1
+    play mode in total. Scenario `clock` checks what the paper says, and passed with 1 player. Shot: `Screenshots/2.3-clock.png`.
 - [ ] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
 - [ ] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
 - [ ] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
@@ -396,8 +400,22 @@ Goal: a complete match, from arriving in the van to the newspaper.
     matches have a real start.
 - [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
   three special yogurts at his machine.
-- [ ] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
-- [ ] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
+  - Partial 2026-12-31. Santiago asked for the models to be made here, as detailed as the others, with few triangles and levels of
+    detail. `BerryBush.blend` has 4,340, 1,308 and 420 triangles, and `Beehive.blend` 3,394, 962 and 240, both from
+    `ArtSource/Forest/ingredients.py`. Missing: place them, and that Bigfoot gathers and makes yogurt.
+- [x] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
+  - Done 2026-12-31. The puddle is 2 m around its middle and lasts 30 seconds. Whoever is in it, Bigfoot too, keeps 40% of their
+    speed, and players can't sprint or jump. Someone who joins late sees it too. Until 2.9 Bigfoot gets a single batch of three
+    when each kind unlocks. The numbers are in `Yogurt`, `YogurtRecipe`, `YogurtSupply` and `Speeds`. Tests:
+    `SpecialYogurtTests`. Scenario `special-yogurt` passed with 1 player and with 2 on a bad connection (31 facts, 4 events), and
+    failed as it must with each `-BreakSync`. On a perfect connection, two runs failed
+    while another Unity used the computer (a client froze for 1.3 s in one of them), and then three in a row passed. On Ultra at
+    1920x1080: average 16.9 ms, 95% under 22.0 ms, worst 156.2 ms, with 19 slow frames.
+    Shot: `Screenshots/2.10-sticky.png`.
+- [x] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
+  - Done 2026-12-31. It blinks in the air, and launches everyone up to 4.5 m from the blast. Same tests and scenario as 2.10.
+    Known: a splat on uneven ground can stand out of it, because it takes the slope under its middle. It gets fixed with 2.14.
+    Shot: `Screenshots/2.11-explosive.png`.
 - [x] **2.12 Bigfoot ruins photos** `N` `V`: stomps on the photos that he finds on the ground, and nobody can pick them up.
   - Done 2026-12-31. Santiago's call, in a bug report: he stomps on them instead of shredding them. When nobody bothers him, he
     goes to the photos he sees up to 18 m away. Someone in sight matters more, and a photo can be saved until his foot comes
@@ -410,7 +428,7 @@ Goal: a complete match, from arriving in the van to the newspaper.
 - [ ] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
 - [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
   him; one player aboard is enough.
-- [ ] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. Blocked by open question 1 for the 3 a.m. case.
+- [ ] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.
 - [ ] **2.17 Newspaper** `N` `V`: win and loss front pages with the best photo or the most embarrassing stun, photographer's
   name, and ranking.
 - [ ] **2.18 English and Spanish** `L` `V`: every text in one table per language; a test fails if a key is missing in
@@ -653,9 +671,11 @@ Kept here so the ideas aren't lost. Don't build them without asking.
 
 ## Open questions for Santiago
 
-1. What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Blocks 2.16.
+1. What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Answered
+   2026-12-31: nobody loses, the van can still leave.
 2. What is the dog's name? Answered 2026-12-30: Yogurt.
 3. The GDD describes Bigfoot as light orange-brown, but the reference images are a darker reddish brown. 1.1 follows the
    images. Is that right?
 4. How does the player see the wristwatch? In first person there are no hands, on Santiago's request, and there is no model of a
-   watch. It could float like the Polaroid, or the time could be on the camera. Blocks 2.3.
+   watch. It could float like the Polaroid, or the time could be on the camera. Answered 2026-12-31: no wristwatch, a clock in the
+   interface.

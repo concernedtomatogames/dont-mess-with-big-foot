@@ -100,10 +100,11 @@ namespace DontMess.Playtest
             yield return test.Wait(1f);
             yield return Aim(test, camera, bigFoot, 2.1f);
             yield return Shoot(test, camera);
-            test.Check(camera.LastScore.Has(ScoreReason.WindowGlare), "glare on a photo through the window, not "
-                + string.Join(", ", camera.LastScore.Lines.Select(one => one.Reason)) + ", " + outside.magnitude + " m away before");
-            yield return test.Wait(0.8f);
             yield return test.Shot("window");
+            test.Check(camera.LastScore.Has(ScoreReason.WindowGlare), "glare on a photo through the window, not "
+                + string.Join(", ", camera.LastScore.Lines.Select(one => one.Reason)) + ", " + outside.magnitude + " m away before. "
+                + BigFootBody.Current.WhatHidesHim(Camera.main));
+            yield return test.Wait(0.8f);
             test.Bot.ReleaseEverything();
 
             // At night the flash calls him from further than his ears reach.

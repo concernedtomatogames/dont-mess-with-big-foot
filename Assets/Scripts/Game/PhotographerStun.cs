@@ -76,7 +76,7 @@ namespace DontMess
         /// <summary>Just stood up, so another yogurt does nothing.</summary>
         public bool IsProtected => IsSpawned && fall.Value.Count > 0 && Since >= Seconds && Since < Seconds + Protection;
 
-        public bool CanBeHit => IsSpawned && !IsStunned && !IsProtected;
+        public bool CanBeHit => IsSpawned && !IsStunned && !IsProtected && MatchFlow.IsPlaying;
 
         /// <summary>Until they wipe it.</summary>
         public bool HasYogurtOnLens => yogurtOnLens.Value;

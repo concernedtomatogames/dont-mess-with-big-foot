@@ -76,7 +76,8 @@ namespace DontMess.Playtest
             PhotoFacts zoomed = BigFootBody.Current.Look(Camera.main);
             yield return Shoot(test, camera);
             test.Check(Has(camera.LastScore, ScoreReason.Bullseye), "a bullseye, not " + Describe(camera.LastScore) + ". Zoom " + camera.Zoom
-                + ", " + zoomed.Visible + " of him in the photo, his middle at " + zoomed.Middle);
+                + ", " + zoomed.Visible + " of him in the photo, his middle at " + zoomed.Middle
+                + ". " + BigFootBody.Current.WhatHidesHim(Camera.main));
             test.Bot.ReleaseEverything();
 
             // Running past him: blurry.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DontMess
@@ -103,12 +104,32 @@ namespace DontMess
             };
         }
 
-        static bool IsHidden(Vector3 eye, Vector3 place)
+        static bool IsHidden(Vector3 eye, Vector3 place) => IsHidden(eye, place, out _);
+
+        static bool IsHidden(Vector3 eye, Vector3 place, out RaycastHit by)
         {
             Vector3 way = place - eye;
             float distance = way.magnitude;
             // Bushes are triggers, and they hide him too.
-            return Physics.Raycast(eye, way / distance, Mathf.Max(distance - Slack, 0f), Layers.BlocksSight, QueryTriggerInteraction.Collide);
+            return Physics.Raycast(eye, way / distance, out by, Mathf.Max(distance - Slack, 0f), Layers.BlocksSight, QueryTriggerInteraction.Collide);
+        }
+
+        /// <summary>What stands between this camera and him, for the messages of the playtests.</summary>
+        public string WhatHidesHim(Camera camera)
+        {
+            Vector3 eye = camera.transform.position;
+            var hides = new SortedDictionary<string, int>();
+            foreach (SkinPoint point in points)
+            {
+                Vector3 place = point.bone.TransformPoint(point.position);
+                bool isInside = PhotoFrame.Contains(PhotoFrame.FromViewport(camera.WorldToViewportPoint(place), camera.aspect));
+                string what = !isInside ? "outside of the photo"
+                    : !IsHidden(eye, place, out RaycastHit by) ? PhotoLight.IsBehindGlass(eye, place) ? "behind glass" : "in sight"
+                    : "behind " + by.collider.name + ", " + point.part;
+                hides[what] = hides.TryGetValue(what, out int many) ? many + 1 : 1;
+            }
+
+            return string.Join("; ", hides);
         }
     }
 }

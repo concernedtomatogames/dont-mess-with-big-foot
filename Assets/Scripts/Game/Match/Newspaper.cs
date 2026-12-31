@@ -209,7 +209,7 @@ namespace DontMess
         {
             if (Prompt.Current != null)
             {
-                Prompt.Current.Show(controls.NameOf(controls.Interact), words);
+                Prompt.Current.Show(controls.NameOf(controls.Interact), words, true);
             }
         }
 

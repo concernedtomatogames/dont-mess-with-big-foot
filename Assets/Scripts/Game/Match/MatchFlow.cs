@@ -82,8 +82,11 @@ namespace DontMess
         public float UntilArrival =>
             arrivesAt.Value < 0.0 ? ArrivalTime : Mathf.Max(0f, (float)(arrivesAt.Value - NetworkManager.ServerTime.Time));
 
-        /// <summary>Everyone is still in the van that brings them, or the match has ended, so nobody sees what they carry.</summary>
-        public static bool HidesHands => Current != null && Current.IsSpawned && (Current.UntilArrival > 0f || Current.IsOver);
+        /// <summary>
+        /// Everyone is out of the van that brought them and the match hasn't ended. Otherwise nobody has anything in their hands and
+        /// nothing can hit them.
+        /// </summary>
+        public static bool IsPlaying => Current == null || !Current.IsSpawned || (Current.UntilArrival <= 0f && !Current.IsOver);
 
         public MatchStage Stage => moment.Value.Stage;
 

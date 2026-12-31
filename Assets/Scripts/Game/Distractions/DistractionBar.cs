@@ -73,7 +73,7 @@ namespace DontMess
             }
 
             // Nothing of this is on the viewfinder.
-            bool shows = hand != null && hand.IsSpawned && !cameraInHand.IsAtTheEye && !MatchFlow.HidesHands;
+            bool shows = hand != null && hand.IsSpawned && !cameraInHand.IsAtTheEye && MatchFlow.IsPlaying;
             if (canvas.enabled != shows)
             {
                 canvas.enabled = shows;

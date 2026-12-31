@@ -107,7 +107,7 @@ namespace DontMess
 
             // With the camera at the eye, only the viewfinder shows. While they tumble, they see
             // themselves from outside, and before and after the match, the van.
-            SetVisible(!cameraInHand.IsAtTheEye && !stun.IsSeenFromOutside && !MatchFlow.HidesHands);
+            SetVisible(!cameraInHand.IsAtTheEye && !stun.IsSeenFromOutside && MatchFlow.IsPlaying);
             float time = Time.deltaTime;
             looking = Mathf.MoveTowards(looking, photos.IsLooking ? 1f : 0f, time / 0.18f);
             holding = Mathf.MoveTowards(holding, photos.Count > 0 && !distractions.IsHolding ? 1f : 0f, time / 0.25f);

@@ -25,6 +25,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => MatchFlow.Current != null, 10f, "the match");
             yield return test.WaitUntilSmooth();
             MatchFlow flow = MatchFlow.Current;
+            float start = Photographer.Local.transform.position.x;
             yield return Fall(test, 1);
             if (byTime)
             {
@@ -38,7 +39,7 @@ namespace DontMess.Playtest
             }
             else
             {
-                yield return BreakCameras(test);
+                yield return BreakCameras(test, start);
                 yield return test.WaitUntil(() => flow.Stage == MatchStage.Lost, 10f, "to lose without cameras");
                 test.Check(flow.Why == LossReason.NoCameras, "to lose because of the cameras, not " + flow.Why);
             }
@@ -47,7 +48,8 @@ namespace DontMess.Playtest
             yield return EndOfMatch.GoBackToMenu(test);
         }
 
-        static IEnumerator BreakCameras(PlaytestRunner test)
+        /// <param name="start">Where they arrived, in front of the van. The yogurts throw them away from it.</param>
+        static IEnumerator BreakCameras(PlaytestRunner test, float start)
         {
             Photographer me = Photographer.Local;
             var damage = me.GetComponent<CameraDamage>();
@@ -57,7 +59,7 @@ namespace DontMess.Playtest
             }
 
             test.Check(damage.IsBroken && MatchFlow.Current.Stage == MatchStage.Hunt, "a broken camera that can be repaired");
-            yield return test.GoTo(new Vector2(me.transform.position.x, -103.6f));
+            yield return test.GoTo(new Vector2(start, -103.6f));
             yield return test.WaitUntil(() => Prompt.Current.Action == GameText.Repair, 2f, "the offer to repair, not " + Prompt.Current.Action);
             test.Bot.Press(BotButton.Interact);
             yield return test.WaitUntil(() => damage.Cracks == 0, VanStop.RepairTime + 2f, "a repaired camera");

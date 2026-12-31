@@ -241,7 +241,7 @@ namespace DontMess
 
         void Squeak()
         {
-            SqueakRpc();
+            SqueakRpc(squeaked);
             if (BigFoot.Current != null)
             {
                 BigFoot.Current.HearToy(NetworkObjectId, rest.Value.Place);
@@ -254,9 +254,9 @@ namespace DontMess
         }
 
         [Rpc(SendTo.Everyone)]
-        void SqueakRpc()
+        void SqueakRpc(int number)
         {
-            SyncEvents.Raise(Kind + " " + NetworkObjectId + " squeaks");
+            SyncEvents.Raise(Kind + " " + NetworkObjectId + " squeaks, " + number);
             Effects.PlayAt(art.squeak, transform.position, 1f);
         }
 

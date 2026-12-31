@@ -85,7 +85,7 @@ namespace DontMess.Editor
             engine.maxDistance = 90f;
             var ground = GameObject.Find("/World/Ground").GetComponent<Collider>();
             Vector3[] road = ForestLayout.Load().road.Skip(1).Select(at => ForestBuilder.OnGround(ground, at)).ToArray();
-            Fields.Set(Ensure<VanDeparture>(van), "road", road);
+            Fields.Set(Ensure<VanTrips>(van), "road", road);
         }
 
         static T Ensure<T>(GameObject holder) where T : Component =>

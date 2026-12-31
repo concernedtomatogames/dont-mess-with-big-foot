@@ -38,6 +38,7 @@ namespace DontMess.Playtest
             ["photos-late"] = new LatePhotosScenario(),
             ["photo-and-bank"] = new PhotoAndBankScenario(),
             ["ruined-photos"] = new RuinedPhotosScenario(),
+            ["arrival"] = new ArrivalScenario(),
             ["core-loop"] = new CoreLoopScenario(),
             ["full-match"] = new FullMatchScenario(true),
             ["full-match-loss"] = new FullMatchScenario(false),
@@ -74,6 +75,12 @@ namespace DontMess.Playtest
 
         /// <summary>True if the bots play with the menu. Otherwise it isn't there.</summary>
         public virtual bool UsesMenu => false;
+
+        /// <summary>A match opened from the menu begins in the studio, as for everyone who plays.</summary>
+        public virtual bool UsesStudio => false;
+
+        /// <summary>The match begins with the van on the road. In the others everyone stands next to it at once.</summary>
+        public virtual bool ShowsArrival => false;
 
         /// <summary>
         /// Yield null to wait a frame, or another IEnumerator to run it to the end. A failed check ends the scenario.

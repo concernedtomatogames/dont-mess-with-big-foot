@@ -89,6 +89,7 @@ namespace DontMess.Playtest
             Preferences.UseDefaults();
             if (Scenario.All.TryGetValue(result.scenario, out scenario))
             {
+                MatchFlow.SkipsArrival = !scenario.ShowsArrival;
                 PrepareMenu();
                 timeLimit = scenario.TimeLimit;
                 steps.Push(PlayThenPart());
@@ -139,7 +140,7 @@ namespace DontMess.Playtest
 
             if (scenario.UsesMenu)
             {
-                Menu.Current.StayOutOfTheWay();
+                Menu.Current.StayOutOfTheWay(scenario.UsesStudio);
             }
             else
             {

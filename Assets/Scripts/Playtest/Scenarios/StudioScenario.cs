@@ -16,6 +16,8 @@ namespace DontMess.Playtest
 
         public override bool UsesMenu => true;
 
+        public override bool UsesStudio => true;
+
         public override float TimeLimit => 170f;
 
         public override IEnumerator Run(PlaytestRunner test)

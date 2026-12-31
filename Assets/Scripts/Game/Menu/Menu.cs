@@ -180,10 +180,10 @@ namespace DontMess
         /// For the bots: it doesn't take the mouse of whoever uses the computer, and only accepts players of the same
         /// computer, so the firewall doesn't ask.
         /// </summary>
-        public void StayOutOfTheWay()
+        public void StayOutOfTheWay(bool usesStudio)
         {
             takesCursor = false;
-            skipsStudio = LaunchOptions.Current.Get("scenario") != "studio";
+            skipsStudio = !usesStudio;
             listenAddress = Session.LocalAddress;
         }
 

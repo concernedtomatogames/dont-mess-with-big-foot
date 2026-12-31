@@ -32,6 +32,9 @@ namespace DontMess
         /// <summary>Seconds that the van needs with somebody next to it.</summary>
         public const float EngineTime = 15f;
 
+        /// <summary>How long the van needs to bring everyone, in seconds.</summary>
+        public const float ArrivalTime = 4.5f;
+
         const float NoiseEvery = 1f;
         // The whole forest hears it.
         const float EngineNoise = 400f;
@@ -59,6 +62,8 @@ namespace DontMess
 
         readonly NetworkVariable<Moment> moment = new();
         readonly NetworkVariable<Engine> engine = new();
+        // Server time, or 0 if they were there from the beginning.
+        readonly NetworkVariable<double> arrivesAt = new();
         ProofMeter meter;
         MatchClock clock;
         float hopeless;
@@ -67,6 +72,12 @@ namespace DontMess
 
         /// <summary>The one of the match, or null.</summary>
         public static MatchFlow Current { get; private set; }
+
+        /// <summary>For the playtests, which are about something else.</summary>
+        public static bool SkipsArrival { get; set; }
+
+        /// <summary>Seconds until the van has parked and everyone gets out, or 0. Whoever joins later is already there.</summary>
+        public float UntilArrival => arrivesAt.Value > 0.0 ? Mathf.Max(0f, (float)(arrivesAt.Value - NetworkManager.ServerTime.Time)) : 0f;
 
         public MatchStage Stage => moment.Value.Stage;
 
@@ -102,6 +113,10 @@ namespace DontMess
         {
             Current = this;
             moment.OnValueChanged += OnMomentChanged;
+            if (IsServer && !SkipsArrival)
+            {
+                arrivesAt.Value = NetworkManager.ServerTime.Time + ArrivalTime;
+            }
         }
 
         public override void OnNetworkDespawn()

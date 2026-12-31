@@ -114,7 +114,8 @@ namespace DontMess.Playtest
         {
             var session = Object.FindAnyObjectByType<Session>();
             test.Bot.ReleaseEverything();
-            yield return null;
+            // Where they stand has to reach everyone, also if a packet gets lost. Nobody could send it again later.
+            yield return test.Wait(1.5f);
             Object.FindAnyObjectByType<SyncRecorder>().Finish();
             // Not even a goodbye: the whole game stops, as when a computer goes to sleep.
             System.Threading.Thread.Sleep(FrozenFor * 1000);

@@ -5,6 +5,7 @@ namespace DontMess.Playtest
 {
     /// <summary>
     /// Looks at Bigfoot and his faces from up close, then steps back until each of his levels of detail had its turn.
+    /// For one player. "bigfoot-moves" is the one that compares what several see.
     /// </summary>
     public sealed class BigFootScenario : Scenario
     {

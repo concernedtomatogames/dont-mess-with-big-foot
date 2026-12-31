@@ -25,7 +25,7 @@ namespace DontMess
         const float GoneAfter = 1.5f;
         // How long a client waits for the host to say where it landed.
         const float Patience = 0.25f;
-        const float PatienceAtPeople = 0.15f;
+        const float PatienceAtPeople = 0.1f;
 
         struct Start : INetworkSerializeByMemcpy
         {

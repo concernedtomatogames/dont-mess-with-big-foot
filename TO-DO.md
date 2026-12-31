@@ -300,7 +300,7 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Phase 1 gate
 
-- [ ] **1.22 Full core loop playtest** `N` `V`: two bots start, find Bigfoot, photograph him, get hit, recover photos, bank
+- [x] **1.22 Full core loop playtest** `N` `V`: two bots start, find Bigfoot, photograph him, get hit, recover photos, bank
   them and win. Passes 10 times in a row, with and without simulated latency.
   - Partial 2026-12-30. Scenario `core-loop` is there, and its bots play whole matches alone or in twos. Tools/playtest-many.ps1
     plays them in a row, and doesn't count one that another program disturbed. The matches found what is fixed now: Bigfoot
@@ -316,6 +316,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     3. `core-loop` with 2 players and `-BreakSync moves`, `facts` and `events`. Each must fail.
     4. `yogurt`, `bigfoot`, `move` and `photo-and-bank` again with 2 players, because the yogurt, the collisions and the
        clock changed.
+  - Done 2026-12-31. On the map of 3.29, with 2 players: 10 matches in a row with 100 ms and 2% loss, and 10 in a row on a perfect
+    connection. `core-loop` fails as it must with each `-BreakSync`. `yogurt`, `bigfoot-moves`, `move` and `photo-and-bank`
+    passed too; `bigfoot` is for one player. The first series on a perfect connection stopped twice. A yogurt waited in the
+    air for someone who dodged it, on the other computer, and then jumped 3 m: now it waits 0.1 s instead of 0.15. And a game
+    stopped inside Unity, in the call with which a bot moves its gamepad (`QueueInputEvent`, exit code 0x80000003), while Windows itself
+    didn't answer for half a minute. It happened once in hundreds of runs, and no person's gamepad uses that call.
 - [x] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
   - Still to do, postponed with the tests of 1.22: `Tools/playtest.ps1 -Scenario core-loop -Quality Ultra -Width 1920 -Height 1080`
     with no other Unity, Blender or build running, and `move` the same way to compare.
@@ -533,6 +539,11 @@ Goal: a complete match, from arriving in the van to the newspaper.
     six copies of the game are too much for one laptop, with frames of 0.1 s. Found and fixed on the way: a thrown thing
     went a little into what it hit, and a yogurt flew through the person it hit on the other computers. Still to do: 4 players, and
     normal speed.
+  - Partial 2026-12-31, on the map of 3.29 and with the berserk Bigfoot of 2.15. With 4 players on a perfect connection it passed
+    once; another time a single yogurt was out of place on one computer. With 6 players, or with 4 on a bad connection, everyone gets to the
+    newspaper, but the sync test fails: people are 0.32 m off instead of 0.3 m, and some news come later than 0.5 s. All the
+    copies share one laptop, with frames of 0.1 s, also when they draw almost nothing. To know if the game is at fault, it has to
+    be played on two or more computers.
 - [x] **2.21 Performance check** `P`: day, night and finale on Ultra.
   - Done 2026-12-31. On Ultra at 1920x1080, with nothing else running. `forest-tour` by day: average 14.3 ms, 95% under 16.8
     ms, worst 33.2 ms. At 11 p.m.: 14.7, 19.4 and 45.1 ms. `finale` at 11 p.m.: 13.4, 18.5 and 102.8 ms. `routine`: 16.6, 19.5

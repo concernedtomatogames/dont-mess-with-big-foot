@@ -246,3 +246,11 @@ AboutLevel.2 = Gotas en la lente. La lluvia tapa los pasos.
 AboutLevel.3 = Se ve menos, y él también ve menos.
 AboutLevel.4 = Empieza al atardecer. Cuiden el flash.
 AboutLevel.5 = Lluvia, niebla y oscuridad.
+
+# Bigfoot oye el micrófono.
+MicrophoneSetting = Bigfoot me oye
+CalibrateSetting = Mi voz normal
+PressToCalibrate = MEDIR
+TalkNow = HABLÁ AHORA...
+VoiceMeasured = ¡MEDIDA!
+VoiceNotHeard = NO SE OYÓ

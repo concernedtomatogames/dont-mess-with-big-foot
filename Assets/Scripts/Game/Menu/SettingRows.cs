@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -21,6 +22,9 @@ namespace DontMess
         [SerializeField] Slider music;
         [SerializeField] Slider effects;
         [SerializeField] MenuOption shake;
+        [SerializeField] MenuOption microphone;
+        [Tooltip("Not a list: choosing it measures the voice of the player.")]
+        [SerializeField] MenuOption calibrate;
 
         [Header("Screen")]
         [SerializeField] MenuOption quality;
@@ -37,7 +41,11 @@ namespace DontMess
         [SerializeField] MenuOption crouch;
         [SerializeField] MenuOption sprint;
 
+        // Long enough for a sentence.
+        const float CalibrationTime = 3f;
+
         List<Vector2Int> sizes;
+        readonly MicrophoneEar ear = new();
 
         void Awake()
         {
@@ -51,6 +59,14 @@ namespace DontMess
 
             Follow(language, index => Preferences.Language = (Language)index);
             Follow(shake, index => Preferences.ScreenShake = index > 0);
+            Follow(microphone, index => Preferences.Microphone = index > 0);
+            calibrate.Chosen += _ =>
+            {
+                if (!ear.IsOpen)
+                {
+                    StartCoroutine(Calibrate());
+                }
+            };
             Follow(quality, index => Preferences.Quality = index);
             Follow(resolution, index => Preferences.Resolution = sizes[index]);
             Follow(fullscreen, index => Preferences.Fullscreen = index > 0);
@@ -61,6 +77,34 @@ namespace DontMess
             Follow(crouch, index => Preferences.CrouchWithOnePress = index > 0);
             Follow(sprint, index => Preferences.SprintWithOnePress = index > 0);
         }
+
+        /// <summary>The player says something, and the loud part of it becomes their normal voice.</summary>
+        IEnumerator Calibrate()
+        {
+            ear.Open();
+            calibrate.Show(new[] { GameText.TalkNow }, 0);
+            var heard = new List<float>();
+            for (float until = Time.unscaledTime + CalibrationTime; Time.unscaledTime < until && ear.IsOpen;)
+            {
+                heard.Add(ear.Decibels());
+                yield return null;
+            }
+
+            ear.Close();
+            heard.Sort();
+            // Most of a sentence is pauses.
+            float level = heard.Count > 0 ? heard[heard.Count * 4 / 5] : float.NegativeInfinity;
+            bool works = level > VoiceLoudness.LowestLevel;
+            if (works)
+            {
+                Preferences.VoiceLevel = level;
+            }
+
+            calibrate.Show(new[] { works ? GameText.VoiceMeasured : GameText.VoiceNotHeard }, 0);
+        }
+
+        // Another page would leave it listening.
+        void OnDisable() => ear.Close();
 
         // One setting can change what the others say: the language all of them, and a window has other sizes.
         void Follow(MenuOption row, Action<int> change) => row.Chosen += index =>
@@ -77,6 +121,13 @@ namespace DontMess
             music.SetValueWithoutNotify(Preferences.MusicVolume);
             effects.SetValueWithoutNotify(Preferences.EffectsVolume);
             Show(shake, GameText.Off, GameText.On, Preferences.ScreenShake);
+            Show(microphone, GameText.Off, GameText.On, Preferences.Microphone);
+            microphone.interactable = MicrophoneEar.IsThere;
+            calibrate.interactable = MicrophoneEar.IsThere && Preferences.Microphone;
+            if (!ear.IsOpen)
+            {
+                calibrate.Show(new[] { GameText.PressToCalibrate }, 0);
+            }
 
             quality.Show(Array.ConvertAll(QualitySettings.names, GameText.OfQuality), Preferences.Quality);
             Vector2Int size = Preferences.Resolution;

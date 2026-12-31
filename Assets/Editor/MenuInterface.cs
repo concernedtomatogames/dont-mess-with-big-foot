@@ -103,7 +103,9 @@ namespace DontMess.Editor
             Fields.Set(rows, "music", MakeSlider(game, "Music", nameof(GameText.MusicVolume), 2));
             Fields.Set(rows, "effects", MakeSlider(game, "Effects", nameof(GameText.EffectsVolume), 3));
             Fields.Set(rows, "shake", MakeOption(game, "Shake", nameof(GameText.ScreenShake), 4));
-            Button gameBack = SmallButton(game, "Back", nameof(GameText.Back), 5);
+            Fields.Set(rows, "microphone", MakeOption(game, "Microphone", nameof(GameText.MicrophoneSetting), 5));
+            Fields.Set(rows, "calibrate", MakeOption(game, "Calibrate", nameof(GameText.CalibrateSetting), 6));
+            Button gameBack = SmallButton(game, "Back", nameof(GameText.Back), 7);
 
             Transform screen = Page(menu, "ScreenSettings", "screenSettingsPage");
             Fields.Set(rows, "quality", MakeOption(screen, "Quality", nameof(GameText.Quality), 0));

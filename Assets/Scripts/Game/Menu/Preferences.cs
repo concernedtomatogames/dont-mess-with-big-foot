@@ -29,6 +29,8 @@ namespace DontMess
         const string FullscreenKey = "fullscreen";
         const string VSyncKey = "vsync";
         const string FrameLimitKey = "frame limit";
+        const string MicrophoneKey = "bigfoot hears the microphone";
+        const string VoiceKey = "level of a normal voice";
 
         // From when the mouse and the stick shared one. It is only read, so whoever had changed it keeps it.
         const string OldSensitivityKey = "sensitivity";
@@ -61,6 +63,9 @@ namespace DontMess
             [FullscreenKey] = 1f,
             [VSyncKey] = 1f,
             [FrameLimitKey] = 0f,
+            // Nobody expects a game to listen until they say so.
+            [MicrophoneKey] = 0f,
+            [VoiceKey] = VoiceLoudness.UsualLevel,
         };
 
         /// <summary>Multiplies how much the view turns with the mouse.</summary>
@@ -101,6 +106,20 @@ namespace DontMess
         {
             get => Is(SprintOnceKey);
             set => Set(SprintOnceKey, value);
+        }
+
+        /// <summary>Bigfoot hears what the player says.</summary>
+        public static bool Microphone
+        {
+            get => Is(MicrophoneKey);
+            set => Set(MicrophoneKey, value);
+        }
+
+        /// <summary>How loud this player talks normally into their microphone, in decibels.</summary>
+        public static float VoiceLevel
+        {
+            get => Mathf.Clamp(Get(VoiceKey), VoiceLoudness.LowestLevel, VoiceLoudness.HighestLevel);
+            set => Set(VoiceKey, value);
         }
 
         /// <summary>Of everything. From 0 to 1, as the slider shows it.</summary>

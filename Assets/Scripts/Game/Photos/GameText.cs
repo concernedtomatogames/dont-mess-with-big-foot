@@ -63,6 +63,12 @@ namespace DontMess
         public static string ToTheForest => Get();
         public static string HostDecides => Get();
         public static string LevelRow => Get();
+        public static string MicrophoneSetting => Get();
+        public static string CalibrateSetting => Get();
+        public static string PressToCalibrate => Get();
+        public static string TalkNow => Get();
+        public static string VoiceMeasured => Get();
+        public static string VoiceNotHeard => Get();
         public static string SkinRow => Get();
         public static string WinForNextLevel => Get();
         public static string AlbumsTitle => Get();

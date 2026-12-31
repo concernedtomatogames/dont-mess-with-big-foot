@@ -77,6 +77,7 @@ namespace DontMess.Editor
             Fields.Set(root.AddComponent<VanStop>(), "art", art);
             Fields.Set(root.AddComponent<StunPictures>(), "art", art);
             root.AddComponent<PhotographerView>();
+            root.AddComponent<PhotographerVoice>();
             root.AddComponent<PhotographerFace>();
             var body = root.AddComponent<PhotographerBody>();
             Fields.Set(body, "animator", animator);

@@ -44,6 +44,7 @@ namespace DontMess.Playtest
             ["no-cameras"] = new LossScenario(false),
             ["light"] = new LightScenario(),
             ["studio"] = new StudioScenario(),
+            ["voice"] = new VoiceScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>

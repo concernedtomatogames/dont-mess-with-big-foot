@@ -245,3 +245,11 @@ AboutLevel.2 = Drops on the lens. The rain hides footsteps.
 AboutLevel.3 = You see less, and so does he.
 AboutLevel.4 = It starts at sunset. Save your flash.
 AboutLevel.5 = Rain, fog and darkness.
+
+# Bigfoot hears the microphone.
+MicrophoneSetting = Bigfoot hears me
+CalibrateSetting = My normal voice
+PressToCalibrate = MEASURE
+TalkNow = TALK NOW...
+VoiceMeasured = MEASURED!
+VoiceNotHeard = NOT HEARD

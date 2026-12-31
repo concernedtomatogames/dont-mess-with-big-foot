@@ -125,12 +125,14 @@ def yogurt_machine():
     kit.tube([top, top + Vector((.16, .02, 0)), top + Vector((.27, .10, 0)), top + Vector((.30, .26, 0)), top + Vector((.38, .38, .02)), top + Vector((.49, .36, .05)),
               top + Vector((.53, .24, .08))], .045, ("copper", 0, 1, .35, .65), sides=10)
     tap = top + Vector((.53, .16, .08))
-    kit.lathe([(.05, .12), (.085, .10), (.095, .0), (.085, -.10), (.05, -.13), (.045, -.20), (.0, -.20)], tap, UP, 14, ("enamel", 0, 1, .2, .8))
-    kit.tube([tap + Vector((0, .02, .08)), tap + Vector((0, .05, .17))], .022, ("metal", 0, .3, .2, .6))
-    kit.tube([tap + Vector((0, .05, .17)), tap + Vector((.02, .20, .24))], .016, ("metal", 0, .3, .2, .6))
+    # From the bottom up, like everything the lathe makes. The other way around its faces look inwards.
+    kit.lathe([(.0, -.20), (.045, -.20), (.05, -.13), (.085, -.10), (.095, .0), (.085, .10), (.05, .12)], tap, UP, 14, ("enamel", 0, 1, .8, .2))
+    # The lever is a single bent rod.
+    kit.tube([tap + Vector(at) for at in ((0, .02, .08), (0, .035, .135), (.002, .055, .175), (.007, .095, .203), (.013, .145, .22), (.02, .20, .24))],
+             [.022, .022, .021, .020, .018, .016], ("metal", 0, .3, .2, .6))
     kit.pillow(tap + Vector((.02, .23, .25)), (.05, .05, .05), ("enamel", 0, .5, .3, .7), 2, across=10, rows=6)
     # It never closes well.
-    kit.lathe([(.0, -.18), (.030, -.18), (.024, -.27), (.026, -.34), (.017, -.38), (0, -.39)], tap, UP, 9, material=YOGURT)
+    kit.lathe([(0, -.39), (.017, -.38), (.026, -.34), (.024, -.27), (.030, -.18), (.0, -.18)], tap, UP, 9, material=YOGURT)
 
     # The bucket under it, full to the rim.
     pail = Vector((tap.x, .925, tap.z))

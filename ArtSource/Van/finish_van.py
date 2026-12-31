@@ -5,6 +5,7 @@ scoop, chrome grille and bumper, side pipes and flared wheel arches. It has no r
 
 It already ran. To run it again, first get the block-out back from git (commit d8cef5a), then from the repository root:
   blender -b Assets/Meshes/Van.blend -P ArtSource/Van/finish_van.py
+and after it ArtSource/Props/fix_inside_out.py, because the wheels of one side come out inside out.
 Coordinates are Unity's, see blendkit.py. The front of the van looks towards +z.
 """
 import math

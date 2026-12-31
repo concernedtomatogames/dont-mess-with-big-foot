@@ -31,11 +31,19 @@ namespace DontMess.Playtest
             Vector3 start = me.transform.position;
             float furthest = 0f;
             bool isShot = false;
+            Vector3 before = van.position;
+            float backwards = 0f;
             test.Bot.Move(Vector2.up);
             while (flow.UntilArrival > 0f)
             {
                 yield return null;
                 furthest = Mathf.Max(furthest, Vector3.Distance(van.position, parked));
+                if (Vector3.Distance(van.position, before) < 10f) // Not the jump to the beginning of its trip.
+                {
+                    backwards = Mathf.Max(backwards, -Vector3.Dot(van.position - before, van.forward));
+                }
+
+                before = van.position;
                 if (!isShot && flow.UntilArrival is > 0f and < 1.8f)
                 {
                     isShot = true;
@@ -45,6 +53,7 @@ namespace DontMess.Playtest
             }
 
             test.Check(!flow.IsServer || furthest > 20f, "the van to come from far away, not from " + furthest + " m");
+            test.Check(backwards < 0.05f, "the van to drive forwards, not " + backwards + " m backwards in a frame");
             test.Check(Flat(me.transform.position - start) < 0.3f, "nobody to walk while they arrive");
             yield return null;
             yield return null;

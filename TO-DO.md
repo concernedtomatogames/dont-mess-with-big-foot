@@ -622,10 +622,16 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     `Screenshots/3.14-cabin.png` and `Screenshots/3.14-inside.png`
   - Still to check: a player who walks up the steps and through the cabin in the running game, a full match (`core-loop`,
     1.22) with the new cabin, what causes the single slow frame, and frame times on the lower quality levels.
+  - Changed 2026-12-31, from a bug report. The tap of the yogurt machine and the yogurt that drips from it were inside out, and its
+    lever is a single bent rod now. `InsideOutTests` looks for parts like that in every model, and
+    `ArtSource/Props/fix_inside_out.py` turns them around. Shot: `Screenshots/3.14-machine.png`.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
   - Partial 2026-12-31. The van brings everyone in reverse, 4.5 seconds, so it is ready to flee. Nobody walks or shows
     meanwhile (`VanTrips`). Missing: the final van (1.25) and Santiago's review of the characters. Scenario `arrival` passed
     with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.15-arrival.png`.
+  - Changed 2026-12-31, from a bug report: the van drove backwards. It comes up the road forwards now, turns around at its place, and
+    stops ready to flee. It follows the ground on both trips, and never jerks back when the clock of the network is corrected. The rear
+    wheels and the wheel arches were inside out.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Settings to choose the microphone, mute it, push to talk, and the volume of the
   voices. Needs Santiago to enable Vivox in Unity Cloud. Online check with real people.
 - [x] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots

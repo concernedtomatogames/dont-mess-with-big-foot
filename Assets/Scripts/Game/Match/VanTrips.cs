@@ -4,8 +4,8 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>
-    /// The two trips of the van. At the beginning it brings everyone, in reverse, so it is ready to flee. At the end it shakes while
-    /// it starts, and then goes home by the road. Each computer moves its own, because nothing depends on where it is then.
+    /// The two trips of the van. At the beginning it brings everyone and turns around at its place, so it is ready to flee. At the end
+    /// it shakes while it starts, and then goes home by the road. Each computer moves its own, because nothing depends on where it is then.
     /// </summary>
     [DefaultExecutionOrder(300)] // After the photographers have put their camera where it normally goes.
     [RequireComponent(typeof(Van), typeof(AudioSource))]
@@ -21,11 +21,14 @@ namespace DontMess
         static readonly Vector3 PassengerView = new(0f, 3.4f, -8.5f);
         // How long the camera takes to go from the van to the eyes of the player.
         const float ViewTime = 0.9f;
-        // The way there is the way home played backwards, in steps this long.
+        // The way there is calculated from its end to its beginning, in steps this long.
         const float Step = 1f / 30f;
-
-        [Tooltip("Where the camera is while the van arrives, from its place.")]
-        [SerializeField] Vector3 arrivalView = new(-5.5f, 2.6f, 11f);
+        // Where the camera is while the van arrives, from its place: on the other side of the road from where it turns around.
+        static readonly Vector3 ArrivalView = new(5.5f, 2.6f, 11f);
+        // How far the ground can be from the straight line between two points of the road.
+        const float MostBump = 1.2f;
+        // On its way to the eyes of the player the camera flies over the van, not through it.
+        const float ViewHop = 1.6f;
 
         [Tooltip("The road home, on the ground.")]
         [SerializeField] Vector3[] road;
@@ -37,6 +40,8 @@ namespace DontMess
         Ride ride;
         bool isAway;
         bool isArriving;
+        // The least time left so far. The clock shared by everyone is corrected now and then, and the van must not go back with it.
+        float leastUntilHere = float.MaxValue;
         readonly List<Ride> wayHere = new();
         readonly List<Renderer> hidden = new();
 
@@ -47,10 +52,14 @@ namespace DontMess
             parkedAt = transform.position;
             parkedTurn = transform.rotation;
             ride = Parked;
+            // Backwards in time it leaves its place tail first, so it has to turn around to follow the road.
             Ride back = Parked;
+            back.Heading += 180f;
             for (float time = 0f; time < MatchFlow.ArrivalTime + Step; time += Step)
             {
-                wayHere.Add(back);
+                Ride here = back;
+                here.Heading -= 180f;
+                wayHere.Add(here);
                 back.Advance(road, Step);
             }
         }
@@ -103,12 +112,13 @@ namespace DontMess
         void Arrive(float untilHere)
         {
             isArriving = true;
+            untilHere = leastUntilHere = Mathf.Min(leastUntilHere, untilHere);
             // Everyone already stands around its place.
             body.enabled = false;
             float step = Mathf.Min(untilHere / Step, wayHere.Count - 1);
             int before = Mathf.Min((int)step, wayHere.Count - 2);
             ride = Ride.Between(wayHere[before], wayHere[before + 1], step - before);
-            transform.SetPositionAndRotation(ride.Place + Rattle(), ride.Turn * Sway());
+            transform.SetPositionAndRotation(OnGround(ride.Place) + Rattle(), ride.Turn * Sway());
 
             foreach (Photographer one in Photographer.All)
             {
@@ -133,15 +143,17 @@ namespace DontMess
             }
 
             Transform view = Camera.main.transform;
-            Vector3 from = parkedAt + parkedTurn * arrivalView;
+            Vector3 from = parkedAt + parkedTurn * ArrivalView;
             Quaternion turn = Quaternion.LookRotation(ride.Place + 1.2f * Vector3.up - from);
             float share = Mathf.SmoothStep(0f, 1f, untilHere / ViewTime);
-            view.SetPositionAndRotation(Vector3.Lerp(view.position, from, share), Quaternion.Slerp(view.rotation, turn, share));
+            Vector3 hop = 4f * ViewHop * share * (1f - share) * Vector3.up;
+            view.SetPositionAndRotation(Vector3.Lerp(view.position, from, share) + hop, Quaternion.Slerp(view.rotation, turn, share));
         }
 
         void GetOut()
         {
             isArriving = false;
+            leastUntilHere = float.MaxValue;
             Park();
             foreach (Renderer part in hidden)
             {
@@ -181,7 +193,18 @@ namespace DontMess
         void Drive()
         {
             ride.Advance(road, Time.deltaTime);
-            transform.SetPositionAndRotation(ride.Place + Rattle(), ride.Turn * Sway());
+            transform.SetPositionAndRotation(OnGround(ride.Place) + Rattle(), ride.Turn * Sway());
+        }
+
+        // The road only has a few points, and the ground goes up and down between them. The van's own collider is off on its trips.
+        static Vector3 OnGround(Vector3 place)
+        {
+            if (Physics.Raycast(place + MostBump * Vector3.up, Vector3.down, out RaycastHit ground, 2f * MostBump, 1 << Layers.World, QueryTriggerInteraction.Ignore))
+            {
+                place.y = ground.point.y;
+            }
+
+            return place;
         }
 
         void ShowPassengers(MatchFlow flow)

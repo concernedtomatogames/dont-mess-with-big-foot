@@ -45,6 +45,7 @@ namespace DontMess.Playtest
             yield return Home(new Vector3(-1.2f, 1.9f, -8f), new Vector3(-0.3f, 2.4f, -3f), "home-door");
             yield return Home(new Vector3(1.9f, 2.1f, -2.6f), new Vector3(-0.9f, 1.3f, 2.2f), "home-inside");
             yield return Home(new Vector3(-1.6f, 2.2f, 2.6f), new Vector3(3f, 1.2f, -0.4f), "home-tv");
+            yield return Home(new Vector3(-0.55f, 2.15f, 2.01f), new Vector3(0.18f, 2.03f, 2.7f), "home-machine");
             yield return Home(new Vector3(12f, 3f, -8f), new Vector3(1.5f, 3.4f, 0f), "home-chimney");
 
             IEnumerator Home(Vector3 from, Vector3 at, string name)

@@ -134,6 +134,7 @@ namespace DontMess
             switch (interest)
             {
                 case Interest.Look:
+                    Forget();
                     Enter(BigFootState.Suspicious);
                     LookAround();
                     break;

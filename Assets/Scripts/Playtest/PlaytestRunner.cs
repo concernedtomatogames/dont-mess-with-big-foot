@@ -32,6 +32,7 @@ namespace DontMess.Playtest
 
         Scenario scenario;
         BigFoot calmed;
+        Dog calmedDog;
         MatchClock heldClock;
         string folder;
         float startedAt;
@@ -153,6 +154,12 @@ namespace DontMess.Playtest
             {
                 calmed = BigFoot.Current;
                 BigFoot.Current.MakePuppet(true);
+            }
+
+            if (scenario is { DogIsFree: false } && Dog.Current != null && Dog.Current != calmedDog && Dog.Current.IsServer)
+            {
+                calmedDog = Dog.Current;
+                Dog.Current.MakePuppet(true);
             }
         }
 

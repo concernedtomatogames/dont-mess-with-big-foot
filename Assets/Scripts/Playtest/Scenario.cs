@@ -46,6 +46,8 @@ namespace DontMess.Playtest
             ["light"] = new LightScenario(),
             ["studio"] = new StudioScenario(),
             ["voice"] = new VoiceScenario(),
+            ["dog"] = new DogScenario(),
+            ["distractions"] = new DistractionsScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>
@@ -56,6 +58,9 @@ namespace DontMess.Playtest
         /// doesn't bother the bots.
         /// </summary>
         public virtual bool BigFootIsFree => false;
+
+        /// <summary>The same for his dog. Otherwise it stays next to his door, doesn't bark at the bots and he doesn't pet it.</summary>
+        public virtual bool DogIsFree => false;
 
         /// <summary>
         /// True if the day goes by. Otherwise it is always 9 a.m., so every run has the same light, unless the level starts later

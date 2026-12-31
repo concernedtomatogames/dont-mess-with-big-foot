@@ -150,8 +150,29 @@ namespace DontMess.Tests
             AssertFails(SyncComparison.Compare(Track(Walk), Track(Jump)), "Position of 1 Walker");
         }
 
+        // Someone walks when they have just joined and flies at the end, and meanwhile Netcode corrects their clock.
+        [TestCase(0.3, true)]
+        [TestCase(0, false)]
+        public void AClockThatIsBeingCorrectedIsNoDifference(double corrected, bool passes)
+        {
+            const double length = 20;
+            Vector3 Path(double time) => new((float)(3 * Math.Min(time, 3) + 9 * Math.Max(time - 18, 0)), 0f, 0f);
+            double Late(double time) => 0.3 * Math.Min(time / 18, 1);
+            var lines = new List<string>();
+            for (double time = 0; time < length; time += Tick)
+            {
+                double said = time - corrected * Math.Min(time / 18, 1);
+                var line = new SyncLine { kind = SyncLine.Moves, time = said, clock = time + 70 };
+                line.moves.Add(new SyncMove { id = "1 Walker", position = Path(corrected > 0 ? said : time - Late(time)) });
+                lines.Add(JsonUtility.ToJson(line));
+            }
+
+            SyncReport report = SyncComparison.Compare(Track(Path, length), SyncTrack.Parse(lines));
+            Assert.AreEqual(passes, report.passed, string.Join("\n", report.differences));
+        }
+
         // Like a yogurt that touched someone: the other computers go on for a moment, until they hear about it.
-        [TestCase(0.13, true)]
+        [TestCase(0.19, true)]
         [TestCase(0.4, false)]
         public void SomethingShortMayBeElsewhereForAMoment(double moment, bool passes)
         {

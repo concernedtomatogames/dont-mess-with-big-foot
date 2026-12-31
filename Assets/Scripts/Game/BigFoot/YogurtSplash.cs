@@ -103,9 +103,9 @@ namespace DontMess
         {
             Count++;
             var random = new System.Random(number * 7919);
-            if (kind == YogurtKind.Explosive)
+            if (YogurtRecipe.HitsEveryone(kind))
             {
-                Explode(point, normal, random, tint);
+                Explode(point, normal, random, tint, YogurtRecipe.Reach(kind) / YogurtRecipe.Reach(YogurtKind.Explosive));
                 return;
             }
 
@@ -137,7 +137,8 @@ namespace DontMess
             DropCup(point + normal * 0.15f, normal * 1.6f + Vector3.up * 3f - way * 1.4f + Random.insideUnitSphere * 0.8f);
         }
 
-        void Explode(Vector3 point, Vector3 normal, System.Random random, Color tint)
+        /// <param name="size">Compared with an explosive yogurt.</param>
+        void Explode(Vector3 point, Vector3 normal, System.Random random, Color tint, float size)
         {
             // A ball of yogurt that opens at once, and drops that fly far.
             for (int i = 0; i < 26; i++)
@@ -147,8 +148,8 @@ namespace DontMess
                 drops.Emit(new ParticleSystem.EmitParams
                 {
                     position = point + normal * 0.3f + out_ * 0.4f,
-                    velocity = out_ * Random.Range(4f, 8f),
-                    startSize = Random.Range(0.7f, 1.3f),
+                    velocity = out_ * (Random.Range(4f, 8f) * size),
+                    startSize = Random.Range(0.7f, 1.3f) * size,
                     startLifetime = Random.Range(0.3f, 0.55f),
                     startColor = i % 3 == 0 ? Color.white : tint,
                 }, 1);
@@ -161,19 +162,19 @@ namespace DontMess
                 drops.Emit(new ParticleSystem.EmitParams
                 {
                     position = point + normal * 0.2f + out_ * 0.3f,
-                    velocity = out_ * Random.Range(3f, 11f),
-                    startSize = Random.Range(0.1f, 0.4f),
+                    velocity = out_ * (Random.Range(3f, 11f) * size),
+                    startSize = Random.Range(0.1f, 0.4f) * size,
                     startLifetime = Random.Range(0.7f, 1.4f),
                     startColor = tint,
                 }, 1);
             }
 
             // On the ground, also when it hit the side of a stone or a tree.
-            MakePuddle(point, Vector3.up, random, 2.6f, tint);
+            MakePuddle(point, Vector3.up, random, 2.6f * size, tint);
             for (int i = 0; i < 7; i++)
             {
                 Vector3 away = Quaternion.Euler(0f, (i + (float)random.NextDouble()) * 360f / 7f, 0f) * Vector3.forward;
-                MakePuddle(point + away * Mathf.Lerp(1.6f, 3.6f, (float)random.NextDouble()), Vector3.up, random, 1f, tint, layer: 1 + i);
+                MakePuddle(point + away * (size * Mathf.Lerp(1.6f, 3.6f, (float)random.NextDouble())), Vector3.up, random, size, tint, layer: 1 + i);
             }
 
             DropCup(point + normal * 0.15f, Vector3.up * 8f + Random.insideUnitSphere * 2f);

@@ -126,8 +126,8 @@ namespace DontMess
                 Thump(ears, Weight(him.Speed));
             }
 
-            // His foot on a photo, or all of him on the floor of a pit.
-            bool lands = (him.State == BigFootState.Stomp && him.Since >= BigFootMoves.StompHit)
+            // His foot on a photo or in a tantrum, or all of him on the floor of a pit.
+            bool lands = (him.State is BigFootState.Stomp or BigFootState.Rage && him.Since >= BigFootMoves.StompHit)
                 || (him.State == BigFootState.InPit && him.Since >= BigFootTricks.PitFall);
             if (stomps.Lands(lands ? 1f : 0f))
             {

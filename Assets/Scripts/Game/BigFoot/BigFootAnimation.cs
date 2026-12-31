@@ -70,6 +70,7 @@ namespace DontMess
         Vector3 lastPosition;
         float lastTurn;
         float speed;
+        Vector3 cupSize;
         float turning;
         float drop;
         Vector2 gaze;
@@ -109,6 +110,7 @@ namespace DontMess
                 animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg), feet[0], Vector3.back);
             legs[1] = new Limb(transform, animator.GetBoneTransform(HumanBodyBones.RightUpperLeg),
                 animator.GetBoneTransform(HumanBodyBones.RightLowerLeg), feet[1], Vector3.back);
+            cupSize = cup.transform.localScale;
             cup.SetActive(false);
         }
 
@@ -132,6 +134,7 @@ namespace DontMess
             Choose();
             cup.SetActive((self.State == BigFootState.Throw && self.Since < BigFootMoves.ThrowRelease)
                 || (self.State == BigFootState.MakingYogurt && BigFootMoves.HasCup(self.Since)));
+            cup.transform.localScale = cupSize * (self.IsBerserk ? YogurtRecipe.Size(YogurtKind.Giant) : 1f);
         }
 
         // For the points of a photo.

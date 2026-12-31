@@ -83,6 +83,22 @@ namespace DontMess.Tests
             Assert.Less(Vector3.Angle(way, YogurtRecipe.PushFrom(YogurtKind.Explosive, Vector3.zero, new Vector3(0f, -1f, 0.1f), way)), 1f);
             Assert.AreEqual(1f, YogurtRecipe.PushFrom(YogurtKind.Explosive, Vector3.zero, Vector3.back * 2f, way).magnitude, 0.001f);
             Assert.AreEqual(way, YogurtRecipe.PushFrom(YogurtKind.Sticky, Vector3.zero, Vector3.left, way));
+            Assert.AreEqual(YogurtRecipe.PushFrom(YogurtKind.Explosive, Vector3.zero, Vector3.left * 2f, way),
+                YogurtRecipe.PushFrom(YogurtKind.Giant, Vector3.zero, Vector3.left * 2f, way));
+        }
+
+        [Test]
+        public void AGiantOneIsWorseThanAnyOther()
+        {
+            foreach (YogurtKind other in new[] { YogurtKind.Plain, YogurtKind.Sticky, YogurtKind.Explosive })
+            {
+                Assert.Greater(YogurtRecipe.Reach(YogurtKind.Giant), YogurtRecipe.Reach(other));
+                Assert.Greater(YogurtRecipe.Lift(YogurtKind.Giant), YogurtRecipe.Lift(other));
+                Assert.Greater(YogurtRecipe.Size(YogurtKind.Giant), YogurtRecipe.Size(other));
+                Assert.GreaterOrEqual(YogurtRecipe.Stun(YogurtKind.Giant), YogurtRecipe.Stun(other));
+            }
+
+            Assert.IsTrue(YogurtRecipe.HitsEveryone(YogurtKind.Giant));
         }
 
         [Test]

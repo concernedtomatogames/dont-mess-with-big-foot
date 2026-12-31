@@ -48,6 +48,7 @@ namespace DontMess.Playtest
             ["full-match-loss"] = new FullMatchScenario(false),
             ["camera-care"] = new CameraCareScenario(),
             ["finale"] = new FinaleScenario(),
+            ["berserk"] = new BerserkScenario(),
             ["loss"] = new LossScenario(true),
             ["no-cameras"] = new LossScenario(false),
             ["light"] = new LightScenario(),

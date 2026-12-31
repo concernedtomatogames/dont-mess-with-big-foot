@@ -119,6 +119,7 @@ namespace DontMess
             }
 
             Paint(ColorOf(Kind));
+            cup.localScale = Vector3.one * YogurtRecipe.Size(Kind);
             transform.position = start.Value.From;
             // A client's clock of the match is always a bit behind the news, so that they arrive in time. If the yogurt followed that
             // clock, the news of its landing would find it a meter away. If this news is the one that came late, it starts further on.

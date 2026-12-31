@@ -84,6 +84,46 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void GoesBerserkWithATantrumAndThenRunsEverywhere()
+        {
+            mind.GoBerserk();
+            Assert.AreEqual(BigFootState.Rage, mind.State);
+            Live(1f);
+            Assert.AreEqual(0f, mind.Speed);
+            LiveUntil(BigFootState.Wander, BigFootTricks.Rage);
+            Live(0.5f);
+            Assert.AreEqual(Speeds.BigFootRun, mind.Speed);
+            Assert.IsFalse(mind.WantsPhoto(7), "the photos on the ground don't matter any more");
+            mind.GoBerserk();
+            Assert.AreEqual(BigFootState.Wander, mind.State, "one tantrum is enough");
+        }
+
+        [Test]
+        public void RunsToANoiseAtOnceWhenHeIsBerserk()
+        {
+            mind.GoBerserk();
+            LiveUntil(BigFootState.Wander, BigFootTricks.Rage + 0.5f);
+            var van = new Vector3(80f, 0f, 0f);
+            mind.Hear(van);
+            Live(0.1f);
+            Assert.AreEqual(van, mind.Goal);
+            Assert.AreEqual(Speeds.BigFootRun, mind.Speed);
+        }
+
+        [Test]
+        public void FinishesHisThrowBeforeHeGoesBerserk()
+        {
+            StartChase();
+            sightings[0] = Someone(new Vector3(0f, 0f, 12f), canHit: true);
+            LiveUntil(BigFootState.Throw, 3f);
+            mind.GoBerserk();
+            Assert.AreEqual(BigFootState.Throw, mind.State);
+            LiveUntil(BigFootState.Throw, 0.1f);
+            Live(BigFootMoves.Throw);
+            Assert.AreEqual(1, thrown);
+        }
+
+        [Test]
         public void SomeoneMattersMoreThanAPhoto()
         {
             mind.FindPhoto(7, new Vector3(0f, 0f, 6f));

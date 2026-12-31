@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,6 +37,11 @@ namespace DontMess
         /// <summary>About how far they fly, in meters.</summary>
         const float FlightLength = 4.5f;
 
+        // How long the others' computers take to follow a change of speed, in seconds. The usual one makes steps smooth, but someone
+        // who falls at 11 m/s would hang half a meter above the ground.
+        const float SmoothSteps = 0.1f;
+        const float SmoothFlight = 0.05f;
+
         struct Fall : INetworkSerializeByMemcpy
         {
             /// <summary>How many times they were hit. 0 is never.</summary>
@@ -58,6 +64,7 @@ namespace DontMess
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new();
 
         PhotographerMovement movement;
+        NetworkTransform sync;
         Transform figure;
         Vector3 figureRest;
         Quaternion figureTurn;
@@ -105,6 +112,7 @@ namespace DontMess
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
+            sync = GetComponent<NetworkTransform>();
             figure = transform.Find("Figure");
             figureRest = figure.localPosition;
             figureTurn = figure.localRotation;
@@ -204,6 +212,7 @@ namespace DontMess
             }
 
             bool stunned = IsStunned;
+            sync.PositionMaxInterpolationTime = stunned ? SmoothFlight : SmoothSteps;
             if (stunned && !wasStunned && IsOwner)
             {
                 ShowOwnBody(true);
@@ -238,8 +247,8 @@ namespace DontMess
             // They fall on their back, so they turn away from the yogurt.
             Vector3 axis = Vector3.Cross(Vector3.up, push);
             float flight = Mathf.Clamp01(time / InTheAir);
-            float turns = !fall.Value.IsLake && fall.Value.Kind == YogurtKind.Explosive ? 720f : 360f;
-            // One or two whole turns and a quarter, fast at first.
+            float turns = 360f * (fall.Value.IsLake ? 1 : YogurtRecipe.Turns(fall.Value.Kind));
+            // Some whole turns and a quarter, fast at first.
             float angle = Mathf.Lerp(0f, turns + 90f, 1f - Mathf.Pow(1f - flight, 1.7f));
             float rise = Mathf.SmoothStep(0f, 1f, (time - (Seconds - RiseTime)) / RiseTime);
             float height = Mathf.Lerp(Middle, LyingHeight, Mathf.SmoothStep(0f, 1f, (flight - 0.55f) / 0.45f));

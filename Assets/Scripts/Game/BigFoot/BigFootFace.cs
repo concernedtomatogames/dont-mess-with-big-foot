@@ -78,11 +78,19 @@ namespace DontMess
 
         public static BigFootExpression ExpressionWhen(BigFootState state) => state switch
         {
-            BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp or BigFootState.Argue => BigFootExpression.Mad,
+            BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp or BigFootState.Argue or BigFootState.Rage
+                => BigFootExpression.Mad,
             BigFootState.Notice or BigFootState.Slip or BigFootState.InPit => BigFootExpression.Surprised,
             BigFootState.Celebrate or BigFootState.Dancing or BigFootState.Admire or BigFootState.PetDog or BigFootState.Gathering => BigFootExpression.Happy,
             _ => BigFootExpression.Usual,
         };
+
+        /// <summary>When he is berserk, nothing leaves him indifferent.</summary>
+        public static BigFootExpression ExpressionWhen(BigFootState state, bool isBerserk)
+        {
+            BigFootExpression expression = ExpressionWhen(state);
+            return isBerserk && expression == BigFootExpression.Usual ? BigFootExpression.Mad : expression;
+        }
 
         public static bool IsMadWhen(BigFootState state) => ExpressionWhen(state) == BigFootExpression.Mad;
 
@@ -134,9 +142,10 @@ namespace DontMess
 
             double time = self.NetworkManager.ServerTime.Time;
             bool changed = !isShown;
+            BigFootExpression expression = ExpressionWhen(self.State, self.IsBerserk);
             for (int i = 0; i < shares.Length; i++)
             {
-                float share = Mathf.MoveTowards(shares[i], ExpressionWhen(self.State) == Expressions[i] ? 1f : 0f, Time.deltaTime / ChangeTime);
+                float share = Mathf.MoveTowards(shares[i], expression == Expressions[i] ? 1f : 0f, Time.deltaTime / ChangeTime);
                 changed |= share != shares[i];
                 shares[i] = share;
             }
@@ -177,7 +186,7 @@ namespace DontMess
             Vector2 left = figure.LeftToTurn / MostTurn;
             var wanted = new Vector2(Mathf.Clamp(left.x, -1f, 1f), Mathf.Clamp(-left.y, -1f, 1f));
             // Under his mad brow there is only room to the sides.
-            return ExpressionWhen(self.State) == BigFootExpression.Mad ? new Vector2(0.7f * wanted.x, Mathf.Min(wanted.y, 0f)) : wanted;
+            return ExpressionWhen(self.State, self.IsBerserk) == BigFootExpression.Mad ? new Vector2(0.7f * wanted.x, Mathf.Min(wanted.y, 0f)) : wanted;
         }
 
         readonly struct Level

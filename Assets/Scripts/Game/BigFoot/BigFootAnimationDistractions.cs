@@ -25,6 +25,7 @@ namespace DontMess
 
                     return true;
                 case BigFootState.Argue:
+                case BigFootState.Rage:
                     if (self.Since < BigFootMoves.Stomp)
                     {
                         PlayPart(Stomp, 0.15f, 0f);

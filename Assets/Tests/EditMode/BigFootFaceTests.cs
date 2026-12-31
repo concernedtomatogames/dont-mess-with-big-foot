@@ -28,6 +28,7 @@ namespace DontMess.Tests
         [TestCase(BigFootState.Argue, true)]
         [TestCase(BigFootState.PetDog, false)]
         [TestCase(BigFootState.Slip, false)]
+        [TestCase(BigFootState.Rage, true)]
         public void IsMadOnlyWhenHeIsAngry(BigFootState state, bool isMad) => Assert.AreEqual(isMad, BigFootFace.IsMadWhen(state));
 
         [TestCase(BigFootState.Wander, BigFootExpression.Usual)]
@@ -39,6 +40,13 @@ namespace DontMess.Tests
         [TestCase(BigFootState.Sleeping, BigFootExpression.Usual)]
         public void HasAFaceForWhatHappens(BigFootState state, BigFootExpression expected) =>
             Assert.AreEqual(expected, BigFootFace.ExpressionWhen(state));
+
+        [TestCase(BigFootState.Wander, BigFootExpression.Mad)]
+        [TestCase(BigFootState.Suspicious, BigFootExpression.Mad)]
+        [TestCase(BigFootState.Celebrate, BigFootExpression.Happy)]
+        [TestCase(BigFootState.Slip, BigFootExpression.Surprised)]
+        public void IsNeverIndifferentWhenHeIsBerserk(BigFootState state, BigFootExpression expected) =>
+            Assert.AreEqual(expected, BigFootFace.ExpressionWhen(state, true));
 
         [Test]
         public void GlancesAroundButMostlyLooksAhead()

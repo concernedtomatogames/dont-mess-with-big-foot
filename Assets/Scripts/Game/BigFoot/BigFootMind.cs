@@ -34,6 +34,8 @@ namespace DontMess
         Gathering,
         /// <summary>He ran into a pit.</summary>
         InPit,
+        /// <summary>They have the proof, so he goes berserk.</summary>
+        Rage,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -134,7 +136,7 @@ namespace DontMess
         public event Action Stomped;
 
         /// <summary>True if he would go to this photo if he saw it now.</summary>
-        public bool WantsPhoto(ulong id) => State == BigFootState.Wander && Photo == 0 && !IsCaptivated && !donePhotos.Contains(id);
+        public bool WantsPhoto(ulong id) => State == BigFootState.Wander && Photo == 0 && !IsBerserk && !IsCaptivated && !donePhotos.Contains(id);
 
         /// <summary>He sees a photo on the ground.</summary>
         public void FindPhoto(ulong id, Vector3 place)
@@ -234,6 +236,13 @@ namespace DontMess
                     break;
                 case BigFootState.InPit:
                     SitInThePit();
+                    break;
+                case BigFootState.Rage:
+                    if (Since >= BigFootTricks.Rage)
+                    {
+                        GoHome();
+                    }
+
                     break;
                 case BigFootState.Suspicious:
                     Search(seconds, arrived);
@@ -352,7 +361,7 @@ namespace DontMess
                 return;
             }
 
-            Speed = IsCaptivated ? Speeds.BigFootSearch : Speeds.BigFootWalk;
+            Speed = IsBerserk ? Speeds.BigFootRun : IsCaptivated ? Speeds.BigFootSearch : Speeds.BigFootWalk;
             // The first moments may still be about the place before.
             if (arrived && Since > 0.5f)
             {
@@ -420,9 +429,9 @@ namespace DontMess
 
             if (Speed == 0f)
             {
-                if (lookingSince >= ListenTime)
+                if (IsBerserk || lookingSince >= ListenTime)
                 {
-                    Speed = Speeds.BigFootSearch;
+                    Speed = IsBerserk ? Speeds.BigFootRun : Speeds.BigFootSearch;
                     lookingSince = 0f;
                 }
 

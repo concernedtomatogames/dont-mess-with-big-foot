@@ -263,7 +263,7 @@ The yogurt machine stays in the cabin, and he carries a limited supply. Special 
 | Plain | From the start | 3-second stun, covers the lens. Never runs out. |
 | Sticky | Noon | 3-second stun, and leaves a puddle for 30 seconds. Anyone in it, Bigfoot too, keeps 40% of their speed and can't sprint or jump |
 | Explosive | Nightfall | 5-second stun, launches everyone within 4.5 m of the blast. It blinks in the air |
-| Giant | Finale only | Huge blast that sends the whole group flying |
+| Giant | Finale only | Huge blast that sends the whole group flying: everyone within 7 m, with a 5-second stun |
 
 ### Ingredients
 

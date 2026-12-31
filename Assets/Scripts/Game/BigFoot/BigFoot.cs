@@ -83,6 +83,9 @@ namespace DontMess
         /// <summary>The special yogurts that he carries, ready or not. Only on the host.</summary>
         public int SpecialYogurts => supply.Sticky + supply.Explosive + supply.Waiting;
 
+        /// <summary>The photographers have all the proof and want to leave, so he only throws giant yogurts.</summary>
+        public bool IsBerserk => MatchFlow.Current != null && MatchFlow.Current.IsSpawned && MatchFlow.Current.Stage == MatchStage.Finale;
+
         /// <summary>For playtests: he stays where he is and notices nobody. Only on the host.</summary>
         public bool IsPuppet { get; private set; }
 
@@ -153,6 +156,11 @@ namespace DontMess
             if (IsPuppet)
             {
                 return;
+            }
+
+            if (IsBerserk && !mind.IsBerserk)
+            {
+                Life.GoBerserk();
             }
 
             if (Time.time >= nextSense)
@@ -407,7 +415,7 @@ namespace DontMess
             }
 
             Vector3 aim = Aim(target, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f);
-            Throw(aim, supply.Take(Random.value));
+            Throw(aim, IsBerserk ? YogurtKind.Giant : supply.Take(Random.value));
         }
 
         void RuinPhoto()

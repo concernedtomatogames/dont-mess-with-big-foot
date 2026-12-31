@@ -26,6 +26,8 @@ namespace DontMess
         const float LongestSettling = 2f;
         // If his path ended further than this from the place, he can't get there.
         const float MostMiss = 2f;
+        // When he is berserk he hardly stops between two runs.
+        const float ShortestRest = 0.4f;
         // How often he goes back to something that was interrupted, and for how long at least.
         const int MostTries = 2;
         const float ShortestReturn = 8f;
@@ -192,6 +194,15 @@ namespace DontMess
             return Begin(one, false);
         }
 
+        /// <summary>His routine ends here: from now on he runs from place to place until he finds someone. Only for the host.</summary>
+        public void GoBerserk()
+        {
+            next = null;
+            Leave();
+            now = Plan(true);
+            mind.GoBerserk();
+        }
+
         /// <summary>For playtests: he has done what he does now for long enough.</summary>
         public void Finish()
         {
@@ -244,7 +255,7 @@ namespace DontMess
             }
 
             Leave();
-            now = Plan();
+            now = Plan(mind is { IsBerserk: true });
             return now.Place;
         }
 
@@ -300,8 +311,13 @@ namespace DontMess
             now = null;
         }
 
-        Outing Plan()
+        Outing Plan(bool isBerserk)
         {
+            if (isBerserk)
+            {
+                return new Outing { Activity = BigFootState.Wander, Place = walks(false), Closeness = WalkCloseness, Seconds = ShortestRest };
+            }
+
             bool isEarly = firstWalks > 0 && !onlyWalks;
             firstWalks--;
             BigFootState activity = onlyWalks || isEarly ? BigFootState.Wander : routine.Next(Hour, DistanceTo, Random.value);

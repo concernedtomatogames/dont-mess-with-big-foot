@@ -22,6 +22,31 @@ namespace DontMess
         /// <summary>The place where he goes now is so interesting that he hardly notices people until he leaves it.</summary>
         public void Captivate() => prize = Goal;
 
+        /// <summary>
+        /// The photographers have all the proof they need. From now on he runs wherever he goes and doesn't care about photos on the
+        /// ground. The distractions still work.
+        /// </summary>
+        public bool IsBerserk { get; private set; }
+
+        /// <summary>For the rest of the match. First he has a tantrum, unless he is busy with something that he can't leave.</summary>
+        public void GoBerserk()
+        {
+            if (IsBerserk)
+            {
+                return;
+            }
+
+            IsBerserk = true;
+            suspicion.Clear();
+            mood = 0f;
+            if (CanBeDistracted || State == BigFootState.Notice)
+            {
+                angry = false;
+                Enter(BigFootState.Rage);
+                Speed = 0f;
+            }
+        }
+
         /// <summary>He stepped on something slippery. False if he can't fall now.</summary>
         /// <param name="position">Where he is.</param>
         public bool Slip(Vector3 position)

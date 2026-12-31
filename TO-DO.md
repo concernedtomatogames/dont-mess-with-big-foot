@@ -93,7 +93,7 @@ flowchart LR
 
    | Data | Must match | First limits, to tune |
    | --- | --- | --- |
-   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. Something short, like a yogurt, may be elsewhere for 4 samples, about 0.2 s. A jump to another place has 0.5 s to settle |
+   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. What exists for less than 100 samples, like a yogurt, may be up to 2 m away for 6 of them, about 0.2 s: who it hits is a fact, and has to match. A jump to another place has 0.5 s to settle |
    | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host. The first second after someone joins doesn't count |
    | Events | Same events, each exactly once | None missing or duplicated |
 
@@ -480,13 +480,24 @@ Goal: a complete match, from arriving in the van to the newspaper.
     events), and failed as it must with each `-BreakSync`. `yogurt` and `ruined-photos` passed with 2 players on a bad
     connection. On Ultra at 1920x1080: average 15.8 ms, 95% under 18.5 ms, worst 62.0 ms, the only slow frame, after a photo. Missing: the sound of the splash, for 3.18. Shots: `Screenshots/2.14-thrown-out.png` and
     `Screenshots/2.14-shore.png`.
-- [ ] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
+- [x] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
   him; one player aboard is enough.
   - Partial 2026-12-31. `MatchFlow`: with a full meter somebody starts the van and it needs 15 seconds in total with someone
     standing next to it. It stops when nobody is there and goes on from the same point. The whole forest hears it. Missing:
     Bigfoot going berserk with giant yogurt, which the session of the yogurts builds with `MatchFlow.Current.Stage`. Scenario
     `finale` passed with 2 players on a perfect and on a bad connection. It failed as it must with each `-BreakSync`. Shot:
     `Screenshots/2.15-engine.png`.
+  - Done 2026-12-31. With a full meter Bigfoot has a tantrum, forgets his routine and runs everywhere, always with a mad face. He
+    runs to the van as soon as he hears it and only throws giant yogurts: a cup 2.6 times as big, that sends everyone within 7 m
+    flying and leaves them 5 s on the ground. He ignores photos on the ground, but the distractions still work. The code is in
+    `BigFootMind.GoBerserk`, `BigFootLife.GoBerserk` and `YogurtRecipe`. From 57 m away he throws after 12 s of engine, and the
+    bots left after 20 s with one hit each. Scenario `berserk` and `finale` passed with 2 players on a perfect and on a bad
+    connection, and `berserk` failed as it must with each `-BreakSync`. Tests: 654 edit mode and 1 play mode in total. The others
+    now follow someone who flies twice as fast, so nobody hangs in the air before they land. Shots:
+    `Screenshots/2.15-berserk.png` and `Screenshots/2.15-giant.png`.
+  - The sync test had wrong alarms: Netcode corrects the clock of someone who has just joined by up to 0.3 s in 20 seconds, and
+    the comparison took that for a wrong place. It now knows how wrong the clock was at each moment. Of 140 earlier comparisons, 6 change from
+    failed to passed, none from passed to failed, and 39 still fail as before.
 - [x] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.
   - Done 2026-12-31. Winning when the van leaves; losing at 3 a.m. without a full meter, or when every camera is broken
     without a repair left and there are no photos to deliver. With a full meter 3 a.m. changes nothing (Santiago's answer to

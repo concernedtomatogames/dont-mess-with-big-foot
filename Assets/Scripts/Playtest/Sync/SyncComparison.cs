@@ -46,9 +46,11 @@ namespace DontMess.Playtest
         const float JumpSpeed = 40f;
         // Too few samples can't prove anything.
         const int MinSamples = 30;
-        // Something that only exists for a second or two, like a yogurt, may be somewhere else for this many samples, about 0.2 s.
-        // That is how long the news takes that it touched someone.
-        const int ShortMoment = 4;
+        // A yogurt flies at 18 m/s and exists for a second or two. The news that it touched someone takes a moment, about 0.2 s or
+        // this many samples, and in one slow frame of 0.1 s it flies 1.8 m. Who it hits is a fact, and that must match exactly.
+        const int ShortLife = 100;
+        const int ShortMoment = 6;
+        const float WorstOfShort = 2f;
 
         public static SyncReport Compare(SyncTrack host, SyncTrack client)
         {
@@ -87,18 +89,32 @@ namespace DontMess.Playtest
                     continue;
                 }
 
+                // The same by the server time of that moment. It explains the windows in which Netcode was still correcting it.
+                List<(double time, Vector3 position)> byServerTime = seen
+                    .Select(one => (one.time + client.ClockErrorAt(one.time), one.position)).OrderBy(one => one.Item1).ToList();
+                (List<float> allByServerTime, double serverDelay) = Closest(truth, byServerTime, -MaxDelay, MaxDelay, DelayStep, MinSamples);
+
                 var best = new List<float>();
                 double leastDelay = double.PositiveInfinity;
                 double mostDelay = double.NegativeInfinity;
                 foreach (var window in seen.GroupBy(one => (int)((one.time - start) / Window)))
                 {
-                    (List<float> distances, double delay) = Closest(
-                        truth, window.ToList(), Math.Max(usualDelay - DelayDrift, -MaxDelay), Math.Min(usualDelay + DelayDrift, MaxDelay),
-                        FineDelayStep, MinWindowSamples);
+                    List<(double time, Vector3 position)> samples = window.ToList();
+                    (List<float> distances, double delay) = ClosestTo(usualDelay, 0, truth, samples);
+                    if (allByServerTime != null)
+                    {
+                        double error = client.ClockErrorAt(samples[samples.Count / 2].time);
+                        (List<float> others, double otherDelay) = ClosestTo(serverDelay, error, truth, samples);
+                        if (distances != null && others != null && others.Count >= distances.Count && Score(others) < Score(distances))
+                        {
+                            (distances, delay) = (others, otherDelay);
+                        }
+                    }
+
                     if (distances == null)
                     {
                         // Too short to have its own.
-                        best.AddRange(Distances(truth, window.ToList(), usualDelay));
+                        best.AddRange(Distances(truth, samples, usualDelay));
                         continue;
                     }
 
@@ -113,13 +129,14 @@ namespace DontMess.Playtest
                 }
 
                 best.Sort();
-                float usual = best[best.Count - 1 - Math.Max(best.Count * 5 / 100, ShortMoment)];
+                bool isShort = best.Count < ShortLife;
+                float usual = best[best.Count - 1 - (isShort ? ShortMoment : best.Count * 5 / 100)];
                 float worst = best[best.Count - 1];
                 report.moveSamples += best.Count;
                 string summary = FormattableString.Invariant(
                     $"{id}: 95% within {usual:0.00} m, worst {worst:0.00} m, {leastDelay * 1000:0} to {mostDelay * 1000:0} ms behind, {best.Count} samples");
                 report.movement.Add(summary);
-                if (usual > UsualDistance || worst > WorstDistance)
+                if (usual > UsualDistance || worst > (isShort ? WorstOfShort : WorstDistance))
                 {
                     report.differences.Add("Position of " + summary);
                 }
@@ -138,6 +155,15 @@ namespace DontMess.Playtest
                 .Select(i => truth[i].time)
                 .ToArray();
 
+        /// <summary>The same for a short time, in which the delay is close to the usual one.</summary>
+        /// <param name="clockError">From <see cref="SyncTrack.ClockErrorAt"/>, if the usual delay is by the server time.</param>
+        static (List<float> distances, double delay) ClosestTo(
+            double usual, double clockError, List<(double time, Vector3 position)> truth, List<(double time, Vector3 position)> seen) =>
+            Closest(truth, seen, Math.Max(usual - DelayDrift, -MaxDelay) - clockError, Math.Min(usual + DelayDrift, MaxDelay) - clockError,
+                FineDelayStep, MinWindowSamples);
+
+        static double Score(List<float> distances) => distances.Average(one => (double)one * one);
+
         /// <summary>The delay that explains the differences best, and what is left of them. Null with too few samples.</summary>
         static (List<float> distances, double delay) Closest(
             List<(double time, Vector3 position)> truth, List<(double time, Vector3 position)> seen,
@@ -154,7 +180,7 @@ namespace DontMess.Playtest
                     continue;
                 }
 
-                double score = distances.Average(one => (double)one * one);
+                double score = Score(distances);
                 // A still object fits every delay, so prefer the smallest one.
                 if (score < bestScore - 1e-6 || (score < bestScore + 1e-6 && Math.Abs(delay) < Math.Abs(bestDelay)))
                 {

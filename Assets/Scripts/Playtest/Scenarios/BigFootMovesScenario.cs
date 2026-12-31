@@ -81,8 +81,9 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => bigFoot.State == state, 5f, "him to " + state);
             Watch(bigFoot, new Vector3(2.2f, 1.8f, 4.4f));
             yield return test.WaitUntil(() => bigFoot.Since >= shotAt, 5f, "the middle of " + state);
-            float madness = bigFoot.GetComponent<BigFootFace>().Madness;
-            test.Check(madness == (BigFootFace.IsMadWhen(state) ? 1f : 0f), "the right face for " + state + ", but his madness is " + madness);
+            BigFootExpression expected = BigFootFace.ExpressionWhen(state);
+            float share = bigFoot.GetComponent<BigFootFace>().ShareOf(expected);
+            test.Check(share == 1f, "the " + expected + " face for " + state + ", but it is only " + share + " of it");
             yield return test.Shot(state.ToString().ToLowerInvariant());
             if (test.Player == 0)
             {

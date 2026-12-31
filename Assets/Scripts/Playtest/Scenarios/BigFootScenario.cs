@@ -34,15 +34,25 @@ namespace DontMess.Playtest
             var face = bigFoot.GetComponent<BigFootFace>();
             camera.transform.position = bigFoot.position + bigFoot.TransformDirection(new Vector3(0.5f, 2.45f, 2.1f));
             camera.transform.LookAt(bigFoot.position + 2.4f * Vector3.up);
-            test.Check(face.Madness == 0f, "his usual face");
+            test.Check(face.ShareOf(BigFootExpression.Usual) == 1f, "his usual face");
             yield return test.WaitUntil(() => face.IsBlinking, 2f * BigFootFace.BlinkEvery, "him to blink");
             yield return test.Shot("blink");
             yield return test.WaitUntil(() => !face.IsBlinking, 1f, "his eyes again");
             BigFoot.Current.Perform(BigFootState.Chase);
-            yield return test.WaitUntil(() => face.Madness == 1f && !face.IsBlinking, 1f, "a mad face");
+            yield return test.WaitUntil(() => face.ShareOf(BigFootExpression.Mad) == 1f && !face.IsBlinking, 1f, "a mad face");
             yield return test.Shot("mad");
+            foreach ((BigFootState state, BigFootExpression expression) in new[]
+            {
+                (BigFootState.Notice, BigFootExpression.Surprised), (BigFootState.Admire, BigFootExpression.Happy),
+            })
+            {
+                BigFoot.Current.Perform(state);
+                yield return test.WaitUntil(() => face.ShareOf(expression) == 1f && !face.IsBlinking, 1f, "his " + expression + " face");
+                yield return test.Shot(expression.ToString().ToLowerInvariant());
+            }
+
             BigFoot.Current.Perform(BigFootState.Wander);
-            yield return test.WaitUntil(() => face.Madness == 0f, 1f, "his usual face again");
+            yield return test.WaitUntil(() => face.ShareOf(BigFootExpression.Mad) == 0f, 1f, "his mad face to go away");
 
             float nearest = 1f;
             for (int i = 0; i < levels.Length; i++)

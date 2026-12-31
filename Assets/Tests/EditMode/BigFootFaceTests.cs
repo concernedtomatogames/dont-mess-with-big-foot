@@ -9,7 +9,8 @@ namespace DontMess.Tests
 {
     public class BigFootFaceTests
     {
-        static readonly string[] Expressions = { BigFootFace.MadName, BigFootFace.BlinkName };
+        static readonly string[] Expressions = BigFootFace.Expressions.Select(one => one.ToString())
+            .Concat(BigFootFace.LookNames).Append(BigFootFace.BlinkName).ToArray();
 
         static GameObject Prefab => AssetDatabase.LoadAssetAtPath<GameObject>(BigFootCharacter.PrefabPath);
 
@@ -28,6 +29,36 @@ namespace DontMess.Tests
         [TestCase(BigFootState.PetDog, false)]
         [TestCase(BigFootState.Slip, false)]
         public void IsMadOnlyWhenHeIsAngry(BigFootState state, bool isMad) => Assert.AreEqual(isMad, BigFootFace.IsMadWhen(state));
+
+        [TestCase(BigFootState.Wander, BigFootExpression.Usual)]
+        [TestCase(BigFootState.Notice, BigFootExpression.Surprised)]
+        [TestCase(BigFootState.Slip, BigFootExpression.Surprised)]
+        [TestCase(BigFootState.Celebrate, BigFootExpression.Happy)]
+        [TestCase(BigFootState.Dancing, BigFootExpression.Happy)]
+        [TestCase(BigFootState.PetDog, BigFootExpression.Happy)]
+        [TestCase(BigFootState.Sleeping, BigFootExpression.Usual)]
+        public void HasAFaceForWhatHappens(BigFootState state, BigFootExpression expected) =>
+            Assert.AreEqual(expected, BigFootFace.ExpressionWhen(state));
+
+        [Test]
+        public void GlancesAroundButMostlyLooksAhead()
+        {
+            const double step = 0.05;
+            const int minutes = 10;
+            var sides = new bool[2];
+            double away = 0.0;
+            for (double time = 0.0; time < minutes * 60.0; time += step)
+            {
+                Vector2 look = BigFootFace.GlanceAt(time);
+                Assert.LessOrEqual(look.magnitude, 1f + 1e-4f);
+                away += look == Vector2.zero ? 0.0 : step;
+                sides[0] |= look.x < -0.8f;
+                sides[1] |= look.x > 0.8f;
+            }
+
+            Assert.AreEqual(BigFootFace.GlanceTime / BigFootFace.GlanceEvery, away / (minutes * 60.0), 0.03);
+            Assert.IsTrue(sides[0] && sides[1], "to both sides");
+        }
 
         [TestCaseSource(nameof(Expressions))]
         public void EveryLevelHasTheExpressionAndItOnlyMovesHisFace(string expression)
@@ -51,7 +82,7 @@ namespace DontMess.Tests
                 // Otherwise the light on his fur would change with his mood.
                 int turned = Enumerable.Range(0, turns.Length).Count(i => turns[i].magnitude > 0.05f && weights[i].boneIndex0 != head);
                 Assert.AreEqual(0, turned, level.name + " changes the light on his body");
-                if (expression == BigFootFace.MadName)
+                if (expression == nameof(BigFootExpression.Mad))
                 {
                     Assert.IsTrue(moved.Any(i => turns[i].magnitude > 0.2f), level.name + " has no light on his brow");
                 }

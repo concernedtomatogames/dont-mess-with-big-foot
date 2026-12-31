@@ -7,6 +7,8 @@ namespace DontMess
     /// looks at.
     /// </summary>
     [RequireComponent(typeof(Animator), typeof(BigFoot))]
+    // Before BigFootFace, whose eyes go where the head has not arrived yet.
+    [DefaultExecutionOrder(-1)]
     public sealed partial class BigFootAnimation : MonoBehaviour
     {
         public const string SpeedName = "Speed";
@@ -74,6 +76,12 @@ namespace DontMess
 
         /// <summary>Where his face points.</summary>
         public Vector3 Looks => Quaternion.Euler(0f, gaze.x * gazeShare, 0f) * transform.forward;
+
+        /// <summary>Something has his attention, and his head follows it.</summary>
+        public bool IsLooking { get; private set; }
+
+        /// <summary>How many degrees his head still has to turn to face it: x to his right and y down.</summary>
+        public Vector2 LeftToTurn { get; private set; }
 
         public float Speed => speed;
 
@@ -277,6 +285,8 @@ namespace DontMess
             float pace = 1f - Mathf.Exp(-7f * Time.deltaTime);
             gaze = Vector2.Lerp(gaze, wanted, pace);
             gazeShare = Mathf.Lerp(gazeShare, share, pace);
+            IsLooking = share > 0f;
+            LeftToTurn = new Vector2(side, down) - gaze * gazeShare;
             if (gazeShare < 0.01f)
             {
                 return;

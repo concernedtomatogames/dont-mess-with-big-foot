@@ -424,7 +424,14 @@ Goal: a complete match, from arriving in the van to the newspaper.
   three special yogurts at his machine.
   - Partial 2026-12-31. Santiago asked for the models to be made here, as detailed as the others, with few triangles and levels of
     detail. `BerryBush.blend` has 4,340, 1,308 and 420 triangles, and `Beehive.blend` 3,394, 962 and 240, both from
-    `ArtSource/Forest/ingredients.py`. Missing: place them, and that Bigfoot gathers and makes yogurt.
+    `ArtSource/Forest/ingredients.py`.
+  - Partial 2026-12-31. Six berry bushes, five beehives and six groups of mushrooms, all over the forest (`IngredientPlaces`).
+    Gathering is a part of his `Routine`: he takes what he doesn't have yet, and with one of each he makes three special
+    yogurts. What he makes in the morning is sticky at noon, then he makes sticky ones, and at night explosive ones. The free
+    batches of 2.10 are gone, except in the levels that start later. Players can hide in the berry bushes. To place them
+    again, use Tools > Big Foot > Rebuild Routine In Scene. Tests: `RoutineTests`, `SpecialYogurtTests` and `BigFootClipsTests`, 599 edit
+    mode and 1 play mode in total. Missing: Santiago plays it himself; scenario `gather` with 2 players on both connections
+    and with each `-BreakSync`; the frame time; and a screenshot.
 - [x] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
   - Done 2026-12-31. The puddle is 2 m around its middle and lasts 30 seconds. Whoever is in it, Bigfoot too, keeps 40% of their
     speed, and players can't sprint or jump. Someone who joins late sees it too. Until 2.9 Bigfoot gets a single batch of three
@@ -450,6 +457,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
 - [ ] **2.13 Pits** `N` `V`: trap players and Bigfoot for a moment; ramp to walk out.
   - Partial 2026-12-31. The pits of 1.6 already trap players until they walk out by the ramp. Missing: Bigfoot falls in when
     someone lures him, on top of his routine of 3.1.
+  - Partial 2026-12-31. When he runs after someone and there is a pit between them, he runs straight into it. He lies on his
+    back, looks around and walks out by the ramp, about 7 seconds, and then he is careful for 25. The code is in `Pit` and
+    `BigFootPits`. Tests: `PitTests`. Missing: Santiago plays it himself; scenario `pit` with 2 players on both connections
+    and with each `-BreakSync`; and a screenshot.
 - [x] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
   - Done 2026-12-31. Feet more than 0.3 m under water are too deep: the lake throws them in an arc to the nearest free place on
     the shore, where they are dizzy for 3 seconds with their photos around them. It isn't a yogurt hit and their lens stays as

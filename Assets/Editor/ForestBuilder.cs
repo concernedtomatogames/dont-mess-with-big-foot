@@ -20,7 +20,7 @@ namespace DontMess.Editor
         /// <summary>Unity's own layer. It stops bodies, but nothing that looks or flies: those only ask for the world.</summary>
         const int IgnoreRaycast = 2;
         const string Models = "Assets/Meshes/Environment/";
-        const string ForestModels = Models + "AutumnForest-new-meshes/";
+        internal const string ForestModels = Models + "AutumnForest-new-meshes/";
         const string VanModel = "Assets/Meshes/Van.blend";
         const string NavMeshPath = "Assets/Scenes/Main/NavMesh.asset";
         const string GroundCoverPath = "Assets/Scenes/Main/GroundCover.asset";
@@ -518,13 +518,16 @@ namespace DontMess.Editor
         }
 
         /// <summary>Its hiding place is as round as its leaves. The corners of a box would hide him behind nothing.</summary>
-        static void Fit(GameObject bush)
+        internal static void Fit(GameObject bush)
         {
             var leaves = bush.AddComponent<MeshCollider>();
             leaves.sharedMesh = BestMesh(bush);
             leaves.convex = true;
             leaves.isTrigger = true;
         }
+
+        /// <summary>Solid, with the shape of its simplest model.</summary>
+        internal static void AddCollider(GameObject thing) => thing.AddComponent<MeshCollider>().sharedMesh = LastMesh(thing);
 
         /// <summary>For the bushes of a scene that still have boxes, so the forest doesn't have to be built again.</summary>
         public static void FitBushes(Transform world)
@@ -685,7 +688,7 @@ namespace DontMess.Editor
         static Mesh LastMesh(GameObject model) => model.GetComponentsInChildren<MeshFilter>()[^1].sharedMesh;
 
         /// <summary>For the models that have no levels of detail of their own.</summary>
-        static void HideWhenSmall(GameObject thing)
+        internal static void HideWhenSmall(GameObject thing)
         {
             var group = thing.AddComponent<LODGroup>();
             group.SetLODs(new[] { new LOD(SmallestOnScreen, thing.GetComponentsInChildren<Renderer>()) });
@@ -902,7 +905,7 @@ namespace DontMess.Editor
             return group;
         }
 
-        static GameObject Place(Transform parent, string model, Vector3 at)
+        internal static GameObject Place(Transform parent, string model, Vector3 at)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(model);
             if (asset == null)

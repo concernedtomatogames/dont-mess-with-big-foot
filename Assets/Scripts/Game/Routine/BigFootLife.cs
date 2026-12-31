@@ -32,6 +32,8 @@ namespace DontMess
         const float WalkCloseness = 1.2f;
         const float ExactCloseness = 0.45f;
         const float InterestCloseness = 1.7f;
+        // A place to gather may be this many times further than the nearest one.
+        const float MostWhim = 3f;
 
         /// <summary>One thing that he does, with the walk to its place.</summary>
         sealed class Outing
@@ -66,9 +68,13 @@ namespace DontMess
         Func<Vector3, Vector3> onGround;
         Outing now;
         Outing next;
+        RoutineSpot lastGathered;
         Transform seat;
         float seated;
         bool onlyWalks;
+
+        /// <summary>He has already got one of these for his next batch.</summary>
+        public bool Has(Ingredient what) => routine.Has(what);
 
         /// <summary>He finished at the yogurt machine. For the ones that he carries.</summary>
         public event Action MadeYogurt;
@@ -98,6 +104,8 @@ namespace DontMess
             BigFootState.WatchingTv => 0.4f,
             BigFootState.Dancing => 0.5f,
             BigFootState.Sleeping => 0f,
+            // He only has eyes for the honey.
+            BigFootState.Gathering => 0.7f,
             _ => 1f,
         };
 
@@ -162,7 +170,12 @@ namespace DontMess
                 return true;
             }
 
-            RoutineSpot spot = RoutineSpot.Nearest(activity, transform.position);
+            return GoDo(activity == BigFootState.Gathering ? NextToGather() : RoutineSpot.Nearest(activity, transform.position), seconds);
+        }
+
+        /// <summary>He does the thing of this place.</summary>
+        public bool GoDo(RoutineSpot spot, float seconds)
+        {
             if (spot == null)
             {
                 return false;
@@ -171,6 +184,16 @@ namespace DontMess
             Outing one = At(spot, seconds);
             one.IsAsked = true;
             return Begin(one, false);
+        }
+
+        /// <summary>For playtests: he has done what he does now for long enough.</summary>
+        public void Finish()
+        {
+            if (now != null)
+            {
+                now.Done = now.Seconds;
+                mind.ChangePlans(false);
+            }
         }
 
         /// <summary>For playtests: no activities, only walks.</summary>
@@ -248,8 +271,15 @@ namespace DontMess
             if (now.IsThere && !now.GaveUp && !now.IsInterest)
             {
                 routine.Did(now.Activity);
-                if (now.Activity == BigFootState.MakingYogurt && now.IsDone)
+                // Whoever scares him away in time saves someone from a special yogurt.
+                if (now.Activity == BigFootState.Gathering && now.IsDone)
                 {
+                    routine.Gathered(now.Spot.Ingredient);
+                    lastGathered = now.Spot;
+                }
+                else if (now.Activity == BigFootState.MakingYogurt && now.IsDone)
+                {
+                    routine.UsedEverything();
                     MadeYogurt?.Invoke();
                 }
             }
@@ -270,12 +300,37 @@ namespace DontMess
             float seconds = Routine.Seconds(activity, Random.value);
             return activity == BigFootState.Wander
                 ? new Outing { Activity = activity, Place = walks(), Closeness = WalkCloseness, Seconds = seconds }
-                : At(RoutineSpot.Nearest(activity, transform.position), seconds);
+                : At(activity == BigFootState.Gathering ? NextToGather() : RoutineSpot.Nearest(activity, transform.position), seconds);
+        }
+
+        /// <summary>
+        /// Where he goes for something that he doesn't have yet. Not always the same place, because whoever knows where he goes
+        /// can wait for him there.
+        /// </summary>
+        RoutineSpot NextToGather()
+        {
+            RoutineSpot best = null;
+            float least = float.PositiveInfinity;
+            foreach (RoutineSpot one in RoutineSpot.All)
+            {
+                if (one.Activity != BigFootState.Gathering || one == lastGathered || routine.Has(one.Ingredient))
+                {
+                    continue;
+                }
+
+                float effort = Vector3.Distance(one.transform.position, transform.position) * Random.Range(1f, MostWhim);
+                if (effort < least)
+                {
+                    (best, least) = (one, effort);
+                }
+            }
+
+            return best;
         }
 
         float DistanceTo(BigFootState activity)
         {
-            RoutineSpot spot = RoutineSpot.Nearest(activity, transform.position);
+            RoutineSpot spot = activity == BigFootState.Gathering ? NextToGather() : RoutineSpot.Nearest(activity, transform.position);
             return spot != null ? Vector3.Distance(spot.transform.position, transform.position) : float.PositiveInfinity;
         }
 

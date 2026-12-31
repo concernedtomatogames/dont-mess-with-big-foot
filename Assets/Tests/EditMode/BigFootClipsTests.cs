@@ -10,7 +10,7 @@ namespace DontMess.Tests
 {
     public class BigFootClipsTests
     {
-        static readonly string[] Loops = { "Stand", "Idle", "Walk", "Run", "Step", "Search", "Water", "Yogurt", "WatchTv", "Dance", "Sleep" };
+        static readonly string[] Loops = { "Stand", "Idle", "Walk", "Run", "Step", "Search", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" };
 
         Puppet puppet;
 
@@ -171,7 +171,7 @@ namespace DontMess.Tests
             Assert.IsFalse(animator.applyRootMotion);
             var controller = (AnimatorController)animator.runtimeAnimatorController;
             ChildAnimatorState[] states = controller.layers[0].stateMachine.states;
-            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Move", "Water", "Yogurt", "WatchTv", "Dance", "Sleep" },
+            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Move", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" },
                 states.Select(one => one.state.name));
             Assert.IsTrue(states.All(one => one.state.motion != null));
         }

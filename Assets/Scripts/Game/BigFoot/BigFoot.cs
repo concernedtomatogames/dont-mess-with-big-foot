@@ -79,6 +79,9 @@ namespace DontMess
 
         float Sight => BigFootSenses.SightAt(MatchClock.Current != null ? MatchClock.Current.Hour : DayTime.Start) * Life.Eyes;
 
+        /// <summary>The special yogurts that he carries, ready or not. Only on the host.</summary>
+        public int SpecialYogurts => supply.Sticky + supply.Explosive + supply.Waiting;
+
         /// <summary>For playtests: he stays where he is and notices nobody. Only on the host.</summary>
         public bool IsPuppet { get; private set; }
 
@@ -107,6 +110,7 @@ namespace DontMess
             mind = Life.MakeMind(NextPlace, OnNavMesh);
             mind.Released += ThrowYogurt;
             mind.Stomped += RuinPhoto;
+            Life.MadeYogurt += supply.Make;
             Noises.Made += OnNoise;
             lastSense = Time.time;
         }
@@ -150,6 +154,7 @@ namespace DontMess
             supply.Reach(MatchClock.Current != null ? MatchClock.Current.Phase : DayPhase.Morning);
             mind.Think(Time.deltaTime, transform.position, HasArrived(), sightings);
             Go();
+            LookForPits();
             if (mind.State == BigFootState.Stomp && mind.Since < BigFootMoves.StompHit)
             {
                 StepTowards(mind.Goal);
@@ -196,7 +201,7 @@ namespace DontMess
                     Position = feet,
                     ShareSeen = share,
                     Suspicion = BigFootSenses.Suspicion(share, distance, stance, sight) * Life.Eyes,
-                    CanHit = share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
+                    CanHit = !HoldsFire && share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
                         && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
                 });
             }
@@ -283,7 +288,7 @@ namespace DontMess
             way.y = 0f;
             // A rest is a rest: he doesn't turn to where he will go later.
             bool turns = way.sqrMagnitude > 0.04f && (mind.State != BigFootState.Wander || mind.Speed > 0f);
-            if (turns && mind.State is not (BigFootState.Celebrate or BigFootState.Stomp or BigFootState.Slip))
+            if (turns && mind.State is not (BigFootState.Celebrate or BigFootState.Stomp or BigFootState.Slip or BigFootState.InPit))
             {
                 float speed = mind.State is BigFootState.Chase or BigFootState.Notice or BigFootState.Throw ? TurnSpeedAngry : TurnSpeed;
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), speed * Time.deltaTime);

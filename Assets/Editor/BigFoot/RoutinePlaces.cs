@@ -75,12 +75,26 @@ namespace DontMess.Editor
 
             PlacesForNaps();
             BuildTv(cabin.Find("TV"));
+            IngredientPlaces.Build(world, places, layout);
+            PlacePits();
 
             RoutineSpot Inside(BigFootState activity, Vector3 at, float turn) =>
                 Spot(places, activity, cabin.TransformPoint(at), cabin.rotation * Quaternion.Euler(0f, turn, 0f));
 
             RoutineSpot Outside(BigFootState activity, Vector2 at, float turn) =>
                 Spot(places, activity, ForestBuilder.OnGround(ground, at), Quaternion.Euler(0f, turn, 0f));
+
+            void PlacePits()
+            {
+                Remove(world, "Pits");
+                Transform pits = Child(world, "Pits");
+                foreach (ForestLayout.Pit one in layout.pits)
+                {
+                    Transform pit = Child(pits, "Pit");
+                    pit.SetPositionAndRotation(ForestBuilder.OnGround(ground, one.center), Quaternion.LookRotation(new Vector3(one.ramp.x, 0f, one.ramp.y)));
+                    pit.gameObject.AddComponent<Pit>().Fill(layout.pitRadius);
+                }
+            }
 
             void PlacesForNaps()
             {
@@ -156,7 +170,7 @@ namespace DontMess.Editor
             throw new InvalidOperationException("There is no room for Bigfoot near " + wish);
         }
 
-        static bool HasRoom(Collider ground, Vector2 at)
+        internal static bool HasRoom(Collider ground, Vector2 at)
         {
             Vector3 feet = ForestBuilder.OnGround(ground, at);
             return !Physics.CheckCapsule(feet + (Room + 0.3f) * Vector3.up, feet + 2.6f * Vector3.up, Room, Layers.BlocksSight, QueryTriggerInteraction.Collide);

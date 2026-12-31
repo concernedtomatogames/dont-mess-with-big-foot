@@ -79,8 +79,8 @@ namespace DontMess
         public static BigFootExpression ExpressionWhen(BigFootState state) => state switch
         {
             BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp or BigFootState.Argue => BigFootExpression.Mad,
-            BigFootState.Notice or BigFootState.Slip => BigFootExpression.Surprised,
-            BigFootState.Celebrate or BigFootState.Dancing or BigFootState.Admire or BigFootState.PetDog => BigFootExpression.Happy,
+            BigFootState.Notice or BigFootState.Slip or BigFootState.InPit => BigFootExpression.Surprised,
+            BigFootState.Celebrate or BigFootState.Dancing or BigFootState.Admire or BigFootState.PetDog or BigFootState.Gathering => BigFootExpression.Happy,
             _ => BigFootExpression.Usual,
         };
 

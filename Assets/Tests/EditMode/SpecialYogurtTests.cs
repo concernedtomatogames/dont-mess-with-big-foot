@@ -19,18 +19,42 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void EachKindUnlocksOnceWithABatchOfThree()
+        public void EachBatchIsOfTheBestKindOfThatHour()
         {
             var supply = new YogurtSupply();
-            for (int i = 0; i < 5; i++)
-            {
-                supply.Reach(DayPhase.Afternoon);
-            }
+            supply.Reach(DayPhase.Morning);
+            supply.Make();
+            Assert.AreEqual((0, 0, 3), (supply.Sticky, supply.Explosive, supply.Waiting));
+            Assert.AreEqual(YogurtKind.Plain, supply.Take(0f), "not ready before noon");
+            supply.Reach(DayPhase.Afternoon);
+            supply.Reach(DayPhase.Afternoon);
+            Assert.AreEqual((3, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+            supply.Make();
+            Assert.AreEqual((6, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+            supply.Reach(DayPhase.Night);
+            Assert.AreEqual(0, supply.Explosive, "he has to make them");
+            supply.Make();
+            Assert.AreEqual((6, 3, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+        }
 
+        [Test]
+        public void WithoutIngredientsThereAreNoSpecialYogurts()
+        {
+            var supply = new YogurtSupply();
+            foreach (DayPhase phase in new[] { DayPhase.Morning, DayPhase.Afternoon, DayPhase.Night })
+            {
+                supply.Reach(phase);
+                Assert.AreEqual(YogurtKind.Plain, supply.Take(0f), phase.ToString());
+            }
+        }
+
+        [Test]
+        public void InALevelThatStartsLaterHeHasAlreadyMadeSome()
+        {
+            var supply = new YogurtSupply();
+            supply.Reach(DayPhase.Afternoon);
+            supply.Reach(DayPhase.Afternoon);
             Assert.AreEqual((3, 0), (supply.Sticky, supply.Explosive));
-            supply.Reach(DayPhase.Night);
-            supply.Reach(DayPhase.Night);
-            Assert.AreEqual((3, 3), (supply.Sticky, supply.Explosive));
         }
 
         [Test]

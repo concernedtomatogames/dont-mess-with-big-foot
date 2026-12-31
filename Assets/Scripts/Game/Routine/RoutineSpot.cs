@@ -16,6 +16,8 @@ namespace DontMess
         [SerializeField] BigFootState activity;
         [Tooltip("Where he sits, or empty. His feet can't walk there, so he stands in front of it first.")]
         [SerializeField] Transform seat;
+        [Tooltip("What he takes from here, if he comes to gather.")]
+        [SerializeField] Ingredient ingredient;
 
         public static IReadOnlyList<RoutineSpot> All => Everywhere;
 
@@ -23,11 +25,20 @@ namespace DontMess
 
         public Transform Seat => seat;
 
+        public Ingredient Ingredient => ingredient;
+
         /// <summary>For the editor.</summary>
         public void Fill(BigFootState what, Transform sitsOn)
         {
             activity = what;
             seat = sitsOn;
+        }
+
+        /// <summary>For the editor.</summary>
+        public void Fill(Ingredient what)
+        {
+            activity = BigFootState.Gathering;
+            ingredient = what;
         }
 
         /// <summary>The nearest one for this, or null.</summary>

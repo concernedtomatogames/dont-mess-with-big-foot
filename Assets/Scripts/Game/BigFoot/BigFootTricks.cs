@@ -15,6 +15,9 @@ namespace DontMess
         public const float Admire = BigFootMoves.Celebrate;
         public const float Argue = 4.4f;
         public const float PetDog = 4.5f;
+        /// <summary>How long he is in the air, and all of it: the fall, on his back, and a look around.</summary>
+        public const float PitFall = 0.6f;
+        public const float InPit = Slip + BigFootMoves.Search;
 
         const float FallTime = 0.45f;
         const float RiseTime = 0.9f;
@@ -40,6 +43,7 @@ namespace DontMess
             BigFootState.Argue => Argue,
             BigFootState.PetDog => PetDog,
             BigFootState.Slip => Slip,
+            BigFootState.InPit => InPit,
             _ => 0f,
         };
 
@@ -77,7 +81,7 @@ namespace DontMess
                 return;
             }
 
-            if (self.State == BigFootState.Slip)
+            if (self.State == BigFootState.Slip || (self.State == BigFootState.InPit && self.Since < Slip))
             {
                 Fall(self.Since);
             }

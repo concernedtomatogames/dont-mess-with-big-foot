@@ -119,7 +119,7 @@ namespace DontMess.Editor
             };
 
             states.defaultState = AddState(states, "Idle", BigFootClips.Load("Idle"));
-            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Water", "Yogurt", "WatchTv", "Dance", "Sleep" })
+            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" })
             {
                 AddState(states, name, BigFootClips.Load(name));
             }

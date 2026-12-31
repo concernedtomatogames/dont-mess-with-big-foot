@@ -49,6 +49,9 @@ namespace DontMess
         public const float Dance = 4f;
         public const float Sleep = 5.2f;
 
+        /// <summary>He takes one for the yogurt and one for himself. The same for the three <see cref="Ingredient"/>s.</summary>
+        public const float Gather = 6f;
+
         /// <summary>He stirs the bucket, fills a cup at the tap and tastes it.</summary>
         public const float Yogurt = 9f;
 

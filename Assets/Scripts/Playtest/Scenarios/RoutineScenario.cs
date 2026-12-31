@@ -61,7 +61,8 @@ namespace DontMess.Playtest
         }
 
         /// <param name="from">Where the photographer stands, from the place where he starts.</param>
-        static IEnumerator Photograph(PlaytestRunner test, BigFoot him, RoutineSpot spot, Vector3 from, float height)
+        /// <param name="shot">The name of the screenshot, or null for the one of what he does.</param>
+        internal static IEnumerator Photograph(PlaytestRunner test, BigFoot him, RoutineSpot spot, Vector3 from, float height, string shot = null)
         {
             BigFootState activity = spot.Activity;
             Photographer me = Photographer.Local;
@@ -92,7 +93,7 @@ namespace DontMess.Playtest
                 yield return test.WaitUntil(() => BigFootMoves.HasCup(him.Since), BigFootMoves.Yogurt, "the cup in his hand");
             }
 
-            yield return test.SharedShot(activity.ToString());
+            yield return test.SharedShot(shot ?? activity.ToString());
         }
 
         /// <summary>Someone sneaks in and turns on his TV.</summary>

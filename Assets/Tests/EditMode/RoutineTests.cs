@@ -23,25 +23,32 @@ namespace DontMess.Tests
             Enumerable.Range(0, Rolls).Select(i => routine.Next(hour, distance ?? Near, (i + 0.5f) / Rolls))
                 .GroupBy(one => one).ToDictionary(group => group.Key, group => (float)group.Count() / Rolls);
 
-        [TestCase(7f, new[] { BigFootState.Wander, BigFootState.Watering, BigFootState.Sleeping })]
-        [TestCase(14f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Sleeping })]
-        [TestCase(18f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Dancing, BigFootState.Sleeping })]
-        [TestCase(23f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Sleeping })]
+        [TestCase(7f, new[] { BigFootState.Wander, BigFootState.Watering, BigFootState.Sleeping, BigFootState.Gathering })]
+        [TestCase(14f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Sleeping, BigFootState.Gathering })]
+        [TestCase(18f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Dancing, BigFootState.Sleeping, BigFootState.Gathering })]
+        [TestCase(23f, new[] { BigFootState.Wander, BigFootState.WatchingTv, BigFootState.Sleeping, BigFootState.Gathering })]
         public void EachThingHasItsHour(float hour, BigFootState[] expected) => CollectionAssert.AreEquivalent(expected, Shares(hour).Keys);
 
         [Test]
-        public void MakesYogurtOnlyAfterSomeWalks()
+        public void MakesYogurtWithOneOfEachIngredient()
         {
-            for (int walk = 0; walk < Routine.WalksForYogurt; walk++)
+            foreach (Ingredient what in Routine.Recipe)
             {
+                Assert.IsFalse(routine.Has(what));
                 CollectionAssert.DoesNotContain(Shares(10f).Keys, BigFootState.MakingYogurt);
-                routine.Did(BigFootState.Wander);
+                CollectionAssert.Contains(Shares(10f).Keys, BigFootState.Gathering);
+                routine.Gathered(what);
+                routine.Gathered(what);
             }
 
             CollectionAssert.Contains(Shares(10f).Keys, BigFootState.MakingYogurt);
+            CollectionAssert.DoesNotContain(Shares(10f).Keys, BigFootState.Gathering, "he has everything");
             routine.Did(BigFootState.MakingYogurt);
             routine.Did(BigFootState.Watering);
+            CollectionAssert.Contains(Shares(10f).Keys, BigFootState.MakingYogurt, "someone interrupted him, so he still has everything");
+            routine.UsedEverything();
             CollectionAssert.DoesNotContain(Shares(10f).Keys, BigFootState.MakingYogurt);
+            CollectionAssert.Contains(Shares(10f).Keys, BigFootState.Gathering);
         }
 
         [Test]
@@ -90,6 +97,15 @@ namespace DontMess.Tests
                     BigFootState what = routine.Next(hour, _ => 40f, (float)random.NextDouble());
                     routine.Did(what);
                     seen[what] = seen.GetValueOrDefault(what) + 1;
+                    if (what == BigFootState.Gathering)
+                    {
+                        routine.Gathered(Routine.Recipe.First(one => !routine.Has(one)));
+                    }
+                    else if (what == BigFootState.MakingYogurt)
+                    {
+                        routine.UsedEverything();
+                    }
+
                     // With the walk there.
                     hour += (Routine.Seconds(what, (float)random.NextDouble()) + 25f) * DayTime.HoursPerSecond;
                 }
@@ -100,6 +116,7 @@ namespace DontMess.Tests
                 Assert.Greater(seen.GetValueOrDefault(what), days / 20, what + " in " + days + " days");
             }
 
+            Assert.That((float)seen[BigFootState.MakingYogurt] / days, Is.InRange(1f, 4f), "batches in a day without people");
             Assert.Less(seen[BigFootState.Dancing], days, "still rare");
             Assert.Less(seen[BigFootState.Sleeping], days, "still rare");
             Assert.Greater(seen[BigFootState.WatchingTv], days);
@@ -195,6 +212,36 @@ namespace DontMess.Tests
                     Assert.That(Vector3.Distance(spot.Seat.position, at), Is.InRange(0.8f, 2.2f), "a step back to the seat");
                     Assert.Greater(Vector3.Dot(spot.Seat.forward, at - spot.Seat.position), 0f, "he sits down backwards");
                 }
+            }
+        }
+
+        [Test]
+        public void TheIngredientsAreAllOverTheForest()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            RoutineSpot[] spots = UnityEngine.Object.FindObjectsByType<RoutineSpot>().Where(one => one.Activity == BigFootState.Gathering).ToArray();
+            Transform[] things = GameObject.Find("/World/Ingredients").transform.Cast<Transform>().ToArray();
+            Vector3 cabin = GameObject.Find("/World/Cabin").transform.position;
+            Assert.AreEqual(things.Length, spots.Length);
+            foreach (Ingredient what in Routine.Recipe)
+            {
+                Vector3[] places = spots.Where(one => one.Ingredient == what).Select(one => one.transform.position).ToArray();
+                Assert.GreaterOrEqual(places.Length, 4, what.ToString());
+                Assert.Greater(places.Min(one => Vector3.Distance(one, cabin)), 20f, what + " outside his garden");
+                Assert.Less(places.Min(one => Vector3.Distance(one, cabin)), 75f, what + " not too far");
+                Assert.IsTrue(places.Any(one => one.x < cabin.x) && places.Any(one => one.x > cabin.x), what + " on both sides of the forest");
+            }
+
+            foreach (RoutineSpot spot in spots)
+            {
+                Transform thing = things.OrderBy(one => Vector3.Distance(one.position, spot.transform.position)).First();
+                Vector3 way = spot.transform.InverseTransformPoint(thing.position);
+                Assert.That(way.z, Is.InRange(1.1f, 1.9f), spot.Ingredient + " in reach of his hands");
+                Assert.Less(Mathf.Abs(way.x), 0.1f, spot.Ingredient + " in front of him");
+                Assert.Less(Mathf.Abs(way.y), 0.4f, spot.Ingredient + " at his height");
+                Assert.IsTrue(thing.name.StartsWith(spot.Ingredient switch { Ingredient.Berries => "BerryBush", Ingredient.Honey => "Beehive", _ => "Mushrooms" }), thing.name);
+                // Everyone finds out in this way what he takes.
+                Assert.IsTrue(spots.All(one => one == spot || Vector3.Distance(one.transform.position, spot.transform.position) > 6f), "far from the others");
             }
         }
 

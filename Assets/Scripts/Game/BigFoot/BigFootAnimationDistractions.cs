@@ -50,6 +50,9 @@ namespace DontMess
                     // He still slides, and he shouldn't walk while he does.
                     Play(Idle, 0.1f);
                     return true;
+                case BigFootState.InPit:
+                    Play(self.Since < BigFootTricks.Slip ? Idle : Search, 0.2f);
+                    return true;
                 default:
                     return false;
             }

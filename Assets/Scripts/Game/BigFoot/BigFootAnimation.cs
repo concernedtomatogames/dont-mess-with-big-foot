@@ -30,6 +30,9 @@ namespace DontMess
         static readonly int WatchTv = Animator.StringToHash("WatchTv");
         static readonly int Dance = Animator.StringToHash("Dance");
         static readonly int Sleep = Animator.StringToHash("Sleep");
+        static readonly int Berries = Animator.StringToHash("Berries");
+        static readonly int Honey = Animator.StringToHash("Honey");
+        static readonly int Mushrooms = Animator.StringToHash("Mushrooms");
 
         const float MovesOver = 0.35f;
         const float TurnsOver = 40f;
@@ -192,6 +195,15 @@ namespace DontMess
                     return;
                 case BigFootState.Sleeping:
                     PlayOnce(Sleep, 0.6f);
+                    return;
+                case BigFootState.Gathering:
+                    // The place says what it is, so it doesn't have to go over the network.
+                    PlayOnce(RoutineSpot.Nearest(BigFootState.Gathering, transform.position)?.Ingredient switch
+                    {
+                        Ingredient.Mushrooms => Mushrooms,
+                        Ingredient.Honey => Honey,
+                        _ => Berries,
+                    }, 0.4f);
                     return;
             }
 

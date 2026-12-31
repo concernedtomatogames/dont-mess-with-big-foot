@@ -15,6 +15,11 @@ namespace DontMess.Editor
             Make(puppet, "Water", BigFootMoves.Water, true, time => Apply(puppet, Water(time)));
             Make(puppet, "Yogurt", BigFootMoves.Yogurt, true, time => Apply(puppet, MakeYogurt(time)));
             Make(puppet, "Dance", BigFootMoves.Dance, true, time => Apply(puppet, Dance(time)));
+            foreach ((string name, (float, Pose)[] keys) in new[] { ("Berries", BerryKeys()), ("Honey", HoneyKeys()), ("Mushrooms", MushroomKeys()) })
+            {
+                Make(puppet, name, BigFootMoves.Gather, true, time => Apply(puppet, Gather(keys, time)));
+            }
+
             float seat = SeatHeight(puppet);
             Make(puppet, "WatchTv", BigFootMoves.WatchTv, true, time => Sit(puppet, seat, WatchTv(time)));
             Make(puppet, "Sleep", BigFootMoves.Sleep, true, time => Sit(puppet, seat, Sleep(time)));
@@ -68,6 +73,112 @@ namespace DontMess.Editor
             pose.Head += likes * new Vector3(0f, 0f, 9f * Mathf.Sin((time - full) * 2f * Mathf.PI * 1.8f));
             pose.Hips += likes * new Vector3(0.05f * Mathf.Sin((time - full) * 2f * Mathf.PI * 1.8f), 0f, 0f);
             return pose;
+        }
+
+        // --- What he gathers ---
+
+        // One goes to the other hand, for the yogurt, and the next one to his mouth.
+        const float Keeps = 1.75f;
+        const float PicksAgain = 2.75f;
+        const float Eats = 4.1f;
+        const float Eaten = 5.2f;
+
+        /// <summary>He likes it so much that he chews with his whole head.</summary>
+        static Pose Gather((float, Pose)[] keys, float time)
+        {
+            Pose pose = At(keys, time);
+            float likes = During(time, Eats + 0.15f, Eaten + 0.15f, 0.25f);
+            float chews = Mathf.Sin((time - Eats) * 2f * Mathf.PI * 2.6f);
+            pose.Head += likes * new Vector3(5f * chews, 0f, 4f * Mathf.Sin((time - Eats) * 2f * Mathf.PI * 1.3f));
+            pose.Hips += likes * new Vector3(0f, -0.012f * chews, 0f);
+            return pose;
+        }
+
+        /// <summary>Reaches, pulls, keeps it, reaches again, pulls, and eats that one.</summary>
+        static (float, Pose)[] GatherKeys(Pose reach, Pose pull, Pose keep, Pose reachAgain, Pose pullAgain, Pose eat) => new[]
+        {
+            (0f, reach), (0.55f, reach), (0.85f, pull), (Keeps, keep), (Keeps + 0.25f, keep), (PicksAgain, reachAgain), (PicksAgain + 0.4f, reachAgain),
+            (PicksAgain + 0.7f, pullAgain), (Eats, eat), (Eaten, eat), (BigFootMoves.Gather, reach),
+        };
+
+        /// <summary>With his mouth full and his other hand against his belly, where he keeps the rest.</summary>
+        static Pose Eat() => new()
+        {
+            Hips = new Vector3(0f, -0.05f, -0.03f), HipsTurn = new Vector3(-1f, 0f, 0f), Chest = new Vector3(-4f, 4f, 0f), Head = new Vector3(-8f, 0f, 0f),
+            LeftHand = new Vector3(-0.42f, 1.34f, 0.92f), LeftElbow = new Vector3(-1f, 0.1f, 0f), LeftGrip = new Vector3(-60f, -10f, 0.45f),
+            RightHand = new Vector3(0.34f, 2.12f, 0.74f), RightElbow = new Vector3(0.9f, -1f, 0f), RightGrip = new Vector3(-60f, 15f, 0.6f),
+        };
+
+        /// <summary>Very carefully, with two fingers, from a bush as high as his belly.</summary>
+        static (float, Pose)[] BerryKeys()
+        {
+            Pose eat = Eat();
+            Pose reach = eat with
+            {
+                Hips = new Vector3(0.03f, -0.12f, -0.02f), HipsTurn = new Vector3(12f, -4f, 0f), Chest = new Vector3(26f, -8f, 0f), Head = new Vector3(26f, 10f, 0f),
+                RightHand = new Vector3(0.36f, 1.12f, 1.2f), RightElbow = new Vector3(1f, 0.2f, 0f), RightGrip = new Vector3(0f, 12f, 0.35f),
+            };
+            Pose pull = reach with { Chest = new Vector3(19f, -4f, 0f), RightHand = new Vector3(0.44f, 1.3f, 1.04f), RightGrip = new Vector3(0f, 10f, 0.75f) };
+            Pose keep = reach with
+            {
+                HipsTurn = new Vector3(5f, 0f, 0f), Chest = new Vector3(10f, 0f, 0f), Head = new Vector3(30f, -12f, 0f),
+                RightHand = new Vector3(0.24f, 1.62f, 1.1f), RightGrip = new Vector3(20f, -10f, 0.5f),
+            };
+            Pose again = reach with
+            {
+                Hips = new Vector3(0.1f, -0.16f, -0.02f), HipsTurn = new Vector3(13f, 8f, 0f), Chest = new Vector3(28f, 12f, 0f), Head = new Vector3(28f, 24f, 0f),
+                RightHand = new Vector3(0.66f, 0.96f, 1.12f),
+            };
+            Pose pullAgain = again with { Chest = new Vector3(20f, 8f, 0f), RightHand = new Vector3(0.64f, 1.22f, 1.0f), RightGrip = new Vector3(0f, 10f, 0.75f) };
+            return GatherKeys(reach, pull, keep, again, pullAgain, eat);
+        }
+
+        /// <summary>One hand holds the hive, and the other one goes in and comes out full of honey.</summary>
+        static (float, Pose)[] HoneyKeys()
+        {
+            Pose holds = Eat() with
+            {
+                LeftHand = new Vector3(-0.5f, 1.3f, 1.04f), LeftElbow = new Vector3(-1f, 0.2f, 0f), LeftGrip = new Vector3(0f, 20f, 0.3f),
+            };
+            Pose reach = holds with
+            {
+                Hips = new Vector3(0f, -0.14f, 0f), HipsTurn = new Vector3(13f, -3f, 0f), Chest = new Vector3(27f, -8f, 0f), Head = new Vector3(24f, 6f, 8f),
+                RightHand = new Vector3(0.16f, 1.02f, 1.24f), RightElbow = new Vector3(1f, 0.5f, 0f), RightGrip = new Vector3(0f, 0f, 0.3f),
+            };
+            // It is very sticky.
+            Pose pull = reach with
+            {
+                Hips = new Vector3(0f, -0.08f, -0.08f), HipsTurn = new Vector3(4f, 0f, 0f), Chest = new Vector3(10f, 3f, 0f), Head = new Vector3(18f, 8f, -6f),
+                RightHand = new Vector3(0.34f, 1.34f, 0.98f), RightGrip = new Vector3(-40f, 5f, 0.45f),
+            };
+            Pose looks = pull with { Chest = new Vector3(3f, 2f, 0f), Head = new Vector3(6f, 8f, 6f), RightHand = new Vector3(0.4f, 1.84f, 0.88f) };
+            Pose again = reach with { Chest = new Vector3(29f, -10f, 0f), RightHand = new Vector3(0.1f, 0.94f, 1.24f) };
+            Pose eat = holds with { Chest = new Vector3(-2f, 4f, 0f), LeftHand = new Vector3(-0.56f, 1.36f, 0.98f) };
+            return GatherKeys(reach, pull, looks, again, pull, eat);
+        }
+
+        /// <summary>His belly is in the way, so he bends down with a hand on his knee.</summary>
+        static (float, Pose)[] MushroomKeys()
+        {
+            Pose eat = Eat();
+            Pose reach = eat with
+            {
+                Hips = new Vector3(0f, -0.34f, -0.3f), HipsTurn = new Vector3(30f, 0f, 0f), Chest = new Vector3(56f, 4f, 0f), Head = new Vector3(40f, 4f, 0f),
+                LeftHand = new Vector3(-0.72f, 0.82f, 0.62f), LeftElbow = new Vector3(-1f, 0.4f, 0f), LeftGrip = new Vector3(0f, 25f, 0.35f),
+                RightHand = new Vector3(0.24f, 0.52f, 1.12f), RightElbow = new Vector3(1f, 0.3f, 0f), RightGrip = new Vector3(0f, 5f, 0.35f),
+            };
+            Pose pull = reach with
+            {
+                Hips = new Vector3(0f, -0.28f, -0.27f), Chest = new Vector3(47f, 6f, 0f), RightHand = new Vector3(0.3f, 0.78f, 1.1f), RightGrip = new Vector3(0f, 5f, 0.8f),
+            };
+            Pose smells = eat with
+            {
+                Hips = new Vector3(0f, -0.1f, -0.06f), HipsTurn = new Vector3(6f, 0f, 0f), Chest = new Vector3(8f, 2f, 0f), Head = new Vector3(14f, 6f, 5f),
+                LeftHand = new Vector3(-0.78f, 1.2f, 0.4f), RightHand = new Vector3(0.38f, 1.86f, 0.86f),
+            };
+            Pose again = reach with { Chest = new Vector3(56f, 14f, 0f), Head = new Vector3(40f, 16f, 0f), RightHand = new Vector3(0.46f, 0.5f, 1.08f) };
+            Pose pullAgain = pull with { Chest = new Vector3(47f, 12f, 0f), RightHand = new Vector3(0.46f, 0.78f, 1.06f) };
+            return GatherKeys(reach, pull, smells, again, pullAgain, eat with { LeftHand = new Vector3(-0.8f, 1.2f, 0.36f), LeftGrip = new Vector3(20f, 25f, 0.5f) });
         }
 
         static readonly (float, Pose)[] YogurtKeys = MakeYogurtKeys();

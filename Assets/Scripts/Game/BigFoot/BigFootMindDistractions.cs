@@ -26,7 +26,7 @@ namespace DontMess
         /// <param name="position">Where he is.</param>
         public bool Slip(Vector3 position)
         {
-            if (State is BigFootState.Slip or BigFootState.Throw or BigFootState.Celebrate or BigFootState.Stomp)
+            if (State is BigFootState.Slip or BigFootState.InPit or BigFootState.Throw or BigFootState.Celebrate or BigFootState.Stomp)
             {
                 return false;
             }
@@ -35,6 +35,31 @@ namespace DontMess
             Enter(BigFootState.Slip);
             Speed = 0f;
             return true;
+        }
+
+        /// <summary>There is a pit between him and who he runs after, and he doesn't look down. False if he isn't running.</summary>
+        /// <param name="ahead">Where he looks.</param>
+        public bool FallIn(Vector3 ahead)
+        {
+            if (State != BigFootState.Chase)
+            {
+                return false;
+            }
+
+            Goal = ahead;
+            Enter(BigFootState.InPit);
+            Speed = 0f;
+            return true;
+        }
+
+        // First on his back, and then he looks for the way out.
+        void SitInThePit()
+        {
+            if (Since >= BigFootTricks.InPit)
+            {
+                suspicion.Clear();
+                GoHome();
+            }
         }
 
         void LieThere()

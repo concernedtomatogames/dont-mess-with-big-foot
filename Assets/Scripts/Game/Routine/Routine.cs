@@ -14,11 +14,11 @@ namespace DontMess
         public static readonly IReadOnlyList<BigFootState> Everything = new[]
         {
             BigFootState.Wander, BigFootState.Watering, BigFootState.MakingYogurt, BigFootState.WatchingTv, BigFootState.Dancing,
-            BigFootState.Sleeping,
+            BigFootState.Sleeping, BigFootState.Gathering,
         };
 
-        /// <summary>He makes yogurt after this many walks, when he has what he needs for it.</summary>
-        public const int WalksForYogurt = 2;
+        /// <summary>One of each makes a batch of yogurt.</summary>
+        public static readonly IReadOnlyList<Ingredient> Recipe = new[] { Ingredient.Berries, Ingredient.Honey, Ingredient.Mushrooms };
 
         // Around sunset.
         const float DanceFrom = 17f;
@@ -28,8 +28,19 @@ namespace DontMess
         const float ShareWhenFar = 0.35f;
 
         readonly HashSet<BigFootState> doneToday = new();
+        readonly HashSet<Ingredient> basket = new();
         BigFootState last = BigFootState.Wander;
-        int walks;
+
+        /// <summary>He has already got one of these for the next batch.</summary>
+        public bool Has(Ingredient what) => basket.Contains(what);
+
+        public bool HasEverything => basket.Count == Recipe.Count;
+
+        /// <summary>He took one of these with him.</summary>
+        public void Gathered(Ingredient what) => basket.Add(what);
+
+        /// <summary>He finished a batch, so he needs one of each again.</summary>
+        public void UsedEverything() => basket.Clear();
 
         /// <summary>What he will do now.</summary>
         /// <param name="hour">From <see cref="DayTime"/>.</param>
@@ -62,17 +73,7 @@ namespace DontMess
         public void Did(BigFootState what)
         {
             last = what;
-            if (what == BigFootState.Wander)
-            {
-                walks++;
-                return;
-            }
-
             doneToday.Add(what);
-            if (what == BigFootState.MakingYogurt)
-            {
-                walks = 0;
-            }
         }
 
         /// <summary>True if the GDD has him doing it at this hour.</summary>
@@ -81,7 +82,7 @@ namespace DontMess
             BigFootState.Watering => hour < DayTime.Noon,
             BigFootState.WatchingTv => hour >= DayTime.Noon,
             BigFootState.Dancing => hour is >= DanceFrom and < DanceUntil,
-            BigFootState.Wander or BigFootState.MakingYogurt or BigFootState.Sleeping => true,
+            BigFootState.Wander or BigFootState.Gathering or BigFootState.MakingYogurt or BigFootState.Sleeping => true,
             _ => false,
         };
 
@@ -95,6 +96,8 @@ namespace DontMess
             BigFootState.WatchingTv => Mathf.Lerp(35f, 50f, roll),
             BigFootState.Dancing => Mathf.Lerp(18f, 24f, roll),
             BigFootState.Sleeping => Mathf.Lerp(35f, 45f, roll),
+            // Whole turns too: one for the yogurt, one for him.
+            BigFootState.Gathering => BigFootMoves.Gather * (roll < 0.5f ? 3f : 4f),
             // A rest at the end of a walk.
             _ => Mathf.Lerp(4f, 9f, roll),
         };
@@ -114,7 +117,9 @@ namespace DontMess
             float weight = what switch
             {
                 BigFootState.Watering => 4f,
-                BigFootState.MakingYogurt => walks >= WalksForYogurt ? 3f : 0f,
+                // His yogurt matters more than anything else.
+                BigFootState.Gathering => HasEverything ? 0f : 4f,
+                BigFootState.MakingYogurt => HasEverything ? 7f : 0f,
                 BigFootState.WatchingTv => hour < DayTime.Nightfall ? 2f : 4f,
                 // The rare ones, at most once a day.
                 BigFootState.Dancing => doneToday.Contains(what) ? 0f : 1.5f,

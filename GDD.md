@@ -267,7 +267,7 @@ The yogurt machine stays in the cabin, and he carries a limited supply. Special 
 
 ### Ingredients
 
-Berries, honey and mushrooms are easy to find around the forest. One of each makes a batch of three special yogurts (*proposed*). Ingredients exist to get him out of the cabin, never to leave him helpless, which is why plain yogurt is unlimited.
+Berries, honey and mushrooms are easy to find around the forest. One of each makes a batch of three special yogurts (*proposed*): sticky ones by day, explosive ones at night. What he makes in the morning is ready at noon. Interrupting him before he finishes gathering or cooking leaves him without them. Players can hide in the berry bushes. Ingredients exist to get him out of the cabin, never to leave him helpless, which is why plain yogurt is unlimited.
 
 ### Scary and funny at once
 

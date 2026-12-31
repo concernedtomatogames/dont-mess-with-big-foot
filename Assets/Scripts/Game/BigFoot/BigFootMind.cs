@@ -30,6 +30,10 @@ namespace DontMess
         PetDog,
         /// <summary>He stepped on a banana.</summary>
         Slip,
+        /// <summary>Also a thing of his routine: he takes berries, honey or mushrooms for his yogurt.</summary>
+        Gathering,
+        /// <summary>He ran into a pit.</summary>
+        InPit,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -227,6 +231,9 @@ namespace DontMess
                     break;
                 case BigFootState.Slip:
                     LieThere();
+                    break;
+                case BigFootState.InPit:
+                    SitInThePit();
                     break;
                 case BigFootState.Suspicious:
                     Search(seconds, arrived);

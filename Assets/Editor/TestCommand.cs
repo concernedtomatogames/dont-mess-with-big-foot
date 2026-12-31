@@ -32,6 +32,12 @@ namespace DontMess.Editor
                 ProofAssets.Rebuild();
                 GameScene.Rebuild();
             }
+            else if (LaunchOptions.Current.Has("rebuildInterface"))
+            {
+                CameraAssets.Rebuild();
+                PhotographerPrefab.Rebuild();
+                GameScene.RebuildInterface();
+            }
 
             string modes = LaunchOptions.Current.Get("tests", "EditMode,PlayMode");
             SessionState.SetString(PendingKey, modes + "," + Finish);

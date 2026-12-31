@@ -17,7 +17,9 @@ param(
     [string] $Filter = '',
     [switch] $Build,
     # First run the "Rebuild" commands of the Tools/Big Foot menu, for the assets that are made by code.
-    [switch] $Rebuild
+    [switch] $Rebuild,
+    # The same without the forest and the characters: the camera, the photographer and everything else in the scene.
+    [switch] $RebuildInterface
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,6 +34,7 @@ if (Test-Path $folder) { Get-ChildItem $folder -Filter *.xml | Remove-Item }
 $arguments = @('-executeMethod', 'DontMess.Editor.TestCommand.Run', '-tests', ($modes -join ','), '-results', $folder)
 if ($Filter) { $arguments += @('-filter', $Filter) }
 if ($Rebuild) { $arguments += '-rebuildAssets' }
+if ($RebuildInterface) { $arguments += '-rebuildInterface' }
 $exitCode = Invoke-Unity -Arguments $arguments -LogFile $log
 
 $passed = 0

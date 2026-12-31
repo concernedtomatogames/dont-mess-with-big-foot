@@ -58,6 +58,25 @@ namespace DontMess.Editor
             EditorSceneManager.SaveScene(scene);
         }
 
+        /// <summary>Everything but the forest and what stands in it, for the same reason as <see cref="RebuildProofMeter"/>.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Interface In Scene")]
+        public static void RebuildInterface()
+        {
+            ProofAssets.Rebuild();
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ForestLight.Apply(ForestPalette.Load());
+            CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
+            CameraInterface.BuildScore(Fresh("ScoreFeedback"));
+            CameraInterface.BuildPrompt(Fresh("Prompt"));
+            WeatherAssets.BuildRain(Fresh("Rain"));
+            BuildProofMeter();
+            BuildMenu();
+            SoundAssets.Build(Fresh("Sound"));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+
         /// <summary>Only the menu, for the same reason as <see cref="RebuildProofMeter"/>.</summary>
         [MenuItem("Tools/Big Foot/Rebuild Menu In Scene")]
         public static void RebuildMenu()

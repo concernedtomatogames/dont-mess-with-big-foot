@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>Puts Bigfoot in front of his cabin when a match starts. The host's network then shows him to everyone.</summary>
-    [RequireComponent(typeof(NetworkManager))]
+    [RequireComponent(typeof(MatchLoop))]
     public sealed class BigFootSpawner : MonoBehaviour
     {
         [SerializeField] BigFoot prefab;
@@ -13,19 +13,19 @@ namespace DontMess
         [Tooltip("Where he likes to go when nothing worries him.")]
         [SerializeField] Transform[] places;
 
-        NetworkManager manager;
+        MatchLoop loop;
 
         void Awake()
         {
-            manager = GetComponent<NetworkManager>();
-            manager.OnServerStarted += Spawn;
+            loop = GetComponent<MatchLoop>();
+            loop.MatchBegins += Spawn;
         }
 
         void OnDestroy()
         {
-            if (manager != null)
+            if (loop != null)
             {
-                manager.OnServerStarted -= Spawn;
+                loop.MatchBegins -= Spawn;
             }
         }
 

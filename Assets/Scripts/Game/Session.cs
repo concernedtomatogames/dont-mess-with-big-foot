@@ -31,7 +31,7 @@ namespace DontMess
     /// <summary>
     /// Hosts or joins a match, gives every player a place, and ends the match for everyone if the host leaves.
     /// </summary>
-    [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
+    [RequireComponent(typeof(NetworkManager), typeof(UnityTransport), typeof(MatchLoop))]
     public sealed class Session : MonoBehaviour
     {
         public const int MaxPlayers = 6;
@@ -46,6 +46,7 @@ namespace DontMess
         readonly Dictionary<ulong, int> slots = new();
         NetworkManager manager;
         UnityTransport transport;
+        MatchLoop loop;
         OnlineMatch online;
         bool leaving;
         SessionEnd problem;
@@ -71,6 +72,7 @@ namespace DontMess
         {
             manager = GetComponent<NetworkManager>();
             transport = GetComponent<UnityTransport>();
+            loop = GetComponent<MatchLoop>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += OnConnected;
@@ -114,6 +116,7 @@ namespace DontMess
             }
 
             slots.Clear();
+            loop.Prepare();
             IsOpening = true;
             Follow(new OnlineMatch(StartThroughRelay), one => one.Host());
             return true;
@@ -181,6 +184,7 @@ namespace DontMess
             }
 
             slots.Clear();
+            loop.Prepare();
             leaving = false;
             End = SessionEnd.None;
             transport.SetConnectionData(true, LocalAddress, port, listenAddress);
@@ -234,9 +238,16 @@ namespace DontMess
 
             slots[request.ClientNetworkId] = slot;
             response.Approved = true;
-            response.CreatePlayerObject = true;
-            response.Position = spawnArea != null ? spawnArea.TransformPoint(PlaceInGroup(slot)) : PlaceInGroup(slot);
-            response.Rotation = spawnArea != null ? spawnArea.rotation : Quaternion.identity;
+            // In the studio nobody has a body yet.
+            response.CreatePlayerObject = loop.IsInForest;
+            (response.Position, response.Rotation) = PlaceOf(request.ClientNetworkId);
+        }
+
+        /// <summary>Where that player appears in the forest. Only the host knows it.</summary>
+        public (Vector3 place, Quaternion turn) PlaceOf(ulong clientId)
+        {
+            Vector3 place = PlaceInGroup(slots[clientId]);
+            return spawnArea != null ? (spawnArea.TransformPoint(place), spawnArea.rotation) : (place, Quaternion.identity);
         }
 
         int FirstFreeSlot()

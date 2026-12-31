@@ -80,6 +80,25 @@ namespace DontMess.Playtest
             yield return test.Bot.Tap(BotButton.Flash);
             yield return test.WaitUntil(() => !flash.IsOn, 0.5f, "the flash off");
 
+            // The flash calls him from further than his ears reach.
+            bigFoot.PutAt(stage + new Vector3(0f, 0f, 24f), 0f);
+            PutAt(me, stage + new Vector3(0f, 0f, -9f));
+            bigFoot.MakePuppet(false);
+            bigFoot.Perform(BigFootState.Wander);
+            yield return test.Wait(0.5f);
+            yield return test.Bot.Tap(BotButton.Flash);
+            yield return test.WaitUntil(() => flash.IsOn, 0.5f, "the flash on");
+            test.Check(Vector3.Distance(me.transform.position, bigFoot.transform.position) > Noises.Shutter + 2f, "to be too far for his ears");
+            yield return Aim(test, camera, bigFoot);
+            yield return Shoot(test, camera);
+            yield return test.WaitUntil(() => bigFoot.State != BigFootState.Wander, 2f, "him to go and look at the flash");
+            test.Bot.ReleaseEverything();
+            bigFoot.MakePuppet(true);
+            yield return test.Bot.Tap(BotButton.Flash);
+            yield return test.WaitUntil(() => !flash.IsOn, 0.5f, "the flash off again");
+            // The others leave when they have seen it.
+            yield return test.Wait(2f);
+
             // In the morning the sun is low.
             MatchClock.Current.Set(8f, 0f);
             yield return test.WaitUntil(() => !PhotoLight.IsNight, 1f, "the morning");
@@ -107,23 +126,6 @@ namespace DontMess.Playtest
                 + BigFootBody.Current.WhatHidesHim(Camera.main));
             yield return test.Wait(0.8f);
             test.Bot.ReleaseEverything();
-
-            // At night the flash calls him from further than his ears reach.
-            MatchClock.Current.Set(23f, 0f);
-            bigFoot.PutAt(stage + new Vector3(0f, 0f, 24f), 0f);
-            PutAt(me, stage + new Vector3(0f, 0f, -9f));
-            bigFoot.MakePuppet(false);
-            bigFoot.Perform(BigFootState.Wander);
-            yield return test.Wait(0.5f);
-            yield return test.Bot.Tap(BotButton.Flash);
-            yield return test.WaitUntil(() => flash.IsOn, 0.5f, "the flash on");
-            test.Check(Vector3.Distance(me.transform.position, bigFoot.transform.position) > Noises.Shutter + 2f, "to be too far for his ears");
-            yield return Aim(test, camera, bigFoot);
-            yield return Shoot(test, camera);
-            yield return test.WaitUntil(() => bigFoot.State != BigFootState.Wander, 2f, "him to go and look at the flash");
-            test.Bot.ReleaseEverything();
-            bigFoot.MakePuppet(true);
-            yield return test.Wait(1.5f);
         }
 
         static Vector3 FindStage()

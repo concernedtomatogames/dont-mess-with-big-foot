@@ -53,9 +53,11 @@ namespace DontMess
 
         [Header("Join")]
         [SerializeField] InputField addressField;
+        [SerializeField] Text addressLabel;
         [SerializeField] Button connectButton;
         [SerializeField] Button joinBackButton;
         [SerializeField] Button cancelButton;
+        [SerializeField] Text connectingLabel;
 
         [Header("Pause")]
         [SerializeField] Button resumeButton;
@@ -121,7 +123,8 @@ namespace DontMess
             sensitivitySlider.maxValue = Preferences.MaxSensitivity;
             sensitivitySlider.onValueChanged.AddListener(value => Preferences.Sensitivity = value);
             volumeSlider.onValueChanged.AddListener(value => Preferences.Volume = value);
-            addressField.text = Session.LocalAddress;
+            addressField.text = OnlineMatch.IsAvailable ? "" : Session.LocalAddress;
+            addressLabel.text = OnlineMatch.IsAvailable ? GameText.CodeOrAddress : GameText.Address;
             Preferences.Load();
             Show(MenuPage.None);
         }
@@ -202,8 +205,8 @@ namespace DontMess
                     break;
                 default:
                     paused = null;
-                    // Whoever wrote a wrong address wants to correct it.
-                    Show(session.End is SessionEnd.CouldNotConnect or SessionEnd.Full ? MenuPage.Join : MenuPage.Main);
+                    // Whoever wrote a wrong address or code wants to correct it.
+                    Show(session.End is SessionEnd.CouldNotConnect or SessionEnd.Full or SessionEnd.WrongCode ? MenuPage.Join : MenuPage.Main);
                     Say(GameText.Of(session.End));
                     break;
             }
@@ -266,10 +269,15 @@ namespace DontMess
                 volumeSlider.SetValueWithoutNotify(Preferences.Volume);
             }
 
+            if (page == MenuPage.Connecting)
+            {
+                connectingLabel.text = session.IsOpening ? GameText.Opening : GameText.Connecting;
+            }
+
             if (page == MenuPage.Pause)
             {
-                hostAddress.SetActive(session.HostAddress.Length > 0);
-                hostAddressLabel.text = GameText.JoinAt(session.HostAddress);
+                hostAddress.SetActive(session.Code.Length > 0 || session.HostAddress.Length > 0);
+                hostAddressLabel.text = session.Code.Length > 0 ? GameText.JoinWith(session.Code) : GameText.JoinAt(session.HostAddress);
             }
 
             system.SetSelectedGameObject(First(page));
@@ -328,6 +336,13 @@ namespace DontMess
 
         void Host()
         {
+            // Without the servers, only the ones in the same network can join.
+            if (OnlineMatch.IsAvailable && listenAddress == AnyAddress)
+            {
+                session.HostOnline();
+                return;
+            }
+
             var port = (ushort)LaunchOptions.Current.GetInt("port", Session.DefaultPort);
             if (!session.Host(port, listenAddress))
             {
@@ -337,9 +352,13 @@ namespace DontMess
 
         void Join()
         {
-            if (!MatchAddress.TryParse(addressField.text, out string address, out ushort port))
+            if (OnlineMatch.IsAvailable && OnlineMatch.IsCode(addressField.text))
             {
-                Say(GameText.BadAddress);
+                session.JoinByCode(addressField.text);
+            }
+            else if (!MatchAddress.TryParse(addressField.text, out string address, out ushort port))
+            {
+                Say(OnlineMatch.IsAvailable ? GameText.BadCode : GameText.BadAddress);
             }
             else if (!session.Join(address, port))
             {

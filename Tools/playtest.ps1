@@ -29,6 +29,8 @@ param(
     [double] $Hour = -1,
     # The scenario's own time limit ends a stuck bot. This one ends a game that stopped responding.
     [int] $TimeoutSeconds = 660,
+    # The players meet over the internet, with a code, instead of over 127.0.0.1. Needs the project linked to Unity Cloud.
+    [switch] $Online,
     # Use the last build even if the project changed.
     [switch] $NoBuild
 )
@@ -108,7 +110,9 @@ for ($i = 0; $i -lt $Players; $i++) {
     if ($Hour -ge 0) { $arguments += @('-hour', $Hour.ToString([Globalization.CultureInfo]::InvariantCulture)) }
     if ($Players -gt 1) {
         $arguments += @('-latency', $Latency, '-loss', $Loss)
-        $arguments += if ($i -eq 0) { @('-host') } else { @('-join', '127.0.0.1') }
+        # The host writes the code in that file. Each one needs a profile, or Unity takes them for the same person.
+        $arguments += if ($Online) { @('-codeFile', "`"$folder\code.txt`"", '-profile', "player$i") }
+            elseif ($i -eq 0) { @('-host') } else { @('-join', '127.0.0.1') }
         if ($BreakSync) { $arguments += @('-breakSync', $BreakSync) }
     }
     $processes += Start-Game $arguments

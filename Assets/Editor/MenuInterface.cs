@@ -54,11 +54,12 @@ namespace DontMess.Editor
 
             Transform join = Page(menu, "Join", "joinPage");
             Fields.Set(menu, "addressField", MakeField(join, "Address", GameText.Address, 0));
+            Fields.Set(menu, "addressLabel", join.Find("Address/Label").GetComponent<Text>());
             Fields.Set(menu, "connectButton", MakeButton(join, "Connect", GameText.Connect, 1));
             Fields.Set(menu, "joinBackButton", MakeButton(join, "Back", GameText.Back, 2));
 
             Transform connecting = Page(menu, "Connecting", "connectingPage");
-            Note(connecting, "Words", GameText.Connecting, 0);
+            Fields.Set(menu, "connectingLabel", Note(connecting, "Words", GameText.Connecting, 0));
             Fields.Set(menu, "cancelButton", MakeButton(connecting, "Cancel", GameText.Cancel, 1));
 
             Transform pause = Page(menu, "Pause", "pausePage");

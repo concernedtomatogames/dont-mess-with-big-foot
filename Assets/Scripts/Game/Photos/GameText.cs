@@ -26,14 +26,17 @@ namespace DontMess
         public const string Settings = "SETTINGS";
         public const string Quit = "QUIT";
         public const string Address = "Address";
+        public const string CodeOrAddress = "Code";
         public const string Connect = "JOIN";
         public const string Back = "BACK";
         public const string Cancel = "CANCEL";
         public const string Connecting = "Looking for the match...";
+        public const string Opening = "Opening the match...";
         public const string Sensitivity = "Sensitivity";
         public const string Volume = "Volume";
         public const string Leave = "LEAVE THE MATCH";
         public const string BadAddress = "That is not an address. It looks like 192.168.0.12";
+        public const string BadCode = "That is not a code. It has 6 letters and numbers.";
         public const string CouldNotHost = "The match could not start. Is another one open on this computer?";
 
         // The controls page.
@@ -82,6 +85,8 @@ namespace DontMess
         /// <summary>What the host tells their friends.</summary>
         public static string JoinAt(string address) => "Friends join at " + address;
 
+        public static string JoinWith(string code) => "Friends join with " + code;
+
         /// <summary>Why the last match ended, or nothing if they already know.</summary>
         public static string Of(SessionEnd end) => end switch
         {
@@ -89,6 +94,8 @@ namespace DontMess
             SessionEnd.HostLeft => "The host left, so the match is over.",
             SessionEnd.CouldNotConnect => "Nobody answers at that address.",
             SessionEnd.Full => "That match is full.",
+            SessionEnd.WrongCode => "No match has that code.",
+            SessionEnd.NoInternet => "The match servers don't answer. Is there internet?",
             _ => throw new ArgumentOutOfRangeException(nameof(end), end, null),
         };
 

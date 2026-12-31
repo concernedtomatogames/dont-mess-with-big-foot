@@ -288,6 +288,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     Tools > Big Foot > Rebuild Menu In Scene. Shots: `Screenshots/1.20-menu.png`, `Screenshots/1.20-pause.png`.
 - [ ] **1.21 Play over the internet**: Relay and Lobby through the Multiplayer Services package, join with a code.
   Needs Santiago to link the project to Unity Cloud. Online check: two instances connect through Relay.
+  - Partial 2026-12-31. The code is there (`OnlineMatch`, `Session.HostOnline` and `JoinByCode`): the host gets a code of six
+    characters, and the others write it where the address goes. Until the project is linked the menu works with addresses, as
+    before: `menu` passes with one and two players and with the keyboard. **Never tried online.** After linking it in Project
+    Settings > Services, run `Tools/playtest.ps1 -Scenario online -Players 2 -Online`. The scenario `online` with one player,
+    without the link, still fails: the attempt ends before the game can say that it is connecting. The menu never gets
+    there, because it doesn't offer internet matches without the link.
 
 ### Phase 1 gate
 

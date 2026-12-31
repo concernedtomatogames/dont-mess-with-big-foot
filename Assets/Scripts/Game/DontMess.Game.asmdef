@@ -8,6 +8,9 @@
         "Unity.Networking.Transport",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.Services.Authentication",
+        "Unity.Services.Core",
+        "Unity.Services.Multiplayer",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

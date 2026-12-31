@@ -31,6 +31,19 @@ namespace DontMess.Tests
             Assert.That(MatchAddress.TryParse(text, out _, out _), Is.False);
         }
 
+        [TestCase("AB12CD", true)]
+        [TestCase(" ab12cd ", true)]
+        [TestCase("AB12C", false)]
+        [TestCase("AB12CDE", false)]
+        [TestCase("AB-2CD", false)]
+        [TestCase("10.0.0.1", false)]
+        [TestCase("", false)]
+        [TestCase(null, false)]
+        public void KnowsACode(string text, bool expected)
+        {
+            Assert.That(OnlineMatch.IsCode(text), Is.EqualTo(expected));
+        }
+
         [TestCase(Session.DefaultPort, "10.0.0.1")]
         [TestCase((ushort)40000, "10.0.0.1:40000")]
         public void WritesThePortOnlyIfItIsAnother(ushort port, string expected)

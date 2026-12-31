@@ -14,6 +14,7 @@ namespace DontMess.Playtest
             ["controls"] = new ControlsScenario(),
             ["menu"] = new MenuScenario(),
             ["bug-report"] = new BugReportScenario(),
+            ["online"] = new OnlineScenario(),
             ["join"] = new JoinScenario(),
             ["circles"] = new CirclesScenario(),
             ["move"] = new MoveScenario(),

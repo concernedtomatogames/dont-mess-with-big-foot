@@ -16,6 +16,8 @@
 *_BackUpThisFolder_ButDontShipItWithYourGame/
 *_BurstDebugInformation_DoNotShip/
 InitTestScene*.unity*
+# Netcode for GameObjects makes it for each build. It stays behind if the build fails.
+/Assets/netcode-build-assets-temp*
 sysinfo.txt
 mono_crash.*
 

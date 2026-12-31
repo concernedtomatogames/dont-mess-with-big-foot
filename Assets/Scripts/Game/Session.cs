@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport.Relay;
 using UnityEngine;
 
 namespace DontMess
@@ -20,6 +22,10 @@ namespace DontMess
         HostLeft,
         CouldNotConnect,
         Full,
+        /// <summary>No match has that code.</summary>
+        WrongCode,
+        /// <summary>Unity's servers don't answer, so there is no way to use a code.</summary>
+        NoInternet,
     }
 
     /// <summary>
@@ -40,7 +46,9 @@ namespace DontMess
         readonly Dictionary<ulong, int> slots = new();
         NetworkManager manager;
         UnityTransport transport;
+        OnlineMatch online;
         bool leaving;
+        SessionEnd problem;
 
         public SessionStatus State { get; private set; }
 
@@ -49,6 +57,12 @@ namespace DontMess
 
         /// <summary>What friends write to join the match of this computer, or nothing if they can't.</summary>
         public string HostAddress { get; private set; } = "";
+
+        /// <summary>The code of a match over the internet, or nothing. Everyone in the match has it.</summary>
+        public string Code => online != null ? online.Code : "";
+
+        /// <summary>This computer is opening a match, not looking for one.</summary>
+        public bool IsOpening { get; private set; }
 
         /// <summary>Raised on this computer when its match is over, whatever the reason. See <see cref="End"/>.</summary>
         public event Action Ended;
@@ -86,6 +100,73 @@ namespace DontMess
             {
                 Join(options.Get("join", LocalAddress), port);
             }
+        }
+
+        /// <summary>
+        /// Starts a match that anyone can join with a code. It takes a few seconds: the state goes to Playing, or back to
+        /// Offline and Ended is raised.
+        /// </summary>
+        public bool HostOnline()
+        {
+            if (State != SessionStatus.Offline)
+            {
+                return false;
+            }
+
+            slots.Clear();
+            IsOpening = true;
+            Follow(new OnlineMatch(StartThroughRelay), one => one.Host());
+            return true;
+        }
+
+        /// <summary>Joins the match with that code. The state changes as in <see cref="Join"/>.</summary>
+        public bool JoinByCode(string code)
+        {
+            if (State != SessionStatus.Offline)
+            {
+                return false;
+            }
+
+            Follow(new OnlineMatch(StartThroughRelay), one => one.Join(code));
+            return true;
+        }
+
+        async void Follow(OnlineMatch attempt, Func<OnlineMatch, Task<SessionEnd>> open)
+        {
+            leaving = false;
+            problem = SessionEnd.None;
+            End = SessionEnd.None;
+            State = SessionStatus.Connecting;
+            online = attempt;
+            SessionEnd result = await open(attempt);
+            // They may have cancelled, and even be in another match by now.
+            if (online != attempt || result == SessionEnd.None)
+            {
+                return;
+            }
+
+            if (manager.IsListening)
+            {
+                // The network started and what came after it failed. OnStopped does the rest.
+                problem = result;
+                manager.Shutdown();
+                return;
+            }
+
+            Finish(result);
+        }
+
+        bool StartThroughRelay(RelayServerData relay, bool asHost)
+        {
+            transport.SetRelayServerData(relay);
+            if (!asHost)
+            {
+                return manager.StartClient();
+            }
+
+            bool started = manager.StartHost();
+            State = started ? SessionStatus.Playing : State;
+            return started;
         }
 
         /// <summary>
@@ -127,7 +208,15 @@ namespace DontMess
         public void Leave()
         {
             leaving = true;
-            manager.Shutdown();
+            if (manager.IsListening)
+            {
+                manager.Shutdown();
+            }
+            else if (State != SessionStatus.Offline)
+            {
+                // Still talking with Unity's servers.
+                Finish(SessionEnd.Left);
+            }
         }
 
         /// <summary>The player's place in the group, from 0 to 5. Only the host knows it.</summary>
@@ -193,21 +282,23 @@ namespace DontMess
 
         void OnStopped(bool wasHost)
         {
-            if (leaving || wasHost)
-            {
-                End = SessionEnd.Left;
-            }
-            else if (State == SessionStatus.Playing)
-            {
-                End = SessionEnd.HostLeft;
-            }
-            else
-            {
-                End = manager.DisconnectReason == FullReason ? SessionEnd.Full : SessionEnd.CouldNotConnect;
-            }
+            SessionEnd known = problem;
+            problem = SessionEnd.None;
+            Finish(known != SessionEnd.None ? known
+                : leaving || wasHost ? SessionEnd.Left
+                : State == SessionStatus.Playing ? SessionEnd.HostLeft
+                : manager.DisconnectReason == FullReason ? SessionEnd.Full
+                : SessionEnd.CouldNotConnect);
+        }
 
-            State = SessionStatus.Offline;
+        void Finish(SessionEnd end)
+        {
+            online?.Close();
+            online = null;
+            IsOpening = false;
             HostAddress = "";
+            End = end;
+            State = SessionStatus.Offline;
             Ended?.Invoke();
         }
     }

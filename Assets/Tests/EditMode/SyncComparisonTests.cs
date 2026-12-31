@@ -14,10 +14,10 @@ namespace DontMess.Tests
         // Someone walking in circles at 3 m/s.
         static Vector3 Walk(double time) => new(3f * Mathf.Cos((float)time), 0f, 3f * Mathf.Sin((float)time));
 
-        static SyncTrack Track(Func<double, Vector3> path)
+        static SyncTrack Track(Func<double, Vector3> path, double length = Length)
         {
             var track = new SyncTrack();
-            for (double time = 0; time < Length; time += Tick)
+            for (double time = 0; time < length; time += Tick)
             {
                 var line = new SyncLine { kind = SyncLine.Moves, time = time };
                 line.moves.Add(new SyncMove { id = "1 Walker", position = path(time) });
@@ -148,6 +148,16 @@ namespace DontMess.Tests
             Vector3 Jump(double time) => Walk(time) + (Math.Abs(time - 5) < 0.05 ? 2f * Vector3.up : Vector3.zero);
 
             AssertFails(SyncComparison.Compare(Track(Walk), Track(Jump)), "Position of 1 Walker");
+        }
+
+        // Like a yogurt that touched someone: the other computers go on for a moment, until they hear about it.
+        [TestCase(0.13, true)]
+        [TestCase(0.4, false)]
+        public void SomethingShortMayBeElsewhereForAMoment(double moment, bool passes)
+        {
+            const double length = 2.6;
+            Vector3 Late(double time) => time > 1.5 && time < 1.5 + moment ? new Vector3(0.6f, 0f, 0f) : Vector3.zero;
+            Assert.AreEqual(passes, SyncComparison.Compare(Track(_ => Vector3.zero, length), Track(Late, length)).passed);
         }
 
         [Test]

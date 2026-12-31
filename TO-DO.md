@@ -93,7 +93,7 @@ flowchart LR
 
    | Data | Must match | First limits, to tune |
    | --- | --- | --- |
-   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. A jump to another place has 0.5 s to settle |
+   | Moving things: players, Bigfoot, yogurt | Closely, after allowing for up to 0.5 s of interpolation delay, which may drift by 0.1 s | 95% of samples within 0.3 m, none over 1.5 m. Something short, like a yogurt, may be elsewhere for 4 samples, about 0.2 s. A jump to another place has 0.5 s to settle |
    | Facts: meter, photo owner, stars, Bigfoot's state, clock | Exactly, once settled | Settled within 0.5 s of the host. The first second after someone joins doesn't count |
    | Events | Same events, each exactly once | None missing or duplicated |
 
@@ -497,6 +497,11 @@ Goal: a complete match, from arriving in the van to the newspaper.
   - Partial 2026-12-31. Scenarios `full-match` and `full-match-loss` play whole matches with a fast clock. With three or more
     players one leaves and comes back, and the computer of another one freezes until the host loses them. With 2 players it
     was won on a perfect and on a bad connection, and lost. Missing: 6 players, and the one at normal speed.
+  - Partial 2026-12-31, later. A match with 2 players passes on a perfect connection too. With 6 players it gets to the end each time,
+    also with one who comes back and one whose computer freezes, but the positions of people are up to 0.35 m off instead of 0.3 m:
+    six copies of the game are too much for one laptop, with frames of 0.1 s. Found and fixed on the way: a thrown thing
+    went a little into what it hit, and a yogurt flew through the person it hit on the other computers. Still to do: 4 players, and
+    normal speed.
 - [x] **2.21 Performance check** `P`: day, night and finale on Ultra.
   - Done 2026-12-31. On Ultra at 1920x1080, with nothing else running. `forest-tour` by day: average 14.3 ms, 95% under 16.8
     ms, worst 33.2 ms. At 11 p.m.: 14.7, 19.4 and 45.1 ms. `finale` at 11 p.m.: 13.4, 18.5 and 102.8 ms. `routine`: 16.6, 19.5

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Linq;
 using UnityEngine;
 
 namespace DontMess.Playtest
@@ -106,9 +105,9 @@ namespace DontMess.Playtest
             test.Check(session.Join(options.Get("join", Session.LocalAddress), (ushort)options.GetInt("port", Session.DefaultPort)), "to join again");
             yield return test.WaitUntil(() => session.State == SessionStatus.Playing && Photographer.Local != null
                 && MatchFlow.Current != null && BigFoot.Current != null, 15f, "to be back in the match");
-            int banked = ProofMeter.Current.Count;
-            yield return test.WaitUntil(() => Enumerable.Range(0, banked).All(i => PhotoAlbum.Images.ContainsKey(ProofMeter.Current[i].Id)), 20f,
-                "the images of the " + banked + " photos that they banked meanwhile");
+            // Of the banked ones only the best is still in use: it may end up on the front page.
+            ulong best = ProofMeter.Current.Best.Id;
+            yield return test.WaitUntil(() => best == 0 || PhotoAlbum.Images.ContainsKey(best), 20f, "the image of the best photo that they banked meanwhile");
         }
 
         static IEnumerator Freeze(PlaytestRunner test)

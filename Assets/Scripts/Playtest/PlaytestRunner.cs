@@ -356,7 +356,14 @@ namespace DontMess.Playtest
         void ListenForSharedShots()
         {
             NetworkManager manager = NetworkManager.Singleton;
-            if (listening || manager == null || !manager.IsListening || manager.IsHost)
+            if (manager == null || !manager.IsListening || manager.IsHost)
+            {
+                // Whoever comes back has a new connection, and has to listen to that one.
+                listening = false;
+                return;
+            }
+
+            if (listening)
             {
                 return;
             }

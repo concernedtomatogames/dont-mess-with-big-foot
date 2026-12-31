@@ -46,6 +46,9 @@ namespace DontMess.Playtest
         const float JumpSpeed = 40f;
         // Too few samples can't prove anything.
         const int MinSamples = 30;
+        // Something that only exists for a second or two, like a yogurt, may be somewhere else for this many samples, about 0.2 s.
+        // That is how long the news takes that it touched someone.
+        const int ShortMoment = 4;
 
         public static SyncReport Compare(SyncTrack host, SyncTrack client)
         {
@@ -110,7 +113,7 @@ namespace DontMess.Playtest
                 }
 
                 best.Sort();
-                float usual = best[(best.Count * 95 + 99) / 100 - 1];
+                float usual = best[best.Count - 1 - Math.Max(best.Count * 5 / 100, ShortMoment)];
                 float worst = best[best.Count - 1];
                 report.moveSamples += best.Count;
                 string summary = FormattableString.Invariant(

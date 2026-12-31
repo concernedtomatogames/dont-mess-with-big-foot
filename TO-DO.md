@@ -412,7 +412,21 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
   - To rework, asked by Santiago on 2026-12-30. The cabin is still the gray-box one from 1.6, in a flat brown of its own. It
     must use the wood of Bigfoot's boat (3.24): same colors, same painted look. The colors are under "Wood" in
-    [palette.md](palette.md). Not started.
+    [palette.md](palette.md).
+  - **Partial** 2026-12-30: the cabin and its furniture are new. Santiago asked for a more rustic one, with crooked logs, rough
+    edges and textures as good as those of the trees, and chose the roof of crooked planks with moss, the porch with steps, the
+    stone chimney, and the signs of Bigfoot: a dented door frame, a worn floor, claw marks and yogurt drips. The windows
+    have glass with a painted glare. **Missing:** the garden.
+  - `ArtSource/Cabin/build_home.py` makes `Cabin`, `Couch`, `TV` and `YogurtMachine`, and `paint_home.py` their textures. The
+    cabin has 32,369 triangles, or 4,605 from far away. The couch has 4,416, the TV 2,050 and the yogurt machine 3,054. The
+    colliders are simple boxes in `ForestBuilder.cs`, so change them together with `cabin.py`. Nobody can climb through the
+    windows, but eyes and cameras see through them.
+  - Tests: 270 edit mode and 1 play mode. New ones check that Bigfoot fits through his door, that he starts on the NavMesh,
+    and that there is no place in the cabin without a way out. Scenarios `forest-tour` and `bigfoot` passed. On Ultra at
+    1920x1080, `forest-tour`: average 14.2 ms, 95% under 17.8 ms, worst 119.6 ms (91.9 ms in the run before). Shots:
+    `Screenshots/3.14-cabin.png` and `Screenshots/3.14-inside.png`
+  - Still to check: a player who walks up the steps and through the cabin in the running game, a full match (`core-loop`,
+    1.22) with the new cabin, what causes the single slow frame, and frame times on the lower quality levels.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Needs Santiago to enable Vivox in Unity Cloud. Online check
   with real people.

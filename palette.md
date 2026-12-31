@@ -6,7 +6,8 @@ same commit.
 The colors of the forest live in `ArtSource/Forest/palette.json`, which Blender and Unity read. To change one:
 
 1. Change it in `palette.json` and here. A test fails if a color of that file is missing here.
-2. If it is in a painted texture (grass, dirt, bark, wood, boat), run `paint_textures.py` or `paint_boat.py`.
+2. If it is in a painted texture (grass, dirt, bark, wood, boat), run `paint_textures.py`,
+   `paint_boat.py` or `ArtSource/Cabin/paint_home.py`.
 3. In Unity, use **Tools > Big Foot > Rebuild Game Scene**.
 
 On the screen, colors look different from these values: the sun, the shade and the fog change them.
@@ -59,8 +60,9 @@ The fog is always the color of the sky at the horizon, so far away trees melt in
 
 ## Wood
 
-**The boat is the reference for everything made of wood, and the cabin must use the same colors.** The cabin doesn't yet: it
-is still a gray-box model, and has to be reworked. See 3.14 in [TO-DO.md](TO-DO.md).
+**The boat is the reference for everything made of wood.** The cabin uses the same colors and the same painted fibers: its
+logs are hewn flat with an axe, with light, worn ridges and patches of bark in `bark` and `barkDark`. The clay between them is
+`dirt`, the stones of the chimney are `rock` with a little `cream`, and the moss is the grass texture.
 
 | Name | Hex | Use |
 | --- | --- | --- |
@@ -72,7 +74,7 @@ is still a gray-box model, and has to be reworked. See 3.14 in [TO-DO.md](TO-DO.
 | `woodDark` | #6B4830 | Gaps between the fibers of the fences |
 
 With all its paint and shade, the middle color of the boat's texture is #65432C. Its light wood is around #A37752 and its
-dark wood around #4B2819. Compare with these when the cabin is painted.
+dark wood around #4B2819.
 
 ## Earth and stone
 
@@ -107,6 +109,22 @@ dark wood around #4B2819. Compare with these when the cabin is painted.
 
 The trees and bushes still open in Blender with their old autumn colors. In the game, Unity gives each one a color from the
 gradient.
+
+## Bigfoot's home
+
+From the seventies, and worn. The wood of the furniture is the one of the cabin.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `couch` | #2E8078 | The corduroy of the couch |
+| `couchLight` | #57AFA0 | Its ribs and seams, and the green stains on copper |
+| `couchDark` | #1B4F4E | Between its ribs |
+| `enamel` | #E8853D | The TV, and the lid and the tap of the yogurt machine |
+| `copper` | #C06A3C | Pipes, rings and buttons |
+| `metal` | #A3ADB0 | The tin of the yogurt machine and the antenna |
+| `metalDark` | #5E686C | Its rivets and stains |
+| `screen` | #5C8578 | The TV when it is off |
+| `screenDark` | #1E2C2C | The edge of its screen |
 
 ## Bigfoot
 

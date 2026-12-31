@@ -137,7 +137,8 @@ def wood(strip, s, v):
         for low, high in strip.sides:
             if high > low:
                 far = np.where((v > low - .03) & (v < high + .03), np.minimum(far, np.minimum(v - low, high - v)), far)
-        far = np.minimum(far, np.minimum(s - start, start + strip.length - s) - .006)
+        if not strip.more.get("endless"):
+            far = np.minimum(far, np.minimum(s - start, start + strip.length - s) - .006)
         rough = .001 + .009 * lumps(s, v, 2.2, 3, seed + 9) + .004 * lumps(s, v, 14, 14, seed + 10)
         worn = (1 - step(0, .012, far - rough)) * (.55 + .45 * lumps(s, v, 1.7, 2, seed + 12))
         paint = mix(paint, color("barkDark"), .14 * np.exp(-((far - rough - .020) / .014) ** 2))
@@ -270,4 +271,5 @@ def main():
     save("Autumn_Boat_Normal", normals(height, 1.25), False)
 
 
-main()
+if __name__ == "__main__":
+    main()

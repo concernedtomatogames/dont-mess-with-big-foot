@@ -6,6 +6,7 @@ Run headless from the repository root:
 Without names it makes every model that doesn't exist yet. The .blend files are meant to be edited by hand later, so it
 never replaces one unless --force says so.
 The lake follows the ground in Ground.blend, so make it again if that changes.
+Bigfoot's cabin and what is in it come from ArtSource/Cabin.
 After it, run Tools > Big Foot > Rebuild Game Scene in Unity if the ground or a size changed.
 """
 import json
@@ -30,10 +31,6 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout.json"
 # Unity shares one material for each name, so the same name must have the same color everywhere.
 SOIL = ("Ground", (0.42, 0.54, 0.23))  # Unity paints grass and dirt on it with ForestGround.shader.
 WATER = ("Water", (0.20, 0.55, 0.72), 0.15)
-LOGS = ("Logs", (0.45, 0.28, 0.16))
-ROOF = ("Roof", (0.33, 0.22, 0.16))
-METAL = ("Metal", (0.62, 0.66, 0.68))
-COUCH = ("Couch", (0.18, 0.50, 0.47))
 DARK = ("Dark", (0.13, 0.12, 0.12))
 ORANGE = ("Orange", (0.91, 0.52, 0.24))
 SKIN = ("Skin", (0.87, 0.66, 0.50))
@@ -377,61 +374,6 @@ def water(model, center, covers, finer):
     bpy.data.meshes.remove(soil)
 
 
-# ---------------------------------------------------------------- cabin
-
-def cabin(model):
-    x, z = LAYOUT["cabinHalf"]["x"], LAYOUT["cabinHalf"]["y"]
-    door, door_top, sill, lintel, window = 1.4, 3.5, 1.2, 2.6, 1.0
-    model.box((0, 0, 0), (x * 2, 0.12, z * 2), ROOF)
-
-    def log(start, end):
-        model.cone(start, end, 0.21, 0.21, LOGS, sides=6)
-
-    # Stacked logs, 4 m tall. Bigfoot is 3 m tall and has to fit through the door.
-    for row in range(10):
-        y = 0.2 + row * 0.4
-        log((-x - 0.4, y, z), (x + 0.4, y, z))
-        if y < door_top:
-            log((-x - 0.4, y, -z), (-door, y, -z))
-            log((door, y, -z), (x + 0.4, y, -z))
-        else:
-            log((-x - 0.4, y, -z), (x + 0.4, y, -z))
-        for side in (-x, x):
-            if sill < y < lintel:
-                log((side, y, -z - 0.4), (side, y, -window))
-                log((side, y, window), (side, y, z + 0.4))
-            else:
-                log((side, y, -z - 0.4), (side, y, z + 0.4))
-    for side in (-1, 1):
-        model.box((side * 2.45, 5.1, 0), (5.7, 0.25, z * 2 + 1.4), ROOF, tilt=side * -26)
-        # Fills the triangle under the roof.
-        for step in range(5):
-            model.box((0, 4.15 + step * 0.4, side * z), (x * 2 - 0.6 - step * 1.65, 0.4, 0.3), LOGS)
-
-
-def couch(model):
-    model.box((0, 0.4, 0.1), (3.0, 0.8, 1.3), COUCH)
-    model.box((0, 1.0, -0.6), (3.0, 1.4, 0.35), COUCH)
-    for side in (-1, 1):
-        model.box((side * 1.6, 0.65, 0.05), (0.35, 1.3, 1.5), COUCH)
-
-
-def tv(model):
-    model.box((0, 0.3, 0), (1.3, 0.6, 0.6), LOGS)
-    model.box((0, 1.1, 0), (1.4, 1.0, 0.75), ORANGE)
-    model.box((-0.15, 1.1, 0.37), (0.95, 0.75, 0.05), DARK)
-    for side in (-1, 1):
-        model.cone((side * 0.08, 1.6, 0), (side * 0.45, 2.2, 0), 0.02, 0.02, METAL, sides=5)
-
-
-def yogurt_machine(model):
-    model.box((0, 0.45, 0), (1.6, 0.9, 1.0), METAL)
-    model.cone((-0.3, 0.9, 0), (-0.3, 2.2, 0), 0.45, 0.45, METAL, sides=12)
-    model.blob((-0.3, 2.2, 0), (0.45, 0.3, 0.45), ORANGE)
-    model.cone((0.45, 0.9, 0), (0.45, 1.7, 0), 0.12, 0.12, METAL)
-    model.cone((0.45, 1.65, 0), (0.45, 1.65, 0.45), 0.09, 0.09, METAL)
-
-
 # ---------------------------------------------------------------- photographer
 
 def photographer(model):
@@ -461,10 +403,6 @@ MODELS = {
     "Ground": (ENVIRONMENT, ground),
     "Lake": (ENVIRONMENT, lake),
     "River": (ENVIRONMENT, river),
-    "Cabin": (ENVIRONMENT, cabin),
-    "Couch": (ENVIRONMENT, couch),
-    "TV": (ENVIRONMENT, tv),
-    "YogurtMachine": (ENVIRONMENT, yogurt_machine),
     "Photographer": (os.path.join(CHARACTERS, "Photographer"), photographer),
 }
 

@@ -30,10 +30,10 @@ namespace DontMess.Editor
             spawn.SetParent(world, false);
             spawn.localPosition = ForestBuilder.OnGround(ground, layout.spawn);
 
-            // In front of his cabin, with his back to it. He appears there when a match starts.
+            // In front of the porch of his cabin, with his back to it. He appears there when a match starts.
             Transform home = new GameObject("BigFootHome").transform;
             home.SetParent(world, false);
-            home.localPosition = ForestBuilder.OnGround(ground, layout.cabin + new Vector2(0f, -6f));
+            home.localPosition = ForestBuilder.OnGround(ground, layout.cabin + new Vector2(0f, -7.8f));
             home.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             Transform exit = new GameObject("ForestExit", typeof(ForestExit)).transform;
@@ -142,7 +142,7 @@ namespace DontMess.Editor
             Transform holder = new GameObject("BigFootPlaces").transform;
             holder.SetParent(world, false);
             var shore = new Vector2(layout.lake.x - layout.lakeHalf.x - 5f, layout.lake.y);
-            Vector2[] places = layout.landmarks.Select(one => one.at).Append(shore).Append(layout.cabin + new Vector2(0f, -7f)).ToArray();
+            Vector2[] places = layout.landmarks.Select(one => one.at).Append(shore).Append(layout.cabin + new Vector2(0f, -8.5f)).ToArray();
             var made = new Object[places.Length];
             for (int i = 0; i < places.Length; i++)
             {

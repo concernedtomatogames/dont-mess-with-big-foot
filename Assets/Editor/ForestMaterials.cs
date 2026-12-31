@@ -53,6 +53,10 @@ namespace DontMess.Editor
                 ["Autumn_Grass"] = Grass,
                 ["Autumn_Boat"] = Textured("Boat", 0.15f),
                 ["Autumn_Yogurt"] = Plain("Yogurt", Palette.yogurt, 0.6f),
+                ["Autumn_Cabin"] = Painted("Cabin", "Cabin"),
+                ["Autumn_Furniture"] = Painted("Furniture", "Furniture"),
+                ["Autumn_Moss"] = Painted("Moss", "Grass"),
+                ["Autumn_Glass"] = Get("Glass", "Dont Mess/Painted Glass"),
             };
         }
 
@@ -96,6 +100,17 @@ namespace DontMess.Editor
             material.SetTexture("_BumpMap", Texture(name + "_Normal"));
             material.EnableKeyword("_NORMALMAP");
             material.SetFloat("_Smoothness", smoothness);
+            return material;
+        }
+
+        /// <summary>For models with their shade in the colors of their vertices. See ArtSource/Cabin/kit.py.</summary>
+        Material Painted(string name, string texture)
+        {
+            Material material = Get(name, "Dont Mess/Painted Model");
+            material.SetTexture("_BaseMap", Texture(texture));
+            material.SetTexture("_BumpMap", Texture(texture + "_Normal"));
+            material.EnableKeyword("_NORMALMAP");
+            material.SetColor("_SpecColor", ForestPalette.Parse(Palette.tan));
             return material;
         }
 

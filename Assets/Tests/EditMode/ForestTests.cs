@@ -144,6 +144,13 @@ namespace DontMess.Tests
                 for (float share = 0f; share <= 1f; share += 0.1f)
                 {
                     Vector3 feet = At(Vector2.Lerp(layout.path[i - 1], layout.path[i], share));
+                    // The path ends under the porch, where one walks on the boards and not on the soil.
+                    if (Physics.Raycast(feet + Vector3.up * 0.6f, Vector3.down, out RaycastHit floor, 0.6f, 1 << Layers.World,
+                        QueryTriggerInteraction.Ignore))
+                    {
+                        feet = floor.point;
+                    }
+
                     bool blocked = Physics.CheckCapsule(
                         feet + Vector3.up * 0.9f, feet + Vector3.up * 1.4f, 0.4f, 1 << Layers.World, QueryTriggerInteraction.Ignore);
                     Assert.IsFalse(blocked, "Something is on the path at " + feet);
@@ -359,7 +366,116 @@ namespace DontMess.Tests
         [TestCase("Boat")]
         public void NoFaceLooksInwards(string model)
         {
-            string path = "Assets/Meshes/Environment/AutumnForest-new-meshes/" + model + ".blend";
+            AssertNoFaceLooksInwards("Assets/Meshes/Environment/AutumnForest-new-meshes/" + model + ".blend");
+        }
+
+        [TestCase("Cabin")]
+        [TestCase("Couch")]
+        [TestCase("TV")]
+        [TestCase("YogurtMachine")]
+        public void BigFootsHomeIsWholeAndPainted(string model)
+        {
+            string path = "Assets/Meshes/Environment/" + model + ".blend";
+            AssertNoFaceLooksInwards(path);
+            foreach (MeshFilter level in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>())
+            {
+                // Its shade is in the colors of the vertices. Without them it would be black or flat.
+                Color[] paint = level.sharedMesh.colors;
+                Assert.AreEqual(level.sharedMesh.vertexCount, paint.Length, level.name);
+                Assert.Less(paint.Min(one => one.g), 0.45f, level.name + ": shade in the corners");
+                Assert.Greater(paint.Max(one => one.g), 0.68f, level.name + ": light outside");
+            }
+
+            Transform placed = GameObject.Find("/World/Cabin").transform;
+            placed = model == "Cabin" ? placed : placed.Find(model);
+            foreach (Material material in placed.GetComponentsInChildren<Renderer>().SelectMany(one => one.sharedMaterials))
+            {
+                StringAssert.StartsWith("Assets/Materials/Forest/", AssetDatabase.GetAssetPath(material));
+            }
+        }
+
+        [Test]
+        public void BigFootFitsThroughHisDoor()
+        {
+            Physics.SyncTransforms();
+            Vector3 cabin = GameObject.Find("/World/Cabin").transform.position;
+            // From in front of the step to the middle of the cabin. He is 3 m tall.
+            for (float z = -7f; z <= 0f; z += 0.25f)
+            {
+                Vector3 feet = cabin + new Vector3(0f, 0.4f, z);
+                Collider[] touched = Physics.OverlapCapsule(feet + 0.8f * Vector3.up, feet + 2.3f * Vector3.up, 0.8f, 1 << Layers.World);
+                CollectionAssert.IsEmpty(touched.Select(one => one.name), "at " + z);
+            }
+        }
+
+        // Once, a player ended up behind something here and couldn't get out for the rest of the match.
+        [Test]
+        public void NobodyGetsTrappedInTheCabin()
+        {
+            Physics.SyncTransforms();
+            const float step = 0.15f;
+            const int columns = 100;
+            const int rows = 104;
+            const int bodies = (1 << Layers.World) | (1 << 2);
+            Vector3 corner = GameObject.Find("/World/Cabin").transform.position + new Vector3(-7.5f, 0f, -9f);
+            var free = new bool[columns, rows];
+            for (int i = 0; i < columns; i++)
+            {
+                for (int j = 0; j < rows; j++)
+                {
+                    Vector3 at = corner + new Vector3(i * step, 0f, j * step);
+                    float soil = At(new Vector2(at.x, at.z)).y;
+                    bool inside = Mathf.Abs(i * step - 7.5f) < 5.3f && j * step is > 2.6f and < 12.8f;
+                    // Above the floor, the step and the grass, but lower than anything that is in the way.
+                    at.y = inside ? corner.y + 0.38f : soil + 0.35f;
+                    free[i, j] = !Physics.CheckCapsule(at + 0.3f * Vector3.up, at + 1.45f * Vector3.up, 0.29f, bodies, QueryTriggerInteraction.Ignore);
+                }
+            }
+
+            Assert.IsTrue(free[0, 0], "the corner outside");
+            Assert.IsTrue(free[columns / 2, 60], "the middle of the cabin");
+            var next = new Queue<(int, int)>();
+            var reached = new bool[columns, rows];
+            next.Enqueue((0, 0));
+            reached[0, 0] = true;
+            while (next.Count > 0)
+            {
+                (int i, int j) = next.Dequeue();
+                foreach ((int a, int b) in new[] { (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1) })
+                {
+                    if (a is >= 0 and < columns && b is >= 0 and < rows && free[a, b] && !reached[a, b])
+                    {
+                        reached[a, b] = true;
+                        next.Enqueue((a, b));
+                    }
+                }
+            }
+
+            var trapped = new List<Vector2>();
+            for (int i = 0; i < columns; i++)
+            {
+                for (int j = 0; j < rows; j++)
+                {
+                    if (free[i, j] && !reached[i, j])
+                    {
+                        trapped.Add(new Vector2(i * step - 7.5f, j * step - 9f));
+                    }
+                }
+            }
+
+            CollectionAssert.IsEmpty(trapped, "places without a way out, from the middle of the cabin");
+        }
+
+        [Test]
+        public void BigFootStartsOnTheNavMesh()
+        {
+            Vector3 home = GameObject.Find("/World/BigFootHome").transform.position;
+            Assert.IsTrue(NavMesh.SamplePosition(home, out NavMeshHit hit, 0.5f, NavMesh.AllAreas));
+            Assert.Less(Vector3.Distance(home, hit.position), 0.3f);
+        }
+
+        static void AssertNoFaceLooksInwards(string path)
+        {
             foreach (MeshFilter level in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>())
             {
                 Mesh mesh = level.sharedMesh;

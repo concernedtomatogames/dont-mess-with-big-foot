@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace DontMess.Editor
     /// </summary>
     public sealed class ForestBuilder
     {
+        /// <summary>Unity's own layer. It stops bodies, but nothing that looks or flies: those only ask for the world.</summary>
+        const int IgnoreRaycast = 2;
         const string Models = "Assets/Meshes/Environment/";
         const string ForestModels = Models + "AutumnForest-new-meshes/";
         const string VanModel = "Assets/Meshes/Van.blend";
@@ -599,6 +602,12 @@ namespace DontMess.Editor
                 }
             }
 
+            // Nothing grows through the floor of the cabin and its porch.
+            foreach (List<Vector4> places_ in leaves.Append(grass).Append(stones))
+            {
+                places_.RemoveAll(one => Mathf.Abs(one.x - layout.cabin.x) < 5.4f && one.z - layout.cabin.y is > -6.4f and < 3.9f);
+            }
+
             // In random order, because GroundCover draws only the first ones of each cell when they are far away.
             Shuffle(grass);
             var kinds = new List<GroundCoverPlaces.Kind> { Kind("GrassTuft", materials.Grass, 0.7f, 1.5f, grass) };
@@ -674,12 +683,7 @@ namespace DontMess.Editor
 
         void CabinAndVan()
         {
-            GameObject cabin = Place(world, Models + "Cabin.blend", OnGround(layout.cabin));
-            cabin.AddComponent<MeshCollider>();
-            // His couch looks at the TV, and the yogurt machine at whoever comes in.
-            Furniture(cabin.transform, "Couch", new Vector3(-3.1f, 0.06f, 0.6f), 90f);
-            Furniture(cabin.transform, "TV", new Vector3(3.6f, 0.06f, 0.6f), -90f);
-            Furniture(cabin.transform, "YogurtMachine", new Vector3(0.6f, 0.06f, 2.7f), 180f);
+            Cabin();
 
             // Parked along the road, with its side to the forest.
             GameObject van = Place(world, VanModel, OnGround(layout.van));
@@ -689,11 +693,88 @@ namespace DontMess.Editor
             body.size = new Vector3(2.05f, 2.2f, 5.5f);
         }
 
-        static void Furniture(Transform cabin, string model, Vector3 at, float turn)
+        /// <summary>
+        /// Bigfoot's home. Its logs are crooked, so boxes stop people instead: they are faster, and nobody gets stuck on them.
+        /// The sizes are the ones of ArtSource/Cabin/cabin.py.
+        /// </summary>
+        void Cabin()
         {
-            GameObject thing = Place(cabin, Models + model + ".blend", at);
-            thing.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
-            thing.AddComponent<BoxCollider>();
+            const float floor = 0.28f;
+            // The path ends under it, and is lower than the grass around.
+            const float soil = -0.26f;
+            GameObject cabin = Place(world, Models + "Cabin.blend", OnGround(layout.cabin) + soil * Vector3.down);
+            materials.Dress(cabin);
+            // The logs of the simple one are straighter, which shows until about 45 m on Ultra.
+            var group = cabin.GetComponent<LODGroup>();
+            LOD[] levels = group.GetLODs();
+            levels[0].screenRelativeTransitionHeight = 0.5f;
+            group.SetLODs(levels);
+
+            Box(-4.75f, 4.75f, soil, 4.8f, 3.25f, 3.75f);
+            Box(-2.2f, 2.2f, 4.8f, 6.3f, 3.3f, 3.7f);
+            Box(-2.2f, 2.2f, 4.8f, 6.3f, -3.7f, -3.3f);
+            Box(-1.4f, 1.4f, 3.7f, 4.8f, -3.75f, -3.25f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                // Next to the door.
+                Box(side * 1.4f, side * 4.75f, soil, 4.8f, -3.8f, -3.25f);
+                // Around the window.
+                (float inside, float outside) = (side * 4.25f, side * 4.75f);
+                Box(inside, outside, soil, 1.28f, -3.5f, 3.5f);
+                Box(inside, outside, 2.62f, 4.8f, -3.5f, 3.5f);
+                Box(inside, outside, 1.28f, 2.62f, -3.5f, -1f);
+                Box(inside, outside, 1.28f, 2.62f, 1f, 3.5f);
+                Tilted("Roof", new Vector3(side * 2.65f, 5.85f, 0f), new Vector3(6.1f, 0.25f, 9.3f), new Vector3(0f, 0f, side * -29f));
+                // Nobody climbs in and gets stuck, but eyes and cameras go through the glass.
+                GameObject pane = Tilted("Window", new Vector3(side * 4.5f, 1.95f, 0f), new Vector3(0.5f, 1.34f, 2f), Vector3.zero);
+                pane.layer = IgnoreRaycast;
+                // The posts of the porch and the rails between them.
+                Box(side * 1.85f, side * 2.2f, floor, 3.9f, -5.5f, -5.12f);
+                Box(side * 4.18f, side * 4.55f, floor, 3.9f, -5.5f, -5.12f);
+                Box(side * 2.2f, side * 4.18f, floor, 1.25f, -5.45f, -5.27f);
+            }
+
+            Box(-5f, 5f, soil, floor, -5.6f, 3.5f);
+            // Over both steps, so that nobody has to jump.
+            Tilted("Step", new Vector3(0f, -0.036f, -6.2f), new Vector3(3.5f, 0.1f, 1.36f), new Vector3(-23.4f, 0f, 0f));
+            Tilted("PorchRoof", new Vector3(0f, 4.42f, -4.7f), new Vector3(10f, 0.2f, 2.6f), new Vector3(-17f, 0f, 0f));
+            // The open door and the chimney.
+            Box(1.75f, 4.4f, floor, 3.55f, -4.08f, -3.8f);
+            Box(4.65f, 5.85f, soil, 8f, 1.45f, 3.05f);
+
+            // His couch looks at the TV, and the yogurt machine at whoever comes in. Their boxes reach the wall behind them, so
+            // that nobody falls into the gap.
+            Furniture("Couch", new Vector3(-3.1f, floor, 0.6f), 90f, new Vector3(3.4f, 1.8f, 0.88f), 1.3f);
+            Furniture("TV", new Vector3(3.6f, floor, 0.6f), -90f, new Vector3(1.4f, 1.65f, 0.45f), 0.8f);
+            Furniture("YogurtMachine", new Vector3(0.6f, floor, 2.7f), 180f, new Vector3(1.8f, 2.5f, 0.5f), 0.7f);
+
+            void Box(float x0, float x1, float y0, float y1, float z0, float z1)
+            {
+                var box = cabin.AddComponent<BoxCollider>();
+                box.center = new Vector3(x0 + x1, y0 + y1, z0 + z1) * 0.5f;
+                box.size = new Vector3(Mathf.Abs(x1 - x0), y1 - y0, z1 - z0);
+            }
+
+            GameObject Tilted(string name, Vector3 center, Vector3 size, Vector3 turn)
+            {
+                var holder = new GameObject(name) { isStatic = true, layer = cabin.layer };
+                holder.transform.SetParent(cabin.transform, false);
+                holder.transform.localPosition = center;
+                holder.transform.localRotation = Quaternion.Euler(turn);
+                holder.AddComponent<BoxCollider>().size = size;
+                return holder;
+            }
+
+            // size.z is only the part in front of its middle.
+            void Furniture(string model, Vector3 at, float turn, Vector3 size, float behind)
+            {
+                GameObject thing = Place(cabin.transform, Models + model + ".blend", at);
+                materials.Dress(thing);
+                thing.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+                var box = thing.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, size.y * 0.5f, (size.z - behind) * 0.5f);
+                box.size = new Vector3(size.x, size.y, size.z + behind);
+            }
         }
 
         /// <summary>
@@ -806,7 +887,7 @@ namespace DontMess.Editor
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(model);
             if (asset == null)
             {
-                throw new FileNotFoundException("Missing model. See ArtSource/Props/build_props.py and ArtSource/Forest/refine_meshes.py", model);
+                throw new FileNotFoundException("Missing model. See ArtSource/Props/build_props.py, ArtSource/Forest/forest_models.py and ArtSource/Cabin/build_home.py", model);
             }
 
             var thing = (GameObject)PrefabUtility.InstantiatePrefab(asset);

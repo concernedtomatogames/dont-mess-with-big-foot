@@ -39,6 +39,8 @@ namespace DontMess.Playtest
             ["photo-and-bank"] = new PhotoAndBankScenario(),
             ["ruined-photos"] = new RuinedPhotosScenario(),
             ["core-loop"] = new CoreLoopScenario(),
+            ["full-match"] = new FullMatchScenario(true),
+            ["full-match-loss"] = new FullMatchScenario(false),
             ["camera-care"] = new CameraCareScenario(),
             ["finale"] = new FinaleScenario(),
             ["loss"] = new LossScenario(true),

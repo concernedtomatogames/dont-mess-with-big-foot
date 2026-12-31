@@ -1,0 +1,126 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace DontMess.Playtest
+{
+    /// <summary>
+    /// A whole match from the van to the newspaper, with a faster clock. "full-match": the bots win. With three or more players the
+    /// last one goes away and comes back in the middle of it, and the second one's computer freezes until the host loses them.
+    /// "full-match-loss": the day is so short that nobody can win. The scenario "core-loop" is a match at normal speed.
+    /// </summary>
+    public sealed class FullMatchScenario : Scenario
+    {
+        const float LongestMatch = 460f;
+        // The whole day lasts 8 minutes, and 2 if they have to lose.
+        const float FastDay = 1.5f;
+        const float ShortDay = 6f;
+        const float LeavesAt = 15f;
+        const float AwayFor = 30f;
+        const float FreezesAt = 60f;
+        // The host gives up on someone after ten seconds of silence.
+        const int FrozenFor = 16;
+
+        readonly bool win;
+
+        public FullMatchScenario(bool win) => this.win = win;
+
+        public override float TimeLimit => (win ? LongestMatch : 150f) + 90f;
+
+        public override bool BigFootIsFree => true;
+
+        public override bool DogIsFree => true;
+
+        public override bool ClockRuns => true;
+
+        public override IEnumerator Run(PlaytestRunner test)
+        {
+            yield return test.WaitForEveryone();
+            yield return test.WaitUntil(() => BigFoot.Current != null && MatchFlow.Current != null, 10f, "the match");
+            yield return test.WaitUntilSmooth();
+            if (test.Player == 0)
+            {
+                MatchClock.Current.Set(MatchClock.Current.Hour, DayTime.HoursPerSecond * (win ? FastDay : ShortDay));
+            }
+
+            bool someoneMisses = win && test.Players > 2;
+            bool isLate = someoneMisses && test.Player == test.Players - 1;
+            bool isDropped = someoneMisses && test.Player == 1;
+            var hunter = new Hunter(test);
+            string before = "";
+            while (!MatchFlow.Current.IsOver)
+            {
+                test.Check(hunter.Seconds < LongestMatch, $"the end of the match, but it is {MatchFlow.Current.Stage} at {MatchClock.Current.Hour:0.0}, "
+                    + $"the meter has {ProofMeter.Current.Points} and this player did: {before}{hunter.Story}");
+                if (isDropped && hunter.Seconds > FreezesAt)
+                {
+                    yield return Freeze(test);
+                    yield break;
+                }
+
+                if (isLate && hunter.Seconds > LeavesAt)
+                {
+                    isLate = false;
+                    yield return GoAndComeBack(test);
+                    before = hunter.Story + "; left and came back; ";
+                    // Their body is another one now.
+                    hunter = new Hunter(test);
+                }
+
+                if (!win && test.Player == 0 && MatchClock.Current.Hour > DayTime.End - 1f && !Hunter.SomeoneWasHit)
+                {
+                    // A lucky day. The front page needs a fall.
+                    Photographer.Local.Stun.Hit(Vector3.left);
+                }
+
+                yield return hunter.Next();
+            }
+
+            test.Bot.ReleaseEverything();
+            MatchFlow flow = MatchFlow.Current;
+            ProofMeter meter = ProofMeter.Current;
+            Debug.Log($"Playtest: {flow.Stage} {flow.Why} at {MatchClock.Current.Hour:0.0} with {meter.Count} photos and {meter.Points} points. {before}{hunter.Story}");
+            if (win)
+            {
+                test.Check(meter.Points >= meter.Target, "a full meter");
+                test.Check(!someoneMisses || Photographer.All.Count == test.Players - 1, "everyone but the one who was lost, not " + Photographer.All.Count);
+                yield return EndOfMatch.ReadNewspaper(test, MatchStage.Won, "win");
+            }
+            else
+            {
+                test.Check(flow.Why != LossReason.OutOfTime || MatchClock.Current.IsOver, "to lose because of the time only at 3 a.m.");
+                yield return EndOfMatch.ReadNewspaper(test, MatchStage.Lost, "loss");
+            }
+
+            yield return EndOfMatch.GoBackToMenu(test);
+        }
+
+        static IEnumerator GoAndComeBack(PlaytestRunner test)
+        {
+            var session = Object.FindAnyObjectByType<Session>();
+            test.Bot.ReleaseEverything();
+            session.Leave();
+            yield return test.WaitUntil(() => session.State == SessionStatus.Offline, 5f, "to be out");
+            yield return test.Wait(AwayFor);
+            LaunchOptions options = LaunchOptions.Current;
+            test.Check(session.Join(options.Get("join", Session.LocalAddress), (ushort)options.GetInt("port", Session.DefaultPort)), "to join again");
+            yield return test.WaitUntil(() => session.State == SessionStatus.Playing && Photographer.Local != null
+                && MatchFlow.Current != null && BigFoot.Current != null, 15f, "to be back in the match");
+            int banked = ProofMeter.Current.Count;
+            yield return test.WaitUntil(() => Enumerable.Range(0, banked).All(i => PhotoAlbum.Images.ContainsKey(ProofMeter.Current[i].Id)), 20f,
+                "the images of the " + banked + " photos that they banked meanwhile");
+        }
+
+        static IEnumerator Freeze(PlaytestRunner test)
+        {
+            var session = Object.FindAnyObjectByType<Session>();
+            test.Bot.ReleaseEverything();
+            yield return null;
+            // Not even a goodbye: the whole game stops, as when a computer goes to sleep.
+            System.Threading.Thread.Sleep(FrozenFor * 1000);
+            yield return test.WaitUntil(() => session.State == SessionStatus.Offline, 15f, "to notice that the match went on without them");
+            test.Check(session.End != SessionEnd.None && session.End != SessionEnd.Left, "to know that the connection was lost, not " + session.End);
+            test.Check(Photographer.All.Count == 0, "no photographers to remain");
+        }
+    }
+}

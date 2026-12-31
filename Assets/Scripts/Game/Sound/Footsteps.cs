@@ -136,7 +136,7 @@ namespace DontMess
         {
             Vector3 place = him.transform.position;
             float distance = Vector3.Distance(ears, place);
-            Play(Any(bigFootSteps), place, weight * LoudnessAt(distance, BigFootReach), 0.06f);
+            Play(Any(bigFootSteps), place, weight * LoudnessAt(distance, BigFootReach * Weather.Now.StepsShare), 0.06f);
             shake.Hit(weight * StepShake.StrengthAt(distance));
         }
 
@@ -176,14 +176,14 @@ namespace DontMess
             walker.InTheAir = 0f;
             if (jumped)
             {
-                Play(landing, place, LandingLoudness * LoudnessAt(distance, LandingReach), 0.08f);
+                Play(landing, place, LandingLoudness * LoudnessAt(distance, LandingReach * Weather.Now.StepsShare), 0.08f);
                 return;
             }
 
             (float loudness, float reach) = Of(stance);
             if (lands && loudness > 0f)
             {
-                Play(Any(steps), place, loudness * LoudnessAt(distance, reach), 0.12f);
+                Play(Any(steps), place, loudness * LoudnessAt(distance, reach * Weather.Now.StepsShare), 0.12f);
             }
         }
 

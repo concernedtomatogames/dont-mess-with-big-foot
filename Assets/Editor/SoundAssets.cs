@@ -24,6 +24,7 @@ namespace DontMess.Editor
             var forest = holder.AddComponent<Ambience>();
             Fields.Set(forest, "day", Loop(holder, "Day", "forest-day", 10));
             Fields.Set(forest, "night", Loop(holder, "Night", "forest-night", 10));
+            Fields.Set(forest, "rain", Loop(holder, "Rain", "rain", 10));
 
             // It brings the shake with it.
             var steps = holder.AddComponent<Footsteps>();

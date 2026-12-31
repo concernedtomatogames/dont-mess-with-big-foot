@@ -1,4 +1,4 @@
-"""Makes the music, the forest, the footsteps, the TV, and the sounds of the dog and the distractions.
+"""Makes the music, the forest, the rain, the footsteps, the TV, and the sounds of the dog and the distractions.
 
 In a loop, whatever goes past the end comes back at the start, also the echo and the wind, so there is no seam. At the end
 it measures every file and stops if one clips or has a click where it starts again. Run from the repository root with Python and NumPy:
@@ -495,6 +495,22 @@ def slip():
     save("slip", ends(whistle * 0.55 + thud * 1.1 + leaves * 0.5, 0.08), 0.8)
 
 
+def rain():
+    """Far away it is one soft hiss. Near, each drop hits a leaf of its own size."""
+    count = RATE * 15
+    drops = np.zeros((count, 2))
+    for _ in range(2600):
+        length = rng.uniform(0.012, 0.045)
+        t = seconds(length)
+        pitch = rng.uniform(500, 2600)
+        drop = np.sin(2 * np.pi * pitch * t * (1 - 3 * t)) * 0.5 + noise(len(t), pitch, 7000)
+        drop *= np.exp(-t * rng.uniform(110, 260)) * np.minimum(t / 0.001, 1) * np.minimum((length - t) / 0.002, 1)
+        put(drops, rng.integers(count), drop, rng.uniform(0.15, 1) ** 3, rng.uniform(-1, 1))
+    hiss = np.stack([noise(count, 450, 9000, -0.55) for _ in range(2)], axis=1)
+    low = np.stack([noise(count, 90, 500, -0.6) for _ in range(2)], axis=1)
+    save("rain", hiss * 0.22 + low * 0.10 + echo(drops, 0.15, 0.4, 5000) * 0.34, 0.6)
+
+
 def munch():
     """A dog that eats something dry, in a hurry."""
     length = 1.9
@@ -510,7 +526,7 @@ def munch():
 
 # --- Check ---
 
-LOOPS = ("music-calm", "music-calm-melody", "music-chase", "forest-day", "forest-night", "tv")
+LOOPS = ("music-calm", "music-calm-melody", "music-chase", "forest-day", "forest-night", "rain", "tv")
 
 
 def check(name):
@@ -534,7 +550,7 @@ def check(name):
 
 
 MAKERS = {
-    "music-calm": calm, "music-calm-melody": calm_melody, "music-chase": chase, "forest-day": day, "forest-night": night,
+    "music-calm": calm, "music-calm-melody": calm_melody, "music-chase": chase, "forest-day": day, "forest-night": night, "rain": rain,
     "bigfoot-step": big_steps, "step": small_steps, "tv": tv, "squeak": squeak, "bark": bark, "slip": slip, "munch": munch,
 }
 

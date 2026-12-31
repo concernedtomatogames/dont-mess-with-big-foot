@@ -17,7 +17,7 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Rebuild Proof Meter")]
         public static void Rebuild()
         {
-            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock), typeof(MatchFlow), typeof(FrontPage));
+            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock), typeof(MatchFlow), typeof(FrontPage), typeof(MatchProgress));
             ClockAssets.Build(root.transform);
             PrefabUtility.SaveAsPrefabAsset(root, MeterPath);
             Object.DestroyImmediate(root);

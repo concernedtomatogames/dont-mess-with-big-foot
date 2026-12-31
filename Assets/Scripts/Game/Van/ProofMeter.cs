@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -16,6 +17,9 @@ namespace DontMess
         readonly NetworkList<PhotoInfo> banked = new();
         readonly NetworkVariable<int> target = new();
         readonly NetworkVariable<bool> full = new();
+
+        /// <summary>A photo reached the van. Every computer knows.</summary>
+        public event Action<PhotoInfo> Banked;
 
         /// <summary>The one of the match, or null.</summary>
         public static ProofMeter Current { get; private set; }
@@ -134,11 +138,12 @@ namespace DontMess
         }
 
         // Every computer notices each change once.
-        static void OnBankedChanged(NetworkListEvent<PhotoInfo> change)
+        void OnBankedChanged(NetworkListEvent<PhotoInfo> change)
         {
             if (change.Type == NetworkListEvent<PhotoInfo>.EventType.Add)
             {
                 SyncEvents.Raise("photo " + change.Value.Id + ", move " + change.Value.Moves + ", in the van");
+                Banked?.Invoke(change.Value);
             }
         }
 

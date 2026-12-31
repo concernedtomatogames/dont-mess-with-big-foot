@@ -71,6 +71,20 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void EveryAlbumAndEveryRewardHasAName()
+        {
+            foreach (Album album in Albums.All)
+            {
+                Assert.IsNotEmpty(GameText.Of(album));
+            }
+
+            foreach (Unlock item in Unlocks.All)
+            {
+                Assert.IsNotEmpty(GameText.Of(item));
+            }
+        }
+
+        [Test]
         public void MorningJog() => NeedsAllOf(Albums.MorningJog, Unlocks.SimpleHat,
             Photo(BigFootActivity.Running), Photo(BigFootActivity.Chasing), Photo(BigFootActivity.Running));
 

@@ -137,6 +137,39 @@ namespace DontMess
 
         public static string FallOf(int slot) => Photographer(slot) + ", moments before the yogurt won";
 
+        /// <summary>For when a photo of this player reaches the van and finds its place in an album.</summary>
+        public static string Of(AlbumNews news, int photos, int places) => news.Completed
+            ? $"Album complete: {Of(news.Album)}! In the studio: {Of(news.Unlocked)}"
+            : $"New photo for the album {Of(news.Album)}: {photos} of {places}";
+
+        public static string Of(Album album) => album.Id switch
+        {
+            "morning-jog" => "Morning Jog",
+            "green-thumb" => "Green Thumb",
+            "splash-zone" => "Splash Zone",
+            "best-friends" => "Best Friends",
+            "couch-potato" => "Couch Potato",
+            "night-shift" => "Night Shift",
+            "secret-life" => "Secret Life",
+            _ => throw new ArgumentOutOfRangeException(nameof(album), album.Id, null),
+        };
+
+        public static string Of(Unlock item) => item.Id switch
+        {
+            "camera-standard" => "Standard camera",
+            "camera-steady" => "Steady camera",
+            "camera-zoom" => "Zoom camera",
+            "camera-night" => "Night camera",
+            "outfit-plain" => "Hiking clothes",
+            "outfit-simple-hat" => "Simple hat",
+            "outfit-gardener" => "Gardener outfit",
+            "skin-plain" => "Plain camera",
+            "skin-yogurt" => "Yogurt-stained camera",
+            "skin-golden" => "Golden camera",
+            "stun-plain" => "Somersault",
+            _ => throw new ArgumentOutOfRangeException(nameof(item), item.Id, null),
+        };
+
         /// <param name="share">From 0 to 1.</param>
         public static string Percent(float share) => (int)(share * 100f) + "%";
 

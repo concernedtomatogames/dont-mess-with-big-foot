@@ -3,7 +3,8 @@
 Makes a build, without running any test. Exits with 0 if it works, 1 if not.
 .DESCRIPTION
 Playtest is for Tools/playtest.ps1. Development has the profiler and the bug reports. Production is the one for people:
-without bots, bug reports or launch options. Each one goes to its own folder in Builds.
+without bots, bug reports or launch options. Profiled has the bots and the profiler, for playtest.ps1 -Profiled. Each one goes
+to its own folder in Builds.
 .EXAMPLE
 Tools/build.ps1
 .EXAMPLE
@@ -12,7 +13,7 @@ Tools/build.ps1 -Kind Production
 Tools/build.ps1 -Threads 0
 Uses the whole processor. Faster, but it needs several GB of free memory.
 #>
-param([int] $Threads = 2, [ValidateSet('Playtest', 'Development', 'Production')] [string] $Kind = 'Playtest')
+param([int] $Threads = 2, [ValidateSet('Playtest', 'Development', 'Production', 'Profiled')] [string] $Kind = 'Playtest')
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'Unity.psm1') -Force

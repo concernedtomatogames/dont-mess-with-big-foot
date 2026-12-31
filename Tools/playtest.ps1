@@ -36,13 +36,17 @@ param(
     # The folder of an earlier run in Logs/Playtests: each player goes on with the albums and the photo wall of that run.
     [string] $ProgressFrom = '',
     # Use the last build even if the project changed.
-    [switch] $NoBuild
+    [switch] $NoBuild,
+    # Plays the last build of Tools/build.ps1 -Kind Profiled. result.json then says what each slow frame spent its time on.
+    [switch] $Profiled
 )
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'Unity.psm1') -Force
 $root = Get-ProjectRoot
-$game = Join-Path $root 'Builds\Playtest\DontMess.exe'
+$game = Join-Path $root "Builds\$(if ($Profiled) { 'Profiled' } else { 'Playtest' })\DontMess.exe"
+if ($Profiled) { $NoBuild = $true }
+if ($Profiled -and -not (Test-Path $game)) { throw 'First run Tools/build.ps1 -Kind Profiled' }
 
 function Test-BuildIsOld {
     # Unity doesn't rewrite the .exe when only the content changed, so the build leaves its own time stamp.

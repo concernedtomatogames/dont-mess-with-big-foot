@@ -29,6 +29,12 @@ namespace DontMess.Editor
         /// </summary>
         public static void PlaytestCode() => Build(PlaytestFolder, BuildOptions.BuildScriptsOnly, "PLAYTEST");
 
+        /// <summary>
+        /// With the bots and the profiler, for finding out what the slow frames of a playtest spend their time on. Everything takes
+        /// longer in it, so it says nothing about how fast the game is.
+        /// </summary>
+        public static void Profiled() => Build("Builds/Profiled", BuildOptions.Development, "PLAYTEST");
+
         /// <summary>For whoever makes the game: it has the profiler, the error console, the bug reports of F8 and no bots.</summary>
         [MenuItem("Tools/Big Foot/Build For Development")]
         public static void Development() => Build("Builds/Development", BuildOptions.Development);

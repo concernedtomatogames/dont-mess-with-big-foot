@@ -34,6 +34,7 @@ namespace DontMess.Playtest
         BigFoot calmed;
         Dog calmedDog;
         MatchClock heldClock;
+        FrameCauses causes;
         string folder;
         float startedAt;
         float timeLimit;
@@ -83,6 +84,7 @@ namespace DontMess.Playtest
 
             Bot = new Bot(options.Get("device", "gamepad") == "keyboard" ? BotDevice.KeyboardAndMouse : BotDevice.Gamepad);
             result.scenario = options.Get("scenario");
+            causes = new FrameCauses();
             startedAt = Time.realtimeSinceStartup;
             timeLimit = float.PositiveInfinity;
 
@@ -107,6 +109,7 @@ namespace DontMess.Playtest
         void Update()
         {
             Mute();
+            bool hadGarbage = causes.CollectedGarbage();
             if (framesToSkip > 0)
             {
                 framesToSkip--;
@@ -118,7 +121,7 @@ namespace DontMess.Playtest
                 if (milliseconds > FrameBudget && result.slowFrames.Count < 200 && Camera.main != null)
                 {
                     result.slowFrames.Add($"{milliseconds:0.0} ms at {Time.realtimeSinceStartup - startedAt:0.00} s, camera at "
-                        + $"{Camera.main.transform.position:0}, after shot {result.screenshots.Count}");
+                        + $"{Camera.main.transform.position:0}, after shot {result.screenshots.Count}: {(hadGarbage ? "garbage, " : "")}{causes.Describe()}");
                 }
             }
 
@@ -193,6 +196,7 @@ namespace DontMess.Playtest
         {
             Application.logMessageReceived -= OnLog;
             Bot?.Dispose();
+            causes?.Dispose();
         }
 
         // Unity's own nested coroutines hide exceptions from the caller, so a failed check would hang the run.

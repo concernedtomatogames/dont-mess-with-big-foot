@@ -434,6 +434,9 @@ namespace DontMess
 
         public void Perform(BigFootState state) => Tell(state, false, 0);
 
+        /// <summary>The same, because of that photographer.</summary>
+        public void Perform(BigFootState state, Photographer target) => Tell(state, true, target.OwnerClientId);
+
         /// <summary>Walks or runs there, as a puppet.</summary>
         public void WalkTo(Vector3 place, float speed)
         {

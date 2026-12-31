@@ -24,6 +24,8 @@ namespace DontMess.Playtest
             ["yogurt"] = new YogurtScenario(),
             ["chase"] = new ChaseScenario(),
             ["lake"] = new LakeScenario(),
+            ["day"] = new DayScenario(),
+            ["clock"] = new ClockScenario(),
             ["exit"] = new ExitScenario(),
             ["photo"] = new PhotoScenario(),
             ["photos-shared"] = new SharedPhotosScenario(),
@@ -41,6 +43,12 @@ namespace DontMess.Playtest
         /// doesn't bother the bots.
         /// </summary>
         public virtual bool BigFootIsFree => false;
+
+        /// <summary>
+        /// True if the day goes by. Otherwise it is always 9 a.m., so every run has the same light, unless the command line
+        /// says another hour.
+        /// </summary>
+        public virtual bool ClockRuns => false;
 
         /// <summary>True if the bots play with the menu. Otherwise it isn't there.</summary>
         public virtual bool UsesMenu => false;

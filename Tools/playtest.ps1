@@ -25,6 +25,8 @@ param(
     [ValidateSet('Low', 'Medium', 'High', 'Ultra')] [string] $Quality = $(if ($Players -gt 1) { 'Low' } else { 'Ultra' }),
     [int] $Width = $(if ($Players -gt 1) { 960 } else { 1280 }),
     [int] $Height = $(if ($Players -gt 1) { 540 } else { 720 }),
+    # The hour of the match, from 6 to 27, which is 3 a.m. Scenarios that don't use the clock stay there.
+    [double] $Hour = -1,
     # The scenario's own time limit ends a stuck bot. This one ends a game that stopped responding.
     [int] $TimeoutSeconds = 660,
     # Use the last build even if the project changed.
@@ -103,6 +105,7 @@ for ($i = 0; $i -lt $Players; $i++) {
         '-out', "`"$own`"", '-logFile', "`"$own\player.log`"",
         '-screen-fullscreen', '0', '-screen-width', $Width, '-screen-height', $Height, '-port', $port
     )
+    if ($Hour -ge 0) { $arguments += @('-hour', $Hour.ToString([Globalization.CultureInfo]::InvariantCulture)) }
     if ($Players -gt 1) {
         $arguments += @('-latency', $Latency, '-loss', $Loss)
         $arguments += if ($i -eq 0) { @('-host') } else { @('-join', '127.0.0.1') }

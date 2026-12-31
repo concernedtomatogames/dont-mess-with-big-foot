@@ -39,5 +39,14 @@
   "skyTop": "4FBCE0",
   "horizon": "84D8E6",
   "sun": "FFF1D6",
-  "shade": "C4D0D6"
+  "shade": "C4D0D6",
+  "day": [
+    { "hour": 6.0, "horizon": "F0D9A0", "skyTop": "7CCBE0", "light": "FFD59A", "lightStrength": 1.25, "shade": "C9C0C4", "stars": 0.0 },
+    { "hour": 8.0, "lightStrength": 1.8, "stars": 0.0 },
+    { "hour": 16.5, "lightStrength": 1.8, "stars": 0.0 },
+    { "hour": 18.0, "horizon": "F0CC70", "skyTop": "58B8D0", "light": "FFC56E", "lightStrength": 1.7, "shade": "C8BCB4", "stars": 0.0 },
+    { "hour": 19.0, "horizon": "EE9A48", "skyTop": "2F9A9E", "light": "FF8C4A", "lightStrength": 1.1, "shade": "9A8CB0", "stars": 0.0 },
+    { "hour": 19.5, "horizon": "645C84", "skyTop": "2A5A86", "light": "FF8C4A", "lightStrength": 0.0, "shade": "7C7AAE", "stars": 0.3 },
+    { "hour": 20.5, "horizon": "27487A", "skyTop": "101F4E", "light": "A9C4FF", "lightStrength": 0.55, "shade": "4F669C", "stars": 1.0 }
+  ]
 }

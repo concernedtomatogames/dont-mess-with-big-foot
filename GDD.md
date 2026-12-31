@@ -234,7 +234,7 @@ When he finds a photo on the ground, he walks to it and stomps on it. The ruined
 
 ### How he notices you
 
-- **Sight:** a vision cone, blocked by trees, rocks and bushes. Fog and darkness shorten it.
+- **Sight:** a vision cone, blocked by trees, rocks and bushes. It reaches 40 m by day and 26 m at night (*proposed*). Fog shortens it too.
 - **Sound:** sprinting is loud, walking is moderate, and crouching is nearly silent. The camera shutter carries too.
 - **Voice:** he hears players talking on voice chat and heads for the loudest one. Louder voices carry farther: about 8 m for normal talking and 25 m for shouting (*proposed*). Beyond that he hears nothing, so distant players can chat freely.
 - **Flash:** at night it reveals your exact position.

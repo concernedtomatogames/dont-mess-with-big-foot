@@ -1,11 +1,12 @@
 using System;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 namespace DontMess.Editor
 {
-    /// <summary>The sky, the fog and the sun of a clear morning. TO-DO 2.2 makes them change during the day.</summary>
+    /// <summary>The sky, the fog and the sun, and how they change during the day. DayLight.cs shows it in the game.</summary>
     public static class ForestLight
     {
         /// <summary>Everything closer than this has its full color, in meters.</summary>
@@ -14,29 +15,20 @@ namespace DontMess.Editor
         /// <summary>From here on there is only fog, so nothing further is drawn.</summary>
         public const float FogEnd = 205f;
 
+        const string LookPath = "Assets/Settings/DayLook.asset";
+
         public static void Apply(ForestPalette palette)
         {
-            Color horizon = ForestPalette.Parse(palette.horizon);
-            Color glow = BeforeToneMapping(horizon);
+            DayLook look = MakeLook(palette);
             Material sky = ForestMaterials.Get("Sky", "Dont Mess/Forest Sky");
-            // Unity converts the color of the fog to linear by itself, but not the HDR colors of a material.
-            sky.SetColor("_Horizon", glow.linear);
-            sky.SetColor("_Top", BeforeToneMapping(ForestPalette.Parse(palette.skyTop)).linear);
             RenderSettings.skybox = sky;
-
-            // The same color on purpose. With any other, a line shows where the trees end and the sky starts.
             RenderSettings.fog = true;
-            RenderSettings.fogColor = glow;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = FogStart;
             RenderSettings.fogEndDistance = FogEnd;
             Camera.main.farClipPlane = FogEnd + 2f;
-
             // Shadows take the colors around them: the sky from above and the grass from below.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = horizon * 0.85f;
-            RenderSettings.ambientEquatorColor = ForestPalette.Parse(palette.shade) * 0.8f;
-            RenderSettings.ambientGroundColor = ForestPalette.Parse(palette.grassLight) * 0.5f;
 
             Light sun = Array.Find(Object.FindObjectsByType<Light>(FindObjectsSortMode.None), one => one.type == LightType.Directional);
             if (sun == null)
@@ -45,12 +37,52 @@ namespace DontMess.Editor
             }
 
             sun.useColorTemperature = false;
-            sun.color = ForestPalette.Parse(palette.sun);
-            sun.intensity = 1.8f;
             sun.shadowStrength = 0.8f;
-            // Low, from the front left of whoever walks from the van to the cabin.
-            sun.transform.rotation = Quaternion.Euler(36f, 32f, 0f);
             RenderSettings.sun = sun;
+            if (!sun.TryGetComponent(out DayLight day))
+            {
+                day = sun.gameObject.AddComponent<DayLight>();
+            }
+
+            Fields.Set(day, "look", look);
+            DayLight.Show(look, DayLight.HourWithoutMatch, sun, sky);
+        }
+
+        static DayLook MakeLook(ForestPalette palette)
+        {
+            var look = AssetDatabase.LoadAssetAtPath<DayLook>(LookPath);
+            if (look == null)
+            {
+                look = ScriptableObject.CreateInstance<DayLook>();
+                AssetDatabase.CreateAsset(look, LookPath);
+            }
+
+            Color grass = ForestPalette.Parse(palette.grassLight);
+            float clear = ForestPalette.Parse(palette.shade).grayscale;
+            look.moments = Array.ConvertAll(palette.day, one =>
+            {
+                Color horizon = Pick(one.horizon, palette.horizon);
+                Color shade = Pick(one.shade, palette.shade);
+                float bright = shade.grayscale / clear;
+                return new DayMoment
+                {
+                    hour = one.hour,
+                    horizon = BeforeToneMapping(horizon),
+                    skyTop = BeforeToneMapping(Pick(one.skyTop, palette.skyTop)),
+                    light = Pick(one.light, palette.sun),
+                    lightStrength = one.lightStrength,
+                    shadeAbove = horizon * 0.85f,
+                    shadeAround = shade * 0.8f,
+                    shadeBelow = grass * (0.5f * bright),
+                    reflections = Mathf.Clamp01(bright * bright),
+                    stars = one.stars,
+                };
+            });
+            EditorUtility.SetDirty(look);
+            AssetDatabase.SaveAssetIfDirty(look);
+            return look;
+
+            static Color Pick(string own, string clearDay) => ForestPalette.Parse(string.IsNullOrEmpty(own) ? clearDay : own);
         }
 
         /// <summary>

@@ -58,6 +58,20 @@ The fog is always the color of the sky at the horizon, so far away trees melt in
 | `sun` | #FFF1D6 | Sunlight |
 | `shade` | #C4D0D6 | Light that reaches the shaded side of things |
 
+These are the colors of a clear day, from 8 a.m. to 4:30 p.m. The rest of the day has its own, in `day`. In between, each one
+changes little by little into the next. There is no pink in the sky, because light pink is only for yogurt. Orange and blue easily mix into
+pink, so at sunset the sky overhead is closer to teal.
+
+| Hour | Horizon and fog | Sky overhead | Light | Shade |
+| --- | --- | --- | --- | --- |
+| 6 a.m., sunrise | #F0D9A0 | #7CCBE0 | #FFD59A | #C9C0C4 |
+| 6 p.m., golden hour | #F0CC70 | #58B8D0 | #FFC56E | #C8BCB4 |
+| 7 p.m., sunset | #EE9A48 | #2F9A9E | #FF8C4A | #9A8CB0 |
+| 7:30 p.m., the sun is gone | #645C84 | #2A5A86 | #FF8C4A | #7C7AAE |
+| From 8:30 p.m., moonlight | #27487A | #101F4E | #A9C4FF | #4F669C |
+
+To change only them in Unity, use **Tools > Big Foot > Rebuild Day In Scene**.
+
 ## Wood
 
 **The boat is the reference for everything made of wood.** The cabin uses the same colors and the same painted fibers: its

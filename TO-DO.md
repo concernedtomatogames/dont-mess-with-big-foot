@@ -352,9 +352,28 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 Goal: a complete match, from arriving in the van to the newspaper.
 
-- [ ] **2.1 Match clock** `L` `N`: 6 a.m. to 3 a.m. in 12 minutes, run by the host.
-- [ ] **2.2 Day and night** `V` `P`: sun, sky, light and ambient color through morning, afternoon and night.
+- [x] **2.1 Match clock** `L` `N`: 6 a.m. to 3 a.m. in 12 minutes, run by the host.
+  - Done 2026-12-31. The host only says when the clock started and how fast it goes, and each computer calculates the hour from
+    the network's own clock. `MatchClock` is on `ProofMeter.prefab`. It starts with the match and stops at 3 a.m., where nothing
+    happens until 2.16. In the playtests it is always 9 a.m., unless the scenario says `ClockRuns` or the command line
+    `-Hour`. Tests: `DayTests`, 312 edit mode and 1 play mode in total. New scenario `clock`, with a whole day in 24 s: passed
+    with 1 player, and with 2 on a perfect and a bad connection (26 facts, 3 events), and failed as it must with each
+    `-BreakSync`. `core-loop` with 1 player and `photo-and-bank` with 2 on a bad connection passed too. Shot:
+    `Screenshots/2.1-same-sunset.png`, what the host and the client see.
+- [x] **2.2 Day and night** `V` `P`: sun, sky, light and ambient color through morning, afternoon and night.
+  - Done 2026-12-31. Sunrise, the clear day that Santiago approved from 8 a.m. to 4:30 p.m., golden hour, sunset at 7 p.m. and,
+    from 8:30 p.m., a night with moon and stars, dark but light enough to walk. The colors of each hour are in `palette.json`
+    and [palette.md](palette.md), and never go through pink, which is for yogurt. To change only them, use Tools > Big Foot >
+    Rebuild Day In Scene. At night Bigfoot sees 26 m instead of 40, as the GDD asks for darkness; the number is a first guess.
+    The menu always shows 3 p.m. New scenario `day`. On Ultra at 1920x1080: average 12.6 ms, 95% under
+    16.4 ms, worst 23.8 ms. After a last change of colors: 14.1 and 18.7 ms, with five frames of 49 to 188 ms in the first
+    seconds and one of 33.4 ms later. `forest-tour` at 11 p.m.: average 13.4 ms, 95% under 15.7 ms, worst 21.1 ms. The
+    measurements after that don't count: the whole computer had become slow, and a build from before this feature took 37 to
+    198 ms on average in `lake`, instead of 15. Measure `day` again on a calm computer, at the latest in 2.21. Shots: `Screenshots/2.2-day.png`, at 6 a.m., 3 p.m., 5:50 p.m.,
+    6:55 p.m., 7:35 p.m. and 11 p.m., and `Screenshots/2.2-moon.png`.
 - [ ] **2.3 Wristwatch** `V`: the only clock the player has.
+  - Blocked 2026-12-31 by open question 4: there is no model of a watch, and in first person there are no hands. Until then the
+    sky is the only clock.
 - [ ] **2.4 Film** `N` `V`: 15 shots, counter on the camera body, refill at the van.
 - [ ] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
 - [ ] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
@@ -623,3 +642,5 @@ Kept here so the ideas aren't lost. Don't build them without asking.
 2. What is the dog's name? Answered 2026-12-30: Yogurt.
 3. The GDD describes Bigfoot as light orange-brown, but the reference images are a darker reddish brown. 1.1 follows the
    images. Is that right?
+4. How does the player see the wristwatch? In first person there are no hands, on Santiago's request, and there is no model of a
+   watch. It could float like the Polaroid, or the time could be on the camera. Blocks 2.3.

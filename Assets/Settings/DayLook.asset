@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1db5ba114eded144aab279d7a2a9762f, type: 3}
+  m_Name: DayLook
+  m_EditorClassIdentifier: DontMess.Game::DontMess.DayLook
+  moments:
+  - hour: 6
+    horizon: {r: 1.4492127, g: 1.0947562, b: 0.6624487, a: 1}
+    skyTop: {r: 0.48691845, g: 0.9542052, b: 1.1817441, a: 1}
+    light: {r: 1, g: 0.8352941, b: 0.6039216, a: 1}
+    lightStrength: 1.25
+    shadeAbove: {r: 0.8, g: 0.72333336, b: 0.53333336, a: 0.85}
+    shadeAround: {r: 0.63058823, g: 0.602353, b: 0.61490196, a: 0.8}
+    shadeBelow: {r: 0.17723854, g: 0.304104, b: 0.09701478, a: 0.47574553}
+    reflections: 0.90533525
+    stars: 0
+  - hour: 8
+    horizon: {r: 0.5229572, g: 1.0833453, b: 1.2684486, a: 1}
+    skyTop: {r: 0.30151898, g: 0.8361861, b: 1.1817441, a: 1}
+    light: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+    lightStrength: 1.8
+    shadeAbove: {r: 0.44000003, g: 0.72, b: 0.7666667, a: 0.85}
+    shadeAround: {r: 0.61490196, g: 0.652549, b: 0.6713726, a: 0.8}
+    shadeBelow: {r: 0.18627451, g: 0.31960785, b: 0.101960786, a: 0.5}
+    reflections: 1
+    stars: 0
+  - hour: 16.5
+    horizon: {r: 0.5229572, g: 1.0833453, b: 1.2684486, a: 1}
+    skyTop: {r: 0.30151898, g: 0.8361861, b: 1.1817441, a: 1}
+    light: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+    lightStrength: 1.8
+    shadeAbove: {r: 0.44000003, g: 0.72, b: 0.7666667, a: 0.85}
+    shadeAround: {r: 0.61490196, g: 0.652549, b: 0.6713726, a: 0.8}
+    shadeBelow: {r: 0.18627451, g: 0.31960785, b: 0.101960786, a: 0.5}
+    reflections: 1
+    stars: 0
+  - hour: 18
+    horizon: {r: 1.4492127, g: 0.9629845, b: 0.43506384, a: 1}
+    skyTop: {r: 0.3369984, g: 0.80827767, b: 0.9994994, a: 1}
+    light: {r: 1, g: 0.77254903, b: 0.43137255, a: 1}
+    lightStrength: 1.7
+    shadeAbove: {r: 0.8, g: 0.68, b: 0.37333333, a: 0.85}
+    shadeAround: {r: 0.627451, g: 0.58980393, b: 0.5647059, a: 0.8}
+    shadeBelow: {r: 0.17317782, g: 0.2971367, b: 0.094792075, a: 0.46484575}
+    reflections: 0.8643263
+    stars: 0
+  - hour: 19
+    horizon: {r: 1.4084463, g: 0.63039076, b: 0.27423838, a: 1}
+    skyTop: {r: 0.1781117, g: 0.63039076, b: 0.6516047, a: 1}
+    light: {r: 1, g: 0.54901963, b: 0.2901961, a: 1}
+    lightStrength: 1.1
+    shadeAbove: {r: 0.79333335, g: 0.5133334, b: 0.24000002, a: 0.85}
+    shadeAround: {r: 0.48313728, g: 0.43921572, b: 0.55215687, a: 0.8}
+    shadeBelow: {r: 0.13468155, g: 0.2310852, b: 0.07372043, a: 0.36151364}
+    reflections: 0.52276844
+    stars: 0
+  - hour: 19.5
+    horizon: {r: 0.38527152, g: 0.35294995, b: 0.5229572, a: 1}
+    skyTop: {r: 0.15900949, g: 0.34495842, b: 0.5321829, a: 1}
+    light: {r: 1, g: 0.54901963, b: 0.2901961, a: 1}
+    lightStrength: 0
+    shadeAbove: {r: 0.33333334, g: 0.30666667, b: 0.44000003, a: 0.85}
+    shadeAround: {r: 0.3890196, g: 0.38274512, b: 0.5458824, a: 0.8}
+    shadeBelow: {r: 0.116731286, g: 0.20028631, b: 0.06389502, a: 0.31333134}
+    reflections: 0.3927061
+    stars: 0.3
+  - hour: 20.5
+    horizon: {r: 0.1475552, g: 0.27423838, b: 0.4781062, a: 1}
+    skyTop: {r: 0.059760034, g: 0.11702184, b: 0.2976069, a: 1}
+    light: {r: 0.6627451, g: 0.76862746, b: 1, a: 1}
+    lightStrength: 0.55
+    shadeAbove: {r: 0.13000001, g: 0.24000002, b: 0.40666667, a: 0.85}
+    shadeAround: {r: 0.24784315, g: 0.32000002, b: 0.4894118, a: 0.8}
+    shadeBelow: {r: 0.09198472, g: 0.15782641, b: 0.05034953, a: 0.24690634}
+    reflections: 0.24385096
+    stars: 1

@@ -26,9 +26,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _End: 0.75
+    - _Moon: 0
+    - _Stars: 0
     - _Start: 0.07
     m_Colors:
+    - _Disc: {r: 2.6, g: 2.287018, b: 1.7483523, a: 2.6}
     - _Horizon: {r: 0.2359086, g: 1.192579, b: 1.6873311, a: 1}
     - _Top: {r: 0.07399332, g: 0.66698843, b: 1.443948, a: 1}
+    - _Toward: {r: -0.43036562, g: 0.58793354, b: -0.68492305, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

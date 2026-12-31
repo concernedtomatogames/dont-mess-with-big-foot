@@ -31,6 +31,23 @@ namespace DontMess.Editor
         public string horizon;
         public string sun;
         public string shade;
+        public Hour[] day;
+
+        /// <summary>
+        /// The sky and the light at one hour. In between they change little by little. A color that isn't there is the one of
+        /// a clear day: horizon, skyTop, sun and shade.
+        /// </summary>
+        [Serializable]
+        public sealed class Hour
+        {
+            public float hour;
+            public string horizon;
+            public string skyTop;
+            public string light;
+            public float lightStrength;
+            public string shade;
+            public float stars;
+        }
 
         public static ForestPalette Load() => JsonUtility.FromJson<ForestPalette>(File.ReadAllText(Path));
 

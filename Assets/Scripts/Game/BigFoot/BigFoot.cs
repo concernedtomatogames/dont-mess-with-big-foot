@@ -72,6 +72,8 @@ namespace DontMess
         /// <summary>How fast he goes, measured on this computer.</summary>
         public float Speed => figure.Speed;
 
+        static float Sight => BigFootSenses.SightAt(MatchClock.Current != null ? MatchClock.Current.Hour : DayTime.Start);
+
         /// <summary>For playtests: he stays where he is and notices nobody. Only on the host.</summary>
         public bool IsPuppet { get; private set; }
 
@@ -151,6 +153,7 @@ namespace DontMess
             sightings.Clear();
             Vector3 eyes = transform.position + Vector3.up * BigFootSenses.EyeHeight;
             Vector3 looks = figure.Looks;
+            float sight = Sight;
             foreach (Photographer one in Photographer.All)
             {
                 Vector3 feet = one.transform.position;
@@ -171,14 +174,14 @@ namespace DontMess
                 }
 
                 float height = stance == Stance.Crouching ? PhotographerMovement.CrouchingEyes : PhotographerMovement.StandingEyes;
-                float share = BigFootSenses.ShareSeen(eyes, looks, feet, height);
+                float share = BigFootSenses.ShareSeen(eyes, looks, feet, height, sight);
                 float distance = Vector3.Distance(transform.position, feet);
                 sightings.Add(new Sighting
                 {
                     Id = one.OwnerClientId,
                     Position = feet,
                     ShareSeen = share,
-                    Suspicion = BigFootSenses.Suspicion(share, distance, stance),
+                    Suspicion = BigFootSenses.Suspicion(share, distance, stance, sight),
                     CanHit = share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
                         && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
                 });
@@ -207,7 +210,7 @@ namespace DontMess
                 float distance = Vector3.Distance(transform.position, place);
                 // Not the ones where his feet can't go, like on top of a rock.
                 if (distance < best && !one.IsRuined && !one.IsFalling && mind.WantsPhoto(one.Photo.Id)
-                    && BigFootSenses.SeesPhoto(eyes, figure.Looks, place) && NavMesh.SamplePosition(place, out _, 0.8f, NavMesh.AllAreas))
+                    && BigFootSenses.SeesPhoto(eyes, figure.Looks, place, Sight) && NavMesh.SamplePosition(place, out _, 0.8f, NavMesh.AllAreas))
                 {
                     (nearest, best) = (one, distance);
                 }

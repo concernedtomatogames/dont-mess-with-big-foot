@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6676972723430831367}
   - component: {fileID: 7477040762957967669}
   - component: {fileID: 7060574793339738984}
+  - component: {fileID: 8497303639796578090}
   m_Layer: 0
   m_Name: ProofMeter
   m_TagString: Untagged
@@ -76,4 +77,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddcd44d79bc1a2947a16f8939178f479, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DontMess.Game::DontMess.ProofMeter
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &8497303639796578090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633519454720075687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4af3eed62962524c8d062617ffa476e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.MatchClock
   ShowTopMostFoldoutHeaderGroup: 1

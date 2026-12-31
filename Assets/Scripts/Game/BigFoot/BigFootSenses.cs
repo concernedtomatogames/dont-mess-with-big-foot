@@ -8,7 +8,9 @@ namespace DontMess
         /// <summary>From his feet to his eyes.</summary>
         public const float EyeHeight = 2.55f;
 
+        /// <summary>By day.</summary>
         public const float SightRange = 40f;
+        public const float SightRangeAtNight = 26f;
         /// <summary>He sees this many degrees to each side of where he looks.</summary>
         public const float HalfCone = 60f;
         /// <summary>This close he notices someone at his side too, but never behind his back.</summary>
@@ -18,13 +20,16 @@ namespace DontMess
         /// <summary>From this far he can tell that something in the grass is a photo.</summary>
         public const float PhotoRange = 18f;
 
+        /// <summary>How far he sees at this hour.</summary>
+        public static float SightAt(float hour) => Mathf.Lerp(SightRange, SightRangeAtNight, DayTime.Darkness(hour));
+
         /// <summary>True if the point is in front of his eyes. Something may still be in between.</summary>
-        public static bool InCone(Vector3 eyes, Vector3 looks, Vector3 point)
+        public static bool InCone(Vector3 eyes, Vector3 looks, Vector3 point, float sight = SightRange)
         {
             Vector3 way = point - eyes;
             var flat = new Vector3(way.x, 0f, way.z);
             float distance = flat.magnitude;
-            if (distance > SightRange)
+            if (distance > sight)
             {
                 return false;
             }
@@ -39,13 +44,13 @@ namespace DontMess
             // Bushes are triggers.
             !Physics.Linecast(eyes, point, Layers.BlocksSight, QueryTriggerInteraction.Collide);
 
-        public static bool SeesPhoto(Vector3 eyes, Vector3 looks, Vector3 photo) =>
-            InCone(eyes, looks, photo) && Vector3.Distance(eyes, photo) <= PhotoRange && IsClear(eyes, photo + Vector3.up * 0.25f);
+        public static bool SeesPhoto(Vector3 eyes, Vector3 looks, Vector3 photo, float sight = SightRange) =>
+            InCone(eyes, looks, photo, sight) && Vector3.Distance(eyes, photo) <= PhotoRange * sight / SightRange && IsClear(eyes, photo + Vector3.up * 0.25f);
 
         /// <summary>How much of a person he sees: 0 is nothing, and 1 their head, chest and legs.</summary>
-        public static float ShareSeen(Vector3 eyes, Vector3 looks, Vector3 feet, float height)
+        public static float ShareSeen(Vector3 eyes, Vector3 looks, Vector3 feet, float height, float sight = SightRange)
         {
-            if (!InCone(eyes, looks, feet))
+            if (!InCone(eyes, looks, feet, sight))
             {
                 return 0f;
             }
@@ -67,14 +72,14 @@ namespace DontMess
         /// How fast he realizes that it is a person, in shares per second: at 1 he is sure. Close by it is immediate, and
         /// far away someone who crouches has a lot of time.
         /// </summary>
-        public static float Suspicion(float shareSeen, float distance, Stance stance)
+        public static float Suspicion(float shareSeen, float distance, Stance stance, float sight = SightRange)
         {
-            if (shareSeen <= 0f || distance > SightRange)
+            if (shareSeen <= 0f || distance > sight)
             {
                 return 0f;
             }
 
-            float near = 1f - Mathf.InverseLerp(4f, SightRange, distance);
+            float near = 1f - Mathf.InverseLerp(4f, sight, distance);
             float pace = Mathf.Lerp(0.16f, 5f, near * near * near);
             float moves = stance switch
             {

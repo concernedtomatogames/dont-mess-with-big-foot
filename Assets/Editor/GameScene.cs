@@ -65,6 +65,17 @@ namespace DontMess.Editor
             EditorSceneManager.SaveScene(scene);
         }
 
+        /// <summary>Only the sky, the fog and the light.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Day In Scene")]
+        public static void RebuildDay()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ForestLight.Apply(ForestPalette.Load());
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Tools/Big Foot/Rebuild Bug Reporter In Scene")]
         public static void RebuildBugReporter()
         {

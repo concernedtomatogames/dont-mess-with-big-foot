@@ -22,6 +22,7 @@ namespace DontMess.Playtest
         // Loading and taking a screenshot are slow on purpose. They say nothing about how the game runs.
         const int FramesToSkipAfterHitch = 3;
         const float FrameBudget = 33f;
+        const float UsualHour = 9f;
 
         readonly PlaytestResult result = new();
         readonly List<float> frames = new(8192);
@@ -31,6 +32,7 @@ namespace DontMess.Playtest
 
         Scenario scenario;
         bool calmed;
+        MatchClock heldClock;
         string folder;
         float startedAt;
         float timeLimit;
@@ -119,6 +121,7 @@ namespace DontMess.Playtest
             }
 
             CalmBigFoot();
+            HoldClock();
             ListenForSharedShots();
             if (Time.realtimeSinceStartup - startedAt > timeLimit)
             {
@@ -149,6 +152,29 @@ namespace DontMess.Playtest
             {
                 calmed = true;
                 BigFoot.Current.MakePuppet(true);
+            }
+        }
+
+        // The option "-hour" also changes the light of the scenarios without a match.
+        void HoldClock()
+        {
+            float hour = LaunchOptions.Current.GetFloat("hour", -1f);
+            bool runs = scenario is { ClockRuns: true };
+            if (hour >= 0f && !runs && DayLight.Current != null)
+            {
+                DayLight.Current.Held = hour;
+            }
+
+            MatchClock clock = MatchClock.Current;
+            if (clock == null || clock == heldClock || !clock.IsServer)
+            {
+                return;
+            }
+
+            heldClock = clock;
+            if (!runs || hour >= 0f)
+            {
+                clock.Set(hour >= 0f ? hour : UsualHour, runs ? DayTime.HoursPerSecond : 0f);
             }
         }
 

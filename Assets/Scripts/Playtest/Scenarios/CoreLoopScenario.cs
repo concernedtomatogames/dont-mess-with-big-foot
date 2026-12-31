@@ -15,6 +15,8 @@ namespace DontMess.Playtest
 
         public override bool BigFootIsFree => true;
 
+        public override bool ClockRuns => true;
+
         public override IEnumerator Run(PlaytestRunner test)
         {
             yield return test.WaitForEveryone();

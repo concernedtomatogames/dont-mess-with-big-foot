@@ -155,6 +155,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Done 2026-12-29. `Tools/playtest.ps1 -Scenario name`. Scenario `controls` presses the whole control table of the GDD:
     18 checks with the gamepad and 21 with keyboard and mouse passed. An unknown scenario fails, as it should. Tests: 38
     edit mode in total. Shot: `Screenshots/1.3-first-playtest.png`
+  - Changed 2026-12-30. The game opens in fullscreen again after a playtest: Unity remembered the small window of the bots, and
+    now `Tools/playtest.ps1` makes it forget. While a playtest runs, a normal launch can still open in a window.
 - [x] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
   player, handle a player leaving, end the match if the host leaves.
   - Done 2026-12-29. `-host`, `-join address` and `-port` on the command line, up to 6 players. Scenario `join` with 3

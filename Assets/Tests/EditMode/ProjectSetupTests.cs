@@ -31,6 +31,12 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void GameOpensInFullscreen()
+        {
+            Assert.AreEqual(FullScreenMode.FullScreenWindow, PlayerSettings.fullScreenMode);
+        }
+
+        [Test]
         public void BigFootPrefabIsHumanoidAndCanPlayAnimations()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BigFootCharacter.PrefabPath);

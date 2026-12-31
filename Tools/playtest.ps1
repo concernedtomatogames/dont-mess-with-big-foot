@@ -52,6 +52,15 @@ function Start-Game([string[]] $Arguments) {
     $process
 }
 
+# Unity saves the small window of a playtest as the one the player likes, both when the game opens and when it closes. Without
+# this, the next normal launch would open in that window and not in fullscreen.
+function Clear-SavedWindow {
+    $key = "HKCU:\Software\Concerned Tomato Games\Don't Mess With Big Foot"
+    if (-not (Test-Path $key)) { return }
+    (Get-Item $key).GetValueNames() | Where-Object { $_ -like 'Screenmanager *' } |
+        ForEach-Object { Remove-ItemProperty -Path $key -Name $_ -ErrorAction SilentlyContinue }
+}
+
 # Puts the same moment, seen by each player, in one image.
 function Join-Shots([string[]] $Files, [string] $Target) {
     Add-Type -AssemblyName System.Drawing
@@ -163,6 +172,8 @@ if ($Players -gt 1) {
         foreach ($line in $report.differences) { $failures += "player$i out of sync. $line" }
     }
 }
+
+Clear-SavedWindow
 
 Write-Host "  Folder: $folder"
 if ($failures.Count -eq 0) {

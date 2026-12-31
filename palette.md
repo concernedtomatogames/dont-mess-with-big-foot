@@ -261,6 +261,7 @@ From the [GDD](GDD.md). The viewfinder, the score and the prompts use the first 
 | Yogurt pink | #F7A8C4 | Yogurt only |
 | Bonus | #D9691E | Multipliers, buttons and the full proof meter, on paper. Bigfoot orange, darker, to be readable on cream |
 | Penalty | #D3202A | Whatever takes points away |
+| Flash yellow | #FFD23F | The flash in the viewfinder, on or ready |
 
 ## Photos
 

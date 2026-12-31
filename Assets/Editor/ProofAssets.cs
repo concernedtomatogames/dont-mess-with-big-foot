@@ -104,14 +104,12 @@ namespace DontMess.Editor
             Transform on = page.transform;
             Text name = Write(on, "Name", Hand, 40, Brown, TextAnchor.MiddleCenter);
             Place(name.rectTransform, new Vector2(0f, 405f), new Vector2(1080f, 50f));
-            name.text = GameText.NewspaperName;
+            Say(name, nameof(GameText.NewspaperName));
             Rule(on, 374f);
             Text headline = Write(on, "Headline", Chunky, 104, Brown, TextAnchor.MiddleCenter);
             Place(headline.rectTransform, new Vector2(0f, 302f), new Vector2(1080f, 124f));
             // One line, however long it is in each language.
-            headline.resizeTextForBestFit = true;
-            headline.resizeTextMinSize = 40;
-            headline.resizeTextMaxSize = 104;
+            MenuInterface.Shrinks(headline, 104);
             Rule(on, 232f);
 
             Image frame = Block(on, "Frame", Brown);
@@ -127,7 +125,7 @@ namespace DontMess.Editor
             story.horizontalOverflow = HorizontalWrapMode.Wrap;
             Text title = Write(on, "RankingTitle", Chunky, 40, Orange, TextAnchor.MiddleLeft);
             Place(title.rectTransform, new Vector2(286f, -86f), new Vector2(470f, 54f));
-            title.text = GameText.Ranking;
+            Say(title, nameof(GameText.Ranking));
             Text ranking = Write(on, "Ranking", Hand, 36, Brown, TextAnchor.UpperLeft);
             Place(ranking.rectTransform, new Vector2(286f, -252f), new Vector2(470f, 268f));
 

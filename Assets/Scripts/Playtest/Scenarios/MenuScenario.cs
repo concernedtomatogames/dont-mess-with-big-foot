@@ -160,7 +160,7 @@ namespace DontMess.Playtest
             yield return Press(test, "Main/Join");
             FieldOf("Join/Address").text = "Bigfoot's house";
             yield return Press(test, "Join/Connect");
-            test.Check(menu.Page == MenuPage.Join && menu.Message is GameText.BadAddress or GameText.BadCode, "a complaint about the address");
+            test.Check(menu.Page == MenuPage.Join && (menu.Message == GameText.BadAddress || menu.Message == GameText.BadCode), "a complaint about the address");
 
             FieldOf("Join/Address").text = EmptyAddress;
             yield return Press(test, "Join/Connect");

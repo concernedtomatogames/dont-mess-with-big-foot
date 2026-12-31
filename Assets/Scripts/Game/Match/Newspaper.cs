@@ -57,10 +57,15 @@ namespace DontMess
             tilt = page.localEulerAngles.z;
         }
 
-        void OnEnable() => Current = this;
+        void OnEnable()
+        {
+            Current = this;
+            GameText.LanguageChanged += PrintAgain;
+        }
 
         void OnDisable()
         {
+            GameText.LanguageChanged -= PrintAgain;
             if (Current == this)
             {
                 Current = null;
@@ -107,6 +112,14 @@ namespace DontMess
             if (age >= StaysAtLeast)
             {
                 WaitForButton();
+            }
+        }
+
+        void PrintAgain()
+        {
+            if (canvas.enabled)
+            {
+                Print(followed);
             }
         }
 

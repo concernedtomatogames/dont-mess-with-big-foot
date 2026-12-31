@@ -124,7 +124,6 @@ namespace DontMess
             sensitivitySlider.onValueChanged.AddListener(value => Preferences.Sensitivity = value);
             volumeSlider.onValueChanged.AddListener(value => Preferences.Volume = value);
             addressField.text = OnlineMatch.IsAvailable ? "" : Session.LocalAddress;
-            addressLabel.text = OnlineMatch.IsAvailable ? GameText.CodeOrAddress : GameText.Address;
             Preferences.Load();
             Show(MenuPage.None);
         }
@@ -267,6 +266,11 @@ namespace DontMess
             {
                 sensitivitySlider.SetValueWithoutNotify(Preferences.Sensitivity);
                 volumeSlider.SetValueWithoutNotify(Preferences.Volume);
+            }
+
+            if (page == MenuPage.Join)
+            {
+                addressLabel.text = OnlineMatch.IsAvailable ? GameText.CodeOrAddress : GameText.Address;
             }
 
             if (page == MenuPage.Connecting)

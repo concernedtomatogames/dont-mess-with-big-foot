@@ -14,6 +14,13 @@ namespace DontMess.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void Set(Object target, string field, string value)
+        {
+            var serialized = new SerializedObject(target);
+            Find(serialized, field).stringValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void Set(Object target, string field, int value)
         {
             var serialized = new SerializedObject(target);

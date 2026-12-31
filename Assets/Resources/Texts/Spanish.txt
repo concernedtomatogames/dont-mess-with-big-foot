@@ -1,0 +1,180 @@
+# Every text of the game in Spanish. Each line is a key, an = and the words.
+# The keys must be the same in every file of this folder, and {0}, {1} and {2} are for what the game fills in.
+# It is for every country, so the buttons say what they do ("RECOGER") and don't talk to the player with "tú", "vos" or "usted".
+
+# The buttons that the prompt offers.
+PickUp = RECOGER
+Swap = CAMBIAR
+Drop = SOLTAR
+WipeLens = LIMPIAR LA LENTE
+Bank = ENTREGAR LAS FOTOS
+Refill = RECARGAR PELÍCULA
+Repair = MANTENER PARA REPARAR LA CÁMARA
+RepairingNow = REPARANDO... {0}
+StartTheVan = ARRANCAR LA CAMIONETA
+StayAtTheVan = ESPERAR AL LADO HASTA QUE ARRANQUE
+BackToMenu = VOLVER AL MENÚ
+WaitForOthers = LOS DEMÁS TODAVÍA ESTÁN LEYENDO...
+
+# The proof meter, and what it says in the finale.
+ProofMeter = PRUEBAS
+ToTheVan = ¡A LA CAMIONETA!
+
+# What the photographer thinks.
+CanNotLeave = Todavía no me puedo ir. ¡Falta demostrar que Bigfoot existe!
+Finale = ¡Tenemos las pruebas! ¡Alguien tiene que arrancar la camioneta!
+
+# The newspaper.
+NewspaperName = LA GACETA DEL BOSQUE
+Win = ¡BIGFOOT EXISTE!
+Loss = HALLAN SENDERISTAS BAÑADOS EN YOGUR
+ProofOfOnePhoto = Una camioneta llena de fotógrafos aterrados volvió con {0} foto y {1} puntos en pruebas.
+ProofOfPhotos = Una camioneta llena de fotógrafos aterrados volvió con {0} fotos y {1} puntos en pruebas.
+LossReason.OutOfTime = A las 3 de la mañana seguían en el bosque, con {0} de los {1} puntos que hacían falta. Nadie les cree.
+LossReason.NoCameras = Se les rompieron todas las cámaras. Tenían {0} de los {1} puntos que hacían falta. Nadie les cree.
+PhotoCredit = Foto: {0}
+FallCaption = {0}, justo antes de que ganara el yogur
+Ranking = LA FOTO DEL DÍA
+NoPhotos = Nadie entregó ninguna foto.
+
+# The players, by the color of their clothes.
+Photographer.0 = Fotógrafo de turquesa
+Photographer.1 = Fotógrafo de amarillo
+Photographer.2 = Fotógrafo de azul
+Photographer.3 = Fotógrafo de rojo
+Photographer.4 = Fotógrafo de violeta
+Photographer.5 = Fotógrafo de blanco
+Somebody = Alguien
+
+# The albums, and what the player gets for completing them.
+AlbumPhotoAdded = Foto nueva para el álbum {0}: {1} de {2}
+AlbumCompleted = ¡Álbum completo: {0}! En el estudio: {1}
+Album.morning-jog = Trote matutino
+Album.green-thumb = Mano verde
+Album.splash-zone = Zona de salpicaduras
+Album.best-friends = Mejores amigos
+Album.couch-potato = Rey del sofá
+Album.night-shift = Turno de noche
+Album.secret-life = Vida secreta
+Unlock.camera-standard = Cámara común
+Unlock.camera-steady = Cámara estable
+Unlock.camera-zoom = Cámara con zoom
+Unlock.camera-night = Cámara nocturna
+Unlock.outfit-plain = Ropa de excursión
+Unlock.outfit-simple-hat = Sombrero simple
+Unlock.outfit-gardener = Ropa de jardinero
+Unlock.skin-plain = Cámara sin adornos
+Unlock.skin-yogurt = Cámara manchada de yogur
+Unlock.skin-golden = Cámara dorada
+Unlock.stun-plain = Voltereta
+
+# The menu. The title is the name of the game, so it is the same in every language.
+KeepPlaying = SEGUIR JUGANDO
+TitleStart = DON'T MESS WITH
+TitleEnd = BIG FOOT
+Host = CREAR PARTIDA
+Join = UNIRSE A PARTIDA
+Settings = AJUSTES
+Quit = SALIR
+Address = Dirección
+CodeOrAddress = Código
+Connect = UNIRSE
+Back = VOLVER
+Cancel = CANCELAR
+Connecting = Buscando la partida...
+Opening = Abriendo la partida...
+Sensitivity = Sensibilidad
+Volume = Volumen
+Leave = SALIR DE LA PARTIDA
+BadAddress = Eso no es una dirección. Se parece a 192.168.0.12
+BadCode = Eso no es un código. Tiene 6 letras y números.
+CouldNotHost = La partida no pudo empezar. ¿Hay otra abierta en este equipo?
+FriendsAddress = Los amigos entran con {0}
+FriendsCode = Los amigos entran con {0}
+
+# Why the last match ended.
+SessionEnd.HostLeft = El anfitrión se fue y la partida terminó.
+SessionEnd.CouldNotConnect = Nadie responde en esa dirección.
+SessionEnd.Full = Esa partida está llena.
+SessionEnd.WrongCode = Ninguna partida tiene ese código.
+SessionEnd.NoInternet = Los servidores no responden. ¿Hay internet?
+
+# The page that changes the buttons.
+Controls = CONTROLES
+ResetControls = RESTABLECER
+ChangeControls = Elegir un botón para cambiarlo
+ControlsRestored = Todos los botones vuelven a ser los originales
+NewKey = {0}: falta apretar la tecla nueva o un botón del mouse. Escape cancela
+NewGamepadButton = {0}: falta apretar el botón nuevo del gamepad. Start cancela
+ButtonsSwapped = {0}: listo. Ese botón estaba ocupado, así que ahora "{1}" es {2}
+WheelRefused = {0} es "{1}", que no puede ir en la rueda. Primero hay que cambiar eso
+MoveForward = Avanzar
+MoveBack = Retroceder
+MoveLeft = Ir a la izquierda
+MoveRight = Ir a la derecha
+Sprint = Correr
+Crouch = Agacharse
+Jump = Saltar
+RaiseCamera = Levantar la cámara
+Primary = Tomar o soltar una foto
+Next = Acercar, foto siguiente
+Previous = Alejar, foto anterior
+Flash = Encender o apagar el flash
+Interact = Recoger, entregar, reparar
+Photos = Mirar las fotos
+WipeTheLens = Limpiar la lente
+
+# What is written on the buttons. The names of the keys come from the keyboard.
+LeftStick = STICK IZQUIERDO
+LeftClick = CLIC IZQUIERDO
+RightClick = CLIC DERECHO
+MiddleClick = CLIC CENTRAL
+WheelUp = RUEDA ARRIBA
+WheelDown = RUEDA ABAJO
+Gamepad.buttonSouth = BOTÓN DE ABAJO
+Gamepad.buttonEast = BOTÓN DERECHO
+Gamepad.buttonWest = BOTÓN IZQUIERDO
+Gamepad.buttonNorth = BOTÓN DE ARRIBA
+Gamepad.leftShoulder = SUPERIOR IZQUIERDO
+Gamepad.rightShoulder = SUPERIOR DERECHO
+Gamepad.leftTrigger = GATILLO IZQUIERDO
+Gamepad.rightTrigger = GATILLO DERECHO
+Gamepad.leftStickPress = APRETAR STICK IZQ.
+Gamepad.rightStickPress = APRETAR STICK DER.
+Gamepad.dpad/up = CRUCETA ARRIBA
+Gamepad.dpad/down = CRUCETA ABAJO
+Gamepad.dpad/left = CRUCETA IZQUIERDA
+Gamepad.dpad/right = CRUCETA DERECHA
+Gamepad.select = SELECT
+
+# The bonuses and penalties of a photo.
+ScoreReason.Nobody = ¿Y BIGFOOT?
+ScoreReason.Bullseye = ¡EN EL BLANCO!
+ScoreReason.RuleOfThirds = ¡REGLA DE TERCIOS!
+ScoreReason.CloseUp = ¡PRIMER PLANO!
+ScoreReason.Danger = ¡ZONA DE PELIGRO!
+ScoreReason.SteadyHands = ¡BUEN PULSO!
+ScoreReason.CutOff = CORTADA
+ScoreReason.OnlyAFoot = ¿ESO ES UN PIE?
+ScoreReason.Shaky = TEMBLOROSA
+ScoreReason.Blurry = BORROSA
+ScoreReason.SeenIt = REPETIDA
+ScoreReason.Yogurt = ¡YOGUR!
+ScoreReason.SunFlare = SOL DE FRENTE
+ScoreReason.WindowGlare = REFLEJO
+ScoreReason.TooDark = MUY OSCURA
+
+# What he was doing in the photo.
+BigFootActivity.Standing = Parado ahí
+BigFootActivity.Walking = Dando un paseo
+BigFootActivity.Running = Corriendo
+BigFootActivity.Chasing = Persiguiéndote
+BigFootActivity.Gathering = Recolectando
+BigFootActivity.Celebrating = Festejando
+BigFootActivity.InPit = Caído en un pozo
+BigFootActivity.Watering = Regando plantas
+BigFootActivity.WatchingTv = Mirando la tele
+BigFootActivity.MakingYogurt = Haciendo yogur
+BigFootActivity.PettingDog = Mimando a su perro
+BigFootActivity.Sleeping = Durmiendo
+BigFootActivity.Dancing = Bailando

@@ -1,3 +1,4 @@
+using System;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,6 +15,7 @@ namespace DontMess
         const string SensitivityKey = "sensitivity";
         const string VolumeKey = "volume";
         const string BindingsKey = "bindings";
+        const string LanguageKey = "language";
         const float DefaultSensitivity = 1f;
         const float DefaultVolume = 0.8f;
 
@@ -55,6 +57,29 @@ namespace DontMess
             }
         }
 
+        /// <summary>Of every text of the game.</summary>
+        public static Language Language
+        {
+            get
+            {
+                Load();
+                return GameText.Language;
+            }
+            set
+            {
+                Load();
+                GameText.Language = value;
+                if (saves)
+                {
+                    PlayerPrefs.SetString(LanguageKey, value.ToString());
+                }
+            }
+        }
+
+        /// <summary>The first time, the game speaks like the computer.</summary>
+        public static Language LanguageFor(SystemLanguage computer) =>
+            computer == SystemLanguage.Spanish ? Language.Spanish : Language.English;
+
         /// <summary>Saves the buttons that the player changed with <see cref="KeyBindings"/>.</summary>
         public static void SaveBindings()
         {
@@ -78,6 +103,9 @@ namespace DontMess
             volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, DefaultVolume));
             // It also takes out the changes that were there, and nothing saved means that nothing changed.
             KeyBindings.Map.LoadBindingOverridesFromJson(PlayerPrefs.GetString(BindingsKey, ""));
+            GameText.Language = Enum.TryParse(PlayerPrefs.GetString(LanguageKey, ""), out Language saved)
+                ? saved
+                : LanguageFor(Application.systemLanguage);
             Apply();
         }
 
@@ -91,6 +119,7 @@ namespace DontMess
             sensitivity = DefaultSensitivity;
             volume = DefaultVolume;
             KeyBindings.Map.RemoveAllBindingOverrides();
+            GameText.Language = Language.English;
             Apply();
         }
 

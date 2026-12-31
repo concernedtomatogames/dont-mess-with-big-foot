@@ -135,7 +135,7 @@ namespace DontMess
 
                 sum *= line.Multiplier;
                 Color color = line.IsPenalty ? penalty : bonus;
-                string value = score.Base > 0 ? "x" + line.Multiplier.ToString("0.##", CultureInfo.InvariantCulture) : "";
+                string value = score.Base > 0 ? GameText.Times(line.Multiplier) : "";
                 Write(GameText.Of(line.Reason), value, line.IsPenalty ? penalty : ink, color);
                 totals.Add(sum);
             }

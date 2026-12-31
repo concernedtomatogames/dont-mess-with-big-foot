@@ -11,19 +11,22 @@ namespace DontMess
         /// <param name="action">Its name in the input asset.</param>
         /// <param name="part">Which direction, if it is only one of an action with four.</param>
         /// <param name="held">It lasts while the button is down, so it can't be on the mouse wheel.</param>
-        /// <param name="name">What the controls page calls it, or null if it isn't there.</param>
-        internal PlayerAction(string action, string part, bool held, string name)
+        /// <param name="nameKey">What the controls page calls it, as a key of the texts, or null if it isn't there.</param>
+        internal PlayerAction(string action, string part, bool held, string nameKey)
         {
             Action = action;
             Part = part;
             IsHeld = held;
-            Name = name;
+            NameKey = nameKey;
         }
 
         public string Action { get; }
         public string Part { get; }
         public bool IsHeld { get; }
-        public string Name { get; }
+        public string NameKey { get; }
+
+        /// <summary>What the controls page calls it, in the language of the player, or null if it isn't there.</summary>
+        public string Name => NameKey == null ? null : GameText.Get(NameKey);
 
         /// <summary>With a gamepad, moving is always for the stick.</summary>
         public bool HasGamepadButton => Part == null;
@@ -51,25 +54,26 @@ namespace DontMess
         const string Wheel = "<Mouse>/scroll/";
         const string WheelUp = Wheel + "up";
         const string WheelDown = Wheel + "down";
+        const string AnyGamepad = "<Gamepad>";
 
         /// <summary>The ones on the controls page, from top to bottom.</summary>
         public static readonly IReadOnlyList<PlayerAction> Shown = new[]
         {
-            new PlayerAction("Move", "up", true, GameText.MoveForward),
-            new PlayerAction("Move", "down", true, GameText.MoveBack),
-            new PlayerAction("Move", "left", true, GameText.MoveLeft),
-            new PlayerAction("Move", "right", true, GameText.MoveRight),
-            new PlayerAction("Sprint", null, true, GameText.Sprint),
-            new PlayerAction("Crouch", null, true, GameText.Crouch),
-            new PlayerAction("Jump", null, false, GameText.Jump),
-            new PlayerAction("RaiseCamera", null, true, GameText.RaiseCamera),
-            new PlayerAction("Primary", null, false, GameText.Primary),
-            new PlayerAction("Next", null, false, GameText.Next),
-            new PlayerAction("Previous", null, false, GameText.Previous),
-            new PlayerAction("Flash", null, false, GameText.Flash),
-            new PlayerAction("Interact", null, false, GameText.Interact),
-            new PlayerAction("Photos", null, false, GameText.Photos),
-            new PlayerAction("WipeLens", null, false, GameText.WipeTheLens),
+            new PlayerAction("Move", "up", true, nameof(GameText.MoveForward)),
+            new PlayerAction("Move", "down", true, nameof(GameText.MoveBack)),
+            new PlayerAction("Move", "left", true, nameof(GameText.MoveLeft)),
+            new PlayerAction("Move", "right", true, nameof(GameText.MoveRight)),
+            new PlayerAction("Sprint", null, true, nameof(GameText.Sprint)),
+            new PlayerAction("Crouch", null, true, nameof(GameText.Crouch)),
+            new PlayerAction("Jump", null, false, nameof(GameText.Jump)),
+            new PlayerAction("RaiseCamera", null, true, nameof(GameText.RaiseCamera)),
+            new PlayerAction("Primary", null, false, nameof(GameText.Primary)),
+            new PlayerAction("Next", null, false, nameof(GameText.Next)),
+            new PlayerAction("Previous", null, false, nameof(GameText.Previous)),
+            new PlayerAction("Flash", null, false, nameof(GameText.Flash)),
+            new PlayerAction("Interact", null, false, nameof(GameText.Interact)),
+            new PlayerAction("Photos", null, false, nameof(GameText.Photos)),
+            new PlayerAction("WipeLens", null, false, nameof(GameText.WipeTheLens)),
         };
 
         /// <summary>
@@ -143,7 +147,7 @@ namespace DontMess
                         pad.dpad.left, pad.dpad.right, pad.selectButton);
                 }
 
-                return button == null ? null : PathOf("<Gamepad>", button);
+                return button == null ? null : PathOf(AnyGamepad, button);
             }
 
             if (Keyboard.current is { } keyboard)
@@ -182,8 +186,13 @@ namespace DontMess
         public static string NameOf(string path)
         {
             InputControl control = InputSystem.FindControl(path);
-            return control != null
-                ? NameOf(control)
+            if (control != null)
+            {
+                return NameOf(control);
+            }
+
+            return path.StartsWith(AnyGamepad, StringComparison.Ordinal)
+                ? GameText.OfGamepad(path[(AnyGamepad.Length + 1)..])
                 : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
         }
 
@@ -216,6 +225,13 @@ namespace DontMess
                 {
                     return GameText.WheelDown;
                 }
+            }
+
+            // These have no letter on them, so Unity describes them in English.
+            if (control.device is Gamepad pad
+                && (control.parent == pad.dpad || control == pad.leftStickButton || control == pad.rightStickButton))
+            {
+                return GameText.OfGamepad(control.path[(pad.path.Length + 1)..]);
             }
 
             return (control.shortDisplayName ?? control.displayName).ToUpperInvariant();
@@ -255,7 +271,7 @@ namespace DontMess
                 InputBinding binding = map.bindings[i];
                 if (binding.action == action.Action && !binding.isComposite
                     && (action.Part == null ? !binding.isPartOfComposite : binding.isPartOfComposite && binding.name == action.Part)
-                    && binding.path.StartsWith("<Gamepad>", StringComparison.Ordinal) == gamepad)
+                    && binding.path.StartsWith(AnyGamepad, StringComparison.Ordinal) == gamepad)
                 {
                     return i;
                 }

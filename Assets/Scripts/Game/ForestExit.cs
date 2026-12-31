@@ -14,9 +14,7 @@ namespace DontMess
         /// <summary>The one in the scene, or null.</summary>
         public static ForestExit Current { get; private set; }
 
-        [TextArea] [SerializeField] string thought = "I can't leave yet. I still have to prove that Bigfoot exists!";
-
-        public string Thought => thought;
+        public string Thought => GameText.CanNotLeave;
 
         /// <summary>The direction of the forest, in degrees.</summary>
         public float WayIn => transform.eulerAngles.y;

@@ -1,0 +1,179 @@
+# Every text of the game in English. Each line is a key, an = and the words.
+# The keys must be the same in every file of this folder, and {0}, {1} and {2} are for what the game fills in.
+
+# The buttons that the prompt offers.
+PickUp = PICK UP
+Swap = SWAP
+Drop = DROP
+WipeLens = WIPE THE LENS
+Bank = BANK PHOTOS
+Refill = REFILL FILM
+Repair = HOLD TO REPAIR THE CAMERA
+RepairingNow = REPAIRING... {0}
+StartTheVan = START THE VAN
+StayAtTheVan = STAY HERE UNTIL IT STARTS
+BackToMenu = BACK TO THE MENU
+WaitForOthers = THE OTHERS ARE STILL READING...
+
+# The proof meter, and what it says in the finale.
+ProofMeter = PROOF
+ToTheVan = TO THE VAN!
+
+# What the photographer thinks.
+CanNotLeave = I can't leave yet. I still have to prove that Bigfoot exists!
+Finale = We have the proof! Somebody has to start the van!
+
+# The newspaper.
+NewspaperName = THE FOREST GAZETTE
+Win = BIGFOOT IS REAL!
+Loss = HIKERS FOUND COVERED IN YOGURT
+ProofOfOnePhoto = A van full of terrified photographers came back with {0} photo and {1} points of proof.
+ProofOfPhotos = A van full of terrified photographers came back with {0} photos and {1} points of proof.
+LossReason.OutOfTime = They were still in the forest at 3 a.m., with {0} of the {1} points they needed. Nobody believes them.
+LossReason.NoCameras = All their cameras are broken. They had {0} of the {1} points they needed. Nobody believes them.
+PhotoCredit = Photo: {0}
+FallCaption = {0}, moments before the yogurt won
+Ranking = PHOTO OF THE DAY
+NoPhotos = Nobody delivered a photo.
+
+# The players, by the color of their clothes.
+Photographer.0 = Teal photographer
+Photographer.1 = Yellow photographer
+Photographer.2 = Blue photographer
+Photographer.3 = Red photographer
+Photographer.4 = Purple photographer
+Photographer.5 = White photographer
+Somebody = Somebody
+
+# The albums, and what the player gets for completing them.
+AlbumPhotoAdded = New photo for the album {0}: {1} of {2}
+AlbumCompleted = Album complete: {0}! In the studio: {1}
+Album.morning-jog = Morning Jog
+Album.green-thumb = Green Thumb
+Album.splash-zone = Splash Zone
+Album.best-friends = Best Friends
+Album.couch-potato = Couch Potato
+Album.night-shift = Night Shift
+Album.secret-life = Secret Life
+Unlock.camera-standard = Standard camera
+Unlock.camera-steady = Steady camera
+Unlock.camera-zoom = Zoom camera
+Unlock.camera-night = Night camera
+Unlock.outfit-plain = Hiking clothes
+Unlock.outfit-simple-hat = Simple hat
+Unlock.outfit-gardener = Gardener outfit
+Unlock.skin-plain = Plain camera
+Unlock.skin-yogurt = Yogurt-stained camera
+Unlock.skin-golden = Golden camera
+Unlock.stun-plain = Somersault
+
+# The menu. The title is the name of the game, so it is the same in every language.
+KeepPlaying = KEEP PLAYING
+TitleStart = DON'T MESS WITH
+TitleEnd = BIG FOOT
+Host = HOST A MATCH
+Join = JOIN A MATCH
+Settings = SETTINGS
+Quit = QUIT
+Address = Address
+CodeOrAddress = Code
+Connect = JOIN
+Back = BACK
+Cancel = CANCEL
+Connecting = Looking for the match...
+Opening = Opening the match...
+Sensitivity = Sensitivity
+Volume = Volume
+Leave = LEAVE THE MATCH
+BadAddress = That is not an address. It looks like 192.168.0.12
+BadCode = That is not a code. It has 6 letters and numbers.
+CouldNotHost = The match could not start. Is another one open on this computer?
+FriendsAddress = Friends join at {0}
+FriendsCode = Friends join with {0}
+
+# Why the last match ended.
+SessionEnd.HostLeft = The host left, so the match is over.
+SessionEnd.CouldNotConnect = Nobody answers at that address.
+SessionEnd.Full = That match is full.
+SessionEnd.WrongCode = No match has that code.
+SessionEnd.NoInternet = The match servers don't answer. Is there internet?
+
+# The page that changes the buttons.
+Controls = CONTROLS
+ResetControls = RESET ALL
+ChangeControls = Choose a button to change it
+ControlsRestored = All the buttons are the original ones again
+NewKey = {0}: press the new key or mouse button. Escape cancels
+NewGamepadButton = {0}: press the new gamepad button. Start cancels
+ButtonsSwapped = {0}: done. That button was taken, so now "{1}" is {2}
+WheelRefused = {0} is "{1}", which can't be on the wheel. Change that one first
+MoveForward = Move forward
+MoveBack = Move back
+MoveLeft = Move left
+MoveRight = Move right
+Sprint = Sprint
+Crouch = Crouch
+Jump = Jump
+RaiseCamera = Raise the camera
+Primary = Take or drop a photo
+Next = Zoom in, next photo
+Previous = Zoom out, previous photo
+Flash = Flash on or off
+Interact = Pick up, bank, repair
+Photos = Look at the photos
+WipeTheLens = Wipe the lens
+
+# What is written on the buttons. The names of the keys come from the keyboard.
+LeftStick = LEFT STICK
+LeftClick = LEFT CLICK
+RightClick = RIGHT CLICK
+MiddleClick = MIDDLE CLICK
+WheelUp = WHEEL UP
+WheelDown = WHEEL DOWN
+Gamepad.buttonSouth = BUTTON SOUTH
+Gamepad.buttonEast = BUTTON EAST
+Gamepad.buttonWest = BUTTON WEST
+Gamepad.buttonNorth = BUTTON NORTH
+Gamepad.leftShoulder = LEFT SHOULDER
+Gamepad.rightShoulder = RIGHT SHOULDER
+Gamepad.leftTrigger = LEFT TRIGGER
+Gamepad.rightTrigger = RIGHT TRIGGER
+Gamepad.leftStickPress = LEFT STICK PRESS
+Gamepad.rightStickPress = RIGHT STICK PRESS
+Gamepad.dpad/up = D-PAD UP
+Gamepad.dpad/down = D-PAD DOWN
+Gamepad.dpad/left = D-PAD LEFT
+Gamepad.dpad/right = D-PAD RIGHT
+Gamepad.select = SELECT
+
+# The bonuses and penalties of a photo.
+ScoreReason.Nobody = WHERE IS HE?
+ScoreReason.Bullseye = BULLSEYE!
+ScoreReason.RuleOfThirds = RULE OF THIRDS!
+ScoreReason.CloseUp = CLOSE-UP!
+ScoreReason.Danger = DANGER ZONE!
+ScoreReason.SteadyHands = STEADY HANDS!
+ScoreReason.CutOff = CUT OFF
+ScoreReason.OnlyAFoot = IS THAT A FOOT?
+ScoreReason.Shaky = SHAKY
+ScoreReason.Blurry = BLURRY
+ScoreReason.SeenIt = SEEN IT
+ScoreReason.Yogurt = YOGURT!
+ScoreReason.SunFlare = SUN FLARE
+ScoreReason.WindowGlare = WINDOW GLARE
+ScoreReason.TooDark = TOO DARK
+
+# What he was doing in the photo.
+BigFootActivity.Standing = Standing around
+BigFootActivity.Walking = Taking a walk
+BigFootActivity.Running = Running
+BigFootActivity.Chasing = Chasing you
+BigFootActivity.Gathering = Gathering
+BigFootActivity.Celebrating = Celebrating
+BigFootActivity.InPit = Stuck in a pit
+BigFootActivity.Watering = Watering plants
+BigFootActivity.WatchingTv = Watching TV
+BigFootActivity.MakingYogurt = Making yogurt
+BigFootActivity.PettingDog = Petting his dog
+BigFootActivity.Sleeping = Sleeping
+BigFootActivity.Dancing = Dancing

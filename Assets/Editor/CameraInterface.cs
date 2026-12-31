@@ -240,6 +240,14 @@ namespace DontMess.Editor
             return text;
         }
 
+        /// <summary>For a label that always says the same. In the game it follows the language of the player.</summary>
+        /// <param name="key">The name of one of the texts of <see cref="GameText"/>.</param>
+        internal static void Say(Text label, string key)
+        {
+            Fields.Set(label.gameObject.AddComponent<GameLabel>(), "key", key);
+            label.text = GameText.Get(key);
+        }
+
         internal static GameObject Child(Transform parent, string name)
         {
             var child = new GameObject(name, typeof(RectTransform));

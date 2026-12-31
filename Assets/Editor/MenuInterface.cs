@@ -36,8 +36,8 @@ namespace DontMess.Editor
 
             GameObject title = Child(holder.transform, "Title");
             FillParent(title);
-            Title(title.transform, "Start", GameText.TitleStart, 84, 420f);
-            Title(title.transform, "End", GameText.TitleEnd, 168, 290f);
+            Title(title.transform, "Start", nameof(GameText.TitleStart), 84, 420f);
+            Title(title.transform, "End", nameof(GameText.TitleEnd), 168, 290f);
 
             var menu = holder.AddComponent<Menu>();
             Fields.Set(menu, "session", session);
@@ -47,39 +47,40 @@ namespace DontMess.Editor
             Fields.Set(menu, "title", title);
 
             Transform main = Page(menu, "Main", "mainPage");
-            Fields.Set(menu, "hostButton", MakeButton(main, "Host", GameText.Host, 0));
-            Fields.Set(menu, "joinButton", MakeButton(main, "Join", GameText.Join, 1));
-            Fields.Set(menu, "settingsButton", MakeButton(main, "Settings", GameText.Settings, 2));
-            Fields.Set(menu, "quitButton", MakeButton(main, "Quit", GameText.Quit, 3));
+            Fields.Set(menu, "hostButton", MakeButton(main, "Host", nameof(GameText.Host), 0));
+            Fields.Set(menu, "joinButton", MakeButton(main, "Join", nameof(GameText.Join), 1));
+            Fields.Set(menu, "settingsButton", MakeButton(main, "Settings", nameof(GameText.Settings), 2));
+            Fields.Set(menu, "quitButton", MakeButton(main, "Quit", nameof(GameText.Quit), 3));
 
             Transform join = Page(menu, "Join", "joinPage");
             Fields.Set(menu, "addressField", MakeField(join, "Address", GameText.Address, 0));
             Fields.Set(menu, "addressLabel", join.Find("Address/Label").GetComponent<Text>());
-            Fields.Set(menu, "connectButton", MakeButton(join, "Connect", GameText.Connect, 1));
-            Fields.Set(menu, "joinBackButton", MakeButton(join, "Back", GameText.Back, 2));
+            Fields.Set(menu, "connectButton", MakeButton(join, "Connect", nameof(GameText.Connect), 1));
+            Fields.Set(menu, "joinBackButton", MakeButton(join, "Back", nameof(GameText.Back), 2));
 
             Transform connecting = Page(menu, "Connecting", "connectingPage");
             Fields.Set(menu, "connectingLabel", Note(connecting, "Words", GameText.Connecting, 0));
-            Fields.Set(menu, "cancelButton", MakeButton(connecting, "Cancel", GameText.Cancel, 1));
+            Fields.Set(menu, "cancelButton", MakeButton(connecting, "Cancel", nameof(GameText.Cancel), 1));
 
             Transform pause = Page(menu, "Pause", "pausePage");
-            Fields.Set(menu, "resumeButton", MakeButton(pause, "Resume", GameText.KeepPlaying, 0));
-            Fields.Set(menu, "pauseSettingsButton", MakeButton(pause, "Settings", GameText.Settings, 1));
-            Fields.Set(menu, "leaveButton", MakeButton(pause, "Leave", GameText.Leave, 2));
+            Fields.Set(menu, "resumeButton", MakeButton(pause, "Resume", nameof(GameText.KeepPlaying), 0));
+            Fields.Set(menu, "pauseSettingsButton", MakeButton(pause, "Settings", nameof(GameText.Settings), 1));
+            Fields.Set(menu, "leaveButton", MakeButton(pause, "Leave", nameof(GameText.Leave), 2));
             Text address = Note(pause, "HostAddress", "", 3);
             Fields.Set(menu, "hostAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "hostAddressLabel", address);
 
             Transform settings = Page(menu, "Settings", "settingsPage");
-            Fields.Set(menu, "sensitivitySlider", MakeSlider(settings, "Sensitivity", GameText.Sensitivity, 0));
-            Fields.Set(menu, "volumeSlider", MakeSlider(settings, "Volume", GameText.Volume, 1));
-            Fields.Set(menu, "settingsBackButton", MakeButton(settings, "Back", GameText.Back, 3));
-            Fields.Set(menu, "controlsButton", MakeButton(settings, "Controls", GameText.Controls, 2));
+            Fields.Set(menu, "sensitivitySlider", MakeSlider(settings, "Sensitivity", nameof(GameText.Sensitivity), 0));
+            Fields.Set(menu, "volumeSlider", MakeSlider(settings, "Volume", nameof(GameText.Volume), 1));
+            Fields.Set(menu, "settingsBackButton", MakeButton(settings, "Back", nameof(GameText.Back), 3));
+            Fields.Set(menu, "controlsButton", MakeButton(settings, "Controls", nameof(GameText.Controls), 2));
 
             BuildControls(menu, events);
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);
+            Shrinks(words, 34);
             Fill(words.rectTransform, 40f, 0f, 40f, 6f);
             Fields.Set(menu, "message", message.gameObject);
             Fields.Set(menu, "messageLabel", words);
@@ -114,11 +115,11 @@ namespace DontMess.Editor
                 Image name = Small(page, action + "Name", new Vector2(nameX, y), 470f);
                 Text words = Write(name.transform, "Label", Hand, 34, Brown, TextAnchor.MiddleLeft);
                 Fill(words.rectTransform, 32f, 0f, 16f, 4f);
-                words.text = action.Name;
-                keys[i] = Cell(page, action + "Key", new Vector2(keyX, y), 270f, "");
+                Say(words, action.NameKey);
+                keys[i] = Cell(page, action + "Key", new Vector2(keyX, y), 270f);
                 if (action.HasGamepadButton)
                 {
-                    pads[i] = Cell(page, action + "Pad", new Vector2(padX, y), 250f, "");
+                    pads[i] = Cell(page, action + "Pad", new Vector2(padX, y), 250f);
                 }
                 else
                 {
@@ -131,10 +132,10 @@ namespace DontMess.Editor
             Image stick = Paper(page, "Stick", new Vector2(padX, middle), new Vector2(250f, (moves - 1) * RowStep + RowHeight));
             Text stickName = Write(stick.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
             Fill(stickName.rectTransform, 0f, 0f, 0f, 4f);
-            stickName.text = GameText.LeftStick;
+            Say(stickName, nameof(GameText.LeftStick));
 
-            Button reset = Cell(page, "Reset", new Vector2(-190f, -482f), 360f, GameText.ResetControls);
-            Button back = Cell(page, "Back", new Vector2(190f, -482f), 360f, GameText.Back);
+            Button reset = Cell(page, "Reset", new Vector2(-190f, -482f), 360f, nameof(GameText.ResetControls));
+            Button back = Cell(page, "Back", new Vector2(190f, -482f), 360f, nameof(GameText.Back));
             foreach (Button big in new[] { reset, back })
             {
                 ((RectTransform)big.transform).sizeDelta = new Vector2(360f, 84f);
@@ -185,13 +186,18 @@ namespace DontMess.Editor
             return paper;
         }
 
-        static Button Cell(Transform parent, string name, Vector2 place, float width, string words)
+        /// <param name="key">Null if the words are the name of a button, which <see cref="ControlsPage"/> writes.</param>
+        static Button Cell(Transform parent, string name, Vector2 place, float width, string key = null)
         {
             Image paper = Small(parent, name, place, width);
             Text label = Write(paper.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
             Shrinks(label, 28);
             Fill(label.rectTransform, 14f, 2f, 14f, 6f);
-            label.text = words;
+            if (key != null)
+            {
+                Say(label, key);
+            }
+
             return Selectable<Button>(paper);
         }
 
@@ -248,10 +254,10 @@ namespace DontMess.Editor
 
         internal static void FillParent(GameObject thing) => Fill((RectTransform)thing.transform, 0f, 0f, 0f, 0f);
 
-        static void Title(Transform parent, string name, string words, int size, float height)
+        static void Title(Transform parent, string name, string key, int size, float height)
         {
             Text text = Write(parent, name, Chunky, size, Cream, TextAnchor.MiddleCenter);
-            text.text = words;
+            Say(text, key);
             Place(text.rectTransform, new Vector2(Middle, height), new Vector2(760f, size * 1.2f));
             KeepLeft(text.rectTransform);
             text.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 2f);
@@ -278,12 +284,12 @@ namespace DontMess.Editor
 
         static float TiltOf(int row) => row % 2 == 0 ? -1.2f : 1f;
 
-        static Button MakeButton(Transform parent, string name, string words, int row)
+        static Button MakeButton(Transform parent, string name, string key, int row)
         {
             Image paper = Strip(parent, name, HeightOf(row), new Vector2(520f, 108f), TiltOf(row));
             Text label = Write(paper.transform, "Label", Chunky, 46, Brown, TextAnchor.MiddleCenter);
             Fill(label.rectTransform, 0f, 0f, 0f, 6f);
-            label.text = words;
+            Say(label, key);
             return Selectable<Button>(paper);
         }
 
@@ -306,6 +312,7 @@ namespace DontMess.Editor
             return item;
         }
 
+        /// <summary>Its words change, so <see cref="Menu"/> writes them.</summary>
         static Text Note(Transform parent, string name, string words, int row)
         {
             Image paper = Strip(parent, name, HeightOf(row), new Vector2(620f, 96f), TiltOf(row));
@@ -342,12 +349,12 @@ namespace DontMess.Editor
             return field;
         }
 
-        static Slider MakeSlider(Transform parent, string name, string words, int row)
+        static Slider MakeSlider(Transform parent, string name, string key, int row)
         {
             Image paper = Strip(parent, name, HeightOf(row), new Vector2(620f, 112f), TiltOf(row));
             Text label = Write(paper.transform, "Label", Hand, 42, Brown, TextAnchor.MiddleLeft);
             Fill(label.rectTransform, 48f, 0f, 380f, 6f);
-            label.text = words;
+            Say(label, key);
 
             GameObject track = Child(paper.transform, "Track");
             Fill((RectTransform)track.transform, 280f, 0f, 66f, 6f);

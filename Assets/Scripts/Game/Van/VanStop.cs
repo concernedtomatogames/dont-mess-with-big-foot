@@ -125,7 +125,8 @@ namespace DontMess
             }
             else if (damage.CanBeRepaired && !asked)
             {
-                Prompt.Current.Show(key, Repairing > 0f ? GameText.Repairing(Repairing) : GameText.Repair);
+                // Without a camera, a clean lens is worth nothing.
+                Prompt.Current.Show(key, Repairing > 0f ? GameText.Repairing(Repairing) : GameText.Repair, damage.IsBroken || Repairing > 0f);
             }
         }
     }

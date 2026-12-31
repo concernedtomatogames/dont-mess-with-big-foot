@@ -20,6 +20,7 @@ namespace DontMess
 
         CanvasGroup group;
         int askedIn = -10;
+        int urgentIn = -10;
         string shownKey;
         string shownAction = "";
 
@@ -43,8 +44,15 @@ namespace DontMess
         }
 
         /// <summary>Call it every frame while it should be there.</summary>
-        public void Show(string key, string action)
+        /// <param name="isUrgent">It matters more than anything else that someone asks to show in the same frame.</param>
+        public void Show(string key, string action, bool isUrgent = false)
         {
+            if (urgentIn == Time.frameCount && !isUrgent)
+            {
+                return;
+            }
+
+            urgentIn = isUrgent ? Time.frameCount : urgentIn;
             askedIn = Time.frameCount;
             if (key == shownKey && action == shownAction)
             {

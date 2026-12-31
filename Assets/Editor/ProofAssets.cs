@@ -124,6 +124,7 @@ namespace DontMess.Editor
             Fill(picture.rectTransform, 6f, 6f, 6f, 6f);
             Text caption = Write(on, "Caption", Hand, 34, Brown, TextAnchor.MiddleCenter);
             Place(caption.rectTransform, new Vector2(-262f, -372f), new Vector2(560f, 48f));
+            MenuInterface.Shrinks(caption, 34);
 
             Text story = Write(on, "Story", Hand, 38, Brown, TextAnchor.UpperLeft);
             Place(story.rectTransform, new Vector2(286f, 78f), new Vector2(470f, 250f));

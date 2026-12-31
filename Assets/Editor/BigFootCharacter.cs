@@ -215,6 +215,7 @@ namespace DontMess.Editor
             Fields.Set(bigFoot, "yogurtPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(YogurtAssets.PrefabPath).GetComponent<Yogurt>());
             instance.AddComponent<BigFootFace>();
             instance.AddComponent<Television>();
+            instance.AddComponent<BigFootTricks>();
             var figure = instance.GetComponent<BigFootAnimation>();
             Transform cup = PutCupInHand(instance);
             Fields.Set(figure, "cup", cup.gameObject);

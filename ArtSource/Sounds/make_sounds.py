@@ -1,4 +1,4 @@
-"""Makes the music, the forest, the footsteps and the TV.
+"""Makes the music, the forest, the footsteps, the TV, and the sounds of the dog and the distractions.
 
 In a loop, whatever goes past the end comes back at the start, also the echo and the wind, so there is no seam. At the end
 it measures every file and stops if one clips or has a click where it starts again. Run from the repository root with Python and NumPy:
@@ -448,6 +448,66 @@ def tv():
     save("tv-click", ends(click + hum * 0.4), 0.6)
 
 
+# --- The dog and the distractions ---
+
+def glide(points, length):
+    """The phase of a voice that goes through these (second, hertz) points."""
+    t = seconds(length)
+    return 2 * np.pi * np.cumsum(np.interp(t, *zip(*points))) / RATE
+
+
+def squeak():
+    """A rubber toy: squeezed, and then the air goes back in."""
+    length = 0.42
+    t = seconds(length)
+    way = glide([(0, 900), (0.05, 1750), (0.13, 2050), (0.17, 1500), (0.21, 1150), (0.30, 1500), (0.42, 1250)], length)
+    way += 0.35 * np.sin(2 * np.pi * 46 * t)
+    voice = sum(np.sin(way * n) / n ** 1.2 for n in range(1, 7))
+    air = noise(len(t), 1500, 7000) * 0.25
+    # Two breaths, and the second one is weaker.
+    loud = np.interp(t, [0, 0.012, 0.14, 0.19, 0.22, 0.30, 0.42], [0, 1, 0.9, 0.05, 0.5, 0.45, 0])
+    save("squeak", ends(np.tanh((voice + air) * 0.8) * loud), 0.7)
+
+
+def bark():
+    """One small and high bark. The game repeats it."""
+    length = 0.24
+    t = seconds(length)
+    way = glide([(0, 420), (0.035, 880), (0.08, 760), (0.16, 430), (0.24, 330)], length)
+    voice = sum(np.sin(way * n + n) * (0.35 + math.exp(-((n * 700 - 1500) / 900) ** 2)) / n ** 0.6 for n in range(1, 12))
+    rough = 1 + 0.35 * np.sin(2 * np.pi * 95 * t)
+    loud = np.interp(t, [0, 0.008, 0.07, 0.15, 0.24], [0, 1, 0.85, 0.25, 0])
+    save("bark", ends(np.tanh((voice * rough * 0.4 + noise(len(t), 600, 4500) * 0.6) * 1.4) * loud), 0.8)
+
+
+def slip():
+    """A whistle that goes up with the feet, and the fall."""
+    length = 0.95
+    t = seconds(length)
+    way = glide([(0, 420), (0.05, 520), (0.34, 1750), (0.42, 1500), (0.95, 1500)], length)
+    whistle = (np.sin(way) + 0.25 * np.sin(2 * way)) * np.interp(t, [0, 0.02, 0.30, 0.42, 0.43], [0, 0.6, 0.55, 0, 0])
+    late = np.clip(t - 0.47, 0, None)
+    thud = np.sin(2 * np.pi * (64 * late + 50 * (1 - np.exp(-late * 40)) / 40)) * np.exp(-late * 13) * (late > 0)
+    leaves = np.zeros(len(t))
+    fall = crunch(0.42, 45, 700, 4200, 6)
+    start = int(0.47 * RATE)
+    leaves[start:start + len(fall)] = fall[:len(t) - start]
+    save("slip", ends(whistle * 0.55 + thud * 1.1 + leaves * 0.5, 0.08), 0.8)
+
+
+def munch():
+    """A dog that eats something dry, in a hurry."""
+    length = 1.9
+    out = np.zeros(int(RATE * length))
+    for i, at in enumerate((0.05, 0.36, 0.63, 0.95, 1.22, 1.55)):
+        bite = crunch(0.2, 26 - 2 * i, 900, 5500, 9)
+        t = seconds(0.2)[:len(bite)]
+        bite = bite + noise(len(bite), 250, 900) * np.exp(-t * 30) * 0.5
+        start = int(at * RATE)
+        out[start:start + len(bite)] += bite * (1 - 0.08 * i)
+    save("munch", ends(out, 0.05), 0.6)
+
+
 # --- Check ---
 
 LOOPS = ("music-calm", "music-calm-melody", "music-chase", "forest-day", "forest-night", "tv")
@@ -475,7 +535,7 @@ def check(name):
 
 MAKERS = {
     "music-calm": calm, "music-calm-melody": calm_melody, "music-chase": chase, "forest-day": day, "forest-night": night,
-    "bigfoot-step": big_steps, "step": small_steps, "tv": tv,
+    "bigfoot-step": big_steps, "step": small_steps, "tv": tv, "squeak": squeak, "bark": bark, "slip": slip, "munch": munch,
 }
 
 if __name__ == "__main__":
@@ -483,6 +543,7 @@ if __name__ == "__main__":
         # Each one starts from the same numbers, so making one alone gives the same file.
         rng = np.random.default_rng(1974)
         MAKERS[each]()
-    names = LOOPS + tuple("bigfoot-step-%d" % i for i in range(1, 4)) + tuple("step-%d" % i for i in range(1, 5)) + ("landing", "tv-click")
+    names = LOOPS + tuple("bigfoot-step-%d" % i for i in range(1, 4)) + tuple("step-%d" % i for i in range(1, 5)) \
+        + ("landing", "tv-click", "squeak", "bark", "slip", "munch")
     if not all([check(name) for name in names]):
         sys.exit("Something is wrong with a sound")

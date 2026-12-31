@@ -84,6 +84,7 @@ namespace DontMess
         {
             Current = this;
             friends.OnValueChanged += OnFriend;
+            doing.OnValueChanged += OnDoing;
             if (!IsServer)
             {
                 return;
@@ -98,6 +99,7 @@ namespace DontMess
         public override void OnNetworkDespawn()
         {
             friends.OnValueChanged -= OnFriend;
+            doing.OnValueChanged -= OnDoing;
             if (Current == this)
             {
                 Current = null;
@@ -234,6 +236,14 @@ namespace DontMess
 
         // Every computer notices it once.
         void OnFriend(int before, int now) => SyncEvents.Raise("the friends of the dog are " + now);
+
+        void OnDoing(Doing before, Doing now)
+        {
+            if (now.State == DogState.Eat)
+            {
+                Effects.PlayAt(art.munch, transform.position, 0.9f);
+            }
+        }
 
         void Go()
         {

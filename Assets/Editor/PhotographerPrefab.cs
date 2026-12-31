@@ -71,6 +71,8 @@ namespace DontMess.Editor
             var cameraInHand = root.AddComponent<CameraInHand>();
             Fields.Set(cameraInHand, "art", art);
             Fields.Set(cameraInHand, "rules", CameraAssets.Load<PhotoRules>(CameraAssets.RulesPath));
+            Fields.Set(root.AddComponent<DistractionHand>(), "prefab",
+                CameraAssets.Load<GameObject>(DistractionAssets.PrefabPath).GetComponent<Distraction>());
             root.AddComponent<Film>();
             root.AddComponent<CameraDamage>();
             root.AddComponent<CameraFlash>();
@@ -87,6 +89,7 @@ namespace DontMess.Editor
             Fields.Set(root.AddComponent<PhotographerLook>(), "items", items);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
+            Fields.Set(root.AddComponent<HeldDistraction>(), "art", CameraAssets.Load<DistractionArt>(DistractionAssets.ArtPath));
             SetLayer(root, Layers.Photographer);
 
             PrefabUtility.SaveAsPrefabAsset(root, Path);

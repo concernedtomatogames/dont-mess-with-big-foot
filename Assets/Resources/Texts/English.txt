@@ -164,6 +164,7 @@ ThirdSlot = Distraction 3
 
 # What is written on the buttons. The names of the keys come from the keyboard.
 LeftStick = LEFT STICK
+ZoomButtons = ZOOM BUTTONS
 LeftClick = LEFT CLICK
 RightClick = RIGHT CLICK
 MiddleClick = MIDDLE CLICK

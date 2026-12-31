@@ -52,6 +52,7 @@ namespace DontMess.Editor
             WeatherAssets.BuildRain(Fresh("Rain"));
             BuildSession(spawn);
             BuildSpawner(home, FavoritePlaces(world, ground, layout));
+            BuildDistractions();
             BuildProofMeter();
             BuildMenu();
             BugReportInterface.Build(Fresh("BugReporter"));
@@ -155,6 +156,23 @@ namespace DontMess.Editor
             SoundAssets.Build(Fresh("Sound"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Only the dog's spawner and the slots of the distractions.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Distractions In Scene")]
+        public static void RebuildDistractions()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildDistractions();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void BuildDistractions()
+        {
+            Fields.Set(GetOrAdd<DogSpawner>(GameObject.Find("/Session")), "prefab",
+                CameraAssets.Load<GameObject>(DistractionAssets.DogPath).GetComponent<Dog>());
+            DistractionAssets.BuildBar(Fresh("DistractionBar"));
         }
 
         static void BuildMenu()

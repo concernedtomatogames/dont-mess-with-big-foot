@@ -151,6 +151,7 @@ namespace DontMess
         public static string SecondSlot => Get();
         public static string ThirdSlot => Get();
         public static string LeftStick => Get();
+        public static string ZoomButtons => Get();
         public static string LeftClick => Get();
         public static string RightClick => Get();
         public static string MiddleClick => Get();

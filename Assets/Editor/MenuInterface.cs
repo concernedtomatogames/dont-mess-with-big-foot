@@ -13,9 +13,10 @@ namespace DontMess.Editor
         const float Middle = 420f;
         const float Step = 124f;
         const float Top = 90f;
-        const float RowStep = 60f;
-        const float RowHeight = 58f;
-        const float FirstRow = 390f;
+        // Just enough for every row between the hint and the buttons at the bottom.
+        const float RowStep = 47.5f;
+        const float RowHeight = 45f;
+        const float FirstRow = 402f;
 
         static readonly Color Highlight = ForestPalette.Parse("E8843C");
         static readonly Color Teal = ForestPalette.Parse("2F7F79");
@@ -151,20 +152,22 @@ namespace DontMess.Editor
             var keys = new Button[count];
             var pads = new Button[count];
             int moves = 0;
+            int lastPad = 0;
             for (int i = 0; i < count; i++)
             {
                 PlayerAction action = KeyBindings.Shown[i];
                 float y = FirstRow - i * RowStep;
                 Image name = Small(page, action + "Name", new Vector2(nameX, y), 470f);
-                Text words = Write(name.transform, "Label", Hand, 34, Brown, TextAnchor.MiddleLeft);
+                Text words = Write(name.transform, "Label", Hand, 31, Brown, TextAnchor.MiddleLeft);
                 Fill(words.rectTransform, 32f, 0f, 16f, 4f);
                 Say(words, action.NameKey);
                 keys[i] = Cell(page, action + "Key", new Vector2(keyX, y), 270f);
                 if (action.HasGamepadButton)
                 {
                     pads[i] = Cell(page, action + "Pad", new Vector2(padX, y), 250f);
+                    lastPad = i;
                 }
-                else
+                else if (action.Part != null)
                 {
                     moves++;
                 }
@@ -176,6 +179,15 @@ namespace DontMess.Editor
             Text stickName = Write(stick.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
             Fill(stickName.rectTransform, 0f, 0f, 0f, 4f);
             Say(stickName, nameof(GameText.LeftStick));
+
+            // The distractions are at the end, and a gamepad has no buttons for them.
+            int slots = count - 1 - lastPad;
+            middle = FirstRow - (count - 1 - (slots - 1) / 2f) * RowStep;
+            Image zoom = Paper(page, "Slots", new Vector2(padX, middle), new Vector2(250f, (slots - 1) * RowStep + RowHeight));
+            Text zoomName = Write(zoom.transform, "Label", Chunky, 28, Brown, TextAnchor.MiddleCenter);
+            Shrinks(zoomName, 28);
+            Fill(zoomName.rectTransform, 14f, 0f, 14f, 4f);
+            Say(zoomName, nameof(GameText.ZoomButtons));
 
             Button reset = Cell(page, "Reset", new Vector2(-190f, -482f), 360f, nameof(GameText.ResetControls));
             Button back = Cell(page, "Back", new Vector2(190f, -482f), 360f, nameof(GameText.Back));
@@ -191,12 +203,12 @@ namespace DontMess.Editor
                 Go(keys[i], i == 0 ? back : keys[i - 1], last ? reset : keys[i + 1], null, pads[i]);
                 if (pads[i] != null)
                 {
-                    Go(pads[i], pads[i - 1] != null ? pads[i - 1] : keys[i - 1], last ? back : pads[i + 1], keys[i], null);
+                    Go(pads[i], pads[i - 1] != null ? pads[i - 1] : keys[i - 1], i == lastPad ? back : pads[i + 1], keys[i], null);
                 }
             }
 
             Go(reset, keys[count - 1], keys[0], null, back);
-            Go(back, pads[count - 1], keys[0], reset, null);
+            Go(back, pads[lastPad], keys[0], reset, null);
 
             var controls = holder.AddComponent<ControlsPage>();
             Fields.Set(controls, "art", CameraAssets.Load<CameraArt>(CameraAssets.ArtPath));

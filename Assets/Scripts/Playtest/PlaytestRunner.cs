@@ -31,7 +31,7 @@ namespace DontMess.Playtest
         readonly List<string> expectedErrors = new();
 
         Scenario scenario;
-        bool calmed;
+        BigFoot calmed;
         MatchClock heldClock;
         string folder;
         float startedAt;
@@ -148,9 +148,10 @@ namespace DontMess.Playtest
 
         void CalmBigFoot()
         {
-            if (!calmed && scenario is { BigFootIsFree: false } && BigFoot.Current != null && BigFoot.Current.IsServer)
+            // Every match has another one.
+            if (scenario is { BigFootIsFree: false } && BigFoot.Current != null && BigFoot.Current != calmed && BigFoot.Current.IsServer)
             {
-                calmed = true;
+                calmed = BigFoot.Current;
                 BigFoot.Current.MakePuppet(true);
             }
         }

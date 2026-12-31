@@ -336,7 +336,7 @@ namespace DontMess.Playtest
         static InputField FieldOf(string path) => Find(path).GetComponent<InputField>();
 
         /// <summary>The way a person does it: with the stick and A, or with the mouse.</summary>
-        static IEnumerator Press(PlaytestRunner test, string path)
+        internal static IEnumerator Press(PlaytestRunner test, string path)
         {
             yield return Choose(test, path);
             if (test.Bot.Device == BotDevice.Gamepad)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace DontMess.Playtest
@@ -15,6 +16,8 @@ namespace DontMess.Playtest
         public string kind;
         /// <summary>Server time in seconds. Every computer in a match agrees on it.</summary>
         public double time;
+        /// <summary>Seconds on this computer's own clock, only for moves. Unlike the server time, it never jumps.</summary>
+        public double clock;
         public List<SyncMove> moves = new();
         public string key;
         public string value;
@@ -39,16 +42,34 @@ namespace DontMess.Playtest
 
         public static SyncTrack Parse(IEnumerable<string> lines)
         {
+            List<SyncLine> all = lines.Where(line => line.Length > 0).Select(JsonUtility.FromJson<SyncLine>).ToList();
+            SteadyMoves(all);
             var track = new SyncTrack();
-            foreach (string line in lines)
+            foreach (SyncLine line in all)
             {
-                if (line.Length > 0)
-                {
-                    track.Add(JsonUtility.FromJson<SyncLine>(line));
-                }
+                track.Add(line);
             }
 
             return track;
+        }
+
+        /// <summary>
+        /// When packets get lost, Netcode may set a client's server time back or forward at once. Whoever walked at that moment
+        /// didn't jump, so the moves get their time from the steady clock, moved to where the server time usually was.
+        /// </summary>
+        static void SteadyMoves(List<SyncLine> lines)
+        {
+            List<SyncLine> moves = lines.Where(line => line.kind == SyncLine.Moves && line.clock > 0).ToList();
+            if (moves.Count == 0)
+            {
+                return;
+            }
+
+            double usual = moves.Select(line => line.time - line.clock).OrderBy(one => one).ElementAt(moves.Count / 2);
+            foreach (SyncLine line in moves)
+            {
+                line.time = line.clock + usual;
+            }
         }
 
         public void Add(SyncLine line)
@@ -91,6 +112,18 @@ namespace DontMess.Playtest
             }
 
             return value;
+        }
+
+        /// <summary>True if the fact had this value at some moment between the two.</summary>
+        public bool HadFact(string key, string value, double from, double to)
+        {
+            if (FactAt(key, from) == value)
+            {
+                return true;
+            }
+
+            return Facts.TryGetValue(key, out List<(double time, string value)> changes)
+                && changes.Any(one => one.time > from && one.time <= to && (one.value.Length > 0 ? one.value : null) == value);
         }
 
         static List<T> ListFor<T>(Dictionary<string, List<T>> lists, string key)

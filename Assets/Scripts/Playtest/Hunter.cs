@@ -1,0 +1,293 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace DontMess.Playtest
+{
+    /// <summary>
+    /// Plays the match like a person who isn't very careful: finds Bigfoot, photographs him, gets hit, picks up the photos and
+    /// takes them to the van. It only presses buttons, but it always knows where Bigfoot is.
+    /// </summary>
+    public sealed class Hunter
+    {
+        const float PhotoRange = 13f;
+        // As tall as he should be in the photo, as a share of its side.
+        const float WantedHeight = 0.62f;
+        const float ZoomStep = 1.25f;
+        const float FarFromPhotos = 45f;
+        const float GivesUpPhotoAfter = 12f;
+        const float LongestStop = 40f;
+        // Photos move once when they fall, again when someone picks them up, and again at the van.
+        const int MovesInHand = 2;
+        const int MovesInVan = 3;
+
+        readonly PlaytestRunner test;
+        readonly Guide guide;
+        readonly Photographer me;
+        readonly PhotoHand hand;
+        readonly CameraInHand camera;
+        readonly List<string> story = new();
+        readonly Dictionary<ulong, float> searched = new();
+        readonly float startedAt = Time.time;
+        readonly Vector3 vanSide;
+        int hits;
+        bool showedRecovery;
+        Vector3 lastPlace;
+        float lastMoved = Time.time;
+
+        public Hunter(PlaytestRunner test)
+        {
+            this.test = test;
+            guide = new Guide(test);
+            me = Photographer.Local;
+            hand = me.GetComponent<PhotoHand>();
+            camera = me.GetComponent<CameraInHand>();
+            // Everyone has their own place next to it.
+            vanSide = new Vector3(me.transform.position.x, 0f, -103.6f);
+        }
+
+        public float Seconds => Time.time - startedAt;
+
+        /// <summary>What happened so far, for the log.</summary>
+        public string Story => string.Join("; ", story);
+
+        static BigFoot BigFoot => BigFoot.Current;
+
+        static ProofMeter Meter => ProofMeter.Current;
+
+        public static bool SomeoneWasHit => Photographer.All.Any(one => one.Stun.Hits > 0);
+
+        /// <summary>A photo that was on the ground is now in the van.</summary>
+        public static bool BankedFromTheGround => Enumerable.Range(0, Meter.Count).Any(i => Meter[i].Moves >= MovesInVan);
+
+        // The whole loop must happen before anyone may end it.
+        bool MayBank => SomeoneWasHit && (BankedFromTheGround || Enumerable.Range(0, hand.Count).Any(i => hand[i].Moves >= MovesInHand));
+
+        bool HasEnoughTogether =>
+            Meter.Points + Photographer.All.Select(one => one.GetComponent<PhotoHand>()).Sum(PointsIn) >= Meter.Target;
+
+        /// <summary>Does the next small thing. Call it until the match is won.</summary>
+        public IEnumerator Next()
+        {
+            CheckProgress();
+            if (me.Stun.Hits != hits)
+            {
+                hits = me.Stun.Hits;
+                Tell("hit");
+            }
+
+            if (me.Stun.IsStunned)
+            {
+                test.Bot.ReleaseEverything();
+                yield return null;
+            }
+            else if (me.Stun.HasYogurtOnLens)
+            {
+                yield return Wipe();
+            }
+            else if (hand.Count < PhotoHand.MaxPhotos && FindPhoto() is { } photo)
+            {
+                yield return PickUp(photo);
+            }
+            else if (hand.Count > 0 && MayBank && (hand.Count == PhotoHand.MaxPhotos || HasEnoughTogether))
+            {
+                yield return Bank();
+            }
+            else if (hand.Count < PhotoHand.MaxPhotos && CanPhotograph(PhotoRange - 3f * (me.Slot % 2)))
+            {
+                yield return Photograph();
+            }
+            else
+            {
+                // With full hands and nothing lost yet, it goes to look for trouble.
+                bool isFar = Vector3.Distance(BigFoot.transform.position, me.transform.position) > 30f;
+                guide.Step(BigFoot.transform.position, isFar || hand.Count == PhotoHand.MaxPhotos);
+                yield return null;
+            }
+        }
+
+        // Nothing keeps a bot in one place for long. If something does, a person would be trapped there too.
+        void CheckProgress()
+        {
+            Vector3 at = me.transform.position;
+            if (Vector3.Distance(at, lastPlace) > 2f)
+            {
+                lastPlace = at;
+                lastMoved = Time.time;
+            }
+
+            if (Time.time - lastMoved > LongestStop)
+            {
+                test.Check(false, $"to keep moving, but this player is stuck at {at} after: {Story}");
+            }
+        }
+
+        IEnumerator Wipe()
+        {
+            test.Bot.ReleaseEverything();
+            yield return test.Bot.Tap(BotButton.WipeLens);
+            yield return For(1.5f, () => !me.Stun.HasYogurtOnLens);
+        }
+
+        DroppedPhoto FindPhoto()
+        {
+            DroppedPhoto best = null;
+            float nearest = FarFromPhotos;
+            foreach (DroppedPhoto one in DroppedPhoto.All)
+            {
+                float distance = Vector3.Distance(one.transform.position, me.transform.position);
+                searched.TryGetValue(one.Photo.Id, out float spent);
+                if (one.Photo.Points > 0 && distance < nearest && spent < GivesUpPhotoAfter)
+                {
+                    (best, nearest) = (one, distance);
+                }
+            }
+
+            return best;
+        }
+
+        IEnumerator PickUp(DroppedPhoto photo)
+        {
+            ulong id = photo.Photo.Id;
+            searched.TryGetValue(id, out float spent);
+            Vector3 place = photo.transform.position;
+            Vector3 way = place - me.transform.position;
+            way.y = 0f;
+            if (way.magnitude > 1.7f)
+            {
+                // The way there doesn't count, only the time next to it.
+                searched[id] = spent + (way.magnitude < 5f ? Time.deltaTime : 0f);
+                guide.Step(place, way.magnitude > 4f);
+                yield return null;
+                yield break;
+            }
+
+            float start = Time.time;
+            test.Bot.ReleaseEverything();
+            int before = hand.Count;
+            for (float limit = Time.time + 1.2f; Time.time < limit && !Interrupted && DroppedPhoto.Find(id) != null
+                && (hand.InReach == null || hand.InReach.Photo.Id != id);)
+            {
+                test.TurnTo(place);
+                yield return null;
+            }
+
+            test.Bot.LookStick(Vector2.zero);
+            if (hand.InReach != null && !Interrupted)
+            {
+                if (!showedRecovery)
+                {
+                    showedRecovery = true;
+                    yield return test.Shot("recover");
+                }
+
+                yield return test.Bot.Tap(BotButton.Interact);
+                yield return For(1f, () => hand.Count != before);
+                if (hand.Count > before)
+                {
+                    Tell("photo from the ground");
+                }
+            }
+
+            searched[id] = spent + Time.time - start;
+        }
+
+        IEnumerator Bank()
+        {
+            if (!hand.CanBank)
+            {
+                // From side to side while he is after them.
+                bool chased = BigFoot.Target == me && BigFoot.State is BigFootState.Chase or BigFootState.Throw;
+                guide.Step(vanSide, true, chased ? 0.75f : 0f);
+                yield return null;
+                yield break;
+            }
+
+            test.Bot.ReleaseEverything();
+            yield return test.Bot.Tap(BotButton.Interact);
+            yield return For(2f, () => hand.Count == 0);
+            if (hand.Count == 0)
+            {
+                Tell("banked, " + Meter.Points + " points");
+            }
+        }
+
+        IEnumerator Photograph()
+        {
+            Bot bot = test.Bot;
+            bot.ReleaseEverything();
+            bot.Press(BotButton.Crouch);
+            bot.Press(BotButton.RaiseCamera);
+            int zoomed = 0;
+            float hidden = 0f;
+            for (float limit = Time.time + 6f; Time.time < limit && !Interrupted && hand.Count < PhotoHand.MaxPhotos && hidden < 0.5f;)
+            {
+                hidden = CanPhotograph(PhotoRange + 7f) ? 0f : hidden + Time.deltaTime;
+                Transform he = BigFoot.transform;
+                Vector3 middle = he.position + 1.5f * Vector3.up;
+                float off = Vector3.Angle(Camera.main.transform.forward, middle - Camera.main.transform.position);
+                test.Track(middle, he.forward * BigFoot.Speed);
+                yield return null;
+                if (!camera.IsAtTheEye)
+                {
+                    continue;
+                }
+
+                int wanted = WantedZoom(Vector3.Distance(Camera.main.transform.position, middle));
+                if (wanted != zoomed)
+                {
+                    yield return bot.Tap(wanted > zoomed ? BotButton.Next : BotButton.Previous);
+                    zoomed += Math.Sign(wanted - zoomed);
+                    continue;
+                }
+
+                if (!camera.IsLensBusy && hidden == 0f && off < 0.06f * camera.FieldOfView)
+                {
+                    PhotoScore last = camera.LastScore;
+                    yield return bot.Tap(BotButton.Primary);
+                    yield return For(0.5f, () => camera.LastScore != last);
+                    if (camera.LastScore != last)
+                    {
+                        Tell(camera.LastScore.Activity + " for " + camera.LastScore.Points);
+                    }
+                }
+            }
+
+            bot.ReleaseEverything();
+            yield return null;
+        }
+
+        /// <summary>He is near and nothing hides him from someone who crouches.</summary>
+        bool CanPhotograph(float range)
+        {
+            Vector3 eyes = me.transform.position + PhotographerMovement.CrouchingEyes * Vector3.up;
+            Vector3 he = BigFoot.transform.position;
+            return Vector3.Distance(eyes, he) < range
+                && BigFootSenses.IsClear(eyes, he + 1.2f * Vector3.up) && BigFootSenses.IsClear(eyes, he + 2.4f * Vector3.up);
+        }
+
+        int WantedZoom(float distance)
+        {
+            // How tall he would be in the photo without zoom. He is 3 m tall.
+            float view = Mathf.Tan(camera.FieldOfView * 0.5f * Mathf.Deg2Rad) * camera.Zoom;
+            float height = 3f / (2f * distance * view * PhotoFrame.Side);
+            return Mathf.Clamp(Mathf.FloorToInt(Mathf.Log(WantedHeight / height, ZoomStep)), 0, 4);
+        }
+
+        bool Interrupted => me.Stun.IsStunned || Meter.IsWon;
+
+        IEnumerator For(float seconds, Func<bool> done)
+        {
+            for (float limit = Time.time + seconds; Time.time < limit && !done();)
+            {
+                yield return null;
+            }
+        }
+
+        void Tell(string what) => story.Add(FormattableString.Invariant($"{Seconds:0} s: {what}"));
+
+        static int PointsIn(PhotoHand one) => Enumerable.Range(0, one.Count).Sum(i => one[i].Points);
+    }
+}

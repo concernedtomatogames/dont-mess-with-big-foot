@@ -210,7 +210,10 @@ namespace DontMess.Playtest
                     {
                         differentSince = time;
                     }
-                    else if (time - differentSince > SettleTime)
+                    // Two quick changes in a row may each arrive in time and still leave no moment in which both agree. So one of
+                    // them may show what the other one showed a moment ago.
+                    else if (time - differentSince > SettleTime
+                        && !host.HadFact(key, actual, time - SettleTime, time) && !client.HadFact(key, expected, time - SettleTime, time))
                     {
                         report.differences.Add(FormattableString.Invariant(
                             $"Fact {key} at {differentSince:0.0} s: the host has {expected ?? "nothing"}, the client {actual ?? "nothing"}"));

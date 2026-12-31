@@ -39,6 +39,28 @@ namespace DontMess.Playtest
             return left.x;
         }
 
+        /// <summary>Keeps something that moves in the center of the view, without falling behind. Call it in every frame.</summary>
+        /// <param name="velocity">How it moves, in meters per second.</param>
+        public static void Track(this PlaytestRunner test, Vector3 point, Vector3 velocity)
+        {
+            Vector2 left = DegreesTo(point);
+            if (test.Bot.Device == BotDevice.KeyboardAndMouse)
+            {
+                Turn(test.Bot, left);
+                return;
+            }
+
+            const float ahead = 0.1f;
+            const float eagerness = 8f;
+            // PlayerControls squares the stick, so half a push is only a quarter of the speed.
+            const float fullSpeed = 170f;
+            const float deadZone = 0.125f;
+            Vector2 drift = (DegreesTo(point + velocity * ahead) - left) / ahead;
+            Vector2 speed = left * eagerness + drift;
+            float push = speed.magnitude < 0.5f ? 0f : deadZone + (0.925f - deadZone) * Mathf.Sqrt(Mathf.Min(speed.magnitude / fullSpeed, 1f));
+            test.Bot.LookStick(speed.normalized * push);
+        }
+
         /// <summary>Walks in a straight line and looks ahead. The way must be free.</summary>
         public static IEnumerator GoTo(this PlaytestRunner test, Vector2 place, bool sprint = false, float seconds = 20f)
         {

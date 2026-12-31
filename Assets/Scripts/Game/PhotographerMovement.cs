@@ -131,9 +131,7 @@ namespace DontMess
             vertical += Gravity * Time.deltaTime;
             velocity = new Vector3(flat.x, vertical, flat.z);
             body.Move(velocity * Time.deltaTime);
-            Vector3 real = body.velocity;
-            velocity.x = real.x;
-            velocity.z = real.z;
+            velocity = SlowedDown(velocity, body.velocity);
             stance.Value = Stance.Down;
         }
 
@@ -221,15 +219,24 @@ namespace DontMess
                 velocity.y = Mathf.Min(velocity.y, 0f);
             }
 
-            // Pushing against a rock is not running.
-            Vector3 real = body.velocity;
-            velocity.x = real.x;
-            velocity.z = real.z;
+            velocity = SlowedDown(velocity, body.velocity);
 
             stance.Value = !grounded && !body.isGrounded ? Stance.Airborne
                 : crouching ? Stance.Crouching
                 : sprinting ? Stance.Sprinting
                 : Stance.Standing;
+        }
+
+        /// <summary>
+        /// The speed after bumping into something. Pushing against a rock is not running. And when Bigfoot walks into someone, the
+        /// physics moves them out of his body at once: that must not become speed, or they would fly across the forest.
+        /// </summary>
+        /// <param name="real">How fast they really moved in this frame.</param>
+        public static Vector3 SlowedDown(Vector3 wanted, Vector3 real)
+        {
+            float fastest = new Vector2(wanted.x, wanted.z).magnitude;
+            Vector2 flat = Vector2.ClampMagnitude(new Vector2(real.x, real.z), fastest);
+            return new Vector3(flat.x, wanted.y, flat.y);
         }
 
         void SetHeight(float height)

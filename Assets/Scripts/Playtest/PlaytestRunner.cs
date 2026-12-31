@@ -50,6 +50,7 @@ namespace DontMess.Playtest
         {
             if (LaunchOptions.Current.Has("scenario"))
             {
+                Mute();
                 var holder = new GameObject("Playtest");
                 DontDestroyOnLoad(holder);
                 holder.AddComponent<PlaytestRunner>();
@@ -96,8 +97,12 @@ namespace DontMess.Playtest
             }
         }
 
+        /// <summary>Nobody wants to hear a playtest. The volume stays as it is, because the menu's scenario checks it.</summary>
+        static void Mute() => AudioListener.pause = true;
+
         void Update()
         {
+            Mute();
             if (framesToSkip > 0)
             {
                 framesToSkip--;
@@ -253,6 +258,22 @@ namespace DontMess.Playtest
             }
 
             yield return WaitUntil(() => Photographer.All.Count == Players, 20f, "to see everyone");
+        }
+
+        /// <summary>
+        /// Waits until this computer has loaded everything and the game runs without stops. During the first seconds it may freeze
+        /// for half a second at a time, and the others would see whoever moves then in the wrong place.
+        /// </summary>
+        public IEnumerator WaitUntilSmooth()
+        {
+            const float longFrame = 0.05f;
+            const float smoothFor = 2f;
+            float limit = Time.realtimeSinceStartup + 20f;
+            for (float smooth = 0f; smooth < smoothFor && Time.realtimeSinceStartup < limit;)
+            {
+                yield return null;
+                smooth = Time.unscaledDeltaTime < longFrame ? smooth + Time.unscaledDeltaTime : 0f;
+            }
         }
 
         /// <summary>Saves what is on screen, scaled down to at most 1280 px wide.</summary>

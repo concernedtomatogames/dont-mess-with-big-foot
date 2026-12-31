@@ -26,7 +26,7 @@ param(
     [int] $Width = $(if ($Players -gt 1) { 960 } else { 1280 }),
     [int] $Height = $(if ($Players -gt 1) { 540 } else { 720 }),
     # The scenario's own time limit ends a stuck bot. This one ends a game that stopped responding.
-    [int] $TimeoutSeconds = 300,
+    [int] $TimeoutSeconds = 660,
     # Use the last build even if the project changed.
     [switch] $NoBuild
 )

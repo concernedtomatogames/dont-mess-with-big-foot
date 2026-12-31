@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DontMess.Playtest;
 using NUnit.Framework;
 using UnityEngine;
@@ -66,6 +67,40 @@ namespace DontMess.Tests
             Assert.IsTrue(report.passed, string.Join("\n", report.differences));
         }
 
+        // Written and read like a real recording. Between the seconds 4 and 6 the server time of this computer is set back.
+        static SyncTrack TrackWithAClockThatJumps(Func<double, Vector3> path)
+        {
+            var lines = new List<string>();
+            for (double time = 0; time < Length; time += Tick)
+            {
+                var line = new SyncLine { kind = SyncLine.Moves, time = time is > 4 and < 6 ? time - 0.4 : time, clock = time + 70 };
+                line.moves.Add(new SyncMove { id = "1 Walker", position = path(time) });
+                lines.Add(JsonUtility.ToJson(line));
+            }
+
+            return SyncTrack.Parse(lines);
+        }
+
+        [Test]
+        public void AClockThatJumpsDoesntMoveAnyone()
+        {
+            static Vector3 Run(double time) => Walk(time * 2);
+
+            SyncReport report = SyncComparison.Compare(Track(time => Run(time - 0.2)), TrackWithAClockThatJumps(Run));
+
+            Assert.IsTrue(report.passed, string.Join("\n", report.differences));
+        }
+
+        [Test]
+        public void FailsWhenAnObjectJumpsWithTheClock()
+        {
+            static Vector3 Run(double time) => Walk(time * 2);
+
+            AssertFails(
+                SyncComparison.Compare(Track(Run), TrackWithAClockThatJumps(time => Run(time is > 4 and < 6 ? time - 0.4 : time))),
+                "Position of 1 Walker");
+        }
+
         // Bigfoot can be put somewhere else. That arrives at once, but his steps arrive with a delay.
         [Test]
         public void AJumpToAnotherPlaceDoesntHideTheDelayOfTheSteps()
@@ -131,6 +166,31 @@ namespace DontMess.Tests
             AddFact(late, 5.8, "100");
 
             Assert.IsTrue(SyncComparison.Compare(host, onTime).passed);
+            AssertFails(SyncComparison.Compare(host, late), "Fact meter");
+        }
+
+        [Test]
+        public void EachQuickChangeHasItsOwnTimeToSettle()
+        {
+            SyncTrack host = Track(Walk);
+            SyncTrack onTime = Track(Walk);
+            SyncTrack late = Track(Walk);
+            foreach (SyncTrack track in new[] { host, onTime, late })
+            {
+                AddFact(track, 0, "stands");
+            }
+
+            // Never the same at the same time between 5 and 5.7, but each change takes 0.35 s to arrive.
+            AddFact(host, 5, "runs");
+            AddFact(host, 5.35, "stands");
+            AddFact(onTime, 5.35, "runs");
+            AddFact(onTime, 5.7, "stands");
+            // The second change takes 0.8 s.
+            AddFact(late, 5.35, "runs");
+            AddFact(late, 6.15, "stands");
+
+            SyncReport report = SyncComparison.Compare(host, onTime);
+            Assert.IsTrue(report.passed, string.Join("\n", report.differences));
             AssertFails(SyncComparison.Compare(host, late), "Fact meter");
         }
 

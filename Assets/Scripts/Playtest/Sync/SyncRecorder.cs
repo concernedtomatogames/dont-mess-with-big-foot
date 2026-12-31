@@ -116,6 +116,7 @@ namespace DontMess.Playtest
         {
             facts.Clear();
             moves.time = time;
+            moves.clock = Time.unscaledTimeAsDouble;
             moves.moves.Clear();
             foreach (NetworkObject one in manager.SpawnManager.SpawnedObjectsList)
             {

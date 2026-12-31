@@ -283,9 +283,26 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 - [ ] **1.22 Full core loop playtest** `N` `V`: two bots start, find Bigfoot, photograph him, get hit, recover photos, bank
   them and win. Passes 10 times in a row, with and without simulated latency.
+  - Partial 2026-12-30. Scenario `core-loop` is there, and its bots play whole matches alone or in twos. Tools/playtest-many.ps1
+    plays them in a row, and doesn't count one that another program disturbed. The matches found what is fixed now: Bigfoot
+    walking into someone shot them across the forest, sometimes into a wall; the match clock of a client jumped after one late
+    packet; yogurts were out of place on the client. The sync test now measures moves with a steady clock and gives each of
+    two quick changes its own time to settle. Shots: `Screenshots/1.22-recover.png`, `Screenshots/1.22-win.png`.
+  - **Tests still to do.** Santiago postponed them on 2026-12-30, to have a version to play first. The bots won the last 7
+    matches with 100 ms and 2% loss and 6 passed. In the other one a yogurt was 32 cm off, 2 more than the limit. After that the
+    clock's correction went from 5% to 2%, so the count starts again. With that change and the new cabin (3.14), 275 edit mode
+    and 1 play mode tests passed, and so did `menu` and a match with 1 player on Ultra: won in 227 s.
+    1. `Tools/playtest-many.ps1 -Times 10 -Scenario core-loop -Players 2 -Latency 100 -Loss 2 -NoBuild`, about 25 minutes.
+    2. The same without `-Latency` and `-Loss`, about 20 minutes. No match on a perfect connection was played since the fixes.
+    3. `core-loop` with 2 players and `-BreakSync moves`, `facts` and `events`. Each must fail.
+    4. `yogurt`, `bigfoot`, `move` and `photo-and-bank` again with 2 players, because the yogurt, the collisions and the
+       clock changed.
 - [ ] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
+  - Still to do, postponed with the tests of 1.22: `Tools/playtest.ps1 -Scenario core-loop -Quality Ultra -Width 1920 -Height 1080`
+    with no other Unity, Blender or build running, and `move` the same way to compare.
 - [ ] **1.24 Playtest with people**: at least two people play, with notes on whether it is fun. Decides if Phase 2 starts
   or Phase 1 changes.
+  - Postponed 2026-12-30: Santiago left it for later, and asked to go on with the implementation meanwhile.
 
 ### Added later
 

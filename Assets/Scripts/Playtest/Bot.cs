@@ -152,7 +152,7 @@ namespace DontMess.Playtest
             Send();
         }
 
-        void Set(BotButton button, bool down)
+        public void Set(BotButton button, bool down)
         {
             if (Device == BotDevice.Gamepad)
             {

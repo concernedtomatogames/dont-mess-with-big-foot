@@ -171,7 +171,19 @@ namespace DontMess
             if (!manager.IsServer && clientId == manager.LocalClientId)
             {
                 State = SessionStatus.Playing;
+                CalmClock();
             }
+        }
+
+        /// <summary>
+        /// By default one late packet can set the match clock of this computer back a third of a second, and everyone else jumps to
+        /// where they were. Now it goes a bit faster or slower until it is right, and only jumps if it is very wrong. Not much faster:
+        /// at 5% a flying yogurt was already 30 cm away from where it should be.
+        /// </summary>
+        void CalmClock()
+        {
+            manager.NetworkTimeSystem.HardResetThresholdSec = 0.5;
+            manager.NetworkTimeSystem.AdjustmentRatio = 0.02;
         }
 
         void OnDisconnected(ulong clientId)

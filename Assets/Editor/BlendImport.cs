@@ -73,6 +73,7 @@ namespace DontMess.Editor
             if (assetPath.Contains("/Characters/") && assetPath != StandIn && assetPath != Dog)
             {
                 // Any clip made for a person then works on all of them. ArtSource/Adventurer/rig.py makes their skeleton.
+                importer.importVisibility = false;
                 MakeHumanoid(importer);
             }
             else

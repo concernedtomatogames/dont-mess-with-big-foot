@@ -84,10 +84,27 @@ namespace DontMess.Tests
         [TestCaseSource(nameof(Characters))]
         public void IsOneMeshWithItsFaceAndFewTriangles(string path)
         {
-            var body = Load(path).GetComponentInChildren<SkinnedMeshRenderer>();
-            Assert.Less(body.sharedMesh.triangles.Length / 3, MostTriangles);
-            string[] face = Enumerable.Range(0, body.sharedMesh.blendShapeCount).Select(body.sharedMesh.GetBlendShapeName).ToArray();
-            CollectionAssert.AreEquivalent(new[] { "Blink_L", "Blink_R", "MouthClosed", "Fear", "Calm" }, face);
+            // One for each level of detail, or only one.
+            SkinnedMeshRenderer[] levels = Load(path).GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Assert.Less(levels[0].sharedMesh.triangles.Length / 3, MostTriangles);
+            foreach (SkinnedMeshRenderer body in levels)
+            {
+                string[] face = Enumerable.Range(0, body.sharedMesh.blendShapeCount).Select(body.sharedMesh.GetBlendShapeName).ToArray();
+                CollectionAssert.AreEquivalent(new[] { "Blink_L", "Blink_R", "MouthClosed", "Fear", "Calm" }, face, body.name);
+            }
+        }
+
+        [Test]
+        public void TheAdventurerGetsSimplerFarAway()
+        {
+            LOD[] levels = Load(Folder + "Adventurer.blend").GetComponent<LODGroup>().GetLODs();
+            Assert.AreEqual(4, levels.Length);
+            Mesh[] meshes = levels.Select(level => ((SkinnedMeshRenderer)level.renderers.Single()).sharedMesh).ToArray();
+            for (int i = 1; i < meshes.Length; i++)
+            {
+                Assert.Less(meshes[i].triangles.Length, meshes[i - 1].triangles.Length * 0.5f, meshes[i].name);
+                Assert.Less(Vector3.Distance(meshes[i].bounds.size, meshes[0].bounds.size), 0.06f * meshes[0].bounds.size.magnitude, "same size");
+            }
         }
 
         [TestCaseSource(nameof(Characters))]

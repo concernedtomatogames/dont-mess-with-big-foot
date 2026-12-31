@@ -24,7 +24,8 @@ namespace DontMess
 
         static readonly List<Photographer> Everyone = new();
 
-        [SerializeField] Renderer figure;
+        [Tooltip("Every level of detail of their body.")]
+        [SerializeField] Renderer[] figure;
         [Tooltip("Gives their clothes the color of their place in the group.")]
         [SerializeField] Material clothesPaint;
 
@@ -95,7 +96,10 @@ namespace DontMess
 
             var block = new MaterialPropertyBlock();
             block.SetTexture(BaseMap, ClothesPaint.For(clothesPaint, Slot, Colors[Slot]));
-            figure.SetPropertyBlock(block);
+            foreach (Renderer level in figure)
+            {
+                level.SetPropertyBlock(block);
+            }
         }
     }
 }

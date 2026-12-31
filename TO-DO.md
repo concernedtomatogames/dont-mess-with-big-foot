@@ -345,6 +345,12 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Partial 2026-12-30. He is in the game: Unity material, animated body (`PhotographerBody`) and a sweater with the color of each
     player. Shots: `Screenshots/1.13-everyone-sees.png`, `Screenshots/1.8-raised.png`. Missing: levels of detail, blinking and
     faces in the game, and Santiago's review.
+  - Partial 2026-12-31. He blinks, looks calm, and is scared while Bigfoot is after him or yogurt throws him
+    (`PhotographerFace`; every computer works it out from what it already knows). Three simpler meshes for far away, with 40%,
+    14% and 6.5% of the triangles, made by `ArtSource/Adventurer/levels.py`; the one made by hand is not touched. Tests: 327
+    edit mode, 1 play mode, and the scenarios `photos-shared` (perfect connection, and 100 ms with 2% loss) and `yogurt` (100
+    ms with 2% loss) with two players. Shot: `Screenshots/1.27-faces.png`, each player seen by the other. Missing: a shot of the
+    scared face in the game, and Santiago's review.
 
 ---
 

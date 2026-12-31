@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.Linq;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace DontMess.Editor
 {
@@ -21,6 +23,12 @@ namespace DontMess.Editor
         const float Height = 1.75f;
         const float Radius = 0.3f;
 
+        /// <summary>
+        /// The share of the screen's height under which each level gives way to the next. The game multiplies it by the LOD
+        /// bias of the quality level. The last one never goes away.
+        /// </summary>
+        static readonly float[] LevelHeights = { 0.55f, 0.22f, 0.08f, 0.0001f };
+
         [MenuItem("Tools/Big Foot/Rebuild Photographer")]
         public static void Rebuild()
         {
@@ -29,7 +37,7 @@ namespace DontMess.Editor
             var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CameraAssets.AdventurerPath));
             model.name = "Figure";
             model.transform.SetParent(root.transform, false);
-            var figure = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            Object[] figure = SetLevels(model.GetComponent<LODGroup>());
             HeldItems items = CameraAssets.AddItems(model.transform);
             var animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = BuildController();
@@ -64,6 +72,7 @@ namespace DontMess.Editor
             Fields.Set(cameraInHand, "art", art);
             Fields.Set(cameraInHand, "rules", CameraAssets.Load<PhotoRules>(CameraAssets.RulesPath));
             root.AddComponent<PhotographerView>();
+            root.AddComponent<PhotographerFace>();
             var body = root.AddComponent<PhotographerBody>();
             Fields.Set(body, "animator", animator);
             Fields.Set(body, "items", items);
@@ -74,7 +83,25 @@ namespace DontMess.Editor
             SetLayer(root, Layers.Photographer);
 
             PrefabUtility.SaveAsPrefabAsset(root, Path);
-            UnityEngine.Object.DestroyImmediate(root);
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Returns the body of every level.</summary>
+        static Object[] SetLevels(LODGroup group)
+        {
+            LOD[] levels = group.GetLODs();
+            if (levels.Length != LevelHeights.Length)
+            {
+                throw new InvalidDataException("The Adventurer has " + levels.Length + " levels of detail. Run ArtSource/Adventurer/levels.py");
+            }
+
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i].screenRelativeTransitionHeight = LevelHeights[i];
+            }
+
+            group.SetLODs(levels);
+            return levels.SelectMany(level => level.renderers).ToArray<Object>();
         }
 
         /// <summary>

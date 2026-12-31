@@ -37,6 +37,7 @@ namespace DontMess.Editor
                 CameraAssets.Rebuild();
                 PhotographerPrefab.Rebuild();
                 GameScene.RebuildInterface();
+                RoutinePlaces.RebuildEverything();
             }
 
             string modes = LaunchOptions.Current.Get("tests", "EditMode,PlayMode");

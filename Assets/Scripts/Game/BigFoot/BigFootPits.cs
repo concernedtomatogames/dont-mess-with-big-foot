@@ -17,9 +17,14 @@ namespace DontMess
         /// <summary>For playtests: he runs after people, but doesn't throw anything at them. Only on the host.</summary>
         public bool HoldsFire { get; set; }
 
+        /// <summary>Where he runs. Whoever he chases can lure him straight to the edge of a pit.</summary>
+        Vector3 Goal => IsCareless && Pit.IsFirst(transform.position, mind.Goal, out Vector3 edge) ? edge : mind.Goal;
+
+        bool IsCareless => mind.State == BigFootState.Chase && Time.time >= carefulUntil;
+
         void LookForPits()
         {
-            if (mind.State == BigFootState.Chase && Time.time >= carefulUntil)
+            if (IsCareless)
             {
                 Pit pit = Pit.Before(transform.position, mind.Goal);
                 if (pit != null && mind.FallIn(transform.position + transform.forward * 5f))

@@ -77,5 +77,35 @@ namespace DontMess.Tests
 
             Assert.IsNull(pits.FirstOrDefault(one => one.Radius < 2f));
         }
+
+        [Test]
+        public void HeCanBeLuredStraightIntoEveryPit()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            var ground = GameObject.Find("/World/Ground").GetComponent<Collider>();
+            foreach (Pit pit in Object.FindObjectsByType<Pit>())
+            {
+                int ways = 0;
+                for (float turn = 60f; turn <= 300f; turn += 15f)
+                {
+                    // Not from its ramp, which is in front.
+                    Vector3 way = Quaternion.Euler(0f, turn, 0f) * pit.transform.forward;
+                    Vector3 from = On(pit.Bottom + way * 9f);
+                    if (!NavMesh.SamplePosition(from, out NavMeshHit stands, 0.5f, NavMesh.AllAreas)
+                        || !NavMesh.Raycast(stands.position, On(pit.Bottom - way * 4.8f), out NavMeshHit edge, NavMesh.AllAreas))
+                    {
+                        continue;
+                    }
+
+                    Vector3 off = edge.position - pit.Bottom;
+                    off.y = 0f;
+                    ways += off.magnitude < pit.Radius + 1.9f && edge.position.y - pit.Bottom.y > 1.4f ? 1 : 0;
+                }
+
+                Assert.GreaterOrEqual(ways, 4, "free ways to its edge, at " + pit.Bottom);
+            }
+
+            Vector3 On(Vector3 place) => DontMess.Editor.ForestBuilder.OnGround(ground, new Vector2(place.x, place.z));
+        }
     }
 }

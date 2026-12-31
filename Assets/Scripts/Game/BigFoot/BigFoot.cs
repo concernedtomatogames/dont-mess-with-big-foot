@@ -143,6 +143,12 @@ namespace DontMess
                 return;
             }
 
+            // What he has at the start depends on the hour, so it can't wait until he moves.
+            if (MatchClock.Current != null)
+            {
+                supply.Reach(MatchClock.Current.Phase);
+            }
+
             agent.speed = pace * (Yogurt.IsSticky(transform.position) ? Speeds.InStickyYogurt : 1f);
             if (IsPuppet)
             {
@@ -157,7 +163,6 @@ namespace DontMess
                 LookForDistractions();
             }
 
-            supply.Reach(MatchClock.Current != null ? MatchClock.Current.Phase : DayPhase.Morning);
             mind.Think(Time.deltaTime, transform.position, HasArrived(), sightings);
             Go();
             LookForPits();
@@ -275,10 +280,11 @@ namespace DontMess
                 agent.acceleration = runs ? 16f : 6f;
                 agent.autoBraking = !runs;
                 // Compared with what he wanted before, because the agent's own destination may be a bit off.
-                if (!hasPath || (wanted - mind.Goal).sqrMagnitude > 0.25f)
+                Vector3 goal = Goal;
+                if (!hasPath || (wanted - goal).sqrMagnitude > 0.25f)
                 {
-                    wanted = mind.Goal;
-                    hasPath = agent.SetDestination(OnNavMesh(mind.Goal));
+                    wanted = goal;
+                    hasPath = agent.SetDestination(OnNavMesh(goal));
                 }
             }
             else

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace DontMess
 {
@@ -12,7 +13,9 @@ namespace DontMess
     public sealed partial class Pit : MonoBehaviour
     {
         /// <summary>He jumps in from this far from its edge, in meters.</summary>
-        const float Reach = 1.3f;
+        const float Reach = 1.9f;
+        /// <summary>From further away he still goes around it.</summary>
+        const float Furthest = 13f;
         /// <summary>If he is lower than this over the floor, he comes down the ramp and sees it.</summary>
         const float LeastDrop = 1.4f;
 
@@ -42,6 +45,23 @@ namespace DontMess
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// True if a pit is the first thing in the straight way to someone, and nothing else blocks it. His map of the ground knows
+        /// every pit, so without this he would always go around them.
+        /// </summary>
+        /// <param name="edge">The last place before it where he can stand.</param>
+        public static bool IsFirst(Vector3 from, Vector3 to, out Vector3 edge)
+        {
+            edge = from;
+            if (!NavMesh.Raycast(from, to, out NavMeshHit hit, NavMesh.AllAreas) || hit.distance > Furthest)
+            {
+                return false;
+            }
+
+            edge = hit.position;
+            return Before(edge, to) != null;
         }
 
         public static bool IsBefore(Vector3 bottom, float radius, Vector3 from, Vector3 to)

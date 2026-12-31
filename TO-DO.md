@@ -432,6 +432,11 @@ Goal: a complete match, from arriving in the van to the newspaper.
     again, use Tools > Big Foot > Rebuild Routine In Scene. Tests: `RoutineTests`, `SpecialYogurtTests` and `BigFootClipsTests`, 599 edit
     mode and 1 play mode in total. Missing: Santiago plays it himself; scenario `gather` with 2 players on both connections
     and with each `-BreakSync`; the frame time; and a screenshot.
+  - Partial 2026-12-31. The first playtest found that he got the free batch of the later levels if nothing let him move before
+    noon. What he has at the start now depends on the hour of the match and not on when he first moves. `gather` passed with 2
+    players on both connections, and fails with each `-BreakSync`. With the map of 3.29, the ingredients are all around the
+    middle of the way between the lake and the cabin. Frame times: see 3.29. Shot: `Screenshots/2.9-berries.png`, host and
+    client. Missing: Santiago plays it himself.
 - [x] **2.10 Sticky yogurt** `N` `V`: unlocks at noon, leaves a puddle that slows everyone.
   - Done 2026-12-31. The puddle is 2 m around its middle and lasts 30 seconds. Whoever is in it, Bigfoot too, keeps 40% of their
     speed, and players can't sprint or jump. Someone who joins late sees it too. Until 2.9 Bigfoot gets a single batch of three
@@ -461,6 +466,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
     back, looks around and walks out by the ramp, about 7 seconds, and then he is careful for 25. The code is in `Pit` and
     `BigFootPits`. Tests: `PitTests`. Missing: Santiago plays it himself; scenario `pit` with 2 players on both connections
     and with each `-BreakSync`; and a screenshot.
+  - Partial 2026-12-31. The first playtest found that he almost never fell in: his map of the ground knows the pits, so he went
+    around them from 9 m away. Now, if a pit is the first thing in the straight way to who he chases and its edge is at most
+    13 m away, he runs straight to that edge. `pit` passed with 2 players on both connections, and fails with each `-BreakSync`.
+    Shot: `Screenshots/2.13-in-the-pit.png`, host and client. Missing: Santiago plays it himself.
 - [x] **2.14 Lake** `N` `V`: entering stuns, respawns on the shore, scatters photos.
   - Done 2026-12-31. Feet more than 0.3 m under water are too deep: the lake throws them in an arc to the nearest free place on
     the shore, where they are dizzy for 3 seconds with their photos around them. It isn't a yogurt hit and their lens stays as

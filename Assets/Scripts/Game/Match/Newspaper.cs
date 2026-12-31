@@ -76,7 +76,8 @@ namespace DontMess
         void LateUpdate()
         {
             MatchFlow flow = MatchFlow.Current;
-            if (flow != followed)
+            // For Unity, a match that is gone and no match are the same.
+            if (!ReferenceEquals(flow, followed))
             {
                 followed = flow;
                 wasRead = false;

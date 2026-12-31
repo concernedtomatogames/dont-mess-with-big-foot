@@ -62,12 +62,14 @@ namespace DontMess
 
         readonly NetworkVariable<Moment> moment = new();
         readonly NetworkVariable<Engine> engine = new();
-        // Server time, or 0 if they were there from the beginning.
+        // Server time, 0 if they were there from the beginning, or less while the forest still loads.
         readonly NetworkVariable<double> arrivesAt = new();
         ProofMeter meter;
         MatchClock clock;
         float hopeless;
         float nextNoise;
+        float spawnedAt;
+        int smoothFrames;
         bool wasStarted;
 
         /// <summary>The one of the match, or null.</summary>
@@ -77,7 +79,8 @@ namespace DontMess
         public static bool SkipsArrival { get; set; }
 
         /// <summary>Seconds until the van has parked and everyone gets out, or 0. Whoever joins later is already there.</summary>
-        public float UntilArrival => arrivesAt.Value > 0.0 ? Mathf.Max(0f, (float)(arrivesAt.Value - NetworkManager.ServerTime.Time)) : 0f;
+        public float UntilArrival =>
+            arrivesAt.Value < 0.0 ? ArrivalTime : Mathf.Max(0f, (float)(arrivesAt.Value - NetworkManager.ServerTime.Time));
 
         public MatchStage Stage => moment.Value.Stage;
 
@@ -115,7 +118,8 @@ namespace DontMess
             moment.OnValueChanged += OnMomentChanged;
             if (IsServer && !SkipsArrival)
             {
-                arrivesAt.Value = NetworkManager.ServerTime.Time + ArrivalTime;
+                spawnedAt = Time.time;
+                arrivesAt.Value = -1.0;
             }
         }
 
@@ -154,12 +158,27 @@ namespace DontMess
                 return;
             }
 
+            if (arrivesAt.Value < 0.0)
+            {
+                WaitForForest();
+            }
+
             hopeless = IsHopeless() ? hopeless + Time.deltaTime : 0f;
             RunEngine();
             (MatchStage stage, LossReason why) = Next(Stage, meter.IsFull, clock.IsOver, hopeless > HopelessFor, Leaving >= 1f);
             if (stage != Stage)
             {
                 moment.Value = new Moment { Stage = stage, Why = why, Passengers = stage == MatchStage.Won ? PeopleAboard() : (byte)0 };
+            }
+        }
+
+        // The first frames of a match are slow, and nobody would see the van arrive during them.
+        void WaitForForest()
+        {
+            smoothFrames = Time.unscaledDeltaTime < 0.1f ? smoothFrames + 1 : 0;
+            if (smoothFrames >= 5 || Time.time - spawnedAt > 5f)
+            {
+                arrivesAt.Value = NetworkManager.ServerTime.Time + ArrivalTime;
             }
         }
 

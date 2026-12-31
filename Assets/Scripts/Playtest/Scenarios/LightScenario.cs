@@ -20,6 +20,8 @@ namespace DontMess.Playtest
         {
             yield return test.WaitForEveryone();
             yield return test.WaitUntil(() => BigFoot.Current != null && MatchClock.Current != null, 10f, "Bigfoot and the clock");
+            // The runner sets the clock as soon as it sees it, and this scenario after that.
+            yield return test.WaitUntilSmooth();
             BigFoot bigFoot = BigFoot.Current;
             Photographer me = Photographer.Local;
             var camera = me.GetComponent<CameraInHand>();

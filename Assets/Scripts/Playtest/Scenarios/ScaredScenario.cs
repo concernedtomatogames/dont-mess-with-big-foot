@@ -29,16 +29,20 @@ namespace DontMess.Playtest
                 bigFoot.PutAt(Stage + new Vector3(3f, 0f, -7f), 0f);
             }
 
+            // Each one goes there on their own, and not everyone is ready at the same time.
+            yield return test.WaitUntil(() => Photographer.All.All(one => Flat(one.transform.position - Stage) < 9f), 20f, "everyone on the path");
             yield return test.Wait(1f);
             Photographer other = me == victim ? Photographer.All.First(one => one.Slot == 0) : victim;
             yield return test.LookAt(other.transform.position + 1.45f * Vector3.up);
             yield return test.WaitUntil(() => Fear(victim) == 0f, 5f, "a calm face at first");
             if (test.Player == 0)
             {
+                // The others may still be turning to them.
+                yield return test.Wait(3f);
                 bigFoot.Perform(BigFootState.Chase, victim);
             }
 
-            yield return test.WaitUntil(() => bigFoot.Target == victim && Fear(victim) == 1f, 5f, "a scared face");
+            yield return test.WaitUntil(() => bigFoot.Target == victim && Fear(victim) == 1f, 10f, "a scared face");
             test.Check(Photographer.All.All(one => one == victim || Fear(one) == 0f), "everyone else to stay calm");
             yield return test.SharedShot("scared");
             yield return test.Wait(1f);
@@ -50,6 +54,8 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => Fear(victim) == 0f, 5f, "a calm face again");
             yield return test.Wait(1f);
         }
+
+        static float Flat(Vector3 way) => new Vector2(way.x, way.z).magnitude;
 
         static float Fear(Photographer who) => who.GetComponent<PhotographerFace>().Fear;
 

@@ -8,11 +8,14 @@ namespace DontMess
     public sealed class Film : NetworkBehaviour, IReportsFacts
     {
         // Whoever takes the photos counts them, so the counter never waits for the host.
-        readonly NetworkVariable<int> left = new(writePerm: NetworkVariableWritePermission.Owner);
+        // Until then it is unknown for everyone else.
+        readonly NetworkVariable<int> left = new(Unknown, writePerm: NetworkVariableWritePermission.Owner);
+
+        const int Unknown = -1;
 
         CameraInHand cameraInHand;
 
-        public int Left => left.Value;
+        public int Left => Mathf.Max(0, left.Value);
 
         /// <summary>The shots of this camera when it is full.</summary>
         public int Size => cameraInHand.Model.Film;
@@ -37,6 +40,12 @@ namespace DontMess
         /// <summary>Only for the owner.</summary>
         public void Refill() => left.Value = Size;
 
-        public void ReportFacts(Dictionary<string, string> facts) => facts["film"] = Left.ToString();
+        public void ReportFacts(Dictionary<string, string> facts)
+        {
+            if (left.Value != Unknown)
+            {
+                facts["film"] = Left.ToString();
+            }
+        }
     }
 }

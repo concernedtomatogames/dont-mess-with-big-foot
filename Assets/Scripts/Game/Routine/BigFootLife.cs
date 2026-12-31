@@ -133,7 +133,7 @@ namespace DontMess
         /// <param name="evenAngry">True if it is better than whoever he chases.</param>
         /// <returns>True if he goes now.</returns>
         public bool GoSee(Vector3 place, float seconds, BigFootState how = BigFootState.Wander, bool evenAngry = false) =>
-            Start(new Outing { Activity = how, Place = onGround(place), IsInterest = true, Closeness = InterestCloseness, Seconds = seconds + GetsUp },
+            Begin(new Outing { Activity = how, Place = onGround(place), IsInterest = true, Closeness = InterestCloseness, Seconds = seconds + GetsUp },
                 evenAngry);
 
         /// <summary>What he went to see isn't there any more.</summary>
@@ -170,7 +170,7 @@ namespace DontMess
 
             Outing one = At(spot, seconds);
             one.IsAsked = true;
-            return Start(one, false);
+            return Begin(one, false);
         }
 
         /// <summary>For playtests: no activities, only walks.</summary>
@@ -181,7 +181,7 @@ namespace DontMess
             mind.ChangePlans(true);
         }
 
-        bool Start(Outing one, bool evenAngry)
+        bool Begin(Outing one, bool evenAngry)
         {
             next = one;
             return mind.ChangePlans(evenAngry);

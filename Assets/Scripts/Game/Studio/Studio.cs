@@ -31,6 +31,8 @@ namespace DontMess
             public Texture2D Picture;
         }
 
+        // How many times the group has met here. Before the others, so everyone knows it when they notice that it is open.
+        readonly NetworkVariable<int> visits = new();
         readonly NetworkVariable<bool> open = new();
         readonly NetworkVariable<bool> home = new();
         readonly NetworkVariable<int> level = new(1);
@@ -65,7 +67,9 @@ namespace DontMess
         {
             Current = this;
             session = NetworkManager.GetComponent<Session>();
+            visits.OnValueChanged += OnVisit;
             open.OnValueChanged += OnOpenChanged;
+            SyncEvents.Match = visits.Value;
             if (IsServer)
             {
                 NetworkManager.OnClientConnectedCallback += OnConnected;
@@ -81,7 +85,9 @@ namespace DontMess
 
         public override void OnNetworkDespawn()
         {
+            visits.OnValueChanged -= OnVisit;
             open.OnValueChanged -= OnOpenChanged;
+            SyncEvents.Match = 0;
             if (IsServer)
             {
                 NetworkManager.OnClientConnectedCallback -= OnConnected;
@@ -102,6 +108,8 @@ namespace DontMess
             facts["wall"] = wall.Count.ToString();
             facts["next level"] = Level + " of " + Levels;
         }
+
+        void OnVisit(int before, int now) => SyncEvents.Match = now;
 
         void OnOpenChanged(bool before, bool now) => SyncEvents.Raise(now ? "the group is in the studio" : "the group is in the forest");
 
@@ -172,6 +180,7 @@ namespace DontMess
             bool isNew = Progress.Group.Levels > levels.Value;
             levels.Value = Progress.Group.Levels;
             Choose(isNew ? levels.Value : LevelChoice.Number);
+            visits.Value++;
             open.Value = home.Value = true;
             foreach (ulong client in NetworkManager.ConnectedClientsIds)
             {

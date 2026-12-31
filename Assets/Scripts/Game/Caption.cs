@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace DontMess
 {
-    /// <summary>One line of text at the bottom of the screen, for what the player thinks. TO-DO 3.19 gives it its final look.</summary>
+    /// <summary>One line of text at the bottom of the screen, for what the player thinks and for news.</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class Caption : MonoBehaviour
     {

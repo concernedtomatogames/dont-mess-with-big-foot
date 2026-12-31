@@ -19,7 +19,7 @@ namespace DontMess.Editor
         const float FirstRow = 402f;
 
         static readonly Color Highlight = ForestPalette.Parse("E8843C");
-        static readonly Color Teal = ForestPalette.Parse("2F7F79");
+        internal static readonly Color Teal = ForestPalette.Parse("2F7F79");
 
         public static void Build(GameObject holder, Session session, Transform view)
         {

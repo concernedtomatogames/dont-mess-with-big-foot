@@ -56,6 +56,7 @@ namespace DontMess.Editor
 
         static void BuildWall(Transform studio, StudioPage page)
         {
+            ScrapbookPage(studio, new Vector2(BoardX, -34f), new Vector2(1070f, 1010f));
             Image list = Paper(studio, "People", new Vector2(BoardX, 482f), new Vector2(1080f, 76f));
             Text people = Write(list.transform, "Words", Hand, 32, Brown, TextAnchor.MiddleCenter);
             Shrinks(people, 32);
@@ -76,6 +77,7 @@ namespace DontMess.Editor
                 Text label = Write(paper.transform, "Label", Hand, 24, Brown, TextAnchor.MiddleCenter);
                 Shrinks(label, 24);
                 Place(label.rectTransform, new Vector2(0f, -104f), new Vector2(204f, 62f));
+                Tape(paper.transform, new Vector2(i * 5 % 7 * 6f - 18f, 138f), (i * 11 % 5 - 2) * 3.5f);
                 frames[i] = picture;
                 labels[i] = label;
             }
@@ -95,7 +97,9 @@ namespace DontMess.Editor
             Transform albums = Page(menu, "Albums", "albumsPage");
             Heading(albums, "Title", nameof(GameText.AlbumsTitle));
             Fields.Set(menu, "albumsBackButton", SmallButton(albums, "Back", nameof(GameText.Back), 0));
+            ScrapbookPage(albums, new Vector2(BoardX, 4f), new Vector2(1070f, 1040f));
             int count = Albums.All.Count;
+            var stamps = new Object[count];
             var names = new Object[count];
             var rewards = new Object[count];
             for (int i = 0; i < count; i++)
@@ -109,10 +113,12 @@ namespace DontMess.Editor
                 Fill(reward.rectTransform, 48f, 16f, 48f, 68f);
                 names[i] = name;
                 rewards[i] = reward;
+                stamps[i] = Stamp(paper.transform, nameof(GameText.AlbumStamp), new Vector2(338f, 4f), new Vector2(236f, 81f), Teal, 5f - i % 3 * 3f);
             }
 
             Fields.Set(page, "albumNames", names);
             Fields.Set(page, "albumRewards", rewards);
+            Fields.Set(page, "albumStamps", stamps);
         }
 
         static void Heading(Transform page, string name, string key) => MenuInterface.Title(page, name, key, 96, 400f);

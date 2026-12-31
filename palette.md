@@ -261,6 +261,8 @@ From the [GDD](GDD.md). The viewfinder, the score and the prompts use the first 
 | Yogurt pink | #F7A8C4 | Yogurt only |
 | Bonus | #D9691E | Multipliers, buttons and the full proof meter, on paper. Bigfoot orange, darker, to be readable on cream |
 | Penalty | #D3202A | Whatever takes points away |
+| Kraft paper | #C49C6A | The pages of the scrapbook, behind the photo wall and the albums |
+| Tape | #E6CF96 | The tape that holds the photos |
 | Flash yellow | #FFD23F | The flash in the viewfinder, on or ready |
 
 ## Photos

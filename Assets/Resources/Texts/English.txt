@@ -231,6 +231,7 @@ CameraRow = Camera
 ToTheForest = TO THE FOREST!
 HostDecides = The host starts the van
 AlbumsTitle = ALBUMS
+AlbumStamp = COMPLETE!
 LeaveGroup = LEAVE THE GROUP
 EmptyWall = The best photos of each match hang here. The wall is still empty.
 Camera.Standard = 15 shots, zoom x3. Good at everything.

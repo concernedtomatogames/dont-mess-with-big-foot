@@ -75,6 +75,8 @@ namespace DontMess
         public static string WinForNextLevel => Get();
         static string NewLevelOpen => Get();
         public static string AlbumsTitle => Get();
+        /// <summary>The stamp on an album that has all its photos.</summary>
+        public static string AlbumStamp => Get();
         public static string LeaveGroup => Get();
         public static string EmptyWall => Get();
         public static string WaitForOthers => Get();

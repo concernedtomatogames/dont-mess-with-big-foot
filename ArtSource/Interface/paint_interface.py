@@ -15,6 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 OUT = os.path.join(ROOT, "Assets/Interface")
 SOUNDS = os.path.join(ROOT, "Assets/Sounds")
 CREAM, BROWN, ORANGE = (255, 243, 220), (59, 42, 32), (232, 132, 60)
+TAPE, KRAFT = (230, 207, 150), (196, 156, 106)
 RATE = 44100
 BIG = 4             # painted this many times larger, then reduced
 rng = np.random.default_rng(1974)
@@ -306,6 +307,52 @@ def engine_sound():
     sound("engine", out + hum, 0.8)
 
 
+def tape():
+    """A piece of old masking tape: the paper shows through it, and the cutter left teeth at both ends."""
+    w, h = 256 * 2, 84 * 2
+    yy, xx = np.mgrid[0:h, 0:w]
+    teeth = np.abs((np.arange(h) / 13.0) % 1 - 0.5) * 2 * 11
+    left, right = 10 + teeth, w - 10 - np.roll(teeth, 6)
+    top, bottom = 10 + rough_line(w, 2, 60), h - 10 - rough_line(w, 2, 60)
+    inside = np.minimum.reduce([xx - left[:, None], right[:, None] - xx, yy - top[None], bottom[None] - yy])
+    alpha = np.clip(inside + 0.5, 0, 1)
+    rgb = paper(w, h, TAPE, 1.6)
+    # Small wrinkles across it, and a bit darker at the edges, where it has collected dust.
+    creases = np.interp(np.arange(w), np.arange(0, w + 8, 8), rng.normal(size=w // 8 + 1))
+    rgb += (creases * 3.2)[None, :, None]
+    rgb -= np.clip(1 - inside / 9, 0, 1)[..., None] * 16
+    save(np.clip(rgb, 0, 255), alpha * 218, "Tape", (w // 2, h // 2))
+
+
+def stamp():
+    """The frame of a rubber stamp. White, so the game gives it its color. The ink didn't reach everywhere."""
+    w, h = 512 * 2, 176 * 2
+    image = Image.new("L", (w, h), 0)
+    pen = ImageDraw.Draw(image)
+    pen.rounded_rectangle([14, 14, w - 14, h - 14], 54, outline=255, width=20)
+    pen.rounded_rectangle([46, 46, w - 46, h - 46], 34, outline=255, width=7)
+    ink = np.asarray(image.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
+    worn = 0.86 + 0.34 * cloud(w, h, 70) + 0.22 * cloud(w, h, 9)
+    save(np.ones((h, w, 3)) * 255, np.clip(ink * np.clip(worn, 0.12, 1), 0, 1) * 255, "Stamp", (w // 2, h // 2))
+
+
+def page():
+    """A page of the scrapbook: thick brown paper with worn edges and its shadow. Sliced: only its middle stretches."""
+    s, margin = 512 * 2, 26 * 2
+    yy, xx = np.mgrid[0:s, 0:s]
+    sides = [margin + rough_line(s, 7, 46) for _ in range(4)]
+    inside = np.minimum.reduce([xx - sides[0][:, None], s - sides[1][:, None] - xx, yy - sides[2][None], s - sides[3][None] - yy])
+    alpha = np.clip(inside + 0.5, 0, 1)
+    rgb = paper(s, s, KRAFT, 1.5)
+    rgb -= np.clip(1 - inside / 60, 0, 1)[..., None] * np.array([20, 20, 18])
+    rgb += np.clip(1 - inside / 5, 0, 1)[..., None] * 34
+    shadow = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))
+    shadow = np.asarray(ImageChops.offset(shadow, 4, 14), float) / 255 * 0.45
+    out = alpha + shadow * (1 - alpha)
+    rgb = (rgb * alpha[..., None] + np.array([40, 26, 18]) * (shadow * (1 - alpha))[..., None]) / np.maximum(out, 1e-4)[..., None]
+    save(np.clip(rgb, 0, 255), out * 255, "Page", (s // 2, s // 2))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     strip()
@@ -320,3 +367,6 @@ if __name__ == "__main__":
     bolt()
     empty_sound()
     engine_sound()
+    tape()
+    stamp()
+    page()

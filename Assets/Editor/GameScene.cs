@@ -71,6 +71,7 @@ namespace DontMess.Editor
             CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));
+            BuildCaption();
             WeatherAssets.BuildRain(Fresh("Rain"));
             BuildDistractions();
             BuildProofMeter();
@@ -218,36 +219,23 @@ namespace DontMess.Editor
         static T GetOrAdd<T>(GameObject holder) where T : Component =>
             holder.TryGetComponent(out T there) ? there : holder.AddComponent<T>();
 
-        /// <summary>A strip of paper at the bottom of the screen. Its colors are the ones of the interface in palette.md.</summary>
+        /// <summary>A strip of paper with handwriting, over the place of the prompt.</summary>
         static void BuildCaption()
         {
             GameObject holder = Fresh("Caption");
-            holder.AddComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = holder.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 1f;
-
-            var paper = new GameObject("Paper").AddComponent<Image>();
-            paper.transform.SetParent(holder.transform, false);
-            paper.color = ForestPalette.Parse("FFF3DC");
-            paper.raycastTarget = false;
+            CameraInterface.AddCanvas(holder, 11);
+            Image paper = CameraInterface.Paper(holder.transform, "Paper", Vector2.zero, Vector2.zero);
             paper.rectTransform.anchorMin = paper.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            paper.rectTransform.anchoredPosition = new Vector2(0f, 150f);
+            paper.rectTransform.anchoredPosition = new Vector2(0f, 226f);
+            paper.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 0.5f);
             var layout = paper.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(36, 36, 18, 18);
+            layout.padding = new RectOffset(62, 62, 20, 30);
             // Without these, the text keeps its first size and only the first words fit.
             layout.childControlWidth = layout.childControlHeight = true;
             var fitter = paper.gameObject.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var label = new GameObject("Label").AddComponent<Text>();
-            label.transform.SetParent(paper.transform, false);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 38;
-            label.color = ForestPalette.Parse("3B2A20");
-            label.alignment = TextAnchor.MiddleCenter;
-            label.raycastTarget = false;
+            Text label = CameraInterface.Write(paper.transform, "Label", CameraInterface.Hand, 44, CameraInterface.Brown, TextAnchor.MiddleCenter);
             Fields.Set(holder.AddComponent<Caption>(), "label", label);
         }
 

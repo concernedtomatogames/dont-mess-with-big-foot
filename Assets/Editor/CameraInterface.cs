@@ -304,6 +304,42 @@ namespace DontMess.Editor
             return paper;
         }
 
+        /// <summary>A page of the scrapbook, for photos and notes on top of it.</summary>
+        internal static Image ScrapbookPage(Transform parent, Vector2 place, Vector2 size)
+        {
+            Image page = Child(parent, "Page").AddComponent<Image>();
+            page.sprite = Picture("Page");
+            page.type = Image.Type.Sliced;
+            page.raycastTarget = false;
+            Place(page.rectTransform, place, size);
+            return page;
+        }
+
+        /// <summary>A piece of tape that holds the top of something.</summary>
+        internal static void Tape(Transform on, Vector2 place, float turn, float width = 118f)
+        {
+            Image tape = Child(on, "Tape").AddComponent<Image>();
+            tape.sprite = Picture("Tape");
+            tape.raycastTarget = false;
+            Place(tape.rectTransform, place, new Vector2(width, width * 0.33f));
+            tape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, turn);
+        }
+
+        /// <summary>A rubber stamp with a word in it.</summary>
+        internal static GameObject Stamp(Transform on, string key, Vector2 place, Vector2 size, Color ink, float turn)
+        {
+            Image frame = Child(on, "Stamp").AddComponent<Image>();
+            frame.sprite = Picture("Stamp");
+            frame.color = ink;
+            frame.raycastTarget = false;
+            Place(frame.rectTransform, place, size);
+            frame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, turn);
+            Text word = Write(frame.transform, "Word", Chunky, Mathf.RoundToInt(size.y * 0.42f), ink, TextAnchor.MiddleCenter);
+            Fill(word.rectTransform, 0f, 0f, 0f, 4f);
+            Say(word, key);
+            return frame.gameObject;
+        }
+
         internal static Text Write(Transform parent, string name, Font font, int size, Color color, TextAnchor anchor)
         {
             Text text = Child(parent, name).AddComponent<Text>();

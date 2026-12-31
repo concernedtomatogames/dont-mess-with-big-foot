@@ -31,6 +31,10 @@ namespace DontMess.Editor
                 // Only the middle stretches, not its torn ends.
                 settings.spriteBorder = new UnityEngine.Vector4(60f, 30f, 60f, 30f);
             }
+            else if (assetPath.EndsWith("/Page.png"))
+            {
+                settings.spriteBorder = new UnityEngine.Vector4(80f, 80f, 80f, 80f);
+            }
 
             importer.SetTextureSettings(settings);
         }

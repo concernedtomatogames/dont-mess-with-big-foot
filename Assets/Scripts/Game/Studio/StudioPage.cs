@@ -31,6 +31,7 @@ namespace DontMess
         [Tooltip("One for each album, in the order of Albums.All.")]
         [SerializeField] Text[] albumNames;
         [SerializeField] Text[] albumRewards;
+        [SerializeField] GameObject[] albumStamps;
 
         List<CameraModel> cameras;
         List<Unlock> skins;
@@ -72,6 +73,7 @@ namespace DontMess
                 int there = photos.Count(one => one != null);
                 bool complete = there == photos.Length;
                 albumNames[i].text = GameText.Of(album) + "  " + there + " / " + photos.Length;
+                albumStamps[i].SetActive(complete);
                 albumRewards[i].text = complete ? GameText.Of(album.Reward) : GameText.AlbumNeeds(album);
             }
         }

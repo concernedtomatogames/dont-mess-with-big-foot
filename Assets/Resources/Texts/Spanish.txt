@@ -232,6 +232,7 @@ CameraRow = Cámara
 ToTheForest = ¡AL BOSQUE!
 HostDecides = El anfitrión arranca la camioneta
 AlbumsTitle = ÁLBUMES
+AlbumStamp = ¡COMPLETO!
 LeaveGroup = DEJAR EL GRUPO
 EmptyWall = Acá se cuelgan las mejores fotos de cada partida. Todavía no hay ninguna.
 Camera.Standard = 15 fotos, zoom x3. Buena para todo.

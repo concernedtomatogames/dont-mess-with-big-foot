@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace DontMess.Editor
@@ -50,6 +53,7 @@ namespace DontMess.Editor
             Place(flash.rectTransform, new Vector2(52f - HalfPhoto, 110f - HalfPhoto), new Vector2(52f, 52f));
 
             var viewfinder = holder.AddComponent<Viewfinder>();
+            Fields.Set(viewfinder, "glass", BuildGlass(holder));
             Fields.Set(viewfinder, "filmLabel", film);
             Fields.Set(viewfinder, "flashIcon", flash);
             Fields.Set(viewfinder, "noFilm", Penalty);
@@ -155,6 +159,29 @@ namespace DontMess.Editor
                 thing.localPosition = at * pixels;
                 thing.localRotation = turn;
             }
+        }
+
+        static Volume BuildGlass(GameObject holder)
+        {
+            const string path = "Assets/Settings/ViewfinderGlass.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+                // An asset of the project and not made while playing, or Unity leaves its shader out of the build.
+                var colors = profile.Add<ChromaticAberration>();
+                colors.name = nameof(ChromaticAberration);
+                colors.intensity.Override(0.35f);
+                AssetDatabase.AddObjectToAsset(colors, profile);
+                AssetDatabase.SaveAssets();
+            }
+
+            var glass = holder.AddComponent<Volume>();
+            glass.sharedProfile = profile;
+            glass.priority = 10f;
+            glass.enabled = false;
+            return glass;
         }
 
         /// <summary>How far forward the camera reaches there, seen from the front.</summary>

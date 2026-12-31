@@ -1,5 +1,6 @@
 using System.Globalization;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace DontMess
@@ -20,6 +21,8 @@ namespace DontMess
         public static Viewfinder Current { get; private set; }
 
         [SerializeField] RawImage view;
+        [Tooltip("The colors that separate at the edges. The photo is copied from the screen, so it has them too.")]
+        [SerializeField] Volume glass;
         [SerializeField] Color noFilm = Color.red;
         [SerializeField] Text zoomLabel;
         [SerializeField] Text filmLabel;
@@ -38,7 +41,7 @@ namespace DontMess
         void Awake()
         {
             canvas = GetComponent<Canvas>();
-            canvas.enabled = false;
+            canvas.enabled = glass.enabled = false;
             // A copy, so playing never changes the file.
             material = view.material = new Material(view.material);
         }
@@ -61,6 +64,8 @@ namespace DontMess
         public void Show(float raising, float zoom, float sinceShot)
         {
             canvas.enabled = raising >= 1f;
+            // Not on Low, the first quality level.
+            glass.enabled = canvas.enabled && QualitySettings.GetQualityLevel() > 0;
             if (!canvas.enabled)
             {
                 shownFor = 0f;

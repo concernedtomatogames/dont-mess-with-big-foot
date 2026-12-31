@@ -10,7 +10,7 @@ namespace DontMess.Playtest
     public sealed class WeatherScenario : Scenario
     {
         // On the path, in front of where the players appear.
-        static readonly Vector3 Stage = new(-4f, 0f, -86f);
+        static readonly Vector3 Stage = new(-6.5f, 0f, -85f);
 
         public override float TimeLimit => 130f;
 

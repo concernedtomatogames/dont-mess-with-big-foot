@@ -24,8 +24,9 @@ namespace DontMess.Playtest
 
             DistractionHand[] hands = Photographer.All.Select(one => one.GetComponent<DistractionHand>()).ToArray();
             yield return test.WaitUntil(() => hands.All(one => Kinds(one).Distinct().Count() == DistractionSet.Slots), 3f, "three things for each one");
-            if (test.Players > 1)
+            if (test.Players > 1 && test.Player == 0)
             {
+                // Only the host is sure to look before it gives them other things.
                 test.Check(hands.SelectMany(Kinds).Distinct().Count() == 4, "one of each between all of them");
             }
 

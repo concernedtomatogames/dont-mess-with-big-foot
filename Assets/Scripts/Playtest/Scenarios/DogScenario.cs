@@ -11,7 +11,8 @@ namespace DontMess.Playtest
     public sealed class DogScenario : Scenario
     {
         static readonly Vector3 Stage = new(-16f, 0f, -76f);
-        static readonly Vector2 Near = new(-11f, -82f);
+        static readonly Vector2 OnTheWay = new(-11f, -82f);
+        static readonly Vector2 Near = new(-12.5f, -76.5f);
 
         public override float TimeLimit => 150f;
 
@@ -54,6 +55,7 @@ namespace DontMess.Playtest
             // Someone comes near.
             if (isMe)
             {
+                yield return test.GoTo(OnTheWay);
                 yield return test.GoTo(Near);
             }
 

@@ -74,15 +74,16 @@ Shader "Dont Mess/Painted Model"
             static const float2 ScreenSize = float2(246, 246) / 1024;
 
             // An old cartoon: hills go by behind a ball that never stops jumping. Every 3 seconds comes another scene.
+            // The colors are in palette.md, here in linear light.
             half3 Show(float2 at)
             {
                 float time = _Time.y;
                 float scene = floor(time / 3);
                 half other = frac(scene * 0.618);
-                half3 sky = lerp(half3(0.55, 0.80, 0.86), half3(0.96, 0.70, 0.42), other);
-                half3 hills = lerp(half3(0.27, 0.56, 0.58), half3(0.62, 0.32, 0.36), other);
-                half3 meadow = lerp(half3(0.13, 0.36, 0.36), half3(0.34, 0.18, 0.28), other);
-                half3 cream = half3(1.0, 0.93, 0.78);
+                half3 sky = lerp(half3(0.263, 0.604, 0.711), half3(0.911, 0.448, 0.147), other);
+                half3 hills = lerp(half3(0.059, 0.274, 0.296), half3(0.342, 0.084, 0.107), other);
+                half3 meadow = lerp(half3(0.015, 0.107, 0.107), half3(0.095, 0.027, 0.064), other);
+                half3 cream = half3(1.000, 0.848, 0.570);
 
                 half3 color = lerp(sky, cream, at.y * 0.35);
                 float2 sun = at - float2(0.72, 0.72 - other * 0.2);
@@ -94,7 +95,7 @@ Shader "Dont Mess/Painted Model"
                 float jump = abs(sin(time * 4.2));
                 float2 ball = at - float2(0.36, 0.34 + 0.27 * jump);
                 ball.y *= 1.25 - 0.3 * jump;
-                color = lerp(color, half3(0.91, 0.33, 0.13), 1 - smoothstep(0.075, 0.09, length(ball)));
+                color = lerp(color, half3(0.807, 0.089, 0.015), 1 - smoothstep(0.075, 0.09, length(ball)));
 
                 // The lines of the tube, a band that climbs, and snow for a moment between two scenes.
                 color *= 0.90 + 0.10 * sin(at.y * 190);

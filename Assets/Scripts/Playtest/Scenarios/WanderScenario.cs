@@ -13,6 +13,12 @@ namespace DontMess.Playtest
             yield return test.WaitForEveryone();
             yield return test.WaitUntil(() => BigFoot.Current != null, 10f, "to see Bigfoot");
             Transform bigFoot = BigFoot.Current.transform;
+            if (BigFoot.Current.IsServer)
+            {
+                // The rest of his life is in the scenario "routine".
+                BigFoot.Current.Life.OnlyWalk();
+            }
+
             Photographer.Local.GetComponent<PhotographerView>().enabled = false;
             Transform eyes = Camera.main.transform;
             float still = 0f;

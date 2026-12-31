@@ -35,6 +35,17 @@ namespace DontMess.Editor
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>
+        /// Only his animator and his prefab, after a change in his animations or his components. The model stays as it is, so
+        /// Unity doesn't have to open Blender.
+        /// </summary>
+        [MenuItem("Tools/Big Foot/Rebuild Character Without Model")]
+        public static void RebuildPrefab()
+        {
+            BuildPrefab(BuildController());
+            AssetDatabase.SaveAssets();
+        }
+
         static void ImportTexture(string path, TextureImporterType type)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);

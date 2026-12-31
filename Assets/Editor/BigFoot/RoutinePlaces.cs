@@ -37,6 +37,15 @@ namespace DontMess.Editor
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>His animations, his prefab and the places, in one launch of Unity.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Everything Of His Routine")]
+        public static void RebuildEverything()
+        {
+            BigFootClips.Rebuild();
+            BigFootCharacter.RebuildPrefab();
+            Rebuild();
+        }
+
         public static void Build(Transform world)
         {
             Remove(world, PlacesName);

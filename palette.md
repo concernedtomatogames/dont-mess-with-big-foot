@@ -155,6 +155,21 @@ From the seventies, and worn. The wood of the furniture is the one of the cabin.
 | `screen` | #5C8578 | The TV when it is off |
 | `screenDark` | #1E2C2C | The edge of its screen |
 
+The cartoon on his TV, from `Assets/Shaders/PaintedModel.shader`, and its light, from `Assets/Editor/BigFoot/RoutinePlaces.cs`. The
+screen makes the colors of the cartoon a third brighter.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Glow | #A8DCE8 | The light of the TV on the room |
+| Show | #8CCCDB | Sky of one scene |
+| Show | #458F94 | Its hills |
+| Show | #215C5C | Its meadow |
+| Show | #F5B26B | Sky of the other scene |
+| Show | #9E525C | Its hills |
+| Show | #572E47 | Its meadow |
+| Show | #FFEDC7 | Sun |
+| Show | #E85421 | The ball that jumps |
+
 ## Bigfoot
 
 From `ArtSource/BigFoot/build_bigfoot.py`.

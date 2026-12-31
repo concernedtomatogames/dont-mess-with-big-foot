@@ -84,7 +84,11 @@ namespace DontMess.Editor
             engine.minDistance = 5f;
             engine.maxDistance = 90f;
             var ground = GameObject.Find("/World/Ground").GetComponent<Collider>();
-            Vector3[] road = ForestLayout.Load().road.Skip(1).Select(at => ForestBuilder.OnGround(ground, at)).ToArray();
+            // The road goes on further than the ground. From its last point the van just drives straight.
+            Bounds land = ground.bounds;
+            Vector3[] road = ForestLayout.Load().road.Skip(1)
+                .TakeWhile(at => land.Contains(new Vector3(at.x, land.center.y, at.y)))
+                .Select(at => ForestBuilder.OnGround(ground, at)).ToArray();
             Fields.Set(Ensure<VanTrips>(van), "road", road);
         }
 

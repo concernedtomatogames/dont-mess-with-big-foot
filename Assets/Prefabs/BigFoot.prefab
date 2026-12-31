@@ -462,10 +462,19 @@ PrefabInstance:
       addedObject: {fileID: 6433378630473120452}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 5770315710543435679}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 2854457023656906121}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1944803973123612229}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2267988596634135842}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 976594974373765402}
   m_SourcePrefab: {fileID: 100100000, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}
 --- !u!4 &3038786703983839 stripped
 Transform:
@@ -862,7 +871,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 723016999
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -872,9 +881,9 @@ MonoBehaviour:
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 0
+  m_InScenePlaced: 1
   ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 1
+  SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
@@ -987,6 +996,18 @@ MonoBehaviour:
   cup: {fileID: 3653251232022434059}
   releasePoint: {x: 0.31110385, y: 2.7587917, z: 0.7691903}
   stompPoint: {x: 0.51381546, y: 0, z: 0.46874332}
+--- !u!114 &5770315710543435679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5096103350296772431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51efd956885e4ee88854e52f2ac90e67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.BigFootLife
 --- !u!114 &2854457023656906121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1013,6 +1034,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2d701fd49f75804c95ec3d3b7a6dbe3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DontMess.Game::DontMess.BigFootFace
+--- !u!114 &2267988596634135842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5096103350296772431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ce4d61f5f445d58ff46610670af064, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.Television
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &976594974373765402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5096103350296772431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdd4ba5db87b42b8b0dc034d69fb3700, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.BigFootTricks
 --- !u!4 &5371559079290892596 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -9155242263117778134, guid: b9460190a69ee154fb3cd1e95e4b0fd9, type: 3}

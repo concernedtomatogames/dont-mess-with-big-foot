@@ -134,7 +134,7 @@ namespace DontMess.Tests
         public void EveryLabelOfTheSceneHasAText()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
-            string[] keys = Object.FindObjectsByType<GameLabel>(FindObjectsInactive.Include).Select(one => one.Key).ToArray();
+            string[] keys = Object.FindObjectsByType<GameLabel>(FindObjectsInactive.Include).Select(one => one.Key).Distinct().ToArray();
             Assert.That(keys, Is.Not.Empty);
             Assert.That(keys, Is.SubsetOf(TextTable.Load(Language.English).Keys));
         }

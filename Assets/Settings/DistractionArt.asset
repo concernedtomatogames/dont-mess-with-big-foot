@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3181e9dc44d42eb9d7a2386fbd6acad, type: 3}
+  m_Name: DistractionArt
+  m_EditorClassIdentifier: DontMess.Game::DontMess.DistractionArt
+  looks:
+  - kind: 1
+    model: {fileID: 309685363718638888, guid: 50566cf5303812f489a7ed9258389777, type: 3}
+    inHand: 0.5
+  - kind: 2
+    model: {fileID: 8148587675321736090, guid: 13676e1ddf43b4647ac2f1fdab0bbb83, type: 3}
+    inHand: 0.6
+  - kind: 3
+    model: {fileID: 1276951359827253581, guid: a3bcbd648bb899149be7e2904b0f2831, type: 3}
+    inHand: 0.09
+  - kind: 4
+    model: {fileID: 3121244232284888479, guid: 84f265308ae6a5d49ab467c2c1c1a3c8, type: 3}
+    inHand: 0.6
+  squeak: {fileID: 8300000, guid: c4925088ab214db09701a8fe9cca8262, type: 3}
+  slip: {fileID: 8300000, guid: a99f3f7c5018437ab452da2629b4889c, type: 3}
+  bark: {fileID: 8300000, guid: 31cddeab43454d86badfc0995d579f75, type: 3}
+  munch: {fileID: 8300000, guid: a9140e452edd4815864f79b09dd81c6f, type: 3}
+  land: {fileID: 8300000, guid: 0083786c3cc24be2a1284c05f6b43a55, type: 3}
+  toss: {fileID: 8300000, guid: 6450cc1b14aa9e048bda93c3e7543fc2, type: 3}

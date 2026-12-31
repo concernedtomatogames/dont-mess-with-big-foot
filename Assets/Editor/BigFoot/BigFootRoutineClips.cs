@@ -80,21 +80,21 @@ namespace DontMess.Editor
             {
                 Hips = new Vector3(0f, -0.11f, 0.02f), HipsTurn = new Vector3(12f, 0f, 0f), Chest = new Vector3(24f, -6f, 0f),
                 Head = new Vector3(28f, 4f, 0f),
-                LeftHand = new Vector3(-0.66f, 1.12f, 0.72f), LeftElbow = new Vector3(-1f, 0.2f, -0.2f), LeftGrip = new Vector3(0f, 25f, 0.2f),
-                RightHand = new Vector3(0.2f, 1.42f, 0.86f), RightElbow = new Vector3(1f, 0.3f, 0f), RightGrip = new Vector3(0f, -48f, 0.35f),
+                LeftHand = new Vector3(-0.66f, 1.12f, 0.86f), LeftElbow = new Vector3(-1f, 0.2f, -0.2f), LeftGrip = new Vector3(0f, 25f, 0.2f),
+                RightHand = new Vector3(0.21f, 1.4f, 1.06f), RightElbow = new Vector3(1f, 0.3f, 0f), RightGrip = new Vector3(0f, -48f, 0.35f),
             };
             // The cup under the tap, and the other hand on its handle.
             Pose fill = stir with
             {
                 Chest = new Vector3(20f, 10f, 0f), Head = new Vector3(18f, 8f, -6f),
-                LeftHand = new Vector3(-0.02f, 1.98f, 0.8f), LeftElbow = new Vector3(-1f, -0.5f, 0f), LeftGrip = new Vector3(0f, -10f, 0.75f),
-                RightHand = new Vector3(0.3f, 1.42f, 0.76f), RightElbow = new Vector3(0.4f, -1f, 0f), RightGrip = new Vector3(-80f, 5f, 0.35f),
+                LeftHand = new Vector3(-0.02f, 1.98f, 0.94f), LeftElbow = new Vector3(-1f, -0.5f, 0f), LeftGrip = new Vector3(0f, -10f, 0.75f),
+                RightHand = new Vector3(0.3f, 1.42f, 0.9f), RightElbow = new Vector3(0.4f, -1f, 0f), RightGrip = new Vector3(-80f, 5f, 0.35f),
             };
-            Pose pull = fill with { LeftHand = new Vector3(-0.02f, 1.8f, 0.78f), Head = new Vector3(24f, 8f, -9f) };
+            Pose pull = fill with { LeftHand = new Vector3(-0.02f, 1.8f, 0.92f), Head = new Vector3(24f, 8f, -9f) };
             var lift = new Pose
             {
                 Hips = new Vector3(0f, -0.05f, -0.03f), HipsTurn = new Vector3(-2f, 0f, 0f), Chest = new Vector3(-3f, 0f, 0f), Head = new Vector3(4f, 6f, 5f),
-                LeftHand = new Vector3(-0.8f, 1.18f, 0.02f), LeftElbow = new Vector3(-1f, 0.1f, -0.4f), LeftGrip = new Vector3(20f, 25f, 0.6f),
+                LeftHand = new Vector3(-1.11f, 1.38f, 0.18f), LeftElbow = new Vector3(-1f, 0.1f, -0.4f), LeftGrip = new Vector3(20f, 25f, 0.6f),
                 RightHand = new Vector3(0.46f, 1.92f, 0.72f), RightElbow = new Vector3(0.8f, -1f, 0f), RightGrip = new Vector3(-70f, 35f, 0.35f),
             };
             Pose drink = lift with
@@ -102,10 +102,18 @@ namespace DontMess.Editor
                 Chest = new Vector3(-10f, 0f, 0f), Head = new Vector3(-22f, 4f, 0f), RightHand = new Vector3(0.4f, 2.2f, 0.66f),
                 RightGrip = new Vector3(-70f, 10f, 0.35f),
             };
-            Pose enjoy = lift with { Head = new Vector3(-8f, 0f, 0f), RightHand = new Vector3(0.62f, 1.8f, 0.72f), LeftHand = new Vector3(-0.5f, 1.3f, 0.7f) };
+            Pose enjoy = lift with { Head = new Vector3(-8f, 0f, 0f), RightHand = new Vector3(0.62f, 1.8f, 0.72f), LeftHand = new Vector3(-0.66f, 1.54f, 0.8f) };
+            // The left hand goes around his belly on its way down from the tap.
+            Pose around = fill with
+            {
+                Hips = new Vector3(0f, -0.08f, 0f), HipsTurn = new Vector3(5f, 0f, 0f), Chest = new Vector3(8f, 5f, 0f),
+                LeftHand = new Vector3(-0.8f, 1.8f, 0.95f), LeftGrip = new Vector3(10f, 5f, 0.6f),
+                RightHand = new Vector3(0.38f, 1.68f, 0.86f), RightElbow = new Vector3(0.6f, -1f, 0f), RightGrip = new Vector3(-75f, 20f, 0.35f),
+            };
             return new[]
             {
-                (0f, stir), (tap - 0.35f, stir), (tap + 0.35f, fill), (tap + 0.75f, pull), (full - 0.35f, pull), (full, fill), (full + 0.6f, lift),
+                (0f, stir), (tap - 0.35f, stir), (tap + 0.35f, fill), (tap + 0.75f, pull), (full - 0.35f, pull), (full, fill), (full + 0.3f, around),
+                (full + 0.6f, lift),
                 (full + 1.05f, drink), (full + 1.65f, drink), (full + 2.1f, enjoy), (BigFootMoves.YogurtTasted - 0.25f, enjoy),
                 (BigFootMoves.Yogurt, stir),
             };

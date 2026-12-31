@@ -55,8 +55,8 @@ namespace DontMess.Editor
             var ground = world.Find("Ground").GetComponent<Collider>();
             ForestLayout layout = ForestLayout.Load();
 
-            // In front of the bucket under the tap.
-            Inside(BigFootState.MakingYogurt, new Vector3(-0.1f, Floor, 1.4f), 0f);
+            // In front of the bucket under the tap, as far as his belly needs.
+            Inside(BigFootState.MakingYogurt, new Vector3(-0.1f, Floor, 1.26f), 0f);
 
             // The hollow that he has made in the cushions. His back touches the pillows.
             var sits = new Vector3(-2.9f, Floor + 0.7f, 0.85f);

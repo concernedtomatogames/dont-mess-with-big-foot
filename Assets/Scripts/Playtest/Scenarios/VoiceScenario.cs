@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Unity.Netcode.Components;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace DontMess.Playtest
         // South of him, 16 m away.
         static readonly Vector3 Speaker = new(-8.2f, 0f, -102f);
 
-        public override float TimeLimit => 60f;
+        public override float TimeLimit => 100f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -35,6 +36,10 @@ namespace DontMess.Playtest
                 bigFoot.Perform(BigFootState.Wander);
             }
 
+            // One computer may take much longer than the other to run smoothly.
+            Photographer speaker = Photographer.All.OrderBy(one => one.Slot).Last();
+            yield return test.WaitUntil(() => Vector3.Distance(bigFoot.transform.position, HisPlace) < 2f
+                && Vector3.Distance(speaker.transform.position, Speaker) < 2f, 40f, "both of them in their places");
             yield return test.Wait(1.5f);
             var voice = me.GetComponent<PhotographerVoice>();
             if (speaks)

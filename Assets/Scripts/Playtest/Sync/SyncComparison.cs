@@ -24,6 +24,10 @@ namespace DontMess.Playtest
         public const float UsualDistance = 0.3f;
         public const float WorstDistance = 1.5f;
         public const double SettleTime = 0.5;
+        /// <summary>
+        /// Someone who has just come in hears what their arrival changed after one more trip there and back than of anything else.
+        /// </summary>
+        const double JoinTime = 1.0;
 
         // An object is drawn a little in the past everywhere except on the computer that moves it. More than this
         // and players would notice.
@@ -46,7 +50,7 @@ namespace DontMess.Playtest
         public static SyncReport Compare(SyncTrack host, SyncTrack client)
         {
             var report = new SyncReport();
-            double start = Math.Max(host.Start, client.Start) + SettleTime;
+            double start = Math.Max(host.Start, client.Start) + JoinTime;
             double end = Math.Min(host.End, client.End);
             if (end - start < 1.0)
             {

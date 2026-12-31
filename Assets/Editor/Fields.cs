@@ -35,6 +35,19 @@ namespace DontMess.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void Set(Object target, string field, UnityEngine.Vector3[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty list = Find(serialized, field);
+            list.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).vector3Value = values[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void Set(Object target, string field, params Object[] values)
         {
             var serialized = new SerializedObject(target);

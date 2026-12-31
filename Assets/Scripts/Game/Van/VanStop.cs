@@ -4,7 +4,8 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>
-    /// What else the van does for whoever stands next to it: new film at once, and one slow repair of their camera. It uses the
+    /// What else the van does for whoever stands next to it: new film at once, one slow repair of their camera, and the way
+    /// home. It uses the
     /// same button as the photos, which <see cref="PhotoHand"/> takes first.
     /// </summary>
     [DefaultExecutionOrder(5)] // After PhotoHand has found out what is in reach.
@@ -47,7 +48,7 @@ namespace DontMess
             // A photo on the ground comes first.
             bool isServed = !stun.IsStunned && !cameraInHand.IsRaised && hand.InReach == null
                 && Van.Current != null && Van.Current.IsInReach(transform.position)
-                && !(WinScreen.Current != null && WinScreen.Current.IsOpen);
+                && !(Newspaper.Current != null && Newspaper.Current.IsOpen);
             PlayerControls controls = movement.Controls;
             if (isServed && !film.IsFull && controls.Interact.WasPressedThisFrame())
             {
@@ -57,10 +58,36 @@ namespace DontMess
             }
 
             isServed &= !hand.CanBank && !hand.IsLooking;
+            // Nothing else matters any more, not even the film.
+            MatchFlow flow = MatchFlow.Current;
+            if (flow != null && flow.Stage == MatchStage.Finale)
+            {
+                Repairing = 0f;
+                if (isServed)
+                {
+                    StartVan(flow, controls);
+                }
+
+                return;
+            }
+
             Repair(isServed && film.IsFull && controls.Interact.IsPressed());
             if (isServed)
             {
                 ShowPrompt(controls);
+            }
+        }
+
+        static void StartVan(MatchFlow flow, PlayerControls controls)
+        {
+            if (controls.Interact.WasPressedThisFrame())
+            {
+                flow.StartEngine();
+            }
+
+            if (Prompt.Current != null)
+            {
+                Prompt.Current.Show(controls.NameOf(controls.Interact), flow.IsEngineRunning ? GameText.StayAtTheVan : GameText.StartTheVan);
             }
         }
 

@@ -75,6 +75,7 @@ namespace DontMess.Editor
             root.AddComponent<CameraDamage>();
             root.AddComponent<CameraFlash>();
             Fields.Set(root.AddComponent<VanStop>(), "art", art);
+            Fields.Set(root.AddComponent<StunPictures>(), "art", art);
             root.AddComponent<PhotographerView>();
             root.AddComponent<PhotographerFace>();
             var body = root.AddComponent<PhotographerBody>();

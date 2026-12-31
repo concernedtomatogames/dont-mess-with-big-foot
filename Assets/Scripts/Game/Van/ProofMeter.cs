@@ -15,7 +15,7 @@ namespace DontMess
 
         readonly NetworkList<PhotoInfo> banked = new();
         readonly NetworkVariable<int> target = new();
-        readonly NetworkVariable<bool> won = new();
+        readonly NetworkVariable<bool> full = new();
 
         /// <summary>The one of the match, or null.</summary>
         public static ProofMeter Current { get; private set; }
@@ -42,8 +42,8 @@ namespace DontMess
 
         public int Target => target.Value;
 
-        /// <summary>The meter was full at some moment. It stays won, whoever joins later.</summary>
-        public bool IsWon => won.Value;
+        /// <summary>It was full at some moment. It stays full, whoever joins later. <see cref="MatchFlow"/> knows what comes next.</summary>
+        public bool IsFull => full.Value;
 
         /// <summary>The banked photo with the most points. Its number is zero if there is none.</summary>
         public PhotoInfo Best
@@ -65,11 +65,17 @@ namespace DontMess
 
         public static int TargetFor(int players) => TargetForOne + TargetForEachOther * (Mathf.Max(players, 1) - 1);
 
+        /// <summary>
+        /// When somebody leaves, it goes down for the ones who stay. But they still need another photo, or someone could fill
+        /// the meter for the others by leaving.
+        /// </summary>
+        public static int TargetWith(int players, int points) => Mathf.Max(TargetFor(players), points + 1);
+
         public override void OnNetworkSpawn()
         {
             Current = this;
             banked.OnListChanged += OnBankedChanged;
-            won.OnValueChanged += OnWonChanged;
+            full.OnValueChanged += OnFullChanged;
             if (IsServer)
             {
                 target.Value = TargetFor(1);
@@ -79,7 +85,7 @@ namespace DontMess
         public override void OnNetworkDespawn()
         {
             banked.OnListChanged -= OnBankedChanged;
-            won.OnValueChanged -= OnWonChanged;
+            full.OnValueChanged -= OnFullChanged;
             if (Current == this)
             {
                 Current = null;
@@ -91,7 +97,7 @@ namespace DontMess
             facts["points"] = Points.ToString();
             facts["target"] = Target.ToString();
             facts["banked"] = Count.ToString();
-            facts["won"] = IsWon.ToString();
+            facts["full"] = IsFull.ToString();
         }
 
         /// <summary>How many photos of him doing this were banked. The next ones are worth less.</summary>
@@ -113,18 +119,17 @@ namespace DontMess
         public void Bank(PhotoInfo photo)
         {
             banked.Add(photo);
-            if (!IsWon && Points >= Target)
+            if (!IsFull && Points >= Target)
             {
-                won.Value = true;
+                full.Value = true;
             }
         }
 
         void Update()
         {
-            // It never goes down, or someone could win the match for the others by leaving.
-            if (IsSpawned && IsServer && !IsWon)
+            if (IsSpawned && IsServer && !IsFull)
             {
-                target.Value = Mathf.Max(target.Value, TargetFor(Photographer.All.Count));
+                target.Value = TargetWith(Photographer.All.Count, Points);
             }
         }
 
@@ -137,6 +142,6 @@ namespace DontMess
             }
         }
 
-        static void OnWonChanged(bool before, bool now) => SyncEvents.Raise("the group won");
+        static void OnFullChanged(bool before, bool now) => SyncEvents.Raise("the proof meter is full");
     }
 }

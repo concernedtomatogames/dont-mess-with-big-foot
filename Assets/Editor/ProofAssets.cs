@@ -1,3 +1,4 @@
+using System.Linq;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
@@ -6,7 +7,7 @@ using static DontMess.Editor.CameraInterface;
 
 namespace DontMess.Editor
 {
-    /// <summary>Builds the proof meter: the object that the network shares, which also has the clock, its strip of paper and the win screen.</summary>
+    /// <summary>Builds the proof meter: the object that the network shares, which also has the clock, the end of the match, its strip of paper and the newspaper.</summary>
     public static class ProofAssets
     {
         public const string MeterPath = "Assets/Prefabs/ProofMeter.prefab";
@@ -16,7 +17,7 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Rebuild Proof Meter")]
         public static void Rebuild()
         {
-            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock));
+            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock), typeof(MatchFlow), typeof(FrontPage));
             ClockAssets.Build(root.transform);
             PrefabUtility.SaveAsPrefabAsset(root, MeterPath);
             Object.DestroyImmediate(root);
@@ -67,35 +68,83 @@ namespace DontMess.Editor
             Fields.Set(bar, "full", Orange);
         }
 
-        /// <summary>A card over the forest. It doesn't darken the rest, because a layer over the whole screen costs too much.</summary>
-        public static void BuildWin(GameObject holder)
+        /// <summary>The van banks the photos, and drives home by the road at the end.</summary>
+        public static void BuildVan(GameObject van)
+        {
+            Ensure<Van>(van);
+            // It moves in the end, so Unity can't count on finding it always in the same place.
+            GameObjectUtility.SetStaticEditorFlags(van, 0);
+            var engine = Ensure<AudioSource>(van);
+            engine.clip = CameraAssets.Load<AudioClip>("Assets/Sounds/engine.wav");
+            engine.loop = true;
+            engine.playOnAwake = false;
+            engine.spatialBlend = 1f;
+            engine.rolloffMode = AudioRolloffMode.Linear;
+            engine.minDistance = 5f;
+            engine.maxDistance = 90f;
+            var ground = GameObject.Find("/World/Ground").GetComponent<Collider>();
+            Vector3[] road = ForestLayout.Load().road.Skip(1).Select(at => ForestBuilder.OnGround(ground, at)).ToArray();
+            Fields.Set(Ensure<VanDeparture>(van), "road", road);
+        }
+
+        static T Ensure<T>(GameObject holder) where T : Component =>
+            holder.TryGetComponent(out T there) ? there : holder.AddComponent<T>();
+
+        /// <summary>
+        /// The front page. It doesn't darken the forest around it, because a layer over the whole screen costs too much.
+        /// </summary>
+        public static void BuildNewspaper(GameObject holder)
         {
             // Under the button prompt.
             AddCanvas(holder, 8);
             holder.AddComponent<AudioSource>().playOnAwake = false;
 
-            Image card = Paper(holder.transform, "Card", new Vector2(0f, 62f), new Vector2(1000f, 850f));
-            card.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 0.8f);
-            Text title = Write(card.transform, "Title", Chunky, 112, Brown, TextAnchor.MiddleCenter);
-            Place(title.rectTransform, new Vector2(0f, 322f), new Vector2(960f, 130f));
-            title.text = GameText.Win;
+            Image page = Paper(holder.transform, "Page", new Vector2(0f, 40f), new Vector2(1180f, 930f));
+            page.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 1.6f);
+            Transform on = page.transform;
+            Text name = Write(on, "Name", Hand, 40, Brown, TextAnchor.MiddleCenter);
+            Place(name.rectTransform, new Vector2(0f, 405f), new Vector2(1080f, 50f));
+            name.text = GameText.NewspaperName;
+            Rule(on, 374f);
+            Text headline = Write(on, "Headline", Chunky, 104, Brown, TextAnchor.MiddleCenter);
+            Place(headline.rectTransform, new Vector2(0f, 302f), new Vector2(1080f, 124f));
+            // One line, however long it is in each language.
+            headline.resizeTextForBestFit = true;
+            headline.resizeTextMinSize = 40;
+            headline.resizeTextMaxSize = 104;
+            Rule(on, 232f);
 
-            RawImage print = Child(card.transform, "Print").AddComponent<RawImage>();
-            print.raycastTarget = false;
-            Place(print.rectTransform, new Vector2(0f, -30f), new Vector2(PhotoPrint.Width, PhotoPrint.Height) * 0.86f);
-            print.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -4f);
-            var shade = print.gameObject.AddComponent<Shadow>();
-            shade.effectColor = new Color(0f, 0f, 0f, 0.35f);
-            shade.effectDistance = new Vector2(5f, -9f);
+            Image frame = Block(on, "Frame", Brown);
+            Place(frame.rectTransform, new Vector2(-262f, -68f), new Vector2(548f, 548f));
+            RawImage picture = Child(frame.transform, "Picture").AddComponent<RawImage>();
+            picture.raycastTarget = false;
+            Fill(picture.rectTransform, 6f, 6f, 6f, 6f);
+            Text caption = Write(on, "Caption", Hand, 34, Brown, TextAnchor.MiddleCenter);
+            Place(caption.rectTransform, new Vector2(-262f, -372f), new Vector2(560f, 48f));
 
-            Text summary = Write(card.transform, "Summary", Hand, 50, Brown, TextAnchor.MiddleCenter);
-            Place(summary.rectTransform, new Vector2(0f, -348f), new Vector2(960f, 70f));
+            Text story = Write(on, "Story", Hand, 38, Brown, TextAnchor.UpperLeft);
+            Place(story.rectTransform, new Vector2(286f, 78f), new Vector2(470f, 250f));
+            story.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Text title = Write(on, "RankingTitle", Chunky, 40, Orange, TextAnchor.MiddleLeft);
+            Place(title.rectTransform, new Vector2(286f, -86f), new Vector2(470f, 54f));
+            title.text = GameText.Ranking;
+            Text ranking = Write(on, "Ranking", Hand, 36, Brown, TextAnchor.UpperLeft);
+            Place(ranking.rectTransform, new Vector2(286f, -252f), new Vector2(470f, 268f));
 
-            var win = holder.AddComponent<WinScreen>();
-            Fields.Set(win, "art", CameraAssets.Load<CameraArt>(CameraAssets.ArtPath));
-            Fields.Set(win, "card", card.rectTransform);
-            Fields.Set(win, "print", print);
-            Fields.Set(win, "summary", summary);
+            var paper = holder.AddComponent<Newspaper>();
+            Fields.Set(paper, "art", CameraAssets.Load<CameraArt>(CameraAssets.ArtPath));
+            Fields.Set(paper, "page", page.rectTransform);
+            Fields.Set(paper, "headline", headline);
+            Fields.Set(paper, "picture", picture);
+            Fields.Set(paper, "caption", caption);
+            Fields.Set(paper, "story", story);
+            Fields.Set(paper, "ranking", ranking);
+        }
+
+        static void Rule(Transform page, float height)
+        {
+            Image line = Block(page, "Rule", Brown);
+            Place(line.rectTransform, new Vector2(0f, height), new Vector2(1080f, 5f));
         }
 
         static Image Block(Transform parent, string name, Color color)

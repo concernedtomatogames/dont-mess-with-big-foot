@@ -92,8 +92,9 @@ namespace DontMess
                 }
             }
 
-            // The win screen shows the best one, also to whoever joined after it was banked.
+            // The newspaper shows the best one, also to whoever joined after it was banked. Or the worst fall.
             return (ProofMeter.Current != null && ProofMeter.Current.Best.Id == id)
+                || (FrontPage.Current != null && FrontPage.Current.WorstFall == id)
                 || (ScoreFeedback.Current != null && ScoreFeedback.Current.Photo == id);
         }
 
@@ -228,7 +229,7 @@ namespace DontMess
         void FindInReach()
         {
             InReach = null;
-            if (cameraInHand.IsRaised || Camera.main == null || IsReadingWinScreen)
+            if (cameraInHand.IsRaised || Camera.main == null || IsReadingNewspaper)
             {
                 return;
             }
@@ -248,11 +249,11 @@ namespace DontMess
         }
 
         // The same button closes it.
-        static bool IsReadingWinScreen => WinScreen.Current != null && WinScreen.Current.IsOpen;
+        static bool IsReadingNewspaper => Newspaper.Current != null && Newspaper.Current.IsOpen;
 
         void FindVan()
         {
-            CanBank = carried.Count > 0 && !cameraInHand.IsRaised && !IsReadingWinScreen
+            CanBank = carried.Count > 0 && !cameraInHand.IsRaised && !IsReadingNewspaper
                 && Van.Current != null && Van.Current.IsInReach(transform.position);
             // One button for two things. A photo on the ground comes first, unless there is no hand for it.
             if (CanBank && InReach != null)
@@ -304,7 +305,10 @@ namespace DontMess
             return print;
         }
 
-        System.Collections.IEnumerator Send(ulong id, RenderTexture image, YogurtLens yogurt)
+        /// <summary>For an image that isn't a photo of anyone's hand. Nobody else may use it: it is released afterwards.</summary>
+        public void SendPicture(ulong id, RenderTexture image) => StartCoroutine(Send(id, image, null, true));
+
+        System.Collections.IEnumerator Send(ulong id, RenderTexture image, YogurtLens yogurt, bool release = false)
         {
             // The camera draws it at the end of this frame.
             yield return new WaitForEndOfFrame();
@@ -320,6 +324,12 @@ namespace DontMess
 
             RenderTexture small = RenderTexture.GetTemporary(SentSize, SentSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             Graphics.Blit(image, small);
+            if (release)
+            {
+                image.Release();
+                Destroy(image);
+            }
+
             AsyncGPUReadback.Request(small, 0, TextureFormat.RGBA32, request =>
             {
                 RenderTexture.ReleaseTemporary(small);

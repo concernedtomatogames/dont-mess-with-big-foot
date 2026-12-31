@@ -16,11 +16,22 @@ namespace DontMess
         public const string Refill = "REFILL FILM";
         public const string Repair = "HOLD TO REPAIR THE CAMERA";
         public const string ProofMeter = "PROOF";
-        public const string Won = "YOU WON!";
+        public const string ToTheVan = "TO THE VAN!";
+        public const string StartTheVan = "START THE VAN";
+        public const string StayAtTheVan = "STAY HERE UNTIL IT STARTS";
+        public const string Finale = "We have the proof! Somebody has to start the van!";
+
+        // The newspaper.
+        public const string NewspaperName = "THE FOREST GAZETTE";
+        public const string Ranking = "PHOTO OF THE DAY";
         public const string Win = "BIGFOOT IS REAL!";
-        public const string KeepPlaying = "KEEP PLAYING";
+        public const string Loss = "HIKERS FOUND COVERED IN YOGURT";
+        public const string NoPhotos = "Nobody delivered a photo.";
+        public const string BackToMenu = "BACK TO THE MENU";
+        public const string WaitForOthers = "THE OTHERS ARE STILL READING...";
 
         // The menu.
+        public const string KeepPlaying = "KEEP PLAYING";
         public const string TitleStart = "DON'T MESS WITH";
         public const string TitleEnd = "BIG FOOT";
         public const string Host = "HOST A MATCH";
@@ -86,7 +97,7 @@ namespace DontMess
         public const string BugNotSaved = "IT COULD NOT BE SAVED. TRY AGAIN";
 
         /// <param name="share">How much is done, from 0 to 1.</param>
-        public static string Repairing(float share) => "REPAIRING... " + (int)(share * 100f) + "%";
+        public static string Repairing(float share) => "REPAIRING... " + Percent(share);
 
         /// <summary>What the host tells their friends.</summary>
         public static string JoinAt(string address) => "Friends join at " + address;
@@ -105,8 +116,29 @@ namespace DontMess
             _ => throw new ArgumentOutOfRangeException(nameof(end), end, null),
         };
 
-        /// <summary>What the group delivered, for the win screen.</summary>
-        public static string Proof(int photos, int points) => $"You won with {photos} photos and {Number(points)} points!";
+        /// <summary>What the group delivered, for the front page.</summary>
+        public static string Proof(int photos, int points) =>
+            $"A van full of terrified photographers came back with {photos} {(photos == 1 ? "photo" : "photos")} and {Number(points)} points of proof.";
+
+        public static string Of(LossReason why, int points, int target) => why switch
+        {
+            LossReason.OutOfTime => $"They were still in the forest at 3 a.m., with {Number(points)} of the {Number(target)} points they needed. Nobody believes them.",
+            LossReason.NoCameras => $"All their cameras are broken. They had {Number(points)} of the {Number(target)} points they needed. Nobody believes them.",
+            _ => throw new ArgumentOutOfRangeException(nameof(why), why, null),
+        };
+
+        // The players have no names yet, so they are the color of their clothes. In the order of Photographer.Colors.
+        static readonly string[] Colors = { "Teal", "Yellow", "Blue", "Red", "Purple", "White" };
+
+        /// <param name="slot">Their place in the group, or -1 if nobody remembers them.</param>
+        public static string Photographer(int slot) => slot >= 0 && slot < Colors.Length ? Colors[slot] + " photographer" : "Somebody";
+
+        public static string PhotoBy(int slot) => "Photo: " + Photographer(slot);
+
+        public static string FallOf(int slot) => Photographer(slot) + ", moments before the yogurt won";
+
+        /// <param name="share">From 0 to 1.</param>
+        public static string Percent(float share) => (int)(share * 100f) + "%";
 
         public static string Number(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
 

@@ -139,11 +139,12 @@ namespace DontMess.Editor
 
         static void BuildProofMeter()
         {
-            GetOrAdd<Van>(GameObject.Find("/World/Van"));
+            ProofAssets.BuildVan(GameObject.Find("/World/Van"));
             Fields.Set(GetOrAdd<ProofMeterSpawner>(GameObject.Find("/Session")), "prefab",
                 CameraAssets.Load<GameObject>(ProofAssets.MeterPath).GetComponent<ProofMeter>());
             ProofAssets.BuildBar(Fresh("ProofBar"));
-            ProofAssets.BuildWin(Fresh("WinScreen"));
+            Object.DestroyImmediate(GameObject.Find("/WinScreen"));
+            ProofAssets.BuildNewspaper(Fresh("Newspaper"));
         }
 
         static T GetOrAdd<T>(GameObject holder) where T : Component =>

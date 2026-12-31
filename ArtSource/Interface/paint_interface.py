@@ -289,6 +289,23 @@ def empty_sound():
     sound("empty", click(0.0, 1.0) + click(0.045, 0.55), 0.6)
 
 
+
+def engine_sound():
+    """The old van, in a loop of one second: a low motor that misses a beat, and a loose exhaust pipe."""
+    t = np.arange(RATE) / RATE
+    noise = low(rng.normal(size=len(t) * 2), 900)[len(t):]
+    beats = 14
+    out = np.zeros(len(t))
+    for i in range(beats):
+        # Whole beats, and each one wraps around the end, so the loop has no seam.
+        since = (t - i / beats) % 1.0
+        strength = 0.45 if i % 7 == 5 else 1.0
+        out += strength * np.exp(-since * 26) * (np.sin(2 * np.pi * 56 * since) + 0.5 * np.sin(2 * np.pi * 112 * since))
+        out += strength * np.exp(-since * 48) * noise * 1.4
+    hum = 0.12 * np.sin(2 * np.pi * 42 * t)
+    sound("engine", out + hum, 0.8)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     strip()
@@ -302,3 +319,4 @@ if __name__ == "__main__":
     crack()
     bolt()
     empty_sound()
+    engine_sound()

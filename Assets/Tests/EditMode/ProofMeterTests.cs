@@ -21,6 +21,13 @@ namespace DontMess.Tests
             Assert.AreEqual(3000, ProofMeter.TargetFor(0));
         }
 
+        [TestCase(2, 0, 4500, TestName = "Two players")]
+        [TestCase(1, 1000, 3000, TestName = "Whoever stays needs less")]
+        [TestCase(1, 4000, 4001, TestName = "But never nothing, or leaving would win the match")]
+        [TestCase(1, 2999, 3000, TestName = "One point is enough")]
+        public void TheTargetFollowsWhoIsThere(int players, int points, int target) =>
+            Assert.AreEqual(target, ProofMeter.TargetWith(players, points));
+
         [Test]
         public void PointsAreEasyToRead()
         {
@@ -34,7 +41,7 @@ namespace DontMess.Tests
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
             Assert.AreEqual(1, Object.FindObjectsByType<Van>(FindObjectsInactive.Include).Length, "vans");
             Assert.AreEqual(1, Object.FindObjectsByType<ProofBar>(FindObjectsInactive.Include).Length, "meters on screen");
-            Assert.AreEqual(1, Object.FindObjectsByType<WinScreen>(FindObjectsInactive.Include).Length, "win screens");
+            Assert.AreEqual(1, Object.FindObjectsByType<Newspaper>(FindObjectsInactive.Include).Length, "newspapers");
             Assert.AreEqual(1, Object.FindObjectsByType<ProofMeterSpawner>(FindObjectsInactive.Include).Length, "spawners");
         }
     }

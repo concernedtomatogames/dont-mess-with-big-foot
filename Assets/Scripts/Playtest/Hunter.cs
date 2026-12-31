@@ -28,6 +28,8 @@ namespace DontMess.Playtest
         readonly Photographer me;
         readonly PhotoHand hand;
         readonly CameraInHand camera;
+        readonly Film film;
+        readonly CameraDamage damage;
         readonly List<string> story = new();
         readonly Dictionary<ulong, float> searched = new();
         readonly float startedAt = Time.time;
@@ -44,6 +46,8 @@ namespace DontMess.Playtest
             me = Photographer.Local;
             hand = me.GetComponent<PhotoHand>();
             camera = me.GetComponent<CameraInHand>();
+            film = me.GetComponent<Film>();
+            damage = me.GetComponent<CameraDamage>();
             // Everyone has their own place next to it.
             vanSide = new Vector3(me.transform.position.x, 0f, -103.6f);
         }
@@ -68,7 +72,10 @@ namespace DontMess.Playtest
         bool HasEnoughTogether =>
             Meter.Points + Photographer.All.Select(one => one.GetComponent<PhotoHand>()).Sum(PointsIn) >= Meter.Target;
 
-        /// <summary>Does the next small thing. Call it until the match is won.</summary>
+        // One crack doesn't matter yet, and there is only one repair.
+        bool NeedsVan => film.IsEmpty || (damage.CanBeRepaired && damage.Cracks >= CameraDamage.Most - 1);
+
+        /// <summary>Does the next small thing. Call it until the match is over.</summary>
         public IEnumerator Next()
         {
             CheckProgress();
@@ -87,6 +94,10 @@ namespace DontMess.Playtest
             {
                 yield return Wipe();
             }
+            else if (MatchFlow.Current.Stage == MatchStage.Finale)
+            {
+                yield return Escape();
+            }
             else if (hand.Count < PhotoHand.MaxPhotos && FindPhoto() is { } photo)
             {
                 yield return PickUp(photo);
@@ -95,7 +106,11 @@ namespace DontMess.Playtest
             {
                 yield return Bank();
             }
-            else if (hand.Count < PhotoHand.MaxPhotos && CanPhotograph(PhotoRange - 3f * (me.Slot % 2)))
+            else if (NeedsVan)
+            {
+                yield return VisitVan();
+            }
+            else if (!damage.IsBroken && hand.Count < PhotoHand.MaxPhotos && CanPhotograph(PhotoRange - 3f * (me.Slot % 2)))
             {
                 yield return Photograph();
             }
@@ -214,6 +229,57 @@ namespace DontMess.Playtest
             }
         }
 
+        /// <summary>New film, and the repair if it is worth it.</summary>
+        IEnumerator VisitVan()
+        {
+            if (!Van.Current.IsInReach(me.transform.position))
+            {
+                guide.Step(vanSide, true);
+                yield return null;
+                yield break;
+            }
+
+            test.Bot.ReleaseEverything();
+            if (!film.IsFull)
+            {
+                yield return test.Bot.Tap(BotButton.Interact);
+                yield return For(1f, () => film.IsFull);
+                Tell("new film");
+            }
+
+            if (damage.CanBeRepaired)
+            {
+                test.Bot.Press(BotButton.Interact);
+                yield return For(VanStop.RepairTime + 2f, () => damage.Cracks == 0 || me.Stun.IsStunned);
+                test.Bot.ReleaseEverything();
+                Tell(damage.Cracks == 0 ? "camera repaired" : "repair interrupted");
+                lastMoved = Time.time;
+            }
+        }
+
+        /// <summary>Starts the van and stays next to it.</summary>
+        IEnumerator Escape()
+        {
+            if (!Van.Current.IsInReach(me.transform.position))
+            {
+                guide.Step(vanSide, true, 0.5f);
+                yield return null;
+                yield break;
+            }
+
+            test.Bot.ReleaseEverything();
+            lastMoved = Time.time;
+            if (!MatchFlow.Current.IsEngineRunning)
+            {
+                // With photos in the hand, the first press banks them.
+                yield return test.Bot.Tap(BotButton.Interact);
+                yield return For(0.5f, () => MatchFlow.Current.IsEngineRunning);
+                Tell(MatchFlow.Current.IsEngineRunning ? "van started" : "pressed at the van");
+            }
+
+            yield return null;
+        }
+
         IEnumerator Photograph()
         {
             Bot bot = test.Bot;
@@ -276,7 +342,7 @@ namespace DontMess.Playtest
             return Mathf.Clamp(Mathf.FloorToInt(Mathf.Log(WantedHeight / height, ZoomStep)), 0, 4);
         }
 
-        bool Interrupted => me.Stun.IsStunned || Meter.IsWon;
+        bool Interrupted => me.Stun.IsStunned || Meter.IsFull;
 
         IEnumerator For(float seconds, Func<bool> done)
         {

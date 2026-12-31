@@ -37,6 +37,9 @@ namespace DontMess.Playtest
             ["ruined-photos"] = new RuinedPhotosScenario(),
             ["core-loop"] = new CoreLoopScenario(),
             ["camera-care"] = new CameraCareScenario(),
+            ["finale"] = new FinaleScenario(),
+            ["loss"] = new LossScenario(true),
+            ["no-cameras"] = new LossScenario(false),
             ["light"] = new LightScenario(),
         };
 

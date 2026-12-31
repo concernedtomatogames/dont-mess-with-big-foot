@@ -6,7 +6,7 @@ namespace DontMess.Playtest
 {
     /// <summary>
     /// Bigfoot celebrates near the van. Everyone takes a photo and banks it, then fills their hands and banks again, until
-    /// the meter is full and the group wins.
+    /// the meter is full and the finale begins.
     /// </summary>
     public sealed class PhotoAndBankScenario : Scenario
     {
@@ -25,7 +25,7 @@ namespace DontMess.Playtest
             ProofMeter meter = ProofMeter.Current;
             var hand = Photographer.Local.GetComponent<PhotoHand>();
             yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players), 2f, "a target for everyone");
-            test.Check(meter.Count == 0 && !meter.IsWon, "an empty meter");
+            test.Check(meter.Count == 0 && !meter.IsFull, "an empty meter");
             yield return test.WaitUntil(() => ProofBar.Current.Words == "0 / " + GameText.Number(meter.Target), 1f, "an empty bar");
             if (test.Player == 0)
             {
@@ -58,48 +58,39 @@ namespace DontMess.Playtest
             test.Check(meter.Points == points, points + " points in the meter, not " + meter.Points);
             yield return test.Wait(0.35f);
             yield return test.Shot("banked");
-            test.Check(!meter.IsWon && !WinScreen.Current.IsOpen, "to need more photos");
+            test.Check(!meter.IsFull && MatchFlow.Current.Stage == MatchStage.Hunt, "to need more photos");
             yield return test.WaitUntil(() => Prompt.Current.Action == "", 1f, "nothing left to bank");
             yield return test.WaitUntil(() => ProofBar.Current.IsSettled, 5f, "the bar to fill");
             string words = GameText.Number(points) + " / " + GameText.Number(meter.Target);
             test.Check(ProofBar.Current.Words == words, "the bar to say " + words + ", not " + ProofBar.Current.Words);
 
-            for (int round = 0; !meter.IsWon; round++)
+            for (int round = 0; !meter.IsFull; round++)
             {
-                test.Check(round < MaxRounds, "to win in " + MaxRounds + " rounds, but the meter has " + meter.Points);
+                test.Check(round < MaxRounds, "to fill it in " + MaxRounds + " rounds, but the meter has " + meter.Points);
                 yield return test.GoTo(new Vector2(start.x, start.z));
                 yield return TakePhotos(test, bigFoot, PhotoHand.MaxPhotos, true);
                 // Together, so nobody misses the end while they take photos.
                 int before = meter.Count;
                 yield return test.WaitUntil(() => meter.Count > before || Hands().All(one => one.Count == PhotoHand.MaxPhotos), 20f, "full hands");
                 yield return test.GoTo(atVan);
-                yield return test.WaitUntil(() => hand.CanBank || meter.IsWon, 1f, "the offer to bank");
+                yield return test.WaitUntil(() => hand.CanBank || meter.IsFull, 1f, "the offer to bank");
                 if (hand.CanBank)
                 {
                     yield return test.Bot.Tap(BotButton.Interact);
                 }
 
-                yield return test.WaitUntil(() => meter.IsWon || Hands().All(one => one.Count == 0), 10f, "every photo in the van");
+                yield return test.WaitUntil(() => meter.IsFull || Hands().All(one => one.Count == 0), 10f, "every photo in the van");
             }
 
-            // The end.
-            yield return test.WaitUntil(() => WinScreen.Current.IsOpen, 4f, "the win screen");
+            // The end of the hunt. The scenario "finale" goes on from here.
+            yield return test.WaitUntil(() => MatchFlow.Current.Stage == MatchStage.Finale, 4f, "the finale");
             PhotoInfo best = meter.Best;
             test.Check(meter.Points >= meter.Target && best.ShowsBigFoot, "a full meter with a photo of him");
             yield return test.WaitUntil(() => PhotoAlbum.Images.ContainsKey(best.Id), 5f, "the image of the best photo");
             test.Check(PictureCheck.ShowsSomething(PhotoAlbum.Images[best.Id]), "something in the best photo");
-            yield return test.WaitUntil(() => PhotoAlbum.PrintOf(null, best).IsDeveloped, 4f, "the best photo to develop");
-            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.KeepPlaying, 4f, "to be told how to go on");
             yield return test.WaitUntil(() => ProofBar.Current.IsSettled, 5f, "the bar to fill");
-            yield return test.Wait(0.4f);
-            yield return test.SharedShot("win");
-            int left = hand.Count;
-            yield return test.Bot.Tap(BotButton.Interact);
-            yield return test.WaitUntil(() => !WinScreen.Current.IsOpen, 0.5f, "the win screen to close");
-            yield return test.Wait(0.5f);
-            test.Check(!WinScreen.Current.IsOpen && hand.Count == left, "the button to do only one thing");
-            test.Check(ProofBar.Current.Title == GameText.Won, "the bar to keep saying that they won, not " + ProofBar.Current.Title);
-            yield return test.Shot("after-win");
+            yield return test.WaitUntil(() => ProofBar.Current.Title == GameText.ToTheVan, 5f, "the bar to show the van, not " + ProofBar.Current.Title);
+            yield return test.SharedShot("full");
             yield return test.Wait(1f);
         }
 

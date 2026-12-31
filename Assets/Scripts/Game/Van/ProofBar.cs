@@ -97,7 +97,7 @@ namespace DontMess
                 shown = landedPoints;
             }
 
-            Draw(meter.Target, meter.IsWon);
+            Draw(meter.Target, meter.IsFull);
         }
 
         void Land(PhotoInfo photo)
@@ -111,16 +111,16 @@ namespace DontMess
             gainLabel.text = "+" + GameText.Number(photo.Points);
         }
 
-        void Draw(int target, bool isWon)
+        void Draw(int target, bool isFull)
         {
-            // The match goes on after the win card, so this keeps saying it.
-            bool celebrates = isWon && shown >= target;
-            title.text = celebrates ? GameText.Won : GameText.ProofMeter;
-            string points = GameText.Number(Mathf.RoundToInt(shown));
-            amount.text = celebrates ? points : points + " / " + GameText.Number(target);
-            float share = Mathf.Clamp01(shown / target);
+            // Once everyone has seen it fill, it shows how close the van is to leaving.
+            MatchFlow flow = MatchFlow.Current;
+            bool isFinale = isFull && shown >= target && Time.time - landedAt > GainStays && flow != null && flow.Stage != MatchStage.Hunt;
+            float share = isFinale ? flow.Leaving : Mathf.Clamp01(shown / target);
+            title.text = isFinale ? GameText.ToTheVan : GameText.ProofMeter;
+            amount.text = isFinale ? GameText.Percent(share) : GameText.Number(Mathf.RoundToInt(shown)) + " / " + GameText.Number(target);
             fill.rectTransform.anchorMax = new Vector2(share, 1f);
-            fill.color = share >= 1f ? full : filling;
+            fill.color = isFinale || share >= 1f ? full : filling;
 
             float since = Time.time - landedAt;
             float slam = Mathf.Clamp01(since / SlamTime);

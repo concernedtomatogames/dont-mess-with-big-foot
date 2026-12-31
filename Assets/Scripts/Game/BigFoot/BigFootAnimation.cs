@@ -260,7 +260,7 @@ namespace DontMess
         {
             Photographer target = self.Target;
             bool cares = self.State is BigFootState.Notice or BigFootState.Chase or BigFootState.Throw or BigFootState.Suspicious
-                or BigFootState.Drawn or BigFootState.Argue;
+                or BigFootState.Argue;
             // His search has its own way of looking around.
             if (playing == Search)
             {

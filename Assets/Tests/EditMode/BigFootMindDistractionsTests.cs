@@ -13,20 +13,22 @@ namespace DontMess.Tests
         BigFootMind mind;
         List<Sighting> sightings;
         Vector3 position;
+        Vector3 next;
 
         [SetUp]
         public void Wake()
         {
-            mind = new BigFootMind(() => Place, () => 3f);
+            next = Place;
+            mind = new BigFootMind(() => next, () => 3f);
             sightings = new List<Sighting>();
             position = Vector3.zero;
         }
 
-        void Live(float seconds)
+        void Live(float seconds, bool arrived = false)
         {
             for (float time = 0f; time < seconds; time += Frame)
             {
-                mind.Think(Frame, position, false, sightings);
+                mind.Think(Frame, position, arrived, sightings);
             }
         }
 
@@ -46,42 +48,69 @@ namespace DontMess.Tests
             sightings.Add(new Sighting { Id = 1, Position = where, ShareSeen = 1f, Suspicion = suspicion });
         }
 
+        // What BigFootLife does when a toy squeaks.
+        void GoToTheToy()
+        {
+            next = Toy;
+            Assert.IsTrue(mind.CanBeDistracted);
+            Assert.IsTrue(mind.ChangePlans(true));
+            mind.Captivate();
+            next = Place;
+        }
+
         [Test]
         public void AToyPullsHimOutOfAChase()
         {
             See(new Vector3(0f, 0f, 20f));
             LiveUntil(BigFootState.Chase, 3f);
-            Assert.IsTrue(mind.GoSee(Toy, Interest.Look));
+            GoToTheToy();
             // They are still there, but he only thinks of the toy.
             Live(4f);
-            Assert.AreEqual(BigFootState.Drawn, mind.State);
+            Assert.AreEqual(BigFootState.Wander, mind.State);
+            Assert.IsTrue(mind.IsCaptivated);
             Assert.AreEqual(Toy, mind.Goal);
-            Assert.AreEqual(Speeds.BigFootSearch, mind.Speed);
+            Assert.AreEqual(Speeds.BigFootSearch, mind.Speed, "he is in a hurry");
             Assert.IsFalse(mind.HasTarget);
 
-            sightings.Clear();
-            position = Toy - Vector3.right;
-            LiveUntil(BigFootState.Suspicious, 0.2f);
-            Assert.AreEqual(0f, mind.Speed, "looks around there");
-            LiveUntil(BigFootState.Wander, BigFootMoves.Search + 0.5f);
+            Live(1f, true);
+            Assert.AreEqual(0f, mind.Speed, "stays there for a while");
+            Assert.IsTrue(mind.IsCaptivated);
+        }
+
+        [Test]
+        public void ForgetsTheToyAndThePeopleWhenHeLeaves()
+        {
+            GoToTheToy();
+            See(new Vector3(0f, 0f, 20f), 0.01f);
+            Live(3.8f, true);
+            Assert.IsFalse(mind.IsCaptivated);
+            Assert.AreEqual(Place, mind.Goal);
+            Assert.AreEqual(Speeds.BigFootWalk, mind.Speed);
+            Assert.Less(mind.SuspicionOf(1), 0.02f);
+            See(new Vector3(0f, 0f, 20f));
+            LiveUntil(BigFootState.Notice, 1f);
         }
 
         [Test]
         public void SomeoneTooCloseIsMoreInteresting()
         {
-            mind.GoSee(Toy, Interest.Look);
+            GoToTheToy();
             See(new Vector3(0f, 0f, 3f));
             Live(BigFootMind.Absorbed - 0.2f);
-            Assert.AreEqual(BigFootState.Drawn, mind.State, "at first nobody interrupts him");
+            Assert.AreEqual(BigFootState.Wander, mind.State, "at first nobody interrupts him");
             LiveUntil(BigFootState.Notice, 0.5f);
             Assert.AreEqual(1, mind.Target);
         }
 
         [Test]
-        public void GivesUpOnWhatHeCanNotReach()
+        public void NoisesAndPhotosDoNotPullHimAway()
         {
-            mind.GoSee(Toy, Interest.Look);
-            LiveUntil(BigFootState.Wander, 30f);
+            GoToTheToy();
+            mind.Hear(Place);
+            Assert.AreEqual(BigFootState.Wander, mind.State);
+            Assert.IsFalse(mind.WantsPhoto(7));
+            mind.FindPhoto(7, Place);
+            Assert.AreEqual(Toy, mind.Goal);
         }
 
         [Test]
@@ -89,65 +118,20 @@ namespace DontMess.Tests
         {
             sightings.Add(new Sighting { Id = 1, Position = new Vector3(0f, 0f, 8f), ShareSeen = 1f, Suspicion = 5f, CanHit = true });
             LiveUntil(BigFootState.Throw, 4f);
-            Assert.IsFalse(mind.GoSee(Toy, Interest.Look));
+            Assert.IsFalse(mind.CanBeDistracted);
             Assert.IsFalse(mind.Slip(position), "his feet don't move");
             Assert.AreEqual(BigFootState.Throw, mind.State);
-        }
-
-        [TestCase(Interest.Admire, BigFootState.Admire)]
-        [TestCase(Interest.Argue, BigFootState.Argue)]
-        public void StopsAtACardboardFriend(Interest interest, BigFootState expected)
-        {
-            mind.GoSee(Toy, interest);
-            Live(1f);
-            Assert.AreEqual(BigFootState.Drawn, mind.State);
-            position = Toy - Vector3.right * 2f;
-            LiveUntil(expected, 0.2f);
-            Assert.AreEqual(0f, mind.Speed);
-            Assert.AreEqual(Toy, mind.Goal, "he looks at it");
-            See(new Vector3(0f, 0f, 20f));
-            Live(BigFootTricks.LengthOf(expected) - 0.3f);
-            Assert.AreEqual(expected, mind.State, "nobody interrupts him from far away");
-            sightings.Clear();
-            LiveUntil(BigFootState.Wander, 0.5f);
-        }
-
-        [Test]
-        public void PetsHisDogOnlyWhenHeIsCalm()
-        {
-            Assert.IsTrue(mind.GoSee(Toy, Interest.PetDog));
-            Assert.IsTrue(mind.WantsTheDog);
-            position = Toy;
-            LiveUntil(BigFootState.PetDog, 0.2f);
-            Assert.IsTrue(mind.WantsTheDog);
-            LiveUntil(BigFootState.Wander, BigFootTricks.PetDog + 0.2f);
-            Assert.IsFalse(mind.WantsTheDog);
-
-            mind.Hear(Place);
-            Assert.AreEqual(BigFootState.Suspicious, mind.State);
-            Assert.IsFalse(mind.GoSee(Toy, Interest.PetDog));
         }
 
         [Test]
         public void HisDogDoesNotMakeHimDeafOrBlind()
         {
-            mind.GoSee(Toy, Interest.PetDog);
+            // Without Captivate, a visit is like any other walk.
+            next = Toy;
+            mind.ChangePlans(false);
+            Assert.IsFalse(mind.IsCaptivated);
             mind.Hear(Place);
             Assert.AreEqual(BigFootState.Suspicious, mind.State);
-
-            Wake();
-            mind.GoSee(Toy, Interest.PetDog);
-            See(new Vector3(0f, 0f, 25f));
-            LiveUntil(BigFootState.Suspicious, 0.5f);
-        }
-
-        [Test]
-        public void ANoiseDoesNotPullHimAwayFromAToy()
-        {
-            mind.GoSee(Toy, Interest.Look);
-            mind.Hear(Place);
-            Assert.AreEqual(BigFootState.Drawn, mind.State);
-            Assert.AreEqual(Toy, mind.Goal);
         }
 
         [Test]
@@ -159,13 +143,18 @@ namespace DontMess.Tests
             Assert.AreEqual(BigFootState.Slip, mind.State);
             Assert.AreEqual(0f, mind.Speed);
             Assert.IsFalse(mind.Slip(position), "he already lies there");
-            Assert.IsFalse(mind.GoSee(Toy, Interest.Look));
+            Assert.IsFalse(mind.CanBeDistracted);
             Live(BigFootTricks.Slip - 0.2f);
             Assert.AreEqual(BigFootState.Slip, mind.State);
             sightings.Clear();
             LiveUntil(BigFootState.Suspicious, 0.4f);
             Assert.AreEqual(0f, mind.SuspicionOf(1), "he forgot who he was after");
         }
+
+        [TestCase(BigFootState.Admire, BigFootActivity.Celebrating)]
+        [TestCase(BigFootState.PetDog, BigFootActivity.PettingDog)]
+        public void APhotoOfItHasItsOwnPoints(BigFootState state, BigFootActivity expected) =>
+            Assert.AreEqual(expected, BigFootStates.ActivityOf(state));
 
         [Test]
         public void StandsUpAgainAfterEveryTrick()

@@ -98,6 +98,7 @@ namespace DontMess.Playtest
                 bigFoot.PutAt(Stage, Quaternion.LookRotation(Stage - new Vector3(0f, 0f, -98f)).eulerAngles.y);
                 yield return test.Wait(1f);
                 bigFoot.MakePuppet(false);
+                bigFoot.Life.OnlyWalk();
                 bigFoot.MissTheDog();
             }
 

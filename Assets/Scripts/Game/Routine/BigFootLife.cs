@@ -82,6 +82,9 @@ namespace DontMess
         /// <summary>He is in the place of the thing he does now, and does it.</summary>
         public bool IsBusy => now != null && IsThere() && now.IsReady && now.Left > GetsUp && !now.GaveUp;
 
+        /// <summary>He just walks around, so this is a good moment for something small.</summary>
+        public bool IsOnlyWalking => next == null && now is { Activity: BigFootState.Wander, IsInterest: false };
+
         /// <summary>How much of his sight is left for people, from 0 to 1.</summary>
         public float Eyes => MindsNobody ? 0f : !IsBusy ? 1f : now.IsInterest ? 0.5f : EyesWhile(now.Activity);
 

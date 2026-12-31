@@ -28,6 +28,7 @@ namespace DontMess.Editor
                 YogurtAssets.Rebuild();
                 BigFootCharacter.Rebuild();
                 CameraAssets.Rebuild();
+                DistractionAssets.Rebuild();
                 PhotographerPrefab.Rebuild();
                 ProofAssets.Rebuild();
                 GameScene.Rebuild();
@@ -35,6 +36,7 @@ namespace DontMess.Editor
             else if (LaunchOptions.Current.Has("rebuildInterface"))
             {
                 CameraAssets.Rebuild();
+                DistractionAssets.Rebuild();
                 PhotographerPrefab.Rebuild();
                 GameScene.RebuildInterface();
                 RoutinePlaces.RebuildEverything();

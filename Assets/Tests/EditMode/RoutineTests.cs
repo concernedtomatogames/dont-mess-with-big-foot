@@ -118,6 +118,7 @@ namespace DontMess.Tests
 
             Assert.IsFalse(BigFootState.Wander.IsRoutine());
             Assert.IsFalse(BigFootState.Chase.IsRoutine());
+            Assert.IsFalse(BigFootState.PetDog.IsRoutine(), "it has no place of its own");
         }
 
         [Test]

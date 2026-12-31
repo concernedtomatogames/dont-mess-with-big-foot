@@ -14,7 +14,15 @@ namespace DontMess
             switch (self.State)
             {
                 case BigFootState.Admire:
-                    PlayPart(Celebrate, 0.2f, 0f);
+                    if (self.Since < BigFootTricks.Admire)
+                    {
+                        PlayPart(Celebrate, 0.2f, 0f);
+                    }
+                    else
+                    {
+                        Play(Idle, 0.3f);
+                    }
+
                     return true;
                 case BigFootState.Argue:
                     if (self.Since < BigFootMoves.Stomp)

@@ -74,6 +74,8 @@ namespace DontMess.Playtest
             if (test.Player == 0)
             {
                 bigFoot.MakePuppet(false);
+                // Not to his couch.
+                bigFoot.Life.OnlyWalk();
             }
 
             if (isMe)
@@ -84,8 +86,8 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => Landed(DistractionKind.Toy) != null, 10f, "the toy to land");
             Vector3 toy = Landed(DistractionKind.Toy).transform.position;
             yield return test.WaitUntil(() => hand[0] == DistractionKind.None && !hand.IsHolding && body.PhotosShown == 1, 2f, "an empty slot, and the photo again");
-            yield return test.WaitUntil(() => bigFoot.State == BigFootState.Drawn, 6f, "him to go to the toy, not to be in " + bigFoot.State);
-            yield return test.WaitUntil(() => Flat(bigFoot.transform.position, toy) < 3.5f, 20f, "him to get to the toy");
+            yield return test.WaitUntil(() => Flat(bigFoot.transform.position, toy) < 3.5f, 20f, "him to go to the toy");
+            yield return test.WaitUntil(() => bigFoot.State == BigFootState.Suspicious, 5f, "him to look around there, not to be in " + bigFoot.State);
             yield return test.LookAt(toy + Vector3.up);
             yield return test.Shot("toy");
             yield return Calm(test, bigFoot);
@@ -218,6 +220,7 @@ namespace DontMess.Playtest
                 // The others look at him for a moment too.
                 yield return test.Wait(1f);
                 bigFoot.MakePuppet(true);
+                bigFoot.Life.OnlyWalk();
                 bigFoot.Perform(BigFootState.Wander);
                 bigFoot.PutAt(Stage + new Vector3(-8f, 0f, 14f), 0f);
             }

@@ -72,6 +72,7 @@ namespace DontMess.Editor
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));
             WeatherAssets.BuildRain(Fresh("Rain"));
+            BuildDistractions();
             BuildProofMeter();
             BuildMenu();
             SoundAssets.Build(Fresh("Sound"));

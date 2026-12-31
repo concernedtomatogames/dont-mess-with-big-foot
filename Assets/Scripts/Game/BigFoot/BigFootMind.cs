@@ -22,9 +22,7 @@ namespace DontMess
         WatchingTv,
         Dancing,
         Sleeping,
-        // The next ones are for what surprises him or his dog.
-        /// <summary>Goes to something interesting.</summary>
-        Drawn,
+        // With a cardboard Bigfoot or with his dog. For the mind they are Wander too.
         /// <summary>A cardboard Bigfoot is so handsome.</summary>
         Admire,
         /// <summary>A cardboard Bigfoot doesn't answer.</summary>
@@ -132,7 +130,7 @@ namespace DontMess
         public event Action Stomped;
 
         /// <summary>True if he would go to this photo if he saw it now.</summary>
-        public bool WantsPhoto(ulong id) => State == BigFootState.Wander && Photo == 0 && !donePhotos.Contains(id);
+        public bool WantsPhoto(ulong id) => State == BigFootState.Wander && Photo == 0 && !IsCaptivated && !donePhotos.Contains(id);
 
         /// <summary>He sees a photo on the ground.</summary>
         public void FindPhoto(ulong id, Vector3 place)
@@ -172,7 +170,12 @@ namespace DontMess
         /// <summary>Something made a noise at this place, or so he thinks.</summary>
         public void Hear(Vector3 place)
         {
-            if (State == BigFootState.Wander || (State == BigFootState.Suspicious && searching) || WantsTheDog)
+            if (IsCaptivated)
+            {
+                return;
+            }
+
+            if (State == BigFootState.Wander || (State == BigFootState.Suspicious && searching))
             {
                 Investigate(place);
             }
@@ -201,11 +204,6 @@ namespace DontMess
             pause -= seconds;
             mood -= seconds;
             Watch(seconds, sightings);
-            if (Distracted(position, arrived, sightings))
-            {
-                return;
-            }
-
             switch (State)
             {
                 case BigFootState.Wander:
@@ -218,7 +216,7 @@ namespace DontMess
                         Wander(seconds, arrived);
                     }
 
-                    if (State == BigFootState.Wander)
+                    if (State == BigFootState.Wander && !Ignores(position, sightings))
                     {
                         LookForSomeone(position, sightings);
                     }
@@ -226,6 +224,9 @@ namespace DontMess
                     break;
                 case BigFootState.Stomp:
                     StompOnPhoto();
+                    break;
+                case BigFootState.Slip:
+                    LieThere();
                     break;
                 case BigFootState.Suspicious:
                     Search(seconds, arrived);
@@ -344,7 +345,7 @@ namespace DontMess
                 return;
             }
 
-            Speed = Speeds.BigFootWalk;
+            Speed = IsCaptivated ? Speeds.BigFootSearch : Speeds.BigFootWalk;
             // The first moments may still be about the place before.
             if (arrived && Since > 0.5f)
             {

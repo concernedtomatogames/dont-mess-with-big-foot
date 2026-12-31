@@ -25,7 +25,7 @@ namespace DontMess
         /// <summary>The one of the match, or null.</summary>
         public static MatchClock Current { get; private set; }
 
-        /// <summary>From 6, when they arrive, to 27, which is 3 a.m.</summary>
+        /// <summary>From when they arrive, which is 6 on most levels, to 27, which is 3 a.m.</summary>
         public float Hour => DayTime.After(pace.Value.Hour, NetworkManager.ServerTime.Time - pace.Value.Since, pace.Value.HoursPerSecond);
 
         public float HoursPerSecond => pace.Value.HoursPerSecond;
@@ -40,7 +40,8 @@ namespace DontMess
             Current = this;
             if (IsServer)
             {
-                Set(DayTime.Start, DayTime.HoursPerSecond);
+                LevelSettings level = GetComponent<MatchLevel>().Settings;
+                Set(level.startHour, level.HoursPerSecond);
             }
 
             // Whoever joins later hasn't missed anything: they just arrive in the afternoon.

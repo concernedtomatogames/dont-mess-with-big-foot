@@ -27,6 +27,8 @@ param(
     [int] $Height = $(if ($Players -gt 1) { 540 } else { 720 }),
     # The hour of the match, from 6 to 27, which is 3 a.m. Scenarios that don't use the clock stay there.
     [double] $Hour = -1,
+    # From 1, the clear day, to 5, the night storm. It works even if it is locked.
+    [ValidateRange(1, 5)] [int] $Level = 1,
     # The scenario's own time limit ends a stuck bot. This one ends a game that stopped responding.
     [int] $TimeoutSeconds = 660,
     # The players meet over the internet, with a code, instead of over 127.0.0.1. Needs the project linked to Unity Cloud.
@@ -108,6 +110,7 @@ for ($i = 0; $i -lt $Players; $i++) {
         '-screen-fullscreen', '0', '-screen-width', $Width, '-screen-height', $Height, '-port', $port
     )
     if ($Hour -ge 0) { $arguments += @('-hour', $Hour.ToString([Globalization.CultureInfo]::InvariantCulture)) }
+    if ($Level -gt 1) { $arguments += @('-level', $Level) }
     if ($Players -gt 1) {
         $arguments += @('-latency', $Latency, '-loss', $Loss)
         # The host writes the code in that file. Each one needs a profile, or Unity takes them for the same person.

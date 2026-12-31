@@ -25,6 +25,7 @@ Shader "Dont Mess/Viewfinder"
             #include "UnityCG.cginc"
 
             #include "SunFlare.hlsl"
+            #include "RainOnLens.hlsl"
 
             float4 _Line;
             float4 _Sun;
@@ -71,6 +72,13 @@ Shader "Dont Mess/Viewfinder"
                 float outside = saturate(box * 700 + 0.5);
                 Over(color, float3(0.016, 0.010, 0.007), outside * lerp(0.60, 0.93, smoothstep(0, 0.42, box)));
                 Over(color, float3(0.02, 0.012, 0.008), (1 - outside) * smoothstep(0.62, 1.5, length(inside)) * 0.62);
+
+                [branch]
+                if (_RainOnLens.w > 0 && outside < 1)
+                {
+                    float4 rain = RainOnLens(at / _Side);
+                    Over(color, rain.rgb, rain.a * (1 - outside));
+                }
 
                 // Light that is added, so it covers nothing.
                 color.rgb += SunFlare(at / _Side, _Sun) * (1 - outside);

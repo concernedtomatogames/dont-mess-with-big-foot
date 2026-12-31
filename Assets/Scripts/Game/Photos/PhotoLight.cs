@@ -27,7 +27,7 @@ namespace DontMess
         public static bool TryFindSun(Camera camera, out Vector2 place)
         {
             place = default;
-            if (DayLight.Current == null || DayLook.IsMoon(DayLight.Current.Hour))
+            if (DayLight.Current == null || DayLook.IsMoon(DayLight.Current.Hour) || Weather.Now.HidesSun)
             {
                 return false;
             }

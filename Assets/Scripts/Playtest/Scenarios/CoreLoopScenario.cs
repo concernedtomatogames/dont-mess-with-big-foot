@@ -22,7 +22,7 @@ namespace DontMess.Playtest
             yield return test.WaitForEveryone();
             yield return test.WaitUntil(() => BigFoot.Current != null && ProofMeter.Current != null, 10f, "Bigfoot and the meter");
             ProofMeter meter = ProofMeter.Current;
-            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players), 2f, "a target for everyone");
+            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players, MatchLevel.Current.Settings.proof), 2f, "a target for everyone");
             yield return test.WaitUntilSmooth();
 
             MatchFlow flow = MatchFlow.Current;

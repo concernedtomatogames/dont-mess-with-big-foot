@@ -10,10 +10,10 @@ namespace DontMess.Editor
     public static class ForestLight
     {
         /// <summary>Everything closer than this has its full color, in meters.</summary>
-        public const float FogStart = 60f;
+        public const float FogStart = Weather.ClearFogStart;
 
         /// <summary>From here on there is only fog, so nothing further is drawn.</summary>
-        public const float FogEnd = 205f;
+        public const float FogEnd = Weather.ClearFogEnd;
 
         const string LookPath = "Assets/Settings/DayLook.asset";
 
@@ -26,7 +26,7 @@ namespace DontMess.Editor
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = FogStart;
             RenderSettings.fogEndDistance = FogEnd;
-            Camera.main.farClipPlane = FogEnd + 2f;
+            Camera.main.farClipPlane = FogEnd + DayLight.BehindFog;
             // Shadows take the colors around them: the sky from above and the grass from below.
             RenderSettings.ambientMode = AmbientMode.Trilight;
 
@@ -78,6 +78,7 @@ namespace DontMess.Editor
                     stars = one.stars,
                 };
             });
+            look.rainSky = ForestPalette.Parse(palette.rainSky);
             EditorUtility.SetDirty(look);
             AssetDatabase.SaveAssetIfDirty(look);
             return look;

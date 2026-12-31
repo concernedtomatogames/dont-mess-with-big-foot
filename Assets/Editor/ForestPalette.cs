@@ -38,6 +38,8 @@ namespace DontMess.Editor
         public string horizon;
         public string sun;
         public string shade;
+        public string rainSky;
+        public string rainDrop;
         public Hour[] day;
 
         /// <summary>

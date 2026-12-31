@@ -17,6 +17,7 @@ namespace DontMess
         readonly NetworkList<PhotoInfo> banked = new();
         readonly NetworkVariable<int> target = new();
         readonly NetworkVariable<bool> full = new();
+        MatchLevel level;
 
         /// <summary>A photo reached the van. Every computer knows.</summary>
         public event Action<PhotoInfo> Banked;
@@ -67,13 +68,17 @@ namespace DontMess
             }
         }
 
-        public static int TargetFor(int players) => TargetForOne + TargetForEachOther * (Mathf.Max(players, 1) - 1);
+        /// <param name="level">How much harder the level is than the first one.</param>
+        public static int TargetFor(int players, float level = 1f) =>
+            Mathf.RoundToInt((TargetForOne + TargetForEachOther * (Mathf.Max(players, 1) - 1)) * level);
 
         /// <summary>
         /// When somebody leaves, it goes down for the ones who stay. But they still need another photo, or someone could fill
         /// the meter for the others by leaving.
         /// </summary>
-        public static int TargetWith(int players, int points) => Mathf.Max(TargetFor(players), points + 1);
+        public static int TargetWith(int players, int points, float level = 1f) => Mathf.Max(TargetFor(players, level), points + 1);
+
+        void Awake() => level = GetComponent<MatchLevel>();
 
         public override void OnNetworkSpawn()
         {
@@ -82,7 +87,7 @@ namespace DontMess
             full.OnValueChanged += OnFullChanged;
             if (IsServer)
             {
-                target.Value = TargetFor(1);
+                target.Value = TargetFor(1, level.Settings.proof);
             }
         }
 
@@ -133,7 +138,7 @@ namespace DontMess
         {
             if (IsSpawned && IsServer && !IsFull)
             {
-                target.Value = TargetWith(Photographer.All.Count, Points);
+                target.Value = TargetWith(Photographer.All.Count, Points, level.Settings.proof);
             }
         }
 

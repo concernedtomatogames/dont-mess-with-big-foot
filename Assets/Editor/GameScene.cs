@@ -47,6 +47,7 @@ namespace DontMess.Editor
             CameraInterface.BuildPrompt(Fresh("Prompt"));
             YogurtAssets.BuildSplash(Fresh("YogurtSplash"));
             YogurtAssets.BuildLens(Fresh("YogurtLens"));
+            WeatherAssets.BuildRain(Fresh("Rain"));
             BuildSession(spawn);
             BuildSpawner(home, FavoritePlaces(world, ground, layout));
             BuildProofMeter();
@@ -96,6 +97,20 @@ namespace DontMess.Editor
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             ForestLight.Apply(ForestPalette.Load());
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Everything that the levels need: the light, the rain, and the proof meter, which brings the level.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Weather In Scene")]
+        public static void RebuildWeather()
+        {
+            ProofAssets.Rebuild();
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ForestLight.Apply(ForestPalette.Load());
+            WeatherAssets.BuildRain(Fresh("Rain"));
+            BuildProofMeter();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();

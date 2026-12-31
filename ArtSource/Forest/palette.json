@@ -46,6 +46,8 @@
   "horizon": "84D8E6",
   "sun": "FFF1D6",
   "shade": "C4D0D6",
+  "rainSky": "A3B0B6",
+  "rainDrop": "DCEBF2",
   "day": [
     { "hour": 6.0, "horizon": "F0D9A0", "skyTop": "7CCBE0", "light": "FFD59A", "lightStrength": 1.25, "shade": "C9C0C4", "stars": 0.0 },
     { "hour": 8.0, "lightStrength": 1.8, "stars": 0.0 },

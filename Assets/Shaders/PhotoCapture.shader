@@ -16,6 +16,7 @@ Shader "Dont Mess/Photo Capture"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
             #include "SunFlare.hlsl"
+            #include "RainOnLens.hlsl"
 
             float4 _Blur;
             float4 _Sun;
@@ -33,9 +34,10 @@ Shader "Dont Mess/Photo Capture"
                     sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, input.texcoord + off, 0).rgb;
                 }
 
-                // The same flare as in the viewfinder, which is not on the screen yet.
+                // The same drops and flare as in the viewfinder, which is not on the screen yet.
                 float2 at = (input.texcoord - _BlitScaleBias.zw) / _BlitScaleBias.xy - 0.5;
-                return half4(sum / samples + SunFlare(at, _Sun), 1);
+                float4 rain = RainOnLens(at);
+                return half4(lerp(sum / samples, rain.rgb, rain.a) + SunFlare(at, _Sun), 1);
             }
             ENDHLSL
         }

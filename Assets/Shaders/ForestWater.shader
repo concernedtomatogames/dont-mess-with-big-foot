@@ -274,7 +274,9 @@ Shader "Dont Mess/Forest Water"
                 alpha = max(alpha, glint);
 
                 // The fog is so bright that a little of it turns dark blue into gray, so close to the camera there is none.
-                color = lerp(color, BlendDistanceFog(color, input.positionCS), smoothstep(8.0, 60.0, distance));
+                // In bad weather the fog ends closer, and so does this.
+                float reach = unity_FogParams.z < 0 ? saturate(-unity_FogParams.w / unity_FogParams.z / 205.0) : 1;
+                color = lerp(color, BlendDistanceFog(color, input.positionCS), smoothstep(8.0 * reach, 60.0 * reach, distance));
                 return half4(color, alpha);
             }
             ENDHLSL

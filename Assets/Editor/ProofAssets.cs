@@ -7,7 +7,7 @@ using static DontMess.Editor.CameraInterface;
 
 namespace DontMess.Editor
 {
-    /// <summary>Builds the proof meter: the object that the network shares, which also has the clock, the end of the match, its strip of paper and the newspaper.</summary>
+    /// <summary>Builds the proof meter: the object that the network shares, which also has the level, the clock, the end of the match, its strip of paper and the newspaper.</summary>
     public static class ProofAssets
     {
         public const string MeterPath = "Assets/Prefabs/ProofMeter.prefab";
@@ -17,7 +17,8 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Rebuild Proof Meter")]
         public static void Rebuild()
         {
-            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchClock), typeof(MatchFlow), typeof(FrontPage), typeof(MatchProgress));
+            var root = new GameObject("ProofMeter", typeof(NetworkObject), typeof(ProofMeter), typeof(MatchLevel), typeof(MatchClock), typeof(MatchFlow), typeof(FrontPage), typeof(MatchProgress));
+            Fields.Set(root.GetComponent<MatchLevel>(), "levels", LevelAssets.All());
             ClockAssets.Build(root.transform);
             PrefabUtility.SaveAsPrefabAsset(root, MeterPath);
             Object.DestroyImmediate(root);

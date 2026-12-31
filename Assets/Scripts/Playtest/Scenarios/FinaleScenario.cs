@@ -25,7 +25,7 @@ namespace DontMess.Playtest
             var hand = me.GetComponent<PhotoHand>();
             var camera = me.GetComponent<CameraInHand>();
             Vector3 start = me.transform.position;
-            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players), 2f, "a target for everyone");
+            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players, MatchLevel.Current.Settings.proof), 2f, "a target for everyone");
             test.Check(flow.Stage == MatchStage.Hunt && !flow.IsEngineRunning && flow.Leaving == 0f, "a match that has just begun");
             if (test.Player == 0)
             {
@@ -86,6 +86,13 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => flow.IsPassenger(me.Slot), 1f, "to be in the van");
             yield return test.Wait(1.8f);
             yield return test.Shot("leaving");
+            if (test.Player == 0)
+            {
+                // The progress of a run is always new.
+                int unlocked = MatchLevel.Current.Number == 1 ? 2 : 1;
+                test.Check(Progress.Group.Levels == unlocked, unlocked + " levels after the match, not " + Progress.Group.Levels);
+            }
+
             yield return EndOfMatch.ReadNewspaper(test, MatchStage.Won, "front-page");
             yield return EndOfMatch.GoBackToMenu(test);
         }

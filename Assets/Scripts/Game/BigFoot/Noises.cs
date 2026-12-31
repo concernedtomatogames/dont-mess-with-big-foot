@@ -24,15 +24,17 @@ namespace DontMess
 
         public static void Make(Vector3 position, float reach) => Made?.Invoke(position, reach);
 
-        /// <summary>The footsteps of someone who moves like this.</summary>
-        public static float OfSteps(Stance stance, float speed)
+        /// <summary>The footsteps of someone who moves like this, in the weather of the match.</summary>
+        public static float OfSteps(Stance stance, float speed) => OfSteps(stance, speed, Weather.Now);
+
+        public static float OfSteps(Stance stance, float speed, Weather weather)
         {
             if (speed < 0.4f)
             {
                 return 0f;
             }
 
-            return stance switch
+            float reach = stance switch
             {
                 Stance.Sprinting => Sprinting,
                 Stance.Crouching => Crouching,
@@ -40,6 +42,7 @@ namespace DontMess
                 // Nobody steps on the air.
                 _ => 0f,
             };
+            return reach * weather.StepsShare;
         }
     }
 }

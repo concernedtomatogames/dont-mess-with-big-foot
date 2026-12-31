@@ -52,6 +52,9 @@ namespace DontMess
         /// <summary>From the first hour to the last.</summary>
         public DayMoment[] moments;
 
+        /// <summary>Heavy rain tints the sky with this.</summary>
+        public Color rainSky = Color.white;
+
         public DayMoment At(float hour)
         {
             for (int i = 1; i < moments.Length; i++)
@@ -63,6 +66,40 @@ namespace DontMess
             }
 
             return moments[^1];
+        }
+
+        /// <summary>The same hour under the clouds. They dull the sky, and hide the sun, the moon and the stars.</summary>
+        public DayMoment At(float hour, Weather weather)
+        {
+            DayMoment now = At(hour);
+            float clouds = weather.Clouds;
+            if (clouds <= 0f)
+            {
+                return now;
+            }
+
+            // At night it is already dark, and everyone still has to find their way.
+            float night = DayTime.Darkness(hour);
+            Color tint = Color.Lerp(Color.white, rainSky, weather.rain * (1f - 0.6f * night));
+            now.horizon = Dull(now.horizon, clouds) * tint;
+            // Fog is above too. Otherwise the trees would melt into the horizon and stand out against the sky over it.
+            now.skyTop = Color.Lerp(Dull(now.skyTop, clouds) * tint, now.horizon, Mathf.Max(weather.fog, 0.5f * weather.rain));
+            now.light = Dull(now.light, clouds);
+            now.lightStrength *= 1f - Mathf.Max(0.7f * weather.rain, 0.55f * weather.fog);
+            // The light that doesn't come straight from the sun or the moon comes from everywhere.
+            float around = 1f + 0.25f * clouds * night;
+            now.shadeAbove = Dull(now.shadeAbove, clouds) * around;
+            now.shadeAround = Dull(now.shadeAround, clouds) * around;
+            now.shadeBelow *= around;
+            now.reflections *= 1f - 0.5f * clouds;
+            now.stars *= 1f - clouds;
+            return now;
+
+            static Color Dull(Color color, float clouds)
+            {
+                float gray = color.grayscale;
+                return Color.Lerp(color, new Color(gray, gray, gray, color.a), 0.45f * clouds);
+            }
         }
 
         public static bool IsMoon(float hour) => hour >= SunToMoon;

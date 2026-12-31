@@ -29,6 +29,7 @@ namespace DontMess.Playtest
             ["swim"] = new SwimScenario(),
             ["day"] = new DayScenario(),
             ["clock"] = new ClockScenario(),
+            ["weather"] = new WeatherScenario(),
             ["exit"] = new ExitScenario(),
             ["photo"] = new PhotoScenario(),
             ["photos-shared"] = new SharedPhotosScenario(),
@@ -53,8 +54,8 @@ namespace DontMess.Playtest
         public virtual bool BigFootIsFree => false;
 
         /// <summary>
-        /// True if the day goes by. Otherwise it is always 9 a.m., so every run has the same light, unless the command line
-        /// says another hour.
+        /// True if the day goes by. Otherwise it is always 9 a.m., so every run has the same light, unless the level starts later
+        /// or the command line says another hour.
         /// </summary>
         public virtual bool ClockRuns => false;
 

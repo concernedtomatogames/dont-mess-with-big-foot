@@ -20,8 +20,11 @@ namespace DontMess
         /// <summary>From this far he can tell that something in the grass is a photo.</summary>
         public const float PhotoRange = 18f;
 
-        /// <summary>How far he sees at this hour.</summary>
-        public static float SightAt(float hour) => Mathf.Lerp(SightRange, SightRangeAtNight, DayTime.Darkness(hour));
+        /// <summary>How far he sees at this hour, in the weather of the match.</summary>
+        public static float SightAt(float hour) => SightAt(hour, Weather.Now);
+
+        public static float SightAt(float hour, Weather weather) =>
+            Mathf.Lerp(SightRange, SightRangeAtNight, DayTime.Darkness(hour)) * weather.SightShare;
 
         /// <summary>True if the point is in front of his eyes. Something may still be in between.</summary>
         public static bool InCone(Vector3 eyes, Vector3 looks, Vector3 point, float sight = SightRange)

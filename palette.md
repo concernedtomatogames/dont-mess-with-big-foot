@@ -72,6 +72,15 @@ pink, so at sunset the sky overhead is closer to teal.
 
 To change only them in Unity, use **Tools > Big Foot > Rebuild Day In Scene**.
 
+Rain and fog have no sky of their own: they make the one of each hour more gray, and rain also tints it. Fog always keeps the
+color of the horizon, and there it covers the sky overhead too. `DayLook.cs` mixes them. After changing `rainDrop`, use
+**Tools > Big Foot > Rebuild Weather In Scene**, which also does the sky.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `rainSky` | #A3B0B6 | Darkens and cools the sky and the fog in heavy rain, by day more than at night |
+| `rainDrop` | #DCEBF2 | The drops in the air. The ones on the lens take the color of the sky |
+
 ## Wood
 
 **The boat is the reference for everything made of wood.** The cabin uses the same colors and the same painted fibers: its

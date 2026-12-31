@@ -24,7 +24,7 @@ namespace DontMess.Playtest
             BigFoot bigFoot = BigFoot.Current;
             ProofMeter meter = ProofMeter.Current;
             var hand = Photographer.Local.GetComponent<PhotoHand>();
-            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players), 2f, "a target for everyone");
+            yield return test.WaitUntil(() => meter.Target == ProofMeter.TargetFor(test.Players, MatchLevel.Current.Settings.proof), 2f, "a target for everyone");
             test.Check(meter.Count == 0 && !meter.IsFull, "an empty meter");
             yield return test.WaitUntil(() => ProofBar.Current.Words == "0 / " + GameText.Number(meter.Target), 1f, "an empty bar");
             if (test.Player == 0)

@@ -174,7 +174,9 @@ namespace DontMess.Playtest
             heldClock = clock;
             if (!runs || hour >= 0f)
             {
-                clock.Set(hour >= 0f ? hour : UsualHour, runs ? DayTime.HoursPerSecond : 0f);
+                // The late levels are never played by day.
+                float usual = Mathf.Max(UsualHour, MatchLevel.Current.Settings.startHour);
+                clock.Set(hour >= 0f ? hour : usual, runs ? DayTime.HoursPerSecond : 0f);
             }
         }
 

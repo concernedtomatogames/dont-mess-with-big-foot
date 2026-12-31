@@ -95,7 +95,8 @@ namespace DontMess.Playtest
             Vector3 outside = window.position - bigFoot.transform.position;
             Vector3 home = window.parent.position;
             Vector3 away = Vector3.ProjectOnPlane(window.position - home, Vector3.up).normalized;
-            bigFoot.PutAt(window.position - away * 2.5f, Quaternion.LookRotation(away).eulerAngles.y);
+            // On the floor. He would climb to the roof, which is as near to the window.
+            bigFoot.PutAt(window.position - away * 2.5f - 1.67f * Vector3.up, Quaternion.LookRotation(away).eulerAngles.y);
             PutAt(me, window.position + away * 3.2f);
             yield return test.Wait(1f);
             yield return Aim(test, camera, bigFoot, 2.1f);

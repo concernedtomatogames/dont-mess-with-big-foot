@@ -505,5 +505,20 @@ namespace DontMess.Tests
             Assert.AreEqual(Layers.BigFoot, LayerMask.NameToLayer("BigFoot"));
             Assert.AreEqual(Layers.Bush, LayerMask.NameToLayer("Bush"));
         }
+
+        [Test]
+        public void BushesHideOnlyWhatIsBehindTheirLeaves()
+        {
+            foreach (Transform bush in GameObject.Find("/World/Bushes").transform)
+            {
+                var leaves = bush.GetComponent<Collider>();
+                Assert.IsTrue(leaves is MeshCollider { convex: true, isTrigger: true }, bush.name + " is as round as it looks");
+                Bounds size = leaves.bounds;
+                Assert.IsTrue(leaves.Raycast(new Ray(size.center + 10f * Vector3.up, Vector3.down), out _, 20f), "its middle hides something");
+                // A box would have leaves there.
+                Vector3 corner = size.center + 0.95f * size.extents;
+                Assert.Greater(Vector3.Distance(leaves.ClosestPoint(corner), corner), 0.05f, "its corner is empty");
+            }
+        }
     }
 }

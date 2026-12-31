@@ -36,6 +36,8 @@ namespace DontMess.Playtest
                 CheckProgress(test);
                 yield return Press(test, "Studio/Albums");
                 yield return test.Shot("albums-after-restart");
+                // Enough to compare what each one sees.
+                yield return test.Wait(4f);
                 yield break;
             }
 

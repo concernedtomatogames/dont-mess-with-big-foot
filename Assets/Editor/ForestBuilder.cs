@@ -513,7 +513,27 @@ namespace DontMess.Editor
                 bush.layer = Layers.Bush;
                 bush.transform.localRotation = AnyTurn();
                 bush.transform.localScale = Vector3.one * Between(0.9f, 1.25f);
-                AddBox(bush).isTrigger = true;
+                Fit(bush);
+            }
+        }
+
+        /// <summary>Its hiding place is as round as its leaves. The corners of a box would hide him behind nothing.</summary>
+        static void Fit(GameObject bush)
+        {
+            var leaves = bush.AddComponent<MeshCollider>();
+            leaves.sharedMesh = BestMesh(bush);
+            leaves.convex = true;
+            leaves.isTrigger = true;
+        }
+
+        /// <summary>For the bushes of a scene that still have boxes, so the forest doesn't have to be built again.</summary>
+        public static void FitBushes(Transform world)
+        {
+            foreach (BoxCollider box in world.Find("Bushes").GetComponentsInChildren<BoxCollider>())
+            {
+                GameObject bush = box.gameObject;
+                Object.DestroyImmediate(box);
+                Fit(bush);
             }
         }
 

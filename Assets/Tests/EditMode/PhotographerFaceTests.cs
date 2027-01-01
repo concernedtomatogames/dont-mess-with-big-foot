@@ -9,8 +9,8 @@ namespace DontMess.Tests
 {
     public class PhotographerFaceTests
     {
-        static IEnumerable<string> Expressions => PhotographerFace.BlinkNames
-            .Concat(new[] { PhotographerFace.FearName, PhotographerFace.CalmName, PhotographerFace.MouthClosedName });
+        static IEnumerable<string> Expressions => FigureFace.BlinkNames
+            .Concat(new[] { FigureFace.FearName, FigureFace.CalmName, FigureFace.MouthClosedName });
 
         static GameObject Prefab => AssetDatabase.LoadAssetAtPath<GameObject>(PhotographerPrefab.Path);
 
@@ -27,8 +27,9 @@ namespace DontMess.Tests
         {
             Assert.IsNotNull(Prefab.GetComponent<PhotographerFace>());
             LOD[] levels = Prefab.GetComponentInChildren<LODGroup>().GetLODs();
-            // The body comes first, and then the clothes.
-            foreach (SkinnedMeshRenderer body in levels.Select(level => level.renderers[0]).Cast<SkinnedMeshRenderer>())
+            int characters = System.Enum.GetValues(typeof(CharacterKind)).Length;
+            // The bodies come first, and then the clothes.
+            foreach (SkinnedMeshRenderer body in levels.SelectMany(level => level.renderers.Take(characters)).Cast<SkinnedMeshRenderer>())
             {
                 Mesh mesh = body.sharedMesh;
                 foreach (string name in Expressions)

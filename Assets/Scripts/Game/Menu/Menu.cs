@@ -23,6 +23,10 @@ namespace DontMess
         /// <summary>Between two matches.</summary>
         Studio,
         Albums,
+        /// <summary>Who the player is, and their color and their name.</summary>
+        Character,
+        /// <summary>What their character wears.</summary>
+        Clothes,
         /// <summary>Everyone chooses what to take, and the van leaves.</summary>
         Packing,
     }
@@ -97,6 +101,10 @@ namespace DontMess
         [SerializeField] PackingPage packing;
         [SerializeField] GameObject packingPage;
         [SerializeField] GameObject albumsPage;
+        [SerializeField] CharacterPage character;
+        [SerializeField] GameObject characterPage;
+        [SerializeField] GameObject clothesPage;
+        [SerializeField] Button characterButton;
         [SerializeField] Button albumsButton;
         [SerializeField] Button studioSettingsButton;
         [SerializeField] Button studioLeaveButton;
@@ -117,6 +125,7 @@ namespace DontMess
         string listenAddress = AnyAddress;
         bool takesCursor = true;
         bool skipsStudio;
+        bool introducesCharacter = true;
         float viewAngle;
         bool suspended;
         // The page of the studio that the group was on, or None in the forest.
@@ -163,6 +172,11 @@ namespace DontMess
             studio.GoButton.onClick.AddListener(() => Studio.Current.Pack(true));
             packing.BackButton.onClick.AddListener(StopPacking);
             albumsButton.onClick.AddListener(() => Open(MenuPage.Albums));
+            characterButton.onClick.AddListener(() => Open(MenuPage.Character));
+            character.ClothesButton.onClick.AddListener(() => Open(MenuPage.Clothes));
+            character.DoneButton.onClick.AddListener(Back);
+            character.ClothesBackButton.onClick.AddListener(Back);
+            character.ClothesDoneButton.onClick.AddListener(() => Open(MenuPage.Studio));
             studioSettingsButton.onClick.AddListener(() => Open(MenuPage.Settings));
             studioLeaveButton.onClick.AddListener(session.Leave);
             albumsBackButton.onClick.AddListener(Back);
@@ -194,8 +208,14 @@ namespace DontMess
         {
             takesCursor = false;
             skipsStudio = !usesStudio;
+            introducesCharacter = false;
             listenAddress = Session.LocalAddress;
         }
+
+        /// <summary>For the bot that checks what somebody new sees.</summary>
+        public void IntroduceCharacter() => introducesCharacter = true;
+
+        bool IsWriting => addressField.isFocused || character.IsWriting;
 
         void Update()
         {
@@ -212,7 +232,8 @@ namespace DontMess
                 if (session.State == SessionStatus.Playing)
                 {
                     paused = null;
-                    Show(groupPage);
+                    // Somebody new meets the characters first.
+                    Show(groupPage == MenuPage.Studio && introducesCharacter && !Progress.Player.HasChosenCharacter ? MenuPage.Character : groupPage);
                 }
             }
 
@@ -223,11 +244,17 @@ namespace DontMess
             }
 
             // WASD would leave the field in the middle of a word.
-            system.sendNavigationEvents = !addressField.isFocused;
+            system.sendNavigationEvents = !IsWriting;
 
             Photographer me = Photographer.Local;
             PlayerControls controls = me != null ? me.Movement.Controls : null;
-            if (Page == MenuPage.None)
+            if (IsWriting && input.cancel.action.WasPressedThisFrame())
+            {
+                // With a gamepad there is no other way out of a field.
+                addressField.DeactivateInputField();
+                character.StopWriting();
+            }
+            else if (Page == MenuPage.None)
             {
                 if (session.State == SessionStatus.Playing && controls != null && controls.Pause.WasPressedThisFrame())
                 {
@@ -236,7 +263,7 @@ namespace DontMess
                     Open(MenuPage.Pause);
                 }
             }
-            else if (!addressField.isFocused
+            else if (!IsWriting
                 && (input.cancel.action.WasPressedThisFrame() || (controls != null && controls.Pause.WasPressedThisFrame())))
             {
                 Back();
@@ -342,7 +369,10 @@ namespace DontMess
                     PlayerPrefs.Save();
                     Open(MenuPage.Settings);
                     break;
-                case MenuPage.Albums:
+                case MenuPage.Clothes:
+                    Open(MenuPage.Character);
+                    break;
+                case MenuPage.Albums or MenuPage.Character:
                     Open(MenuPage.Studio);
                     break;
                 case MenuPage.Packing when Studio.Current.IsServer:
@@ -376,6 +406,17 @@ namespace DontMess
             studioPage.SetActive(page == MenuPage.Studio);
             albumsPage.SetActive(page == MenuPage.Albums);
             packingPage.SetActive(page == MenuPage.Packing);
+            characterPage.SetActive(page == MenuPage.Character);
+            clothesPage.SetActive(page == MenuPage.Clothes);
+            if (page is MenuPage.Character or MenuPage.Clothes)
+            {
+                character.Write();
+            }
+            else
+            {
+                character.Close();
+            }
+
             if (page == MenuPage.Packing)
             {
                 packing.Write();
@@ -464,6 +505,8 @@ namespace DontMess
             MenuPage.Studio => (Studio.Current.IsServer ? studio.GoButton : albumsButton).gameObject,
             MenuPage.Packing => packing.First,
             MenuPage.Albums => albumsBackButton.gameObject,
+            MenuPage.Character => character.FirstRow,
+            MenuPage.Clothes => character.FirstClothesRow,
             _ => null,
         };
 

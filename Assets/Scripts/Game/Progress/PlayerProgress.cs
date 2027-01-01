@@ -31,6 +31,12 @@ namespace DontMess
         public string outfit = "";
         public string cameraSkin = "";
         public string stunAnimation = "";
+        public string character = "";
+        public string hat = "";
+        /// <summary>Of their clothes, by its id. Nothing is the one of their place in the group.</summary>
+        public string color = "";
+        /// <summary>What they have written. Nothing is their name on Steam.</summary>
+        public string name = "";
         /// <summary>The names of the distractions in each slot, or nothing before they pack for the first time.</summary>
         public List<string> bag = new();
     }
@@ -47,7 +53,16 @@ namespace DontMess
         readonly SavedData<PlayerData> file;
 
         /// <param name="folder">The game uses <see cref="ProgressFolder.Default"/>.</param>
-        public PlayerProgress(string folder) => file = new SavedData<PlayerData>(folder, "player.save", Upgrades);
+        public PlayerProgress(string folder)
+        {
+            file = new SavedData<PlayerData>(folder, "player.save", Upgrades);
+            if (file.Data.outfit == Unlocks.SimpleHat.Id)
+            {
+                // From when a hat was a whole outfit.
+                file.Data.hat = file.Data.outfit;
+                file.Data.outfit = "";
+            }
+        }
 
         public SaveState State => file.State;
 
@@ -100,7 +115,24 @@ namespace DontMess
 
         public bool IsComplete(Album album) => Array.IndexOf(PhotosOf(album), null) < 0;
 
-        public bool Has(Unlock item) => item.IsFree || file.Data.unlocked.Contains(item.Id);
+        public bool Has(Unlock item) => item.IsFree || file.Data.unlocked.Contains(item.Id) || (item.ComesWith != null && Has(item.ComesWith));
+
+        /// <summary>They have been on the page where the characters are, and know that there is more than one.</summary>
+        public bool HasChosenCharacter => file.Data.character.Length > 0;
+
+        /// <summary>The id of a <see cref="ClothesColor"/>, or nothing.</summary>
+        public string Color
+        {
+            get => file.Data.color;
+            set => file.Data.color = value;
+        }
+
+        /// <summary>What they want to be called, or nothing. See <see cref="PlayerName"/>.</summary>
+        public string Name
+        {
+            get => file.Data.name;
+            set => file.Data.name = PlayerName.Clean(value);
+        }
 
         /// <summary>Returns false if the player doesn't have it.</summary>
         public bool Choose(Unlock item)
@@ -133,7 +165,7 @@ namespace DontMess
 
                 if (item.IsFree)
                 {
-                    free = item;
+                    free ??= item;
                 }
             }
 
@@ -179,6 +211,10 @@ namespace DontMess
                     return ref file.Data.cameraSkin;
                 case UnlockKind.StunAnimation:
                     return ref file.Data.stunAnimation;
+                case UnlockKind.Character:
+                    return ref file.Data.character;
+                case UnlockKind.Hat:
+                    return ref file.Data.hat;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }

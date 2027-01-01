@@ -42,6 +42,12 @@ namespace DontMess.Editor
                 RoutinePlaces.RebuildEverything();
             }
 
+            else if (LaunchOptions.Current.Has("rebuildPeople"))
+            {
+                PhotographerPrefab.Rebuild();
+                GameScene.RebuildMenu();
+            }
+
             string modes = LaunchOptions.Current.Get("tests", "EditMode,PlayMode");
             SessionState.SetString(PendingKey, modes + "," + Finish);
             SessionState.SetBool(FailedKey, false);

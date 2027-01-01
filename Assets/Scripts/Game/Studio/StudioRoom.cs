@@ -21,10 +21,15 @@ namespace DontMess
         [SerializeField] Transform wall;
         [Tooltip("Towards the clothes, the map and the albums.")]
         [SerializeField] Transform things;
+        [Tooltip("Towards the group, who pose in front of the curtain.")]
+        [SerializeField] Transform people;
+        [Tooltip("Nearer to the player's own character.")]
+        [SerializeField] Transform clothes;
         [Tooltip("From the top to the bottom of the screen, in degrees.")]
         [SerializeField] float angle = 50f;
 
-        float share;
+        Vector3 place;
+        Quaternion turn;
 
         void Awake() => room.SetActive(false);
 
@@ -32,13 +37,20 @@ namespace DontMess
         /// <param name="page">The one that the menu shows.</param>
         public void Look(Camera eyes, MenuPage page)
         {
-            float wanted = page is MenuPage.Albums or MenuPage.Packing ? 1f : 0f;
-            share = room.activeSelf ? Mathf.Lerp(share, wanted, 1f - Mathf.Exp(-Glide * Time.unscaledDeltaTime)) : wanted;
+            Transform wanted = page switch
+            {
+                MenuPage.Albums or MenuPage.Packing => things,
+                MenuPage.Character => people,
+                MenuPage.Clothes => clothes,
+                _ => wall,
+            };
+            float share = room.activeSelf ? 1f - Mathf.Exp(-Glide * Time.unscaledDeltaTime) : 1f;
+            place = Vector3.Lerp(place, wanted.position, share);
+            turn = Quaternion.Slerp(turn, wanted.rotation, share);
             Show(true);
             float time = Time.unscaledTime;
             Quaternion sway = Quaternion.Euler(Sway * Mathf.Sin(time * 0.53f), Sway * Mathf.Sin(time * 0.37f), 0f);
-            eyes.transform.SetPositionAndRotation(Vector3.Lerp(wall.position, things.position, share),
-                Quaternion.Slerp(wall.rotation, things.rotation, share) * sway);
+            eyes.transform.SetPositionAndRotation(place, turn * sway);
             eyes.fieldOfView = AngleFor(eyes.aspect, angle);
         }
 

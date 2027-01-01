@@ -858,6 +858,11 @@ Goal: reasons to come back.
     of the photographer, everyone sees them, and each player chooses them while packing, once the album is complete. Missing: more stun
     animations. Scenario `packing` passed with 2 players on a perfect and on a bad connection. Shots: `Screenshots/4.4-hat.png`,
     `Screenshots/4.4-gardener.png`.
+  - Partial 2027-01-01. Hats and outfits are now chosen apart, in the studio and not while packing, see 4.13. New: a knitted beanie, a
+    bucket hat with flowers and a long scarf, open from the start. The straw hat is a hat of its own, and comes with the gardener
+    outfit. Each `.blend` has the thing once for each character, called for example `Scarf_Explorer`, cut on their hair and their clothes
+    by `ArtSource/Outfits/build_outfits.py`, so everything fits everyone. A new character needs to be added to its list. The cloth is
+    painted by `paint_clothes.py`. Missing: more stun animations, and Santiago's review of the new models.
 - [ ] **4.5 Studio** `N` `V`: the cabin lobby where players change outfits, choose cameras, see albums and leave in the van.
   - Partial 2026-12-31. A board over the forest where they choose camera, skin and level and see the albums. Missing: the
     cabin of the studio as a model, to walk around in it. Scenario `studio` passed with 2 players on a perfect and on a bad
@@ -869,6 +874,7 @@ Goal: reasons to come back.
     `ArtSource/Studio/build_studio.py`; `StudioRoomBuilder.cs` puts it in the scene. Missing: to walk around in it. Scenarios
     `studio`, `packing` and `progression` passed with 2 players on a perfect and on a bad connection. On Ultra at 1920x1080, `studio`
     averages 13.8 ms. Shots: `Screenshots/4.6-wall.png`, `Screenshots/3.19-studio.png`.
+  - 2027-01-01. Players choose their character and their clothes here, on pages of their own, see 4.13.
 - [x] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
   - Done 2026-12-31. The 12 best photos of the group. The host saves them and sends them to everyone who comes in. Scenario
     `progression` passed with 2 players. Shot: `Screenshots/4.6-wall.png`.
@@ -900,10 +906,27 @@ Goal: reasons to come back.
   They are saved with the player's progress and visible in the studio.
   - Plan 2027-01-01. An `Album` can already describe the two achievements proposed in the GDD. Winning a level, for example, needs
     something new.
-- [ ] **4.13 Choosing a character** `L` `N` `V` `P`: about 8 characters, chosen while packing and visible to everyone.
+- [x] **4.13 Choosing a character** `L` `N` `V` `P`: about 8 characters, chosen while packing and visible to everyone.
   - Plan 2027-01-01. Until now every player is the Adventurer, with the color of the sweater and the outfit as the only difference.
     Needs a new kind of `Unlock`, the character next to the outfit in `PhotographerLook`, and one garment of each character that
     takes the player's color. Measure it with 6 different characters in view, because each one brings its own textures.
+  - Done 2027-01-01. Santiago asked for something like the selection screen of Overcooked, with more to customize. "Your character" in
+    the studio opens it, and it opens by itself the first time. First the name, the character and one of 12 colors, and then the hat
+    and the clothes. The group poses in front of the red curtain with their names over their heads, and everyone sees what the others
+    change while they change it. Each character has their own pose and face, made by code with the shape keys they already had
+    (`StudioFigure`): the Adventurer hears something behind him, the Birdwatcher has had enough, the Disco Champion dances and winks, and
+    the Explorer isn't lost. The choice is saved on each computer.
+  - Decided by Santiago: the four characters are open for now, anyone can have any color, and the game calls the players by their
+    name. They write it, or it is the one of Steam, which `PlayerName` reads from Steam's file on this computer until the game
+    has Steamworks. What is locked can be tried on, with the album that gives it, but it doesn't leave the page.
+  - `Figure.prefab` is the body of the photographers in the forest and in the studio: everyone they can be and everything they can wear,
+    on the same bones. After changing a model, use "Rebuild Photographer" and "Rebuild Menu In Scene", or
+    `Tools/run-tests.ps1 -RebuildPeople`.
+  - Tests: 757 edit mode (`LookTests`, `PlayerNameTests`, `PlayerProgressTests`). New scenario `character` passed alone with both
+    devices, with 2 players on a perfect and on a bad connection and with 6 on a perfect one, and failed with `-BreakSync facts`.
+    `packing`, `studio`, `scared` and `full-match` passed with 2 players, and `menu` and `progression` alone. `character-crowd`, with six
+    characters in view on Ultra at 1920x1080: average 21.3 ms, 95% under 29.3 ms. Shots: `Screenshots/4.13-characters.png`,
+    `Screenshots/4.13-clothes.png`. Missing: Santiago's review, and the characters of 4.14 that don't exist yet.
 - [ ] **4.14 Models of the other characters** `V` `P`: about 7 more people, each one made from `BodyTemplate.blend`, or
   `BodyTemplateFemale.blend` for women.
   - Plan 2027-01-01. The Birdwatcher, the Disco Champion and the Explorer are described in the GDD. The other four are not decided.
@@ -921,6 +944,7 @@ Goal: reasons to come back.
     Adventurer's sweater and her vest is thicker: `build_outfits.py` has to make one on her clothes, see 4.13. Tests: 699 edit
     mode and 1 play mode. Shots, rendered in Blender because nobody can choose her yet: `Screenshots/4.14-birdwatcher.png` and
     `Screenshots/4.14-female-template.png`. Missing: her in the game (4.13), frame times, and Santiago's review.
+  - Reviewed by Santiago 2027-01-01: the female body and the Birdwatcher are ok.
   - Partial 2027-01-01. The Disco Champion (14,488 triangles, and 5,642, 2,026 and 927 far away) and the Explorer (14,637, and 5,721,
     2,051 and 940), made by `build.py` in `ArtSource/DiscoChampion` and `ArtSource/Explorer`. Both use `ArtSource/Adventurer/person.py`,
     which builds, paints and rigs a character in one step; new characters should use it too. `levels.py` now takes small parts away
@@ -929,6 +953,8 @@ Goal: reasons to come back.
     hips, see 4.13. Santiago asked for "a 30-year-old adventurer"; her name, story and achievement are proposals. Tests: 713 edit mode
     and 1 play mode. Shots, rendered in Blender: `Screenshots/4.14-disco-champion.png` and `Screenshots/4.14-explorer.png`. Missing:
     both in the game (4.13), frame times, and Santiago's review.
+  - 2027-01-01. The three are in the game, and the apron fits everyone: see 4.13. Missing: the other four characters, and Santiago's
+    review of the Disco Champion and the Explorer.
 - [x] **4.15 Wheelchair** `N` `V` `P`: any character can go in a wheelchair instead of on their legs, and as many players at the
   same time as want to. It only changes how they look.
   - Done 2027-01-01. Asked by Santiago. `Wheelchair.blend` is one mesh with a small skeleton (6,016, 1,684 and 600 triangles), made by

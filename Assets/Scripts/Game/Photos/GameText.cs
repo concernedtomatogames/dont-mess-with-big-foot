@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Unity.Collections;
 using Unity.Scripting.LifecycleManagement;
 
 namespace DontMess
@@ -80,7 +81,15 @@ namespace DontMess
         public static string VoiceMeasured => Get();
         public static string VoiceNotHeard => Get();
         public static string SkinRow => Get();
+        public static string YourCharacter => Get();
+        public static string NameRow => Get();
+        public static string CharacterRow => Get();
+        public static string ColorRow => Get();
+        public static string ToTheClothes => Get();
+        public static string ClothesTitle => Get();
+        public static string HatRow => Get();
         public static string OutfitRow => Get();
+        public static string Done => Get();
         public static string WinForNextLevel => Get();
         static string NewLevelOpen => Get();
         public static string AlbumsTitle => Get();
@@ -174,6 +183,7 @@ namespace DontMess
         static string RepairingNow => Get();
         static string PackedMany => Get();
         static string AlbumUnlocks => Get();
+        static string LockedItem => Get();
         static string ProofOfOnePhoto => Get();
         static string ProofOfPhotos => Get();
         static string PhotoCredit => Get();
@@ -230,13 +240,17 @@ namespace DontMess
         public static string Of(LossReason why, int points, int target) =>
             string.Format(Get("LossReason." + why), Number(points), Number(target));
 
-        /// <summary>The players have no names yet, so they are the color of their clothes.</summary>
+        /// <summary>For whoever has no name.</summary>
         /// <param name="slot">Their place in the group, or -1 if nobody remembers them.</param>
         public static string Photographer(int slot) => slot is >= 0 and < Session.MaxPlayers ? Get("Photographer." + slot) : Somebody;
 
-        public static string PhotoBy(int slot) => string.Format(PhotoCredit, Photographer(slot));
+        /// <summary>What the game calls a player.</summary>
+        /// <param name="name">What they want to be called, or nothing.</param>
+        public static string NameOf(FixedString64Bytes name, int slot) => name.IsEmpty ? Photographer(slot) : name.ToString();
 
-        public static string FallOf(int slot) => string.Format(FallCaption, Photographer(slot));
+        public static string PhotoBy(string name) => string.Format(PhotoCredit, name);
+
+        public static string FallOf(string name) => string.Format(FallCaption, name);
 
         /// <summary>For when a photo of this player reaches the van and finds its place in an album.</summary>
         public static string Of(AlbumNews news, int photos, int places) => news.Completed
@@ -246,6 +260,13 @@ namespace DontMess
         public static string Of(Album album) => Get("Album." + album.Id);
 
         public static string Of(Unlock item) => Get("Unlock." + item.Id);
+
+        /// <summary>The name of something that the player doesn't have yet, for a list where it is between the others.</summary>
+        public static string Locked(Unlock item) => string.Format(LockedItem, Of(item));
+
+        public static string Of(ClothesColor color) => Get("Color." + color.Id);
+
+        public static string About(CharacterKind character) => Get("AboutCharacter." + character);
 
         /// <param name="number">From 1.</param>
         public static string Level(int number) => Get("Level." + number);

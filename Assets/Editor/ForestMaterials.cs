@@ -65,6 +65,7 @@ namespace DontMess.Editor
                 ["Autumn_Van"] = Painted("Van", "Van"),
                 ["Autumn_Studio"] = Painted("Studio", "Studio"),
                 ["Autumn_Wheelchair"] = Painted("Wheelchair", "Wheelchair"),
+                ["Autumn_Clothes"] = Painted("Clothes", "Clothes"),
                 ["Autumn_Moss"] = Painted("Moss", "Grass"),
                 ["Autumn_Glass"] = Get("Glass", "Dont Mess/Painted Glass"),
             };

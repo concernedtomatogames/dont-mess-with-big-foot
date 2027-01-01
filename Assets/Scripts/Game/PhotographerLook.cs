@@ -1,72 +1,68 @@
-using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace DontMess
 {
-    /// <summary>The cosmetics of a player, which everyone sees. The clothes get their color in <see cref="Photographer"/>.</summary>
+    /// <summary>Who a player is, what they wear and what their camera looks like, for everyone.</summary>
+    [RequireComponent(typeof(Photographer))]
     public sealed class PhotographerLook : NetworkBehaviour, IReportsFacts
     {
-        [Serializable]
-        struct Clothes
-        {
-            public Outfit outfit;
-            [Tooltip("On the same bones as the body.")]
-            public GameObject model;
-        }
-
         [SerializeField] HeldItems items;
-        [SerializeField] Clothes[] wardrobe;
+        [SerializeField] Figure figure;
 
         readonly NetworkVariable<CameraSkin> skin = new(writePerm: NetworkVariableWritePermission.Owner);
-        readonly NetworkVariable<Outfit> outfit = new(writePerm: NetworkVariableWritePermission.Owner);
+        // It begins as nothing that exists, to know if theirs has arrived.
+        readonly NetworkVariable<Look> look = new(new Look { Color = Look.ColorOfPlace - 1 }, writePerm: NetworkVariableWritePermission.Owner);
+
+        Photographer self;
 
         public CameraSkin Skin => IsOwner ? CameraSkins.Chosen : skin.Value;
 
-        public Outfit Outfit => IsOwner ? Outfits.Chosen : outfit.Value;
+        /// <summary>Until theirs arrives, the one that they had in the studio.</summary>
+        public Look Look => IsOwner ? Looks.Chosen : look.Value.IsValid ? look.Value : Studio.LookFor(OwnerClientId);
 
-        void Awake() => Wear(Outfit.Plain);
+        void Awake()
+        {
+            self = GetComponent<Photographer>();
+            figure.Wear(new Look { Color = Look.ColorOfPlace }, 0);
+        }
 
         public override void OnNetworkSpawn()
         {
             skin.OnValueChanged += OnChanged;
-            outfit.OnValueChanged += OnChanged;
+            look.OnValueChanged += OnChanged;
+            self.SlotChanged += Wear;
             if (IsOwner)
             {
                 skin.Value = CameraSkins.Chosen;
-                outfit.Value = Outfits.Chosen;
+                look.Value = Looks.Chosen;
             }
 
             Dress(items);
-            Wear(Outfit);
+            Wear();
         }
 
         public override void OnNetworkDespawn()
         {
             skin.OnValueChanged -= OnChanged;
-            outfit.OnValueChanged -= OnChanged;
+            look.OnValueChanged -= OnChanged;
+            self.SlotChanged -= Wear;
         }
 
         public void ReportFacts(Dictionary<string, string> facts)
         {
             facts["skin"] = Skin.ToString();
-            facts["outfit"] = Outfit.ToString();
+            facts["look"] = figure.Look.ToString();
         }
 
         void OnChanged(CameraSkin before, CameraSkin now) => Dress(items);
 
-        void OnChanged(Outfit before, Outfit now) => Wear(now);
+        void OnChanged(Look before, Look now) => Wear();
 
         /// <summary>For the camera that the player sees in first person, which is another one.</summary>
         public void Dress(HeldItems held) => held.Display.Wear(Skin);
 
-        void Wear(Outfit chosen)
-        {
-            foreach (Clothes one in wardrobe)
-            {
-                one.model.SetActive(one.outfit == chosen);
-            }
-        }
+        void Wear() => figure.Wear(Look, self.Slot);
     }
 }

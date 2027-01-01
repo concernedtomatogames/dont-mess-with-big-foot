@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DontMess
 {
     /// <summary>
-    /// What the menu shows before the van leaves: each player chooses one of their cameras, what they wear and three distractions, and sees what
+    /// What the menu shows before the van leaves: each player chooses one of their cameras and three distractions, and sees what
     /// the others bring. A card for each thing says what it is good for. <see cref="Menu"/> opens it.
     /// </summary>
     public sealed class PackingPage : MonoBehaviour
@@ -39,7 +39,6 @@ namespace DontMess
         [SerializeField] DistractionArt art;
         [SerializeField] MenuOption cameraRow;
         [SerializeField] MenuOption skinRow;
-        [SerializeField] MenuOption outfitRow;
         [Tooltip("One for each slot.")]
         [SerializeField] MenuOption[] slotRows;
         [SerializeField] Button readyButton;
@@ -55,7 +54,6 @@ namespace DontMess
 
         List<CameraModel> cameras;
         List<Unlock> skins;
-        List<Unlock> outfits;
         // Where the next card goes.
         int nextSlot;
 
@@ -71,7 +69,6 @@ namespace DontMess
         {
             cameraRow.Chosen += index => Take(cameras[index].Item);
             skinRow.Chosen += index => Take(skins[index]);
-            outfitRow.Chosen += index => Take(outfits[index]);
             for (int i = 0; i < slotRows.Length; i++)
             {
                 int slot = i;
@@ -186,10 +183,6 @@ namespace DontMess
             skinRow.Show(skins.ConvertAll(GameText.Of), Mathf.Max(0, skins.IndexOf(CameraSkins.ItemOf(CameraSkins.Chosen))));
             skinRow.interactable = skins.Count > 1;
 
-            outfits = Unlocks.All.Where(one => one.Kind == UnlockKind.Outfit && mine.Has(one)).ToList();
-            outfitRow.Show(outfits.ConvertAll(GameText.Of), Mathf.Max(0, outfits.IndexOf(Outfits.ItemOf(Outfits.Chosen))));
-            outfitRow.interactable = outfits.Count > 1;
-
             DistractionSet bag = mine.Bag;
             string[] names = Kinds.Select(GameText.NameOf).ToArray();
             for (int slot = 0; slot < slotRows.Length; slot++)
@@ -209,10 +202,15 @@ namespace DontMess
             }
         }
 
-        /// <summary>Why they can't take this camera yet.</summary>
-        static string NeedsFor(Unlock item)
+        /// <summary>Why they can't have this yet, or nothing if no album gives it.</summary>
+        internal static string NeedsFor(Unlock item)
         {
-            Album album = Albums.All.First(one => one.Reward == item);
+            Album album = Albums.All.FirstOrDefault(one => one.Reward == item || one.Reward == item.ComesWith);
+            if (album == null)
+            {
+                return "";
+            }
+
             AlbumPhoto[] photos = Progress.Player.PhotosOf(album);
             return GameText.NeedsAlbum(album, photos.Count(one => one != null), photos.Length);
         }
@@ -240,7 +238,7 @@ namespace DontMess
                 }
 
                 Studio.Member member = studio[i];
-                line.photographer.text = GameText.Photographer(member.Slot);
+                line.photographer.text = GameText.NameOf(member.Name, member.Slot);
                 line.camera.text = GameText.Of(CameraModel.Of(member.Camera).Item);
                 line.ready.SetActive(member.IsReady);
                 for (int slot = 0; slot < line.bag.Length; slot++)

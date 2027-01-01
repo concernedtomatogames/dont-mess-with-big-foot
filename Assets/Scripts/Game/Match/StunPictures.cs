@@ -65,7 +65,7 @@ namespace DontMess
         {
             if (rpc.Receive.SenderClientId == OwnerClientId && FrontPage.Current != null)
             {
-                FrontPage.Current.Consider(id, points, GetComponent<Photographer>().Slot);
+                FrontPage.Current.Consider(id, points, GetComponent<Photographer>());
             }
         }
     }

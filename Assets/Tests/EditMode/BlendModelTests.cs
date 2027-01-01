@@ -26,8 +26,9 @@ namespace DontMess.Tests
             }
 
             // Levels of detail are the same object again, called Name_LOD0, Name_LOD1 and so on. Unity cuts the ground into
-            // chunks called Ground_X_Z.
-            string[] names = parts.Select(one => Regex.Replace(one.name, @"(_LOD\d|_-?\d+_-?\d+)$", "")).Distinct().ToArray();
+            // chunks called Ground_X_Z. Clothes are the same thing once for each character, like Scarf_Explorer.
+            string people = string.Join("|", System.Enum.GetNames(typeof(CharacterKind)));
+            string[] names = parts.Select(one => Regex.Replace(one.name, $@"(_LOD\d|_-?\d+_-?\d+|_({people}))$", "")).Distinct().ToArray();
             Assert.AreEqual(1, names.Length, string.Join(", ", names));
             Assert.Less(Vector3.Distance(parts[0].transform.lossyScale, Vector3.one), 0.001f, "scale");
             // A skinned mesh follows its bones, so its own rotation means nothing.

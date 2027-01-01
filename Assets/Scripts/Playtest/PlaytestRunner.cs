@@ -134,8 +134,12 @@ namespace DontMess.Playtest
             }
         }
 
+        /// <summary>What a bot is called until it writes another name. The one of whoever uses the computer must not get into the pictures.</summary>
+        public static string NameOf(int player) => new[] { "Ana", "Bruno", "Carla", "Diego", "Elena", "Franco" }[player % 6];
+
         void PrepareMenu()
         {
+            PlayerName.Usual = NameOf(Player);
             if (Menu.Current == null)
             {
                 return;

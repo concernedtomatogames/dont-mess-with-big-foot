@@ -37,6 +37,8 @@ namespace DontMess.Tests
                 .Concat(Enumerable.Range(0, Session.MaxPlayers).Select(one => "Photographer." + one))
                 .Concat(Albums.All.Select(one => "Album." + one.Id))
                 .Concat(Unlocks.All.Select(one => "Unlock." + one.Id))
+                .Concat(ClothesColor.All.Select(one => "Color." + one.Id))
+                .Concat(KeysOf<CharacterKind>().Select(one => one.Replace("CharacterKind", "AboutCharacter")))
                 .Concat(Albums.All.Select(one => "AlbumNeeds." + one.Id))
                 .Concat(CameraModel.All.Select(one => "Camera." + one.Kind))
                 .Concat(Enumerable.Range(1, GroupProgress.LevelCount).SelectMany(one => new[] { "Level." + one, "AboutLevel." + one }))

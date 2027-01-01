@@ -74,7 +74,7 @@ namespace DontMess.Editor
 
             Button back = BuildControls(menu, events);
             BuildSettings(menu, back);
-            StudioInterface.Build(menu, StudioRoomBuilder.BoardOf(room));
+            StudioInterface.Build(menu, StudioRoomBuilder.BoardOf(room), room.GetComponentInChildren<LineUp>(true));
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);
@@ -393,15 +393,45 @@ namespace DontMess.Editor
             Text text = Write(paper.transform, "Text", Hand, 46, Brown, TextAnchor.MiddleLeft);
             Fill(text.rectTransform, 206f, 0f, 48f, 6f);
             text.supportRichText = false;
+            InputField field = MakeField(paper, text);
+            field.characterLimit = 21;
+            return field;
+        }
+
+        static InputField MakeField(Image paper, Text text)
+        {
             var field = Selectable<InputField>(paper);
             field.textComponent = text;
-            field.characterLimit = 21;
             // With a gamepad, passing over it must not start to write.
             field.shouldActivateOnSelect = false;
             field.customCaretColor = true;
             field.caretColor = Brown;
             field.caretWidth = 3;
             field.selectionColor = new Color(Highlight.r, Highlight.g, Highlight.b, 0.6f);
+            return field;
+        }
+
+        /// <summary>A field as low as the other rows. While it is empty it shows other words, which the game writes.</summary>
+        internal static InputField SmallField(Transform parent, string name, string key, int row)
+        {
+            Image paper = NamedRow(parent, name, key, row);
+            Image line = Block(paper.transform, "Line", Teal);
+            line.rectTransform.anchorMin = Vector2.zero;
+            line.rectTransform.anchorMax = new Vector2(1f, 0f);
+            line.rectTransform.offsetMin = new Vector2(360f, 20f);
+            line.rectTransform.offsetMax = new Vector2(-40f, 24f);
+            Text Words(string part, Color color)
+            {
+                Text words = Write(paper.transform, part, Hand, 38, color, TextAnchor.MiddleCenter);
+                Fill(words.rectTransform, 360f, 0f, 40f, 6f);
+                words.supportRichText = false;
+                return words;
+            }
+
+            Text usual = Words("Usual", new Color(Brown.r, Brown.g, Brown.b, 0.55f));
+            Text text = Words("Text", Brown);
+            InputField field = MakeField(paper, text);
+            field.placeholder = usual;
             return field;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace DontMess
 {
     /// <summary>
     /// Where the group is between two matches. While it is open nobody has a body: they look at the wall until the host says that
-    /// it is time to pack. Then each one chooses a camera and three distractions, and the van leaves when everyone is ready. It
+    /// it is time to pack. They choose there who they are and what they wear. Then each one chooses a camera and three distractions, and the van leaves when everyone is ready. It
     /// lives as long as the connection.
     /// </summary>
     public sealed class Studio : NetworkBehaviour, IReportsFacts
@@ -17,14 +18,17 @@ namespace DontMess
         {
             public ulong Client;
             public int Slot;
+            /// <summary>What they want to be called, or nothing.</summary>
+            public FixedString64Bytes Name;
+            public Look Look;
             public CameraKind Camera;
             /// <summary>The distractions. Not full until they have packed once.</summary>
             public DistractionSet Bag;
             /// <summary>They have packed, and wait for the others.</summary>
             public bool IsReady;
 
-            public bool Equals(Member other) => Client == other.Client && Slot == other.Slot && Camera == other.Camera
-                && Bag.Equals(other.Bag) && IsReady == other.IsReady;
+            public bool Equals(Member other) => Client == other.Client && Slot == other.Slot && Name == other.Name
+                && Look.Equals(other.Look) && Camera == other.Camera && Bag.Equals(other.Bag) && IsReady == other.IsReady;
         }
 
         /// <summary>A photo of the wall as everyone sees it.</summary>
@@ -32,8 +36,8 @@ namespace DontMess
         {
             public int Points;
             public int Stars;
-            /// <summary>The place in the group of whoever took it.</summary>
-            public int Slot;
+            /// <summary>Of whoever took it.</summary>
+            public string Photographer;
             public Texture2D Picture;
         }
 
@@ -137,6 +141,7 @@ namespace DontMess
             facts["packing"] = IsPacking.ToString();
             foreach (Member one in members)
             {
+                facts["person " + one.Slot] = one.Name + ": " + one.Look;
                 facts["bag of " + one.Slot] = one.Camera + ", " + one.Bag.First + " " + one.Bag.Second + " " + one.Bag.Third
                     + (one.IsReady ? ", ready" : "");
             }
@@ -177,7 +182,7 @@ namespace DontMess
         {
             if (IndexOf(client) < 0)
             {
-                members.Add(new Member { Client = client, Slot = session.SlotOf(client) });
+                members.Add(new Member { Client = client, Slot = session.SlotOf(client), Look = new Look { Color = Look.ColorOfPlace } });
             }
         }
 
@@ -209,6 +214,20 @@ namespace DontMess
             return index >= 0 ? members[index].Bag : default;
         }
 
+        /// <summary>What someone wants to be called. Nothing if they haven't said it, or if there is no studio.</summary>
+        public static FixedString64Bytes NameFor(ulong client)
+        {
+            int index = Current != null ? Current.IndexOf(client) : -1;
+            return index >= 0 ? Current.members[index].Name : default;
+        }
+
+        /// <summary>Who someone is and what they wear. The usual character if they haven't said it, or if there is no studio.</summary>
+        public static Look LookFor(ulong client)
+        {
+            int index = Current != null ? Current.IndexOf(client) : -1;
+            return index >= 0 ? Current.members[index].Look : new Look { Color = Look.ColorOfPlace };
+        }
+
         /// <summary>The camera that someone has packed.</summary>
         public CameraKind CameraOf(ulong client)
         {
@@ -217,15 +236,17 @@ namespace DontMess
         }
 
         /// <summary>Everyone sees what this player has chosen for the next match. Call it after each change.</summary>
-        public void Bring() => BringRpc(CameraModel.Chosen, Progress.Player.Bag);
+        public void Bring() => BringRpc(PlayerName.ForNetwork(PlayerName.Chosen), Looks.Chosen, CameraModel.Chosen, Progress.Player.Bag);
 
         [Rpc(SendTo.Server)]
-        void BringRpc(CameraKind camera, DistractionSet bag, RpcParams rpc = default)
+        void BringRpc(FixedString64Bytes name, Look look, CameraKind camera, DistractionSet bag, RpcParams rpc = default)
         {
             // Whoever has just arrived may ask before the host has noticed them.
             Add(rpc.Receive.SenderClientId);
             int index = IndexOf(rpc.Receive.SenderClientId);
             Member member = members[index];
+            member.Name = PlayerName.ForNetwork(name.ToString());
+            member.Look = look.IsValid ? look : new Look { Color = Look.ColorOfPlace };
             member.Camera = camera;
             member.Bag = bag;
             members[index] = member;
@@ -314,8 +335,7 @@ namespace DontMess
                 byte[] image = group.PictureOf(photo);
                 if (image != null)
                 {
-                    HangRpc(photo.points, photo.stars, int.TryParse(photo.photographer, out int slot) ? slot : -1, image,
-                        RpcTarget.Single(client, RpcTargetUse.Temp));
+                    HangRpc(photo.points, photo.stars, PlayerName.ForNetwork(photo.photographer), image, RpcTarget.Single(client, RpcTargetUse.Temp));
                 }
             }
         }
@@ -324,11 +344,19 @@ namespace DontMess
         void ClearWallRpc(RpcParams rpc) => ClearWall();
 
         [Rpc(SendTo.SpecifiedInParams)]
-        void HangRpc(int points, int stars, int slot, byte[] image, RpcParams rpc)
+        void HangRpc(int points, int stars, FixedString64Bytes photographer, byte[] image, RpcParams rpc)
         {
             var picture = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "Wall photo", wrapMode = TextureWrapMode.Clamp };
             picture.LoadImage(image, true);
-            wall.Add(new Frame { Points = points, Stars = stars, Slot = slot, Picture = picture });
+            string name = photographer.ToString();
+            wall.Add(new Frame
+            {
+                Points = points,
+                Stars = stars,
+                // The first saves only had their place in the group.
+                Photographer = int.TryParse(name, out int slot) && slot < Session.MaxPlayers ? GameText.Photographer(slot) : name,
+                Picture = picture,
+            });
         }
 
         void ClearWall()

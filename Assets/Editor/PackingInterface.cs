@@ -30,15 +30,14 @@ namespace DontMess.Editor
             StudioInterface.Heading(holder, "Title", nameof(GameText.PackingTitle));
             Fields.Set(page, "cameraRow", MakeOption(holder, "Camera", nameof(GameText.CameraRow), 0));
             Fields.Set(page, "skinRow", MakeOption(holder, "Skin", nameof(GameText.SkinRow), 1));
-            Fields.Set(page, "outfitRow", MakeOption(holder, "Outfit", nameof(GameText.OutfitRow), 2));
             Fields.Set(page, "slotRows",
-                MakeOption(holder, "Slot1", nameof(GameText.FirstSlot), 3),
-                MakeOption(holder, "Slot2", nameof(GameText.SecondSlot), 4),
-                MakeOption(holder, "Slot3", nameof(GameText.ThirdSlot), 5));
-            (Button ready, Text readyLabel) = StudioInterface.ChangingButton(holder, "Ready", nameof(GameText.Ready), 6);
+                MakeOption(holder, "Slot1", nameof(GameText.FirstSlot), 2),
+                MakeOption(holder, "Slot2", nameof(GameText.SecondSlot), 3),
+                MakeOption(holder, "Slot3", nameof(GameText.ThirdSlot), 4));
+            (Button ready, Text readyLabel) = StudioInterface.ChangingButton(holder, "Ready", nameof(GameText.Ready), 5);
             Fields.Set(page, "readyButton", ready);
             Fields.Set(page, "readyLabel", readyLabel);
-            (Button back, Text backLabel) = StudioInterface.ChangingButton(holder, "Back", nameof(GameText.Back), 7);
+            (Button back, Text backLabel) = StudioInterface.ChangingButton(holder, "Back", nameof(GameText.Back), 6);
             Fields.Set(page, "backButton", back);
             Fields.Set(page, "backLabel", backLabel);
 

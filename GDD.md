@@ -38,8 +38,8 @@ Each goal feeds the next: a good shot fills the proof meter, a won match fills a
 
 A match is one trip to the forest, from the studio to the front page of the newspaper.
 
-1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players look at albums and the best photos on the walls, and choose a level.
-2. **Packing.** Everyone chooses one of the cameras they have unlocked, their character and looks, and three distractions, and sees what the others bring. The van leaves when everyone is ready, or when the host doesn't want to wait.
+1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players look at albums and the best photos on the walls, choose a level, and decide who they are and what they wear.
+2. **Packing.** Everyone chooses one of the cameras they have unlocked, and three distractions, and sees what the others bring. The van leaves when everyone is ready, or when the host doesn't want to wait.
 3. **Van.** Everyone gets in and arrives at the edge of the forest at 6 a.m.
 4. **Hunt.** Players find Bigfoot, photograph him, and escape.
 5. **Bank.** Photos count only when delivered to the van, which also refills film.
@@ -376,11 +376,11 @@ Every level uses the same forest with harder conditions and a higher proof targe
 
 ### Characters
 
-There will be about 8 characters to choose from, each one a different person. The man with the mustache, the Adventurer, is only the first. Everyone starts with him, and the others are unlocked with achievements (*proposed*: that he is the free one).
+There will be about 8 characters to choose from, each one a different person. The man with the mustache, the Adventurer, is only the first. Everyone starts with him, and the others are unlocked with achievements (*proposed*: that he is the free one). Until there are achievements, all of them are open.
 
 - A character only changes how you look. They all move, hide and take photos the same way.
 - All of them are built on the same body: `BodyTemplate.blend` for men and `BodyTemplateFemale.blend` for women, which only differs in small things, like a softer jaw, a narrower waist and a small chest. So they share skeleton, height, animations and outfits. What makes each one different is the face, the hair, the skin and the clothes.
-- Friends must recognize each other from far away, so each character has an outline of their own and one big garment that takes the player’s color, like the Adventurer’s sweater. Two players can choose the same character, and the color tells them apart (*proposed*).
+- Friends must recognize each other from far away, so each character has an outline of their own and one big garment that takes the player’s color, like the Adventurer’s sweater. Two players can choose the same character, and the same color too: the game calls them by their name.
 - Every character can also be in a wheelchair, as a variant of them that nobody has to unlock (*proposed*). Any number of players can use one at the same time. It rolls by itself, as if they moved it with their mind, so their hands stay on the camera and the photos. It is only for the eyes: speed, size, jump, noise and what they see are the same as on foot. To crouch, they curve their back and lower their head.
 - Other variants that Santiago has in mind: a prosthetic leg, and a missing hand.
 - No pink, which is only for yogurt.
@@ -431,7 +431,9 @@ Albums still unlock cameras and cosmetics. Both are always visible in the studio
 
 ### Customization
 
-Players can change their character, outfit, camera model, camera skin and stun animation. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
+Players can change their character, its color, hat, outfit, camera model, camera skin and stun animation. Every hat and outfit fits every character.
+
+The selection screen is in the studio. First each player chooses a character and a color, and writes their name, which is the one of Steam if they write nothing. Then they choose what to wear. The whole group poses there, each character in their own way, and everyone sees the others change. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
 
 ### The studio
 

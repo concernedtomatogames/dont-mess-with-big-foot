@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace DontMess.Editor
 {
     /// <summary>
-    /// Builds the photographer: the Adventurer, with the camera, the photos and the clothes that they can wear.
+    /// Builds the photographer: the body of <see cref="FigurePrefab"/>, with the camera and the photos.
     /// </summary>
     public static class PhotographerPrefab
     {
@@ -20,35 +20,23 @@ namespace DontMess.Editor
         const string ControllerPath = "Assets/Animations/Controllers/Photographer.controller";
         // Made for people, so they work on any Humanoid.
         const string Clips = "Assets/Animations/BigFoot/";
-        /// <summary>ArtSource/Outfits/build_outfits.py makes them, on the bones of the Adventurer.</summary>
-        static readonly (Outfit outfit, string model)[] Wardrobe =
-        {
-            (Outfit.Hat, BlendImport.Outfits[0]),
-            (Outfit.Gardener, BlendImport.Outfits[1]),
-        };
 
         const float Height = 1.75f;
         const float Radius = 0.3f;
 
-        /// <summary>
-        /// The share of the screen's height under which each level gives way to the next. The game multiplies it by the LOD
-        /// bias of the quality level. The last one never goes away.
-        /// </summary>
-        static readonly float[] LevelHeights = { 0.55f, 0.22f, 0.08f, 0.0001f };
-
         [MenuItem("Tools/Big Foot/Rebuild Photographer")]
         public static void Rebuild()
         {
+            FigurePrefab.Rebuild();
             var root = new GameObject("Photographer");
             root.AddComponent<NetworkObject>();
-            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CameraAssets.AdventurerPath));
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(CameraAssets.Load<GameObject>(FigurePrefab.Path));
             model.name = "Figure";
             model.transform.SetParent(root.transform, false);
-            Object[] figure = SetLevels(model.GetComponent<LODGroup>());
             HeldItems items = CameraAssets.AddItems(model.transform);
             var animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = BuildController();
-            animator.applyRootMotion = false;
+            var figure = model.GetComponent<Figure>();
 
             var controller = root.AddComponent<CharacterController>();
             controller.height = Height;
@@ -66,10 +54,7 @@ namespace DontMess.Editor
             sync.SyncScaleY = false;
             sync.SyncScaleZ = false;
 
-            var photographer = root.AddComponent<Photographer>();
-            Fields.Set(photographer, "figure", figure);
-            Fields.Set(photographer, "clothesPaint", CameraAssets.Load<Material>(CameraAssets.ClothesMaterial));
-
+            root.AddComponent<Photographer>();
             root.AddComponent<PhotographerMovement>();
             var art = CameraAssets.Load<CameraArt>(CameraAssets.ArtPath);
             var hand = root.AddComponent<PhotoHand>();
@@ -87,7 +72,7 @@ namespace DontMess.Editor
             Fields.Set(root.AddComponent<StunPictures>(), "art", art);
             root.AddComponent<PhotographerView>();
             root.AddComponent<PhotographerVoice>();
-            root.AddComponent<PhotographerFace>();
+            Fields.Set(root.AddComponent<PhotographerFace>(), "figure", figure);
             var body = root.AddComponent<PhotographerBody>();
             Fields.Set(body, "animator", animator);
             Fields.Set(body, "items", items);
@@ -95,7 +80,7 @@ namespace DontMess.Editor
             Fields.Set(body, "runClipSpeed", SpeedOf("run", animator));
             var look = root.AddComponent<PhotographerLook>();
             Fields.Set(look, "items", items);
-            FillWardrobe(look, model);
+            Fields.Set(look, "figure", figure);
             WheelchairAssets.AddTo(root, model.transform);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
@@ -106,65 +91,10 @@ namespace DontMess.Editor
             Object.DestroyImmediate(root);
         }
 
-        /// <summary>Each outfit is one more mesh on the bones of the body, in all of its levels of detail.</summary>
-        static void FillWardrobe(PhotographerLook look, GameObject figure)
-        {
-            var materials = new ForestMaterials();
-            Dictionary<string, Transform> bones = figure.GetComponentInChildren<SkinnedMeshRenderer>(true).bones.ToDictionary(one => one.name);
-            var group = figure.GetComponent<LODGroup>();
-            LOD[] levels = group.GetLODs();
-            var serialized = new SerializedObject(look);
-            SerializedProperty list = serialized.FindProperty("wardrobe");
-            list.arraySize = Wardrobe.Length;
-            for (int i = 0; i < Wardrobe.Length; i++)
-            {
-                (Outfit outfit, string path) = Wardrobe[i];
-                var made = CameraAssets.Load<GameObject>(path).GetComponentInChildren<SkinnedMeshRenderer>();
-                var clothes = new GameObject(outfit.ToString());
-                clothes.transform.SetParent(figure.transform, false);
-                var skin = clothes.AddComponent<SkinnedMeshRenderer>();
-                skin.sharedMesh = made.sharedMesh;
-                skin.sharedMaterials = made.sharedMaterials.Select(one => materials.Shared(one.name)).ToArray();
-                skin.bones = Array.ConvertAll(made.bones, one => bones.TryGetValue(one.name, out Transform own) ? own
-                    : throw new InvalidDataException(path + " needs the bone " + one.name + ", which the Adventurer doesn't have"));
-                skin.rootBone = bones[made.rootBone.name];
-                skin.localBounds = made.localBounds;
-                for (int level = 0; level < levels.Length; level++)
-                {
-                    levels[level].renderers = levels[level].renderers.Append(skin).ToArray();
-                }
-
-                SerializedProperty one = list.GetArrayElementAtIndex(i);
-                one.FindPropertyRelative("outfit").intValue = (int)outfit;
-                one.FindPropertyRelative("model").objectReferenceValue = clothes;
-            }
-
-            group.SetLODs(levels);
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>Returns the body of every level.</summary>
-        static Object[] SetLevels(LODGroup group)
-        {
-            LOD[] levels = group.GetLODs();
-            if (levels.Length != LevelHeights.Length)
-            {
-                throw new InvalidDataException("The Adventurer has " + levels.Length + " levels of detail. Run ArtSource/Adventurer/levels.py");
-            }
-
-            for (int i = 0; i < levels.Length; i++)
-            {
-                levels[i].screenRelativeTransitionHeight = LevelHeights[i];
-            }
-
-            group.SetLODs(levels);
-            return levels.SelectMany(level => level.renderers).ToArray<Object>();
-        }
-
         /// <summary>
         /// Standing, walking and running, by Pace: 0, 1 and 2. Rate makes the legs go as fast as the ground, or backwards.
         /// </summary>
-        static AnimatorController BuildController()
+        internal static AnimatorController BuildController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (controller != null)

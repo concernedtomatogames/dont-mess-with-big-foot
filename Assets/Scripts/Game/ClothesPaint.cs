@@ -1,38 +1,28 @@
-using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace DontMess
 {
-    /// <summary>
-    /// The texture of a character with their clothes in another color. Each color is painted once, when somebody first needs it.
-    /// </summary>
-    [AutoStaticsCleanup]
-    public static partial class ClothesPaint
+    /// <summary>The texture of a character with their clothes in another color.</summary>
+    public static class ClothesPaint
     {
         const int Size = 1024;
 
         static readonly int Color = Shader.PropertyToID("_Color");
-        static readonly Dictionary<int, RenderTexture> Painted = new();
 
-        public static Texture For(Material paint, int slot, Color color)
+        /// <summary>Whoever asks for it has to release it.</summary>
+        public static RenderTexture Empty(string name) => new(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
         {
-            if (Painted.TryGetValue(slot, out RenderTexture texture) && texture != null && texture.IsCreated())
-            {
-                return texture;
-            }
+            name = name,
+            useMipMap = true,
+            autoGenerateMips = true,
+            filterMode = FilterMode.Trilinear,
+        };
 
-            texture = new RenderTexture(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
-            {
-                name = "Clothes " + slot,
-                useMipMap = true,
-                autoGenerateMips = true,
-                filterMode = FilterMode.Trilinear,
-            };
+        /// <param name="paint">The one of the character. It knows their texture and where their clothes are.</param>
+        public static void Paint(Material paint, Color color, RenderTexture onto)
+        {
             paint.SetColor(Color, color);
-            Graphics.Blit(paint.mainTexture, texture, paint);
-            Painted[slot] = texture;
-            return texture;
+            Graphics.Blit(paint.mainTexture, onto, paint);
         }
     }
 }

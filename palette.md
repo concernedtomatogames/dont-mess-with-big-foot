@@ -158,6 +158,7 @@ is the one of the boat, and their metal is the one of his home.
 | `petal` | #FBC531 | Sunflowers |
 | `leaf` | #4E9A34 | Leaves and stalks |
 | `leafLight` | #8CC63F | Cabbages and young leaves |
+| `denim` | #3E5F96 | The cloth of the bucket hat |
 | `soil` | #6B4429 | Wet earth |
 | `soilDark` | #43291A | Its furrows |
 
@@ -337,9 +338,10 @@ From `ArtSource/Props/build_props.py`. Temporary, until the final models replace
 
 ## Players
 
-One for each place in the group, from `Assets/Scripts/Game/Photographer.cs`.
+What a player can choose for the clothes of their character, from `Assets/Scripts/Game/Characters/ClothesColor.cs`. Whoever hasn't
+chosen has the one of their place in the group.
 
-| Player | Color | Hex |
+| Place | Color | Hex |
 | --- | --- | --- |
 | 1 | Teal | #2E8078 |
 | 2 | Yellow | #EDC23B |
@@ -347,6 +349,12 @@ One for each place in the group, from `Assets/Scripts/Game/Photographer.cs`.
 | 4 | Red | #BF4538 |
 | 5 | Purple | #8C5CA8 |
 | 6 | Cream | #EDE8D6 |
+|  | Green | #5B9A3C |
+|  | Sky blue | #62B6DC |
+|  | Navy blue | #2B3A67 |
+|  | Burgundy | #7A2438 |
+|  | Olive | #8A8B3A |
+|  | Charcoal | #43484F |
 
 ## Interface
 

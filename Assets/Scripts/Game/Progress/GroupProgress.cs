@@ -13,7 +13,7 @@ namespace DontMess
         public int stars;
         /// <summary>Its name and not its number, so the list of activities can change its order.</summary>
         public string activity;
-        /// <summary>The place in the group of who took it, from 0. Players have no names.</summary>
+        /// <summary>The name of who took it. Before they had names it was their place in the group, from 0.</summary>
         public string photographer;
         /// <summary>Of the image, to notice damage.</summary>
         public string checksum;

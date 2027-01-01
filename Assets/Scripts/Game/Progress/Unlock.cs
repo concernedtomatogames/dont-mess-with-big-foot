@@ -8,6 +8,8 @@ namespace DontMess
         Outfit,
         CameraSkin,
         StunAnimation,
+        Character,
+        Hat,
     }
 
     /// <summary>Something that a player can choose in the studio, once they have it.</summary>
@@ -16,14 +18,17 @@ namespace DontMess
         /// <summary>It goes in the save files, so it must never change.</summary>
         public readonly string Id;
         public readonly UnlockKind Kind;
-        /// <summary>Everyone has it from the start. There is one of each kind.</summary>
+        /// <summary>Everyone has it from the start. The first one of each kind is what they use until they choose.</summary>
         public readonly bool IsFree;
+        /// <summary>Whoever gets this one has it too. Null if it comes alone.</summary>
+        public readonly Unlock ComesWith;
 
-        public Unlock(string id, UnlockKind kind, bool isFree = false)
+        public Unlock(string id, UnlockKind kind, bool isFree = false, Unlock comesWith = null)
         {
             Id = id;
             Kind = kind;
             IsFree = isFree;
+            ComesWith = comesWith;
         }
 
         public override string ToString() => Id;
@@ -38,8 +43,21 @@ namespace DontMess
         public static readonly Unlock NightCamera = new("camera-night", UnlockKind.Camera);
 
         public static readonly Unlock PlainOutfit = new("outfit-plain", UnlockKind.Outfit, true);
-        public static readonly Unlock SimpleHat = new("outfit-simple-hat", UnlockKind.Outfit);
         public static readonly Unlock Gardener = new("outfit-gardener", UnlockKind.Outfit);
+        public static readonly Unlock Scarf = new("outfit-scarf", UnlockKind.Outfit, true);
+
+        public static readonly Unlock NoHat = new("hat-none", UnlockKind.Hat, true);
+        // It was an outfit when the first saves were made.
+        public static readonly Unlock SimpleHat = new("outfit-simple-hat", UnlockKind.Hat);
+        public static readonly Unlock StrawHat = new("hat-straw", UnlockKind.Hat, comesWith: Gardener);
+        public static readonly Unlock Beanie = new("hat-beanie", UnlockKind.Hat, true);
+        public static readonly Unlock BucketHat = new("hat-bucket", UnlockKind.Hat, true);
+
+        // All of them are free for now. Later an album or an achievement will give the others: see 4.12 in TO-DO.md.
+        public static readonly Unlock Adventurer = new("character-adventurer", UnlockKind.Character, true);
+        public static readonly Unlock Birdwatcher = new("character-birdwatcher", UnlockKind.Character, true);
+        public static readonly Unlock DiscoChampion = new("character-disco-champion", UnlockKind.Character, true);
+        public static readonly Unlock Explorer = new("character-explorer", UnlockKind.Character, true);
 
         public static readonly Unlock PlainSkin = new("skin-plain", UnlockKind.CameraSkin, true);
         public static readonly Unlock YogurtSkin = new("skin-yogurt", UnlockKind.CameraSkin);
@@ -51,7 +69,9 @@ namespace DontMess
         public static readonly IReadOnlyList<Unlock> All = new[]
         {
             StandardCamera, SteadyCamera, ZoomCamera, NightCamera,
-            PlainOutfit, SimpleHat, Gardener,
+            PlainOutfit, Gardener, Scarf,
+            NoHat, SimpleHat, StrawHat, Beanie, BucketHat,
+            Adventurer, Birdwatcher, DiscoChampion, Explorer,
             PlainSkin, YogurtSkin, GoldenSkin,
             PlainStun,
         };

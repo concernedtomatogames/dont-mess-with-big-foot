@@ -130,14 +130,14 @@ namespace DontMess
             bool won = flow.Stage == MatchStage.Won;
             headline.text = won ? GameText.Win : GameText.Loss;
             story.text = won ? GameText.Proof(meter.Count, meter.Points) : GameText.Of(flow.Why, meter.Points, meter.Target);
-            int who = won ? FrontPage.Current.SlotOf(meter.Best.Author) : FrontPage.Current.WorstFallOf;
+            string who = won ? FrontPage.Current.NameOf(meter.Best.Author) : FrontPage.Current.WorstFallOf;
             bool hasPicture = won ? meter.Count > 0 : FrontPage.Current.WorstFall != 0;
             caption.text = !hasPicture ? "" : won ? GameText.PhotoBy(who) : GameText.FallOf(who);
 
             var lines = new List<string>();
             foreach (FrontPage.Place place in FrontPage.Current.Ranking(meter))
             {
-                lines.Add($"{lines.Count + 1}.  {GameText.Photographer(place.Slot)}  {GameText.Number(place.Points)}");
+                lines.Add($"{lines.Count + 1}.  {place.Name}  {GameText.Number(place.Points)}");
             }
 
             ranking.text = lines.Count > 0 ? string.Join("\n", lines) : GameText.NoPhotos;

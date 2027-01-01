@@ -16,8 +16,6 @@ namespace DontMess.Editor
         public const string RulesPath = "Assets/Settings/PhotoRules.asset";
         public const string HeldItemsPath = "Assets/Prefabs/HeldItems.prefab";
         public const string DroppedPath = "Assets/Prefabs/DroppedPhoto.prefab";
-        public const string AdventurerPath = Characters + "Adventurer.blend";
-        public const string ClothesMaterial = Materials + "ClothesPaint.mat";
         public const string ViewfinderMaterial = Materials + "Viewfinder.mat";
         public const string PolaroidPath = "Assets/Meshes/Interactables/Polaroid.blend";
         const string PhotoPath = "Assets/Meshes/Interactables/Photo.blend";
@@ -31,7 +29,7 @@ namespace DontMess.Editor
             AssetDatabase.Refresh();
             BuildArt();
             GetOrCreate<PhotoRules>(RulesPath);
-            DressAdventurer();
+            DressCharacters();
 
             Material front = MaterialAt("PhotoFront", "Universal Render Pipeline/Lit");
             // The film shines a little.
@@ -68,24 +66,19 @@ namespace DontMess.Editor
             EditorUtility.SetDirty(art);
         }
 
-        /// <summary>The materials of the characters that nobody can choose yet. See 4.13 in TO-DO.md.</summary>
-        [MenuItem("Tools/Big Foot/Rebuild Characters")]
-        public static void DressOthers()
+        /// <summary>The materials of everyone that the players can be.</summary>
+        static void DressCharacters()
         {
-            AssetDatabase.Refresh();
-            DressCharacter("Birdwatcher", "Dyed");
-            DressCharacter("DiscoChampion", "Dyed");
-            DressCharacter("Explorer", "Dyed");
-            AssetDatabase.SaveAssets();
+            foreach (CharacterKind one in System.Enum.GetValues(typeof(CharacterKind)))
+            {
+                DressCharacter(one.ToString(), one == CharacterKind.Adventurer ? "Sweater" : "Dyed");
+            }
         }
 
-        static void DressAdventurer()
-        {
-            DressCharacter("Adventurer", "Sweater");
-            Material paint = MaterialAt("ClothesPaint", "Dont Mess/Clothes Paint");
-            paint.SetTexture("_MainTex", Load<Texture2D>(Characters + "Adventurer_BaseColor.png"));
-            paint.SetTexture("_Mask", Load<Texture2D>(Characters + "Adventurer_Sweater.png"));
-        }
+        public static string ModelOf(CharacterKind character) => Characters + character + ".blend";
+
+        /// <summary>What gives the clothes of a character another color.</summary>
+        public static Material PaintOf(CharacterKind character) => Load<Material>(Materials + character + "Paint.mat");
 
         /// <param name="dyed">The texture that shows where the garment with the player's color is.</param>
         static void DressCharacter(string character, string dyed)
@@ -103,6 +96,11 @@ namespace DontMess.Editor
             material.EnableKeyword("_METALLICSPECGLOSSMAP");
             Remap(path + ".blend", character, material);
 
+            Material paint = MaterialAt(character + "Paint", "Dont Mess/Clothes Paint");
+            paint.SetTexture("_MainTex", Load<Texture2D>(path + "_BaseColor.png"));
+            paint.SetTexture("_Mask", Load<Texture2D>($"{path}_{dyed}.png"));
+            paint.SetColor("_Old", ColorUnder(path + "_BaseColor.png", $"{path}_{dyed}.png"));
+
             static void Import(string texture, TextureImporterType type, bool colors)
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(texture);
@@ -113,6 +111,31 @@ namespace DontMess.Editor
                     importer.SaveAndReimport();
                 }
             }
+        }
+
+        /// <summary>The usual color of a texture where a mask is white. The paint keeps what is lighter or darker than it.</summary>
+        static Color ColorUnder(string texture, string mask)
+        {
+            var colors = new Texture2D(2, 2);
+            var where = new Texture2D(2, 2);
+            colors.LoadImage(File.ReadAllBytes(texture));
+            where.LoadImage(File.ReadAllBytes(mask));
+            Color sum = Color.clear;
+            const int steps = 256;
+            for (int i = 0; i < steps * steps; i++)
+            {
+                float u = (i % steps + 0.5f) / steps, v = (i / steps + 0.5f) / steps;
+                float share = where.GetPixelBilinear(u, v).r;
+                Color one = colors.GetPixelBilinear(u, v).linear * share;
+                one.a = share;
+                sum += one;
+            }
+
+            Object.DestroyImmediate(colors);
+            Object.DestroyImmediate(where);
+            Color middle = sum / sum.a;
+            middle.a = 1f;
+            return middle.gamma;
         }
 
         static void BuildHeldItems()

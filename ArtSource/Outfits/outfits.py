@@ -1,5 +1,6 @@
-"""The clothes that the photographers win: a felt hat, and everything a gardener needs. Coordinates are Unity's, in meters, around an
-Adventurer who stands at the origin and looks at +z. The studio uses the same shapes to hang them on its wall."""
+"""The shapes of the hats: two that the photographers win, of felt and of straw, and two that everyone has from the start, a knitted
+beanie and a bucket hat. Coordinates are Unity's, in meters, and each hat starts at the height 0, around the y axis. The studio uses
+the same shapes to hang them on its wall. build_outfits.py finds the size for each head."""
 import math
 import os
 import sys
@@ -60,7 +61,7 @@ def rings(kit, profile, paint, shape, sides, sharp=45):
                 ring = ring[:3]
             elif profile[i][0] < 1e-4:
                 ring = ring[1:]
-            kit.face([one[0] for one in ring], [one[1] for one in ring], THINGS)
+            kit.face([one[0] for one in ring], [one[1] for one in ring], sheets.owner(name))
 
 
 def felt_hat(kit):
@@ -120,8 +121,63 @@ def straw_hat(kit):
     kit.lathe([(.022, .004), (.016, .014), (0, .017)], center, out, 8, ("seeds", 0, 1, 0, .25))
 
 
-def wear(kit, hat, size=1.085):
-    """Puts a hat on his head."""
+def beanie(kit):
+    """Thick knitted wool with a fold all around and a pompom. It has been washed too hot and then stretched again."""
+    def shape(c, s, r, y):
+        high = clamp((y - .07) / .13)
+        # It is a little too tall, so its top falls to the back.
+        return Vector((c * r + .006 * high * high, y + .006 * rough(c * 1.3, s * 1.3, 5) * clamp(y / .05), s * r * 1.05 - .022 * high * high))
+
+    sides = 20
+    rings(kit, [(.209, .050), (.209, .095), (.198, .135), (.170, .170), (.120, .194), (.060, .206), (.0, .209)], ("wool", 2, .02, .98), shape, sides, sharp=70)
+    # The fold, thick and round at both of its edges.
+    rings(kit, [(.207, -.002), (.222, .004), (.226, .034), (.222, .064), (.207, .071)], ("woolFold", 2, .0, 1), shape, sides, sharp=80)
+    rings(kit, [(.0, .03), (.207, -.002)], ("woolFold", 2, .5, .1), shape, sides)
+
+    def fluffy(p):
+        return p * (1 + .11 * rough(p.x * 60, p.y * 60, p.z * 60))
+    kit.pillow((.006, .232, -.024), (.050, .046, .050), ("tuft", 0, 1, 0, 1), 2, across=12, rows=8, dent=fluffy)
+
+
+def bucket_hat(kit):
+    """Cotton with big flowers, and a brim with rows of stitches."""
+    def crown(c, s, r, y):
+        return Vector((c * r, y + .004 * rough(c * 1.6, s * 1.6, 2), s * r * 1.05))
+
+    def brim(c, s, r, y):
+        far = clamp((r - .215) / .1)
+        return Vector((c * r, y + far * (.010 * rough(c * 1.5, s * 1.5, 8) + .012 * s), s * r * 1.05))
+
+    sides = 20
+    rings(kit, [(.215, -.002), (.208, .060), (.198, .118), (.186, .142), (.150, .152), (.0, .158)], ("flowers", 2, .02, .98), crown, sides, sharp=50)
+    rings(kit, [(.217, .000), (.2155, .018)], ("hem", 4, .55, .95), crown, sides)
+    rings(kit, [(.309, -.052), (.302, -.043), (.262, -.019), (.213, .004)], ("hem", 4, .0, 1), brim, sides, sharp=60)
+    rings(kit, [(.0, .03), (.213, -.004), (.262, -.026), (.309, -.052)], ("hem", 4, 1, .0), brim, sides, sharp=60)
+
+
+def fold_up(kit, start, side, turn=1.0, wide=.62):
+    """Folds the brim up against the crown on one side, an angle from +x to +z. Somebody keeps a feather there."""
+    edge = .222
+    for k in range(start, len(kit.part.points)):
+        b, m = kit.part.points[k], kit.part.normals[k]
+        p, n = Vector((-b.x, b.z, -b.y)), Vector((-m.x, m.z, -m.y))
+        far = math.hypot(p.x, p.z)
+        if far <= edge:
+            continue
+        angle = math.atan2(p.z, p.x)
+        away = (angle - side + math.pi) % (2 * math.pi) - math.pi
+        bend = turn * math.exp(-(away / wide) ** 2)
+        out = Vector((p.x / far, 0, p.z / far))
+        spin = Matrix.Rotation(bend, 3, out.cross(UP))
+        foot = out * edge
+        kit.part.points[k] = to_blender(foot + spin @ (p - foot))
+        kit.part.normals[k] = to_blender(spin @ n)
+
+
+def wear(kit, hat, size=1.085, high=1.0, place=HEAD, fold=None, lean=LEAN):
+    """Puts a hat on a head."""
     start = len(kit.part.points)
     hat(kit)
-    move(kit, start, HEAD, Matrix.Rotation(LEAN, 3, "X") @ Matrix.Diagonal((size, 1, size)))
+    if fold is not None:
+        fold_up(kit, start, fold)
+    move(kit, start, place, Matrix.Rotation(lean, 3, "X") @ Matrix.Diagonal((size, high, size)))

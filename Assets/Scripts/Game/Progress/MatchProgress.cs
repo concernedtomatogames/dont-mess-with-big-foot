@@ -118,7 +118,7 @@ namespace DontMess
                 PhotoInfo photo = meter[i];
                 if (PhotoAlbum.Images.TryGetValue(photo.Id, out byte[] image))
                 {
-                    Progress.Group.Hang(ToAlbum(photo), FrontPage.Current.SlotOf(photo.Author).ToString(), image);
+                    Progress.Group.Hang(ToAlbum(photo), FrontPage.Current.NameOf(photo.Author), image);
                 }
             }
 

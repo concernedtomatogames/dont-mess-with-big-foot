@@ -228,6 +228,7 @@ namespace DontMess.Tests
             Assert.AreEqual(SaveState.Loaded, progress.State);
             Assert.IsTrue(progress.IsComplete(Albums.GreenThumb));
             Assert.IsTrue(progress.Has(Unlocks.Gardener));
+            Assert.IsTrue(progress.Has(Unlocks.StrawHat), "the hat of the gardener too");
             Assert.IsFalse(progress.Has(Unlocks.SimpleHat));
             Assert.AreSame(Unlocks.Gardener, progress.Chosen(UnlockKind.Outfit));
             AlbumPhoto saved = progress.PhotosOf(Albums.BestFriends)[0];
@@ -245,12 +246,43 @@ namespace DontMess.Tests
             var progress = new PlayerProgress(root);
             foreach (UnlockKind kind in Enum.GetValues(typeof(UnlockKind)))
             {
-                Assert.AreEqual(1, Unlocks.All.Count(one => one.Kind == kind && one.IsFree), kind.ToString());
-                Assert.IsTrue(progress.Chosen(kind).IsFree);
+                Assert.AreSame(Unlocks.All.First(one => one.Kind == kind && one.IsFree), progress.Chosen(kind), kind.ToString());
             }
 
             Assert.IsFalse(progress.Choose(Unlocks.ZoomCamera));
             Assert.AreSame(Unlocks.StandardCamera, progress.Chosen(UnlockKind.Camera));
+        }
+
+        [Test]
+        public void WhoTheyAreIsStillTheSameAfterARestart()
+        {
+            var progress = new PlayerProgress(root);
+            Assert.IsFalse(progress.HasChosenCharacter);
+            Assert.IsTrue(progress.Choose(Unlocks.Explorer) && progress.Choose(Unlocks.Beanie) && progress.Choose(Unlocks.Scarf));
+            progress.Color = "navy";
+            progress.Name = " Iñaki\n";
+            progress.Save();
+
+            progress = new PlayerProgress(root);
+            Assert.IsTrue(progress.HasChosenCharacter);
+            Assert.AreSame(Unlocks.Explorer, progress.Chosen(UnlockKind.Character));
+            Assert.AreSame(Unlocks.Beanie, progress.Chosen(UnlockKind.Hat));
+            Assert.AreSame(Unlocks.Scarf, progress.Chosen(UnlockKind.Outfit));
+            Assert.AreEqual("navy", progress.Color);
+            Assert.AreEqual("Iñaki", progress.Name);
+        }
+
+        [Test]
+        public void TheHatThatWasAnOutfitIsStillOn()
+        {
+            var old = new SavedData<PlayerData>(root, "player.save");
+            old.Data.unlocked.Add("outfit-simple-hat");
+            old.Data.outfit = "outfit-simple-hat";
+            old.Save();
+
+            var progress = new PlayerProgress(root);
+            Assert.AreSame(Unlocks.SimpleHat, progress.Chosen(UnlockKind.Hat));
+            Assert.AreSame(Unlocks.PlainOutfit, progress.Chosen(UnlockKind.Outfit));
         }
 
         [Test]

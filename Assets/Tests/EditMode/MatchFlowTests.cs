@@ -22,8 +22,8 @@ namespace DontMess.Tests
         public void EveryonesBestPhotoIsInTheRankingFromBestToWorst()
         {
             var photos = new[] { Photo(0, 1, 300), Photo(4, 1, 900), Photo(0, 2, 450), Photo(9, 1, 100) };
-            var ranking = FrontPage.Rank(photos, client => client == 9 ? -1 : (int)client);
-            CollectionAssert.AreEqual(new[] { 4, 0, -1 }, ranking.ConvertAll(one => one.Slot));
+            var ranking = FrontPage.Rank(photos, client => "Player " + client);
+            CollectionAssert.AreEqual(new[] { "Player 4", "Player 0", "Player 9" }, ranking.ConvertAll(one => one.Name));
             CollectionAssert.AreEqual(new[] { 900, 450, 100 }, ranking.ConvertAll(one => one.Points));
         }
 

@@ -64,7 +64,7 @@ namespace DontMess
                 : GameText.AboutLevel(studio.Level);
             goLabel.text = studio.IsServer ? GameText.PackTheBags : GameText.HostDecides;
             people.text = string.Join("     ", Enumerable.Range(0, studio.Count).Select(i =>
-                GameText.Photographer(studio[i].Slot) + ": " + GameText.Of(CameraModel.Of(studio[i].Camera).Item)));
+                GameText.NameOf(studio[i].Name, studio[i].Slot) + ": " + GameText.Of(CameraModel.Of(studio[i].Camera).Item)));
 
             emptyWall.SetActive(studio.Wall.Count == 0);
             for (int i = 0; i < frames.Length; i++)
@@ -75,7 +75,7 @@ namespace DontMess
                 {
                     Studio.Frame photo = studio.Wall[i];
                     frames[i].texture = photo.Picture;
-                    frameLabels[i].text = GameText.Number(photo.Points) + "\n" + GameText.Photographer(photo.Slot);
+                    frameLabels[i].text = GameText.Number(photo.Points) + "\n" + photo.Photographer;
                 }
             }
         }

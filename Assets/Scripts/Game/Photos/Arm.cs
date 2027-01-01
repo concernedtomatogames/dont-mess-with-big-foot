@@ -42,6 +42,7 @@ namespace DontMess
             public Quaternion Rest;
             public Vector3 Axis;
             public bool IsThumb;
+            public bool IsIndex;
             public bool IsTip;
         }
 
@@ -77,6 +78,7 @@ namespace DontMess
                         Rest = bone.localRotation,
                         Axis = bone.InverseTransformDirection(axis.normalized),
                         IsThumb = thumb,
+                        IsIndex = finger == "Index",
                         IsTip = i == 2,
                     });
                 }
@@ -93,12 +95,13 @@ namespace DontMess
         }
 
         /// <summary>Closes the fingers, in degrees for the first and the second joint.</summary>
-        public void Curl(float finger, float fingerTip, float thumb, float thumbTip)
+        /// <param name="index">How much of it the index finger does. With 0 it points at something.</param>
+        public void Curl(float finger, float fingerTip, float thumb, float thumbTip, float index = 1f)
         {
             foreach (Joint joint in joints)
             {
                 float angle = joint.IsThumb ? joint.IsTip ? thumbTip : thumb : joint.IsTip ? fingerTip : finger;
-                joint.Bone.localRotation = joint.Rest * Quaternion.AngleAxis(angle, joint.Axis);
+                joint.Bone.localRotation = joint.Rest * Quaternion.AngleAxis(joint.IsIndex ? angle * index : angle, joint.Axis);
             }
         }
     }

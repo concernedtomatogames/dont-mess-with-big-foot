@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Collections;
 using Unity.Netcode;
 
 namespace DontMess
@@ -10,13 +11,13 @@ namespace DontMess
         /// <summary>One line of the ranking.</summary>
         public readonly struct Place
         {
-            public readonly int Slot;
+            public readonly string Name;
             /// <summary>Of their best photo.</summary>
             public readonly int Points;
 
-            public Place(int slot, int points)
+            public Place(string name, int points)
             {
-                Slot = slot;
+                Name = name;
                 Points = points;
             }
         }
@@ -26,14 +27,16 @@ namespace DontMess
             public ulong Picture;
             public int Points;
             public int Slot;
+            public FixedString64Bytes Name;
         }
 
         struct Person : INetworkSerializeByMemcpy, System.IEquatable<Person>
         {
             public ulong Client;
             public int Slot;
+            public FixedString64Bytes Name;
 
-            public bool Equals(Person other) => Client == other.Client && Slot == other.Slot;
+            public bool Equals(Person other) => Client == other.Client && Slot == other.Slot && Name == other.Name;
         }
 
         readonly NetworkVariable<Fall> worst = new();
@@ -46,8 +49,8 @@ namespace DontMess
         /// <summary>The number of the picture of the most embarrassing fall, or zero if nobody fell.</summary>
         public ulong WorstFall => worst.Value.Picture;
 
-        /// <summary>The place in the group of whoever fell like that.</summary>
-        public int WorstFallOf => worst.Value.Slot;
+        /// <summary>The name of whoever fell like that.</summary>
+        public string WorstFallOf => GameText.NameOf(worst.Value.Name, worst.Value.Slot);
 
         /// <summary>Everyone has finished with the newspaper. Only the host knows it.</summary>
         public bool WasReadByEveryone
@@ -82,7 +85,14 @@ namespace DontMess
             }
         }
 
-        public void ReportFacts(Dictionary<string, string> facts) => facts["fall"] = WorstFall.ToString();
+        public void ReportFacts(Dictionary<string, string> facts)
+        {
+            facts["fall"] = WorstFall.ToString();
+            foreach (Person one in people)
+            {
+                facts["name of " + one.Slot] = one.Name.ToString();
+            }
+        }
 
         void Update()
         {
@@ -93,31 +103,48 @@ namespace DontMess
 
             foreach (Photographer one in Photographer.All)
             {
-                var person = new Person { Client = one.OwnerClientId, Slot = one.Slot };
-                if (one.Slot >= 0 && !people.Contains(person))
+                if (one.Slot < 0)
+                {
+                    continue;
+                }
+
+                var person = new Person { Client = one.OwnerClientId, Slot = one.Slot, Name = Studio.NameFor(one.OwnerClientId) };
+                int known = IndexOf(one.OwnerClientId);
+                if (known < 0)
                 {
                     people.Add(person);
+                }
+                else if (!people[known].Equals(person))
+                {
+                    // Their name came a little later than they did.
+                    people[known] = person;
                 }
             }
         }
 
         /// <summary>Only for the host. The last one of two equal falls wins, because everyone remembers it better.</summary>
-        public void Consider(ulong picture, int points, int slot)
+        public void Consider(ulong picture, int points, Photographer who)
         {
             if (WorstFall == 0 || points >= worst.Value.Points)
             {
-                worst.Value = new Fall { Picture = picture, Points = points, Slot = slot };
+                worst.Value = new Fall { Picture = picture, Points = points, Slot = who.Slot, Name = Studio.NameFor(who.OwnerClientId) };
             }
         }
 
-        /// <summary>The place in the group of whoever took that photo, or -1.</summary>
-        public int SlotOf(ulong author)
+        /// <summary>Of whoever took that photo, also if they left.</summary>
+        public string NameOf(ulong author)
+        {
+            int index = IndexOf(author);
+            return index >= 0 ? GameText.NameOf(people[index].Name, people[index].Slot) : GameText.Photographer(-1);
+        }
+
+        int IndexOf(ulong client)
         {
             for (int i = 0; i < people.Count; i++)
             {
-                if (people[i].Client == author)
+                if (people[i].Client == client)
                 {
-                    return people[i].Slot;
+                    return i;
                 }
             }
 
@@ -133,11 +160,11 @@ namespace DontMess
                 photos.Add(meter[i]);
             }
 
-            return Rank(photos, SlotOf);
+            return Rank(photos, NameOf);
         }
 
-        public static List<Place> Rank(IEnumerable<PhotoInfo> photos, System.Func<ulong, int> slotOf) =>
-            photos.GroupBy(one => one.Author).Select(own => new Place(slotOf(own.Key), own.Max(one => one.Points)))
+        public static List<Place> Rank(IEnumerable<PhotoInfo> photos, System.Func<ulong, string> nameOf) =>
+            photos.GroupBy(one => one.Author).Select(own => new Place(nameOf(own.Key), own.Max(one => one.Points)))
                 .OrderByDescending(one => one.Points).ToList();
     }
 }

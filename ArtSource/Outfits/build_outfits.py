@@ -1,11 +1,14 @@
-"""Makes the outfits, Hat.blend and Gardener.blend, each one a single mesh on the same skeleton as the Adventurer, so they move with
-any photographer. The apron lies on his real body and the gloves are his own hands, a little bigger.
+"""Makes everything that the photographers can wear. Each .blend has one thing, cut once for each of the characters, like
+Scarf_Explorer: a single mesh on their skeleton, so it moves with them. The cloth lies on what they really wear, the hats leave room
+for their hair, and the gloves are their own hands, a little bigger.
 
-Run headless from the repository root, after paint_things.py:
-  blender -b Assets/Meshes/Characters/Photographer/Adventurer.blend -P ArtSource/Outfits/build_outfits.py -- [NAME ...] [--force] [--render FOLDER]
+Run headless from the repository root, after paint_things.py and paint_clothes.py:
+  blender -b --factory-startup -P ArtSource/Outfits/build_outfits.py -- [NAME ...] [--force] [--render FOLDER]
 
-It never replaces a file that it already made unless --force says so, because they are meant to be edited by hand.
+It never replaces a file that it already made unless --force says so, because they are meant to be edited by hand. A new character
+only needs its name in CHARACTERS.
 """
+import functools
 import math
 import os
 import sys
@@ -23,33 +26,126 @@ from kit import Kit, clamp, smooth  # noqa: E402
 from things import AHEAD, THINGS, UP, sheet  # noqa: E402
 
 FOLDER = os.path.abspath(os.path.join(HERE, "..", "..", "Assets", "Meshes", "Characters", "Photographer"))
-AWAY = .011         # how far the apron is from his clothes
+CHARACTERS = ("Adventurer", "Birdwatcher", "DiscoChampion", "Explorer")
+AWAY = .011         # how far the apron is from the clothes
+HATS = {"FeltHat": outfits.felt_hat, "StrawHat": outfits.straw_hat, "Beanie": outfits.beanie, "BucketHat": outfits.bucket_hat}
+# How high each hat sits. Lower would push the hair of this character through it.
+HIGH = {"FeltHat": 1.640, "StrawHat": 1.640, "Beanie": 1.622, "BucketHat": 1.632}
+HIGHER = {"Birdwatcher": {"Beanie": -.008}, "DiscoChampion": {"Beanie": -.030, "FeltHat": -.012, "StrawHat": -.012, "BucketHat": -.012},
+          "Explorer": {"Beanie": -.030, "FeltHat": -.014, "StrawHat": -.014, "BucketHat": -.014}}
 
 
 def unity(p):
     return Vector((-p[0], p[2], -p[1]))
 
 
+def islands(mesh):
+    """The separate pieces of a model, as sets of points."""
+    parent, places = list(range(len(mesh.vertices))), {}
+
+    def root(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    for v in mesh.vertices:
+        same = places.setdefault(tuple(round(c, 5) for c in v.co), v.index)
+        parent[root(v.index)] = root(same)
+    for e in mesh.edges:
+        parent[root(e.vertices[0])] = root(e.vertices[1])
+    found = {}
+    for v in mesh.vertices:
+        found.setdefault(root(v.index), set()).add(v.index)
+    return list(found.values())
+
+
 class Body:
-    """The Adventurer, to dress him."""
+    """One of the characters, to dress them."""
 
-    def __init__(self):
-        self.mesh = bpy.data.objects["Adventurer_LOD0"]
-        self.names = {g.index: g.name for g in self.mesh.vertex_groups}
-        points = [unity(v.co) for v in self.mesh.data.vertices]
-        part = {g.index for g in self.mesh.vertex_groups if g.name in ("Part_Body", "Part_Leg_L", "Part_Leg_R")}
-        own = {v.index for v in self.mesh.data.vertices if any(g.group in part and g.weight > .5 for g in v.groups)}
-        self.tree = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in self.mesh.data.polygons if all(i in own for i in f.vertices)])
+    def __init__(self, name):
+        self.name = name
+        self.mesh, self.hands = bpy.data.objects[name + "_LOD0"], bpy.data.objects[name + "_LOD1"]
+        data = self.mesh.data
+        points = [unity(v.co) for v in data.vertices]
+        self.feather, loose = None, set()
+        for piece in islands(data):
+            low, top = (Vector([f(points[i][a] for i in piece) for a in range(3)]) for f in (min, max))
+            # What hangs in front of the chest stays over the cloth: the binoculars, and a braid.
+            if low.z > .115 and top.y < 1.0 and low.y > .8:
+                loose |= piece
+            if low.x < -.27 and low.y > 1.5:
+                self.feather = math.atan2((low.z + top.z) / 2, (low.x + top.x) / 2)
+                loose |= piece
+        of_body = self.group("Part_Body", "Part_Leg_L", "Part_Leg_R") - loose
+        self.tree = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in of_body for i in f.vertices)])
+        everything = set(range(len(points))) - loose - self.group("Part_Arm_L", "Part_Arm_R", "Part_Hand_L", "Part_Hand_R")
+        below = {i for i in everything if points[i].y < 1.30}
+        self.neck = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in below for i in f.vertices)])
+        self.hair = [points[i] for i in self.group("Part_Head") - loose if points[i].y > 1.5]
 
-    def around(self, angle, y, away=AWAY):
-        """The surface of his clothes at a height. The angle 0 is in front and grows to his left."""
+    def group(self, *names):
+        part = {g.index for g in self.mesh.vertex_groups if g.name in names}
+        return {v.index for v in self.mesh.data.vertices if any(g.group in part and g.weight > .5 for g in v.groups)}
+
+    @functools.lru_cache(maxsize=None)
+    def far(self, angle, y, neck=False):
         way = Vector((-math.sin(angle), 0, math.cos(angle)))
-        hit = self.tree.ray_cast(Vector((0, y, 0)) + way, -way, 1)[0]
-        return (hit if hit else Vector((0, y, 0)) + way * .14) + way * away
+        hit = (self.neck if neck else self.tree).ray_cast(Vector((0, y, 0)) + way, -way, 1)[0]
+        return Vector((hit.x, 0, hit.z)).length if hit else None
+
+    def around(self, angle, y, away=AWAY, neck=False, least=.0, soft=1.0):
+        """The surface of the clothes at a height. The angle 0 is in front and grows to their left. Cloth goes from one fold to the
+        next, so it is the widest place near there."""
+        found = [self.far(round(angle + a * soft, 4), round(y + b * soft, 4), neck) for a in (-.14, -.07, 0, .07, .14) for b in (-.025, 0, .025)]
+        far = max([one for one in found if one] or [.14])
+        return Vector((-math.sin(angle), 0, math.cos(angle))) * (max(far, least) + away) + UP * y
 
     def weights(self, index, mesh):
         names = {g.index: g.name for g in mesh.vertex_groups}
         return {names[g.group]: g.weight for g in mesh.data.vertices[index].groups if not names[g.group].startswith("Part_") and g.weight > .001}
+
+
+def size_of(name, body):
+    """The smallest size of a hat that hides all the hair above its edge: across, high, and how far from the middle of the head."""
+    kit = Kit()
+    HATS[name](kit)
+    points = [unity(p) for p in kit.part.points]
+    # Without the disc that closes it from below.
+    tree = BVHTree.FromPolygons(points, [f for f in kit.part.faces if all((points[i] - UP * .03).length > .010 for i in f)])
+    lean = Matrix.Rotation(-outfits.LEAN, 3, "X")
+    base = Vector((0, HIGH[name] + HIGHER.get(body.name, {}).get(name, 0), .006))
+    hair = [lean @ (p - base) for p in body.hair]
+    # The brim comes down from the edge, so a lock right below it would come out on top.
+    hair = [Vector((p.x, max(p.y, .016), p.z)) for p in hair if p.y > -.010]
+
+    def width(high, x, z):
+        """How wide it has to be, or none if the hair goes through the top."""
+        wide = .9
+        for p in hair:
+            y, out = p.y / high, Vector((p.x - x, 0, p.z - z))
+            if out.length < .02:
+                hit = tree.ray_cast(Vector((out.x, .04, out.z)), UP)[3]
+                if hit is None or y > .036 + hit:
+                    return None
+                continue
+            hit = tree.ray_cast(Vector((0, y, 0)), out.normalized())[3]
+            if hit is None:
+                return None
+            wide = max(wide, (out.length + .003) / hit)
+        return wide
+    best = None
+    for high in (1, 1.06, 1.12, 1.2, 1.3):
+        for x in (-.012, 0, .012):
+            for z in (-.022, -.011, 0, .011):
+                wide = width(high, x, z)
+                cost = wide and wide * wide * high * (1 + 3 * (abs(x) + abs(z)))
+                if wide and (best is None or cost < best[0]):
+                    best = cost, wide, high, x, z
+    if best:
+        _, wide, high, x, z = best
+        print("SIZE", name, body.name, "%.2f %.2f %.3f %.3f" % (wide, high, x, z))
+        return wide, high, base + lean.transposed() @ Vector((x, 0, z))
+    raise SystemExit("No size of " + name + " fits " + body.name)
 
 
 def spine(p):
@@ -102,8 +198,8 @@ def apron(kit, body):
     root = body.around(.24, .74, AWAY + .022)
     kit.tube([root - UP * .03, root + Vector((-.006, .035, .004)), root + Vector((-.010, .075, .006))], [.008, .010, .012], ("cardboard", 0, 1, 0, .3), sides=6)
     # The belt, with a bow behind, and the straps that go under his collar.
-    count = 16
-    belt = [[body.around(2 * math.pi * k / count, y, AWAY + .008) for k in range(count + 1)] for y in (.685, .715)]
+    count = 24
+    belt = [[body.around(2 * math.pi * k / count, y, AWAY - .002 + (.004 if abs(k - count / 2) > 5 else 0), soft=.35) for k in range(count + 1)] for y in (.685, .715)]
     sheet(kit, belt, ("leather", .15, .85, .15, .5), body.around(math.pi, .7) - Vector((0, .7, 0)))
     knot = body.around(math.pi, .70, AWAY + .014)
     for side in (-1, 1):
@@ -112,13 +208,99 @@ def apron(kit, body):
             middle = knot.lerp(tip, .55) + Vector((0, .012 if end[1] > 0 else 0, -.012))
             up = (tip - knot).cross(AHEAD).normalized()
             sheet(kit, [[p - up * w, p + up * w] for p, w in ((knot, .005), (middle, wide), (tip, wide * .8))], ("canvas", .2, .5, .3, .7), -AHEAD, ("canvas", .2, .5, .3, .7))
-        line = [body.around(side * a, y, AWAY + .006) for a, y in ((.46, 1.02), (.55, 1.07), (.68, 1.11))]
-        sheet(kit, [[p - Vector((.014, 0, 0)), p + Vector((.014, 0, 0))] for p in line], ("canvas", .2, .5, .2, .6), AHEAD, ("canvas", .2, .5, .2, .6))
+    # One strap from corner to corner, over the collar and around the neck.
+    path = [(.43, 1.035), (.52, 1.075), (.68, 1.115), (.95, 1.150), (1.4, 1.178), (1.95, 1.192), (2.55, 1.197), (math.pi, 1.198)]
+    path += [(2 * math.pi - a, y) for a, y in path[-2::-1]]
+    rows = []
+    for a, y in path:
+        p = body.around(a, y, AWAY + .003, True, .066, .5)
+        way = Vector((p.x, 0, p.z)).normalized()
+        # On the shoulders it lies flat, and behind the neck it stands.
+        up = (UP - way * .35).normalized() if y > 1.13 else Vector((math.cos(a), 0, 0)).normalized()
+        rows.append([p - up * .013, p + up * .013])
+    for k in range(len(rows) // 2, len(rows)):
+        if rows[k][0].y == rows[k][1].y:
+            rows[k].reverse()
+    for a, b in zip(rows, rows[1:]):
+        out = ((a[0] + b[1]) / 2)
+        sheet(kit, [a, b], ("canvas", .2, .5, .2, .6), Vector((out.x, .05, out.z)), ("canvas", .2, .5, .2, .6))
+
+
+def strip(kit, rows, turns, out, both=True):
+    """A long piece of knitted cloth through rows of points. Its paint goes forth and back `turns` times, so it has no seam."""
+    count, wide = len(rows), len(rows[0])
+    closed = (rows[0][0] - rows[-1][0]).length < 1e-6
+    for side in (1, -1) if both else (1,):
+        made = []
+        for i, row in enumerate(rows):
+            line = []
+            for j, p in enumerate(row):
+                after = rows[i + 1] if i + 1 < count else (rows[1] if closed else row)
+                before = rows[i - 1] if i else (rows[-2] if closed else row)
+                normal = (after[j] - before[j]).cross(row[min(j + 1, wide - 1)] - row[max(j - 1, 0)]).normalized()
+                normal = normal if normal.dot(out(i)) > 0 else -normal
+                u = abs((i / (count - 1) * turns + 1) % 2 - 1)
+                # The side that nobody looks at is flat, and the other one is round.
+                place = p if side > 0 or j in (0, wide - 1) else row[0].lerp(row[-1], j / (wide - 1))
+                line.append((kit.vertex(place, normal * side), sheets.patch_uv("stripes", u, j / (wide - 1))))
+            made.append(line)
+        for i in range(count - 1):
+            for j in range(wide - 1):
+                ring = [made[i][j], made[i][j + 1], made[i + 1][j + 1], made[i + 1][j]]
+                kit.face([one[0] for one in ring], [one[1] for one in ring], "Autumn_Clothes")
+
+
+def scarf(kit, body, weights):
+    """Twice around the neck, and its ends hang far down, one in front and one behind. Somebody's grandmother didn't know when to stop."""
+    def dress(start, bones):
+        for k in range(start, len(kit.part.points)):
+            weights[k] = bones(unity(kit.part.points[k]))
+
+    start, count = len(kit.part.points), 24
+    for loop, (y, lean, more, phase) in enumerate(((1.158, .018, .012, .0), (1.196, -.014, .002, 1.9))):
+        rows = []
+        for k in range(count + 1):
+            angle = 2 * math.pi * (k % count) / count
+            high = y + lean * math.cos(angle + phase) - .012 * math.cos(angle)
+            root = body.around(angle, high, more, True, .074)
+            way = Vector((root.x, 0, root.z)).normalized()
+            wave = .004 * math.cos(angle * 5 + phase)
+            rows.append([root + way * (r + wave) + UP * h for r, h in ((.000, -.032), (.022, -.024), (.034, .0), (.024, .024), (-.004, .032))])
+        strip(kit, rows, 4, lambda i, rows=rows: rows[i][2] - Vector((0, rows[i][2].y, 0)), both=False)
+    dress(start, lambda p: {"Spine2": .7, "Neck": .3})
+
+    for side, x, bottom, turn in ((1, .070, .700, -.05), (-1, .045, .760, .04)):
+        start, rows, steps, far = len(kit.part.points), [], 10, 0.0
+        half = .040
+        for k in range(steps + 1):
+            t = k / steps
+            y = 1.165 + (bottom - 1.165) * t
+            middle = x + turn * t
+            line = []
+            for j in range(5):
+                across = middle + half * (j / 2 - 1)
+                angle = math.atan2(-across, .12 * side)
+                line.append(body.around(angle, y, .010, y > 1.05))
+            # It hangs straight down from the widest place, a little nearer with every centimeter.
+            front = max(abs(p.z) for p in line)
+            far = max(front, far - .006)
+            round_ = (.0, .009, .012, .009, .0)
+            rows.append([Vector((middle + half * (j / 2 - 1), y + .004 * (j - 2) * side, side * (max(abs(p.z), far - .012) + round_[j] + .020 * max(0, 1 - 6 * t))))
+                         for j, p in enumerate(line)])
+        strip(kit, rows, 1, lambda i, side=side: AHEAD * side)
+        end = rows[-1]
+        for j in range(6):
+            # The fringe.
+            a, b = end[0].lerp(end[-1], (j + .08) / 6), end[0].lerp(end[-1], (j + .92) / 6)
+            tip = (a + b) / 2 + Vector((.006 * math.cos(j * 2.3), -.050 - .008 * math.cos(j * 4.1), .003 * side))
+            rows_ = [[a, b], [a.lerp(tip, .6), b.lerp(tip, .6)], [tip - Vector((.002, 0, 0)), tip + Vector((.002, 0, 0))]]
+            sheet(kit, rows_, ("tuft", .1 * j, .1 * j + .2, 1, 0), AHEAD * side, ("tuft", .1 * j, .1 * j + .2, 1, 0), "Autumn_Clothes")
+        dress(start, lambda p: {"Spine2": 1.0} if p.y > 1.0 else {k: w for k, w in spine(p).items() if "Leg" not in k})
 
 
 def gloves(kit, body, weights):
-    """His hands of the second level of detail, 5 mm bigger, and a cuff."""
-    mesh = bpy.data.objects["Adventurer_LOD1"]
+    """Their hands of the second level of detail, 5 mm bigger, and a cuff."""
+    mesh = body.hands
     for side, name in ((1, "Part_Hand_R"), (-1, "Part_Hand_L")):
         group = mesh.vertex_groups[name].index
         own = [v.index for v in mesh.data.vertices if any(g.group == group and g.weight > .5 for g in v.groups)]
@@ -155,54 +337,75 @@ def rig(obj, weights, skeleton):
 
 def make(name, body):
     kit, weights = Kit(), {}
-    if name == "Hat":
-        outfits.wear(kit, outfits.felt_hat)
-    else:
-        outfits.wear(kit, outfits.straw_hat, 1.13)
-    for k in range(len(kit.part.points)):
-        weights[k] = {"Head": 1.0}
-    if name == "Gardener":
-        start = len(kit.part.points)
+    if name in HATS:
+        wide, high, place = size_of(name, body)
+        outfits.wear(kit, HATS[name], wide, high, place, None if name == "Beanie" else body.feather)
+        for k in range(len(kit.part.points)):
+            weights[k] = {"Head": 1.0}
+    elif name == "Gardener":
         apron(kit, body)
-        for k in range(start, len(kit.part.points)):
+        for k in range(len(kit.part.points)):
             weights[k] = spine(unity(kit.part.points[k]))
         gloves(kit, body, weights)
-    obj = kit.finish(name, looks.material, None, .15, .55, False)
+    else:
+        scarf(kit, body, weights)
+    obj = kit.finish(name + "_" + body.name, looks.material, None, .15, .55, False)
     obj["made"] = "ArtSource/Outfits/build_outfits.py"
     if len(obj.data.vertices) != len(weights):
         raise SystemExit("Some points have no bone")
     return obj, [weights[k] for k in range(len(weights))]
 
 
+def character(name):
+    """Brings somebody into this file, with their levels of detail. All of them have the same skeleton."""
+    with bpy.data.libraries.load(os.path.join(FOLDER, name + ".blend")) as (there, here):
+        here.objects = list(there.objects)
+    for one in here.objects:
+        bpy.context.scene.collection.objects.link(one)
+    bpy.context.view_layer.update()
+    return Body(name), next(one for one in here.objects if one.type == "ARMATURE")
+
+
+def picture(folder, name, obj, body):
+    for one in bpy.data.objects:
+        one.hide_render = one.type == "MESH" and one not in (obj, body.mesh) or one.type in ("LIGHT", "CAMERA")
+    looks.light(bpy.context.scene, 2.6)
+    looks.camera(bpy.context.scene, 420, 560)
+    hat = name in HATS
+    for number, turn in enumerate((20, 110, 205)):
+        a = math.radians(turn)
+        looks.shoot(os.path.join(folder, f"{name}-{body.name}-{number}.png"), (math.sin(a) * 4.2, -math.cos(a) * 4.2, 1.50 if hat else 1.2), (0, 0, 1.5 if hat else .98), 205 if hat else 125)
+
+
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     folder = arguments[arguments.index("--render") + 1] if "--render" in arguments else None
-    source = bpy.data.filepath
-    for name in [one for one in ("Hat", "Gardener") if one in arguments] or ("Hat", "Gardener"):
+    everything = (*HATS, "Gardener", "Scarf")
+    for name in [one for one in everything if one in arguments] or everything:
         path = os.path.join(FOLDER, name + ".blend")
         if folder is None and os.path.exists(path) and "--force" not in arguments:
             print("KEPT", path)
             continue
-        bpy.ops.wm.open_mainfile(filepath=source)
-        body = Body()
-        obj, weights = make(name, body)
-        skeleton = bpy.data.objects["HumanSkeleton"]
-        rig(obj, weights, skeleton)
-        print("MADE", name, looks.triangles(obj), "triangles", "bones", len(obj.vertex_groups))
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.context.scene.unit_settings.system = "METRIC"
+        kept, shared = [], None
+        for one in CHARACTERS:
+            body, skeleton = character(one)
+            obj, weights = make(name, body)
+            shared = shared or skeleton
+            rig(obj, weights, shared)
+            print("MADE", obj.name, looks.triangles(obj), "triangles", "bones", len(obj.vertex_groups))
+            if folder:
+                picture(folder, name, obj, body)
+            kept.append(obj)
+            # Only the first one is in view when somebody opens the file, because they all are in the same place.
+            obj.hide_set(len(kept) > 1)
         if folder:
-            for one in bpy.data.objects:
-                one.hide_render = one.type == "MESH" and one.name not in (name, "Adventurer_LOD0")
-                if one.type in ("LIGHT", "CAMERA"):
-                    one.hide_render = True
-            looks.light(bpy.context.scene, 2.6)
-            looks.camera(bpy.context.scene, 640, 860)
-            for number, turn in enumerate((20, 205)):
-                a = math.radians(turn)
-                looks.shoot(os.path.join(folder, f"{name}-{number}.png"), (math.sin(a) * 4.2, -math.cos(a) * 4.2, 1.35), (0, 0, 1.08 if name == "Gardener" else 1.4), 105 if name == "Gardener" else 150)
             continue
         for one in list(bpy.data.objects):
-            if one not in (obj, skeleton):
+            if one not in (*kept, shared):
                 bpy.data.objects.remove(one)
+        shared.name = "HumanSkeleton"
         looks.save(path)
 
 

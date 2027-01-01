@@ -63,10 +63,18 @@ namespace DontMess.Editor
             Transform things = Child(holder.transform, "ThingsView").transform;
             things.SetLocalPositionAndRotation(new Vector3(0.9f, 1.4f, -0.3f), Quaternion.Euler(3f, -52f, 0f));
 
+            LineUpBuilder.Build(room);
+            Transform people = Child(holder.transform, "PeopleView").transform;
+            people.SetLocalPositionAndRotation(LineUpBuilder.PeopleView, Quaternion.Euler(0f, 90f, 0f));
+            Transform clothes = Child(holder.transform, "ClothesView").transform;
+            clothes.SetLocalPositionAndRotation(LineUpBuilder.ClothesView, Quaternion.Euler(0f, 90f, 0f));
+
             var studio = holder.AddComponent<StudioRoom>();
             Fields.Set(studio, "room", room.gameObject);
             Fields.Set(studio, "wall", wall);
             Fields.Set(studio, "things", things);
+            Fields.Set(studio, "people", people);
+            Fields.Set(studio, "clothes", clothes);
             return studio;
         }
 

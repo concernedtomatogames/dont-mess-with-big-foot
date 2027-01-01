@@ -19,7 +19,9 @@ param(
     # First run the "Rebuild" commands of the Tools/Big Foot menu, for the assets that are made by code.
     [switch] $Rebuild,
     # The same without the forest and the characters: the camera, the photographer and everything else in the scene.
-    [switch] $RebuildInterface
+    [switch] $RebuildInterface,
+    # Only the photographer, the menu and the studio. It changes much less of the scene.
+    [switch] $RebuildPeople
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +37,7 @@ $arguments = @('-executeMethod', 'DontMess.Editor.TestCommand.Run', '-tests', ($
 if ($Filter) { $arguments += @('-filter', $Filter) }
 if ($Rebuild) { $arguments += '-rebuildAssets' }
 if ($RebuildInterface) { $arguments += '-rebuildInterface' }
+if ($RebuildPeople) { $arguments += '-rebuildPeople' }
 $exitCode = Invoke-Unity -Arguments $arguments -LogFile $log
 
 $passed = 0

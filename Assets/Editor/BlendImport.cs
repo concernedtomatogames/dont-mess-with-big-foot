@@ -12,7 +12,7 @@ namespace DontMess.Editor
     public sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 14;
+        public override uint GetVersion() => 15;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
@@ -28,8 +28,12 @@ namespace DontMess.Editor
         /// <summary>Clothes for the photographers. They follow the bones of whoever wears them, so they need none of their own.</summary>
         public static readonly string[] Outfits =
         {
-            "Assets/Meshes/Characters/Photographer/Hat.blend",
+            "Assets/Meshes/Characters/Photographer/FeltHat.blend",
+            "Assets/Meshes/Characters/Photographer/StrawHat.blend",
+            "Assets/Meshes/Characters/Photographer/Beanie.blend",
+            "Assets/Meshes/Characters/Photographer/BucketHat.blend",
             "Assets/Meshes/Characters/Photographer/Gardener.blend",
+            "Assets/Meshes/Characters/Photographer/Scarf.blend",
         };
 
         /// <summary>
@@ -100,9 +104,9 @@ namespace DontMess.Editor
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             }
 
-            if (assetPath.Contains("/Environment/") || assetPath is Dog or Van or Wheelchair)
+            if (assetPath.Contains("/Environment/") || assetPath is Dog or Van or Wheelchair || Outfits.Contains(assetPath))
             {
-                // The files open with only the best level of detail in view, like Bigfoot's.
+                // The files open with only the best level of detail in view, like Bigfoot's, or with the clothes of one character.
                 importer.importVisibility = false;
             }
 

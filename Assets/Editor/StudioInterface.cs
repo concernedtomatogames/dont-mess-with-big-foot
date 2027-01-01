@@ -24,7 +24,8 @@ namespace DontMess.Editor
         }
 
         /// <param name="board">The cork in the studio, where the photos hang.</param>
-        public static void Build(Menu menu, Transform board)
+        /// <param name="lineUp">The group, who pose there.</param>
+        public static void Build(Menu menu, Transform board, LineUp lineUp)
         {
             var page = menu.gameObject.AddComponent<StudioPage>();
             Fields.Set(menu, "studio", page);
@@ -33,9 +34,10 @@ namespace DontMess.Editor
             Heading(studio, "Title", nameof(GameText.StudioTitle));
             Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 0));
             Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 1));
-            (Button go, Text goLabel) = ChangingButton(studio, "Go", nameof(GameText.PackTheBags), 3);
+            (Button go, Text goLabel) = ChangingButton(studio, "Go", nameof(GameText.PackTheBags), 2);
             Fields.Set(page, "goButton", go);
             Fields.Set(page, "goLabel", goLabel);
+            Fields.Set(menu, "characterButton", SmallButton(studio, "Character", nameof(GameText.YourCharacter), 3));
             Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 4));
             Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 5));
             Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 6));
@@ -46,6 +48,7 @@ namespace DontMess.Editor
 
             BuildWall(studio, board, page);
             BuildAlbums(menu, page);
+            CharacterInterface.Build(menu, lineUp);
             PackingInterface.Build(menu);
         }
 
@@ -129,7 +132,7 @@ namespace DontMess.Editor
         }
 
         /// <summary>Words that change, in the place of a row.</summary>
-        static Text RowNote(Transform page, string name, int row)
+        internal static Text RowNote(Transform page, string name, int row)
         {
             Text words = Write(Row(page, name, 760f, row).transform, "Label", Hand, 32, Brown, TextAnchor.MiddleCenter);
             Shrinks(words, 32);

@@ -4,6 +4,9 @@
 
 The character's mesh object gets the name <Character>_LOD0, and the others are made from it: simpler meshes with the same
 skeleton, material, texture places and expressions. Running it again makes them again, so do it after any change by hand.
+
+A mesh can have a number for each face, called GoneFrom: the first level without it. It is for many small parts that turn into
+splinters with few triangles, like curls. Something below them has to take over their shape. 0 keeps the face in all levels.
 """
 import os
 import sys
@@ -18,6 +21,7 @@ from mathutils.interpolate import poly_3d_calc
 # more, because a dent in an eye shows from far away.
 LEVELS = ((0.40, 1.0), (0.14, 0.45), (0.065, 0.30))
 EYES = ("Part_Eye_L", "Part_Eye_R")
+GONE_FROM = "GoneFrom"
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
@@ -66,14 +70,24 @@ def remove_triangles(obj, faces, share):
     obj.data.polygons.foreach_set("select", chosen)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_mode(type="FACE")
-    bpy.ops.mesh.decimate(ratio=share)
+    if share > 0:
+        bpy.ops.mesh.decimate(ratio=share)
+    elif chosen.any():
+        bpy.ops.mesh.delete(type="FACE")
     # A part that disappears whole can leave points without triangles.
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.delete_loose()
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def simpler(best, share, face_share, name):
+def remove_small_parts(obj, level):
+    """Takes away the faces that this level no longer has."""
+    gone = np.empty(len(obj.data.polygons), np.int32)
+    obj.data.attributes[GONE_FROM].data.foreach_get("value", gone)
+    remove_triangles(obj, (gone > 0) & (gone <= level), 0)
+
+
+def simpler(best, share, face_share, level, name):
     """A copy with fewer triangles. Shape keys can't survive that, so they are made again from the ones of the best level."""
     obj = best.copy()
     obj.data = best.data.copy()
@@ -99,6 +113,8 @@ def simpler(best, share, face_share, name):
     def count(of_face):
         return sum(len(f.vertices) - 2 for f, one in zip(obj.data.polygons, read("face")) if one == of_face)
 
+    if GONE_FROM in obj.data.attributes:
+        remove_small_parts(obj, level)
     target = triangles(best) * share
     if face_share < 1:
         remove_triangles(obj, read("face") == 1, face_share)
@@ -144,7 +160,7 @@ def main():
         key.value = 0
     print(best.name, triangles(best), "triangles")
     for i, (share, face_share) in enumerate(LEVELS):
-        obj = simpler(best, share, face_share, "%s_LOD%d" % (name, i + 1))
+        obj = simpler(best, share, face_share, i + 1, "%s_LOD%d" % (name, i + 1))
         groups = [len(v.groups) for v in obj.data.vertices]
         print(obj.name, triangles(obj), "triangles, bones per point", min(groups), "to", max(groups))
         # Only the best level shows when the file opens.

@@ -74,6 +74,8 @@ namespace DontMess.Editor
         {
             AssetDatabase.Refresh();
             DressCharacter("Birdwatcher", "Dyed");
+            DressCharacter("DiscoChampion", "Dyed");
+            DressCharacter("Explorer", "Dyed");
             AssetDatabase.SaveAssets();
         }
 

@@ -387,8 +387,9 @@ There will be about 8 characters to choose from, each one a different person. Th
 | --- | --- | --- |
 | The Adventurer | The worried man with the mustache and the knitted sweater | None, everyone has him |
 | The Birdwatcher | A retired teacher who came for a woodpecker | **Field Guide:** 3 bullseyes of Bigfoot, each doing something different |
-| The Disco Champion (*proposed*) | The best dancer of a very small town | **Dance Partner:** 1 photo of Bigfoot dancing |
-| Five more | To be decided | To be decided |
+| The Disco Champion | The best dancer of a very small town | **Dance Partner:** 1 photo of Bigfoot dancing |
+| The Explorer (*proposed*) | A mountain guide who never admits that she is lost | **Off the Map:** photos of Bigfoot at 3 different landmarks |
+| Four more | To be decided | To be decided |
 
 #### The Birdwatcher
 
@@ -400,7 +401,7 @@ She is about 70 and has looked for the same woodpecker for eleven years. Bigfoot
 - **Scared:** her brows shoot up over the glasses. **Calm:** the look of a teacher who is waiting for silence.
 - **From far away:** round hair, round glasses, round vest.
 
-#### The Disco Champion (*proposed*)
+#### The Disco Champion
 
 He is 25, won the dance contest of his town three times, and came straight from the party. He heard that somebody at the lake dances better than him.
 
@@ -409,6 +410,16 @@ He is 25, won the dance contest of his town three times, and came straight from 
 - **Clothes:** a shiny zipped jacket in the player’s color, with two cream stripes down the sleeves and a huge pointed shirt collar over it. Cream trousers, very wide from the knee down, tan boots and a gold medal from the contest.
 - **Scared:** all the confidence goes at once, with his mouth wide open. **Calm:** half-closed eyes, sure that everyone is looking at him.
 - **From far away:** big collar, and trousers like two bells.
+
+#### The Explorer (*proposed*)
+
+She is 30 and a mountain guide. She has climbed everything around the lake, but nobody believes what she saw on the way down. She never needs a map, and she is lost quite often.
+
+- **Face:** tanned skin with freckles, hazel eyes, a small nose, and an old scar through her right eyebrow that she explains differently every time.
+- **Hair:** honey blond, parted at the side, with one thick braid over her left shoulder.
+- **Clothes:** an anorak in the player’s color, with its hood down and leather patches on the elbows, over a striped sailor shirt. A leather belt with a pouch and a coil of orange rope, khaki shorts, thick wool socks and big boots with red laces.
+- **Scared:** her brows go up and her mouth falls open. **Calm:** half-closed eyes and one raised brow, the one with the scar.
+- **From far away:** the braid, the hood and bare knees.
 
 ### Achievements
 

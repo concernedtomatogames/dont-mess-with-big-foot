@@ -603,6 +603,30 @@ def subdivided(cage):
 
 # ---------------------------------------------------------------- to Blender
 
+def without_twists(part):
+    """Cuts the faces that are not convex into triangles. Unity throws a face away if its edges cross."""
+    def way(*corners):
+        a, b, c = (part.v[i] for i in corners)
+        return np.cross(b - a, c - a)
+
+    out = Part()
+    out.v, out.group, out.keys = part.v, part.group, part.keys
+    for f, mat, uv in zip(part.f, part.mat, part.uv):
+        turns = [way(f[k - 1], f[k], f[(k + 1) % len(f)]) for k in range(len(f))]
+        whole = np.sum(turns, axis=0)
+        if len(f) == 3 or all(one @ whole > 0 for one in turns):
+            out.face(f, mat, uv)
+            continue
+        print("cut", mat, np.round(np.mean([part.v[i] for i in f], axis=0), 3))
+        # From the corner that gives the best of the worst triangles.
+        count = len(f)
+        start = max(range(count), key=lambda s: min(way(f[s], f[(s + k) % count], f[(s + k + 1) % count]) @ whole for k in range(1, count - 1)))
+        for k in range(1, count - 1):
+            pick = [start, (start + k) % count, (start + k + 1) % count]
+            out.face([f[i] for i in pick], mat, [uv[i] for i in pick] if uv else None)
+    return out
+
+
 def to_object(part, name, materials):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple(p) for p in part.v], [], part.f)

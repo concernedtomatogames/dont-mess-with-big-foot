@@ -254,6 +254,55 @@ From `ArtSource/Birdwatcher/paint.py`. Eyes, mouth and teeth are the ones of the
 | Binoculars, leather, metal and glass | #3A2418, #2B2A2C, #7FB0B8 |
 | Feather, its tip and its quill | #2F74C0, #1C2F55, #DCE6EE |
 
+## Disco Champion
+
+From `ArtSource/DiscoChampion/paint.py`.
+
+| Part | Hex |
+| --- | --- |
+| Skin, and the palms of his hands | #8A5536, #C58E68 |
+| Cheeks and forehead | #A04E34, #B07450 |
+| Eyelids | #6A3D27 |
+| Nose | #95583A |
+| Lips | #9A5346 |
+| Mouth and tongue | #34110F, #B5524C |
+| Teeth | #F4EBD8 |
+| Hair, its dark and light strands | #140C0A, #5A3A29 |
+| Jacket. In the game it takes the player's color | #7A45A8 |
+| Stripes of the jacket, and the base of the shirt | #F3E6C8 |
+| Collar and trousers | #F3E6C8, `cream` |
+| Print of the shirt, and the lines of the collar | `enamel`, #6B3A22 |
+| Sweatband | `enamel`, `cream`, `couch` |
+| Medal: gold, its middle and its star | #F0B52E, #C98A1E, #FFDF7E |
+| Ribbon | `cap`, #F3E6C8 |
+| Zip | `metal`, `metalDark`, #E4E9E8 |
+| Boots and soles | #A86E38, #3B2319 |
+
+## Explorer
+
+From `ArtSource/Explorer/paint.py`. Mouth, teeth, pupils and the white of the eyes are the ones of the Adventurer.
+
+| Part | Hex |
+| --- | --- |
+| Skin, its freckles and the scar | #D0966C, #9A5632, #E9B795, #D9A27C |
+| Cheeks | #C76848 |
+| Eyelids and lashes | #B5774F, #3A2115 |
+| Nose | #D38460 |
+| Lips | #B85C4A |
+| Eyes: iris, dark and light | #4A4A22, #9A8A3E |
+| Hair, its dark and light strands | #8F5A1F, #F2C668 |
+| Eyebrows, dark and light | #5E3A18, #96682C |
+| Anorak and hood. In the game they take the player's color | #3F74C4 |
+| Shirt and its stripes, cords and the inside of the hood | #F1E7D0, #2C3E63 |
+| Leather: belt, elbows, pouch and its stitches | #6B4226, #8A5A34, #7D5230, #D8B36A |
+| Buckle and buttons | #D8A440 |
+| Zip | #5E686C, #E4E9E8 |
+| Rope | #E0622C, #F1E7D0 |
+| Shorts and their buttons | #9A8452, #4A3420 |
+| Socks, their stripes and flecks | #E9DCC0, #C4452F, #2E8078, #8A7454 |
+| Boots, worn toes, collar, laces, seams and soles | #B9762F, #DDA868, #5A3A22, #CF3F2C, #E3C083, #33261D |
+| Hair tie | #C4452F |
+
 ## Van
 
 From `ArtSource/Van/paint_van.py`. The paint is worn, with the same brush strokes as the cabin.

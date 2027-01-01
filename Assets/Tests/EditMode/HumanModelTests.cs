@@ -48,7 +48,7 @@ namespace DontMess.Tests
         [Test]
         public void TheTemplatesAndThePeopleHaveTheSkeleton()
         {
-            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "BodyTemplateFemale.blend", Folder + "Adventurer.blend", Folder + "Birdwatcher.blend" }, Characters().ToArray());
+            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "BodyTemplateFemale.blend", Folder + "Adventurer.blend", Folder + "Birdwatcher.blend", Folder + "DiscoChampion.blend", Folder + "Explorer.blend" }, Characters().ToArray());
         }
 
         [TestCaseSource(nameof(Characters))]
@@ -96,6 +96,8 @@ namespace DontMess.Tests
 
         [TestCase("Adventurer")]
         [TestCase("Birdwatcher")]
+        [TestCase("DiscoChampion")]
+        [TestCase("Explorer")]
         public void GetsSimplerFarAway(string character)
         {
             LOD[] levels = Load(Folder + character + ".blend").GetComponent<LODGroup>().GetLODs();

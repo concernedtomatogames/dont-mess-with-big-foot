@@ -906,8 +906,8 @@ Goal: reasons to come back.
     takes the player's color. Measure it with 6 different characters in view, because each one brings its own textures.
 - [ ] **4.14 Models of the other characters** `V` `P`: about 7 more people, each one made from `BodyTemplate.blend`, or
   `BodyTemplateFemale.blend` for women.
-  - Plan 2027-01-01. The Birdwatcher and the Disco Champion are described in the GDD and wait for Santiago's approval. The other
-    five are not decided. Don't make any model before Santiago asks for it.
+  - Plan 2027-01-01. The Birdwatcher, the Disco Champion and the Explorer are described in the GDD. The other four are not decided.
+    Don't make any model before Santiago asks for it.
   - What every character needs, so that the animations, faces and outfits work: the skeleton of the template without changes
     (`ArtSource/Adventurer/rig.py` copies it), one mesh and one material, under 15,000 triangles, the shape keys Blink_L,
     Blink_R, MouthClosed, Fear and Calm, and three simpler meshes for far away. `HumanModelTests` checks the skeleton, the
@@ -921,6 +921,14 @@ Goal: reasons to come back.
     Adventurer's sweater and her vest is thicker: `build_outfits.py` has to make one on her clothes, see 4.13. Tests: 699 edit
     mode and 1 play mode. Shots, rendered in Blender because nobody can choose her yet: `Screenshots/4.14-birdwatcher.png` and
     `Screenshots/4.14-female-template.png`. Missing: her in the game (4.13), frame times, and Santiago's review.
+  - Partial 2027-01-01. The Disco Champion (14,488 triangles, and 5,642, 2,026 and 927 far away) and the Explorer (14,637, and 5,721,
+    2,051 and 940), made by `build.py` in `ArtSource/DiscoChampion` and `ArtSource/Explorer`. Both use `ArtSource/Adventurer/person.py`,
+    which builds, paints and rigs a character in one step; new characters should use it too. `levels.py` now takes small parts away
+    far from the camera if `GoneFrom` says so, such as curls and the turns of the braid. His jacket and her anorak take the player's
+    color (`_Dyed.png`). The felt hat fits both, and the gardener's outfit fits him, but her anorak comes through the apron at the
+    hips, see 4.13. Santiago asked for "a 30-year-old adventurer"; her name, story and achievement are proposals. Tests: 713 edit mode
+    and 1 play mode. Shots, rendered in Blender: `Screenshots/4.14-disco-champion.png` and `Screenshots/4.14-explorer.png`. Missing:
+    both in the game (4.13), frame times, and Santiago's review.
 ---
 
 ## Phase 5: Levels
@@ -1016,5 +1024,6 @@ Kept here so the ideas aren't lost. Don't build them without asking.
    watch. It could float like the Polaroid, or the time could be on the camera. Answered 2026-12-31: no wristwatch, a clock in the
    interface.
 5. Are the Birdwatcher and the Disco Champion good, and who are the other five characters? See "Characters" in the GDD. Partly
-   answered 2027-01-01: the two are good.
+   answered 2027-01-01: the two are good, and the next one is an adventurer of about 30. Are her name (the Explorer), her story and
+   her achievement good, and who are the other four?
 6. Do the hat and the gardener outfit stay as clothes for every character? 4.13 and 4.14 assume that they do.

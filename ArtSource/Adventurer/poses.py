@@ -137,7 +137,10 @@ def main(args):
     bpy.ops.wm.open_mainfile(filepath=path)
     scene = bpy.context.scene
     skeleton = next(o for o in scene.objects if o.type == "ARMATURE")
-    body = next(o for o in scene.objects if o.type == "MESH")
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    body = next((o for o in meshes if o.name.endswith("_LOD0")), meshes[0])
+    for one in meshes:      # not the levels of detail for far away
+        one.hide_render = one is not body
     studio(turn)
     sheet = bpy.data.images.new("Sheet", TILE[0] * len(names), TILE[1])
     import numpy as np

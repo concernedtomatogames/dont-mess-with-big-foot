@@ -182,7 +182,7 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void FactsHaveHalfASecondToSettle()
+        public void FactsHaveAMomentToSettle()
         {
             SyncTrack host = Track(Walk);
             SyncTrack onTime = Track(Walk);
@@ -193,8 +193,9 @@ namespace DontMess.Tests
             }
 
             AddFact(host, 5, "100");
-            AddFact(onTime, 5.3, "100");
-            AddFact(late, 5.8, "100");
+            // Lost twice in a row.
+            AddFact(onTime, 5.51, "100");
+            AddFact(late, 5.7, "100");
 
             Assert.IsTrue(SyncComparison.Compare(host, onTime).passed);
             AssertFails(SyncComparison.Compare(host, late), "Fact meter");

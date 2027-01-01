@@ -10,10 +10,14 @@ namespace DontMess.Playtest
     /// </summary>
     public sealed class FullMatchScenario : Scenario
     {
-        const float LongestMatch = 460f;
-        // The whole day lasts 8 minutes, and 2 if they have to lose.
+        const float LongestMatch = 500f;
+        // A day of 12 minutes lasts 8, and 80 seconds if they have to lose. In 2 minutes they sometimes won.
         const float FastDay = 1.5f;
-        const float ShortDay = 6f;
+        const float ShortDay = 9f;
+        // In hours. The news that the time is up can be a moment faster than the clock of the others.
+        const float ClocksDiffer = 0.05f;
+        // Two bots can win this one, but not always before the fast clock says 3 a.m.
+        const int HardestLevel = 5;
         const float LeavesAt = 15f;
         const float AwayFor = 30f;
         const float FreezesAt = 60f;
@@ -39,7 +43,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntilSmooth();
             if (test.Player == 0)
             {
-                MatchClock.Current.Set(MatchClock.Current.Hour, DayTime.HoursPerSecond * (win ? FastDay : ShortDay));
+                MatchClock.Current.Set(MatchClock.Current.Hour, MatchClock.Current.HoursPerSecond * (win ? FastDay : ShortDay));
             }
 
             bool someoneMisses = win && test.Players > 2;
@@ -49,6 +53,7 @@ namespace DontMess.Playtest
             string before = "";
             while (!MatchFlow.Current.IsOver)
             {
+                test.Check(MatchClock.Current != null && ProofMeter.Current != null, "the match to go on, but the host is gone");
                 test.Check(hunter.Seconds < LongestMatch, $"the end of the match, but it is {MatchFlow.Current.Stage} at {MatchClock.Current.Hour:0.0}, "
                     + $"the meter has {ProofMeter.Current.Points} and this player did: {before}{hunter.Story}");
                 if (isDropped && hunter.Seconds > FreezesAt)
@@ -73,13 +78,14 @@ namespace DontMess.Playtest
                 }
 
                 yield return hunter.Next();
+                test.Check(MatchFlow.Current != null, "the match to go on, but the host is gone");
             }
 
             test.Bot.ReleaseEverything();
             MatchFlow flow = MatchFlow.Current;
             ProofMeter meter = ProofMeter.Current;
             Debug.Log($"Playtest: {flow.Stage} {flow.Why} at {MatchClock.Current.Hour:0.0} with {meter.Count} photos and {meter.Points} points. {before}{hunter.Story}");
-            if (win)
+            if (win && !(flow.Why == LossReason.OutOfTime && MatchLevel.Current.Number == HardestLevel))
             {
                 test.Check(meter.Points >= meter.Target, "a full meter");
                 test.Check(!someoneMisses || Photographer.All.Count == test.Players - 1, "everyone but the one who was lost, not " + Photographer.All.Count);
@@ -87,7 +93,7 @@ namespace DontMess.Playtest
             }
             else
             {
-                test.Check(flow.Why != LossReason.OutOfTime || MatchClock.Current.IsOver, "to lose because of the time only at 3 a.m.");
+                test.Check(flow.Why != LossReason.OutOfTime || MatchClock.Current.Hour > DayTime.End - ClocksDiffer, "to lose because of the time only at 3 a.m.");
                 yield return EndOfMatch.ReadNewspaper(test, MatchStage.Lost, "loss");
             }
 

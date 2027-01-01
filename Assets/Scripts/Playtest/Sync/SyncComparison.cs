@@ -24,6 +24,8 @@ namespace DontMess.Playtest
         public const float UsualDistance = 0.3f;
         public const float WorstDistance = 1.5f;
         public const double SettleTime = 0.5;
+        // With 100 ms and 2% loss, news that is lost twice in a row arrives after 0.505 s. That is rare, but a match has hundreds of them.
+        const double FactSettleTime = 0.6;
         /// <summary>
         /// Someone who has just come in hears what their arrival changed after one more trip there and back than of anything else.
         /// </summary>
@@ -245,8 +247,9 @@ namespace DontMess.Playtest
                     }
                     // Two quick changes in a row may each arrive in time and still leave no moment in which both agree. So one of
                     // them may show what the other one showed a moment ago.
-                    else if (time - differentSince > SettleTime
-                        && !host.HadFact(key, actual, time - SettleTime, time) && !client.HadFact(key, expected, time - SettleTime, time))
+                    else if (time - differentSince > FactSettleTime
+                        && !host.HadFact(key, actual, time - FactSettleTime, time)
+                        && !client.HadFact(key, expected, time - FactSettleTime, time))
                     {
                         report.differences.Add(FormattableString.Invariant(
                             $"Fact {key} at {differentSince:0.0} s: the host has {expected ?? "nothing"}, the client {actual ?? "nothing"}"));

@@ -19,6 +19,8 @@ namespace DontMess.Playtest
         const float FarFromPhotos = 45f;
         const float GivesUpPhotoAfter = 12f;
         const float LongestStop = 40f;
+        // Without a camera it stays this far from him, near enough to fetch what the others lose.
+        const float SafeDistance = 26f;
         // Nobody throws everything at once.
         const float BetweenThrows = 12f;
         // Photos move once when they fall, again when someone picks them up, and again at the van.
@@ -32,6 +34,7 @@ namespace DontMess.Playtest
         readonly CameraInHand camera;
         readonly Film film;
         readonly CameraDamage damage;
+        readonly CameraFlash flash;
         readonly DistractionHand pockets;
         readonly List<string> story = new();
         readonly Dictionary<ulong, float> searched = new();
@@ -52,6 +55,7 @@ namespace DontMess.Playtest
             camera = me.GetComponent<CameraInHand>();
             film = me.GetComponent<Film>();
             damage = me.GetComponent<CameraDamage>();
+            flash = me.GetComponent<CameraFlash>();
             pockets = me.GetComponent<DistractionHand>();
             // Everyone has their own place next to it.
             vanSide = new Vector3(me.transform.position.x, 0f, -103.6f);
@@ -125,9 +129,14 @@ namespace DontMess.Playtest
             {
                 yield return VisitVan();
             }
-            else if (!damage.IsBroken && hand.Count < PhotoHand.MaxPhotos && CanPhotograph(PhotoRange - 3f * (me.Slot % 2)))
+            else if (!damage.IsBroken && hand.Count < PhotoHand.MaxPhotos && CanPhotograph(Reach(PhotoRange - 3f * (me.Slot % 2))))
             {
                 yield return Photograph();
+            }
+            else if (damage.IsBroken && Vector3.Distance(BigFoot.transform.position, me.transform.position) < SafeDistance)
+            {
+                guide.Step(vanSide, true);
+                yield return null;
             }
             else
             {
@@ -365,13 +374,18 @@ namespace DontMess.Playtest
         {
             Bot bot = test.Bot;
             bot.ReleaseEverything();
+            if (flash.IsOn != PhotoLight.IsNight)
+            {
+                yield return bot.Tap(BotButton.Flash);
+            }
+
             bot.Press(BotButton.Crouch);
             bot.Press(BotButton.RaiseCamera);
             int zoomed = 0;
             float hidden = 0f;
             for (float limit = Time.time + 6f; Time.time < limit && !Interrupted && hand.Count < PhotoHand.MaxPhotos && hidden < 0.5f;)
             {
-                hidden = CanPhotograph(PhotoRange + 7f) ? 0f : hidden + Time.deltaTime;
+                hidden = CanPhotograph(Reach(PhotoRange + 7f)) ? 0f : hidden + Time.deltaTime;
                 Transform he = BigFoot.transform;
                 Vector3 middle = he.position + 1.5f * Vector3.up;
                 float off = Vector3.Angle(Camera.main.transform.forward, middle - Camera.main.transform.position);
@@ -405,6 +419,9 @@ namespace DontMess.Playtest
             bot.ReleaseEverything();
             yield return null;
         }
+
+        /// <summary>At night a photo is only good as far as the flash lights.</summary>
+        float Reach(float range) => PhotoLight.IsNight ? Mathf.Min(range, camera.Model.FlashRange - 1f) : range;
 
         /// <summary>He is near and nothing hides him from someone who crouches.</summary>
         bool CanPhotograph(float range)

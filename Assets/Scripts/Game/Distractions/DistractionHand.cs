@@ -26,6 +26,8 @@ namespace DontMess
         PhotoHand photos;
         // Only on the host: what they started without.
         DistractionKind missing;
+        // Only on the host: they have already said what they packed.
+        bool unpacked;
 
         /// <summary>The slot of what is in the hand, or -1. Everyone knows.</summary>
         public int Chosen => chosen.Value;
@@ -50,7 +52,28 @@ namespace DontMess
             if (IsServer)
             {
                 missing = ChooseMissing();
-                Give(DistractionSet.Without(missing));
+                // The host saw them pack, so they never see anything else in their slots, however slow their connection is.
+                DistractionSet packed = Studio.Current != null ? Studio.Current.BagOf(OwnerClientId) : default;
+                Give(packed.IsFull ? packed : DistractionSet.Without(missing));
+            }
+
+            if (IsOwner && Progress.Player.Bag.IsFull)
+            {
+                UnpackRpc(Progress.Player.Bag);
+            }
+        }
+
+        /// <summary>
+        /// For whoever didn't come from the studio, or changed something while the van was leaving. Only once and before they throw
+        /// anything, or it would be a bag without a bottom.
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        void UnpackRpc(DistractionSet bag, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId == OwnerClientId && !unpacked && bag.IsFull && carried.Value.IsFull)
+            {
+                unpacked = true;
+                Give(bag);
             }
         }
 

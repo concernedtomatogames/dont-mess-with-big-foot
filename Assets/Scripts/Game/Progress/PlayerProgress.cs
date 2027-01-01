@@ -31,6 +31,8 @@ namespace DontMess
         public string outfit = "";
         public string cameraSkin = "";
         public string stunAnimation = "";
+        /// <summary>The names of the distractions in each slot, or nothing before they pack for the first time.</summary>
+        public List<string> bag = new();
     }
 
     /// <summary>
@@ -136,6 +138,33 @@ namespace DontMess
             }
 
             return free;
+        }
+
+        /// <summary>
+        /// The distractions that they take to the forest. Not full if they have never packed, or if the file has something strange.
+        /// </summary>
+        public DistractionSet Bag
+        {
+            get
+            {
+                var bag = new DistractionSet();
+                for (int slot = 0; slot < DistractionSet.Slots && slot < file.Data.bag.Count; slot++)
+                {
+                    bag[slot] = Enum.TryParse(file.Data.bag[slot], out DistractionKind kind) ? kind : DistractionKind.None;
+                }
+
+                return bag;
+            }
+        }
+
+        /// <summary>The same thing can be there more than once.</summary>
+        public void Pack(DistractionSet bag)
+        {
+            file.Data.bag.Clear();
+            for (int slot = 0; slot < DistractionSet.Slots; slot++)
+            {
+                file.Data.bag.Add(bag[slot].ToString());
+            }
         }
 
         ref string ChosenId(UnlockKind kind)

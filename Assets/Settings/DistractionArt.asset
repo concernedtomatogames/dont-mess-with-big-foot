@@ -16,15 +16,19 @@ MonoBehaviour:
   - kind: 1
     model: {fileID: 309685363718638888, guid: 50566cf5303812f489a7ed9258389777, type: 3}
     inHand: 0.5
+    picture: {fileID: 21300000, guid: fb4f1b3c61e5460448260b624e76a880, type: 3}
   - kind: 2
     model: {fileID: 8148587675321736090, guid: 13676e1ddf43b4647ac2f1fdab0bbb83, type: 3}
     inHand: 0.6
+    picture: {fileID: 21300000, guid: 9e93b09bcac73cb4c9332da308f08517, type: 3}
   - kind: 3
     model: {fileID: 1276951359827253581, guid: a3bcbd648bb899149be7e2904b0f2831, type: 3}
     inHand: 0.09
+    picture: {fileID: 21300000, guid: 23493691191e2b34eb0fe83c6e5fa336, type: 3}
   - kind: 4
     model: {fileID: 3121244232284888479, guid: 84f265308ae6a5d49ab467c2c1c1a3c8, type: 3}
     inHand: 0.6
+    picture: {fileID: 21300000, guid: 96f65480712b4734ba93a805774c8a48, type: 3}
   squeak: {fileID: 8300000, guid: c4925088ab214db09701a8fe9cca8262, type: 3}
   slip: {fileID: 8300000, guid: a99f3f7c5018437ab452da2629b4889c, type: 3}
   bark: {fileID: 8300000, guid: 31cddeab43454d86badfc0995d579f75, type: 3}

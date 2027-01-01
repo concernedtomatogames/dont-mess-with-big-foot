@@ -65,6 +65,8 @@ namespace DontMess.Playtest
             if (test.Players == 1)
             {
                 yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.Main, 2f, "the menu to open by itself");
+                // In its first moments the menu doesn't notice the gamepad yet.
+                yield return test.Wait(1f);
                 yield return Press(test, "Main/Host");
             }
         }
@@ -96,7 +98,7 @@ namespace DontMess.Playtest
             test.Check(Menu.Current.Page == MenuPage.Studio, "to go back to the studio, not to " + Menu.Current.Page);
         }
 
-        internal static IEnumerator GoToForest(PlaytestRunner test)
+        internal static IEnumerator GoToPack(PlaytestRunner test)
         {
             if (NetworkManager.Singleton.IsHost)
             {
@@ -105,6 +107,18 @@ namespace DontMess.Playtest
                 yield return Press(test, "Studio/Go");
             }
 
+            yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.Packing, 10f, "the page to pack, not " + Menu.Current.Page);
+        }
+
+        internal static IEnumerator GoToForest(PlaytestRunner test)
+        {
+            yield return GoToPack(test);
+            yield return Press(test, "Packing/Ready");
+            yield return ArriveInForest(test);
+        }
+
+        internal static IEnumerator ArriveInForest(PlaytestRunner test)
+        {
             yield return test.WaitUntil(() => Photographer.All.Count == test.Players && Photographer.Local != null
                 && BigFoot.Current != null && MatchFlow.Current != null, 20f, "everyone in the forest");
             yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.None, 2f, "the menu to close");
@@ -131,8 +145,9 @@ namespace DontMess.Playtest
                     BigFoot.Current.Perform(activity);
                 }
 
+                // The host may still be loading when the others are ready.
                 yield return test.WaitUntil(() => BigFoot.Current.State == activity
-                    && Vector3.Distance(BigFoot.Current.transform.position, Stage) < 2f, 5f, "him near the van, busy with " + activity);
+                    && Vector3.Distance(BigFoot.Current.transform.position, Stage) < 2f, 25f, "him near the van, busy with " + activity);
                 yield return test.Wait(1f);
                 test.Bot.Press(BotButton.RaiseCamera);
                 yield return test.WaitUntil(() => camera.IsAtTheEye && !camera.IsLensBusy, 4f, "the camera at the eye");
@@ -140,7 +155,10 @@ namespace DontMess.Playtest
                 yield return test.Bot.Tap(BotButton.Primary);
                 yield return test.WaitUntil(() => hand.Count == i + 1, 2f, "photo " + (i + 1));
                 test.Bot.ReleaseEverything();
-                // Enough for the others to take theirs before he changes.
+                // He changes when everyone has theirs, however long their computer took to load.
+                int taken = i + 1;
+                yield return test.WaitUntil(() => Photographer.All.Count == test.Players
+                    && Photographer.All.All(one => one.GetComponent<PhotoHand>().Count == taken), 25f, "everyone with photo " + taken);
                 yield return test.Wait(2.5f);
             }
 

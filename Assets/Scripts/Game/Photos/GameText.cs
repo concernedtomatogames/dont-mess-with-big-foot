@@ -63,6 +63,14 @@ namespace DontMess
         public static string StudioTitle => Get();
         public static string CameraRow => Get();
         public static string ToTheForest => Get();
+        public static string PackTheBags => Get();
+        public static string PackingTitle => Get();
+        /// <summary>The button of whoever has packed, and the stamp that the others see.</summary>
+        public static string Ready => Get();
+        public static string NotReady => Get();
+        public static string LeaveWithoutWaiting => Get();
+        /// <summary>The stamp on what the player takes.</summary>
+        public static string Packed => Get();
         public static string HostDecides => Get();
         public static string LevelRow => Get();
         public static string MicrophoneSetting => Get();
@@ -163,6 +171,8 @@ namespace DontMess
 
         // With something to fill in, by the methods below.
         static string RepairingNow => Get();
+        static string PackedMany => Get();
+        static string AlbumUnlocks => Get();
         static string ProofOfOnePhoto => Get();
         static string ProofOfPhotos => Get();
         static string PhotoCredit => Get();
@@ -245,6 +255,13 @@ namespace DontMess
 
         /// <summary>What a camera is good and bad at.</summary>
         public static string About(CameraKind camera) => Get("Camera." + camera);
+
+        public static string About(DistractionKind distraction) => Get("AboutDistraction." + distraction);
+
+        public static string PackedTimes(int times) => string.Format(PackedMany, times);
+
+        /// <summary>How far they are from getting what this album unlocks.</summary>
+        public static string NeedsAlbum(Album album, int photos, int places) => string.Format(AlbumUnlocks, Of(album), photos, places);
 
         /// <summary>Which photos an album is waiting for.</summary>
         public static string AlbumNeeds(Album album) => Get("AlbumNeeds." + album.Id);

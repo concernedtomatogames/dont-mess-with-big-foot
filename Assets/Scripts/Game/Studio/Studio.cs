@@ -6,8 +6,9 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>
-    /// Where the group is between two matches. While it is open nobody has a body: they choose a camera, look at the wall and
-    /// wait until the host drives to the forest. It lives as long as the connection.
+    /// Where the group is between two matches. While it is open nobody has a body: they look at the wall until the host says that
+    /// it is time to pack. Then each one chooses a camera and three distractions, and the van leaves when everyone is ready. It
+    /// lives as long as the connection.
     /// </summary>
     public sealed class Studio : NetworkBehaviour, IReportsFacts
     {
@@ -17,8 +18,13 @@ namespace DontMess
             public ulong Client;
             public int Slot;
             public CameraKind Camera;
+            /// <summary>The distractions. Not full until they have packed once.</summary>
+            public DistractionSet Bag;
+            /// <summary>They have packed, and wait for the others.</summary>
+            public bool IsReady;
 
-            public bool Equals(Member other) => Client == other.Client && Slot == other.Slot && Camera == other.Camera;
+            public bool Equals(Member other) => Client == other.Client && Slot == other.Slot && Camera == other.Camera
+                && Bag.Equals(other.Bag) && IsReady == other.IsReady;
         }
 
         /// <summary>A photo of the wall as everyone sees it.</summary>
@@ -34,6 +40,7 @@ namespace DontMess
         // How many times the group has met here. Before the others, so everyone knows it when they notice that it is open.
         readonly NetworkVariable<int> visits = new();
         readonly NetworkVariable<bool> open = new();
+        readonly NetworkVariable<bool> packing = new();
         readonly NetworkVariable<bool> home = new();
         readonly NetworkVariable<int> level = new(1);
         readonly NetworkVariable<int> levels = new(1);
@@ -46,6 +53,26 @@ namespace DontMess
 
         /// <summary>The group is here and not in the forest.</summary>
         public bool IsOpen => IsSpawned && open.Value;
+
+        /// <summary>The group packs, and the van leaves when everyone is ready.</summary>
+        public bool IsPacking => IsOpen && packing.Value;
+
+        /// <summary>Nobody has to wait for anyone else.</summary>
+        public bool IsEveryoneReady
+        {
+            get
+            {
+                foreach (Member one in members)
+                {
+                    if (!one.IsReady)
+                    {
+                        return false;
+                    }
+                }
+
+                return members.Count > 0;
+            }
+        }
 
         /// <summary>The group comes back here after each match. Otherwise the match is all there is.</summary>
         public bool IsHome => IsSpawned && home.Value;
@@ -79,7 +106,7 @@ namespace DontMess
 
             if (IsClient)
             {
-                Take(CameraModel.Chosen);
+                Bring();
             }
         }
 
@@ -107,6 +134,21 @@ namespace DontMess
             facts["members"] = Count.ToString();
             facts["wall"] = wall.Count.ToString();
             facts["next level"] = Level + " of " + Levels;
+            facts["packing"] = IsPacking.ToString();
+            foreach (Member one in members)
+            {
+                facts["bag of " + one.Slot] = one.Camera + ", " + one.Bag.First + " " + one.Bag.Second + " " + one.Bag.Third
+                    + (one.IsReady ? ", ready" : "");
+            }
+        }
+
+        // Here and not when someone gets ready, because the last one without a bag may also leave the group.
+        void Update()
+        {
+            if (IsServer && IsPacking && IsEveryoneReady)
+            {
+                Leave();
+            }
         }
 
         void OnVisit(int before, int now) => SyncEvents.Match = now;
@@ -152,18 +194,88 @@ namespace DontMess
             return -1;
         }
 
-        /// <summary>Everyone sees which camera this player brings. It is for the next match.</summary>
-        public void Take(CameraKind camera) => TakeRpc(camera);
+        /// <summary>The one of this computer. False if the host hasn't noticed them yet.</summary>
+        public bool TryGetMe(out Member me)
+        {
+            int index = IndexOf(NetworkManager.LocalClientId);
+            me = index >= 0 ? members[index] : default;
+            return index >= 0;
+        }
+
+        /// <summary>What someone has packed. Nothing in it if they haven't said it yet.</summary>
+        public DistractionSet BagOf(ulong client)
+        {
+            int index = IndexOf(client);
+            return index >= 0 ? members[index].Bag : default;
+        }
+
+        /// <summary>The camera that someone has packed.</summary>
+        public CameraKind CameraOf(ulong client)
+        {
+            int index = IndexOf(client);
+            return index >= 0 ? members[index].Camera : CameraKind.Standard;
+        }
+
+        /// <summary>Everyone sees what this player has chosen for the next match. Call it after each change.</summary>
+        public void Bring() => BringRpc(CameraModel.Chosen, Progress.Player.Bag);
 
         [Rpc(SendTo.Server)]
-        void TakeRpc(CameraKind camera, RpcParams rpc = default)
+        void BringRpc(CameraKind camera, DistractionSet bag, RpcParams rpc = default)
         {
             // Whoever has just arrived may ask before the host has noticed them.
             Add(rpc.Receive.SenderClientId);
             int index = IndexOf(rpc.Receive.SenderClientId);
             Member member = members[index];
             member.Camera = camera;
+            member.Bag = bag;
             members[index] = member;
+        }
+
+        /// <summary>This player has packed, or wants to change something else. The van leaves when everyone is ready.</summary>
+        public void SetReady(bool ready) => SetReadyRpc(ready);
+
+        [Rpc(SendTo.Server)]
+        void SetReadyRpc(bool ready, RpcParams rpc = default)
+        {
+            int index = IndexOf(rpc.Receive.SenderClientId);
+            if (index >= 0 && IsPacking)
+            {
+                SetReady(index, ready);
+            }
+        }
+
+        void SetReady(int index, bool ready)
+        {
+            Member member = members[index];
+            member.IsReady = ready;
+            members[index] = member;
+        }
+
+        /// <summary>Only for the host: everyone goes to pack, or back to the wall.</summary>
+        public void Pack(bool wanted)
+        {
+            if (!IsServer || !IsOpen)
+            {
+                return;
+            }
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                SetReady(i, false);
+            }
+
+            packing.Value = wanted;
+        }
+
+        /// <summary>
+        /// Only for the host: to the forest, also without waiting for whoever isn't ready. They take what they have chosen.
+        /// </summary>
+        public void Leave()
+        {
+            if (IsServer && IsPacking)
+            {
+                NetworkManager.GetComponent<MatchLoop>().GoToForest();
+            }
         }
 
         /// <summary>Only for the host. The match reads it from <see cref="LevelChoice"/> when it starts.</summary>
@@ -181,6 +293,7 @@ namespace DontMess
             levels.Value = Progress.Group.Levels;
             Choose(isNew ? levels.Value : LevelChoice.Number);
             visits.Value++;
+            packing.Value = false;
             open.Value = home.Value = true;
             foreach (ulong client in NetworkManager.ConnectedClientsIds)
             {
@@ -189,7 +302,7 @@ namespace DontMess
         }
 
         /// <summary>Only for the host: the van leaves for the forest.</summary>
-        public void Close() => open.Value = false;
+        public void Close() => open.Value = packing.Value = false;
 
         // The host only has the images on its own disk.
         void SendWall(ulong client)

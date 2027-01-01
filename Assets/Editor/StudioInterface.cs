@@ -30,28 +30,22 @@ namespace DontMess.Editor
 
             Transform studio = Page(menu, "Studio", "studioPage");
             Heading(studio, "Title", nameof(GameText.StudioTitle));
-            MenuOption camera = MakeOption(studio, "Camera", nameof(GameText.CameraRow), 0);
-            Fields.Set(page, "cameraRow", camera);
-            Fields.Set(page, "cameraNote", RowNote(studio, "CameraNote", 1));
-            Fields.Set(page, "skinRow", MakeOption(studio, "Skin", nameof(GameText.SkinRow), 2));
-            Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 3));
-            Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 4));
-            Button go = SmallButton(studio, "Go", nameof(GameText.ToTheForest), 5);
-            Object.DestroyImmediate(go.GetComponentInChildren<GameLabel>());
-            Text goLabel = go.GetComponentInChildren<Text>();
-            Shrinks(goLabel, 38);
+            Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 0));
+            Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 1));
+            (Button go, Text goLabel) = ChangingButton(studio, "Go", nameof(GameText.PackTheBags), 3);
             Fields.Set(page, "goButton", go);
             Fields.Set(page, "goLabel", goLabel);
-            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 6));
-            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 7));
-            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 8));
-            // Over the title, because the column is full.
+            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 4));
+            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 5));
+            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 6));
+            // Over the title.
             Text address = RowNote(studio, "HostAddress", -3);
             Fields.Set(menu, "studioAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "studioAddressLabel", address);
 
             BuildWall(studio, page);
             BuildAlbums(menu, page);
+            PackingInterface.Build(menu);
         }
 
         static void BuildWall(Transform studio, StudioPage page)
@@ -121,7 +115,18 @@ namespace DontMess.Editor
             Fields.Set(page, "albumStamps", stamps);
         }
 
-        static void Heading(Transform page, string name, string key) => MenuInterface.Title(page, name, key, 96, 400f);
+        internal static void Heading(Transform page, string name, string key) => MenuInterface.Title(page, name, key, 96, 400f);
+
+        /// <summary>A button whose words change.</summary>
+        /// <param name="key">What it says in the scene, before the game writes on it.</param>
+        internal static (Button, Text) ChangingButton(Transform page, string name, string key, int row)
+        {
+            Button button = SmallButton(page, name, key, row);
+            Object.DestroyImmediate(button.GetComponentInChildren<GameLabel>());
+            Text label = button.GetComponentInChildren<Text>();
+            Shrinks(label, 38);
+            return (button, label);
+        }
 
         /// <summary>Words that change, in the place of a row.</summary>
         static Text RowNote(Transform page, string name, int row)

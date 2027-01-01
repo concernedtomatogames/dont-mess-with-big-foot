@@ -1,7 +1,8 @@
 # To-do: Don't Mess With Big Foot
 
 The full implementation plan for [GDD.md](GDD.md). The GDD says what the game is; this file says what is built and what
-comes next. If they disagree, the GDD wins and this file gets fixed.
+comes next. If they disagree, the GDD wins and this file gets fixed. Suggestions from the playtests are in
+[GAMEPLAY-TO-DO.md](GAMEPLAY-TO-DO.md), and get a number here when Santiago picks them.
 
 **Status:** Phases 1 to 5 in progress. What is missing needs Santiago, models or more playtests, see each **Partial** line.
 
@@ -820,6 +821,8 @@ Goal: reasons to come back.
   - Partial 2026-12-31. A board over the forest where they choose camera, skin and level and see the albums. Missing: the
     cabin of the studio as a model, to walk around in it. Scenario `studio` passed with 2 players on a perfect and on a bad
     connection. Shot: `Screenshots/3.19-studio.png`.
+  - 2027-01-01. Camera and skin are now chosen on the packing page, see 4.11. The studio page keeps the level, the wall and
+    the albums.
 - [x] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
   - Done 2026-12-31. The 12 best photos of the group. The host saves them and sends them to everyone who comes in. Scenario
     `progression` passed with 2 players. Shot: `Screenshots/4.6-wall.png`.
@@ -838,6 +841,15 @@ Goal: reasons to come back.
     first one: `Tools/playtest.ps1 -Scenario progression-restart -ProgressFrom <folder>`. Both passed with 2 players. Shot:
     `Screenshots/4.6-wall.png`.
 - [ ] **4.10 Playtest with people**
+- [x] **4.11 Packing before the van** `L` `N` `V`: between the studio and the van, each player chooses a camera that they have
+  unlocked and three distractions.
+  - Done 2027-01-01. The host opens the page for everyone, and each one sees what the others bring. The van leaves when everyone
+    is ready, or when the host decides not to wait. The same distraction can be packed more than once. The bag is saved on
+    each computer. The host gives each player what they packed as soon as they arrive, and nobody sees another camera first.
+    The pictures of the cards come from the models: "Rebuild Distractions" takes them again. Tests: `DistractionTests`,
+    `PlayerProgressTests`. Scenario `packing` passed alone with both devices, and with 2 players on a perfect and on a bad
+    connection, and failed with each `-BreakSync`. On a busy computer, a stop of more than half a second while they choose
+    may fail the comparison. Shots: `Screenshots/4.11-packing.png`, `Screenshots/4.11-in-the-forest.png`.
 
 ---
 

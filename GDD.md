@@ -38,12 +38,13 @@ Each goal feeds the next: a good shot fills the proof meter, a won match fills a
 
 A match is one trip to the forest, from the studio to the front page of the newspaper.
 
-1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players change outfits, pick a camera, look at albums and the best photos on the walls, and choose a level.
-2. **Van.** Everyone gets in and arrives at the edge of the forest at 6 a.m.
-3. **Hunt.** Players find Bigfoot, photograph him, and escape.
-4. **Bank.** Photos count only when delivered to the van, which also refills film.
-5. **Finale.** When the proof meter fills, Bigfoot goes berserk with his giant yogurt, and at least one player must escape in the van.
-6. **Newspaper.** The front page shows the result, and the group returns to the studio.
+1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players look at albums and the best photos on the walls, and choose a level.
+2. **Packing.** Everyone chooses one of the cameras they have unlocked, their looks, and three distractions, and sees what the others bring. The van leaves when everyone is ready, or when the host doesn't want to wait.
+3. **Van.** Everyone gets in and arrives at the edge of the forest at 6 a.m.
+4. **Hunt.** Players find Bigfoot, photograph him, and escape.
+5. **Bank.** Photos count only when delivered to the van, which also refills film.
+6. **Finale.** When the proof meter fills, Bigfoot goes berserk with his giant yogurt, and at least one player must escape in the van.
+7. **Newspaper.** The front page shows the result, and the group returns to the studio.
 
 ### The day
 
@@ -133,6 +134,8 @@ Nobody outruns Bigfoot. Players break line of sight, hide in bushes, lure him in
 | Banana | He slips if he steps on it, and so do your friends |
 | Cardboard Bigfoot | He stops to admire or argue with it |
 | Dog treat | Befriends the dog so it stops barking at you |
+
+Each player packs three of them before the match, one use each. All of them are available from the start, and the same one can be packed more than once (*proposed*), so a group can agree on a plan.
 
 Players can also sneak into the cabin and turn on his TV, which draws him back to the couch.
 
@@ -385,6 +388,7 @@ The studio walls fill with the group’s best photos, turning the lobby into a s
 | --- | --- |
 | The group’s studio and wall photos | Album progress |
 | Levels unlocked by the group | Unlocked cameras and cosmetics |
+| | The bag they packed last time |
 
 A player who starts a new game, alone or with other friends, keeps everything they have unlocked.
 

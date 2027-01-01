@@ -23,6 +23,8 @@ namespace DontMess
         /// <summary>Between two matches.</summary>
         Studio,
         Albums,
+        /// <summary>Everyone chooses what to take, and the van leaves.</summary>
+        Packing,
     }
 
     /// <summary>
@@ -90,6 +92,8 @@ namespace DontMess
         [Header("Studio")]
         [SerializeField] StudioPage studio;
         [SerializeField] GameObject studioPage;
+        [SerializeField] PackingPage packing;
+        [SerializeField] GameObject packingPage;
         [SerializeField] GameObject albumsPage;
         [SerializeField] Button albumsButton;
         [SerializeField] Button studioSettingsButton;
@@ -113,13 +117,16 @@ namespace DontMess
         bool skipsStudio;
         float viewAngle;
         bool suspended;
-        bool wasInStudio;
+        // The page of the studio that the group was on, or None in the forest.
+        MenuPage groupPage;
         // The levels that they could choose the last time, or 0 before they have seen any.
         int knownLevels;
 
         public MenuPage Page { get; private set; }
 
         static bool IsInStudio => Studio.Current != null && Studio.Current.IsOpen;
+
+        static MenuPage PageOfTheGroup => !IsInStudio ? MenuPage.None : Studio.Current.IsPacking ? MenuPage.Packing : MenuPage.Studio;
 
         /// <summary>The controls page wants the next button for itself, whatever it is.</summary>
         public bool IsWaitingForAButton => controlsPage.IsBusy;
@@ -151,7 +158,8 @@ namespace DontMess
             controlSettingsButton.onClick.AddListener(() => Open(MenuPage.ControlSettings));
             controlsButton.onClick.AddListener(() => Open(MenuPage.Controls));
             resetButton.onClick.AddListener(ResetSettings);
-            studio.GoButton.onClick.AddListener(session.GetComponent<MatchLoop>().GoToForest);
+            studio.GoButton.onClick.AddListener(() => Studio.Current.Pack(true));
+            packing.BackButton.onClick.AddListener(StopPacking);
             albumsButton.onClick.AddListener(() => Open(MenuPage.Albums));
             studioSettingsButton.onClick.AddListener(() => Open(MenuPage.Settings));
             studioLeaveButton.onClick.AddListener(session.Leave);
@@ -195,14 +203,14 @@ namespace DontMess
                 Follow(session.State);
             }
 
-            if (IsInStudio != wasInStudio)
+            if (PageOfTheGroup != groupPage)
             {
-                // Whatever they were doing, the van leaves or the match is over.
-                wasInStudio = IsInStudio;
+                // Whatever they were doing, it is time to pack, the van leaves or the match is over.
+                groupPage = PageOfTheGroup;
                 if (session.State == SessionStatus.Playing)
                 {
                     paused = null;
-                    Show(wasInStudio ? MenuPage.Studio : MenuPage.None);
+                    Show(groupPage);
                 }
             }
 
@@ -286,6 +294,19 @@ namespace DontMess
             Show(page);
         }
 
+        // For whoever isn't the host, the button says that they leave the group.
+        void StopPacking()
+        {
+            if (Studio.Current.IsServer)
+            {
+                Studio.Current.Pack(false);
+            }
+            else
+            {
+                session.Leave();
+            }
+        }
+
         void Back()
         {
             switch (Page)
@@ -309,6 +330,9 @@ namespace DontMess
                     break;
                 case MenuPage.Albums:
                     Open(MenuPage.Studio);
+                    break;
+                case MenuPage.Packing when Studio.Current.IsServer:
+                    StopPacking();
                     break;
                 case MenuPage.Controls:
                     PlayerPrefs.Save();
@@ -337,6 +361,12 @@ namespace DontMess
             controlsPage.gameObject.SetActive(page == MenuPage.Controls);
             studioPage.SetActive(page == MenuPage.Studio);
             albumsPage.SetActive(page == MenuPage.Albums);
+            packingPage.SetActive(page == MenuPage.Packing);
+            if (page == MenuPage.Packing)
+            {
+                packing.Write();
+            }
+
             if (page is MenuPage.Studio or MenuPage.Albums)
             {
                 studio.Write();
@@ -417,7 +447,8 @@ namespace DontMess
             MenuPage.ScreenSettings => FirstOf(screenSettingsPage),
             MenuPage.ControlSettings => FirstOf(controlSettingsPage),
             MenuPage.Controls => controlsPage.First,
-            MenuPage.Studio => studio.First,
+            MenuPage.Studio => (Studio.Current.IsServer ? studio.GoButton : albumsButton).gameObject,
+            MenuPage.Packing => packing.First,
             MenuPage.Albums => albumsBackButton.gameObject,
             _ => null,
         };

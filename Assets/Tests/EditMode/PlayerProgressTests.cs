@@ -254,6 +254,28 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void TheBagIsStillPackedAfterARestart()
+        {
+            var progress = new PlayerProgress(root);
+            Assert.IsFalse(progress.Bag.IsFull, "nobody has packed yet");
+            var bag = new DistractionSet { First = DistractionKind.Treat, Second = DistractionKind.Banana, Third = DistractionKind.Banana };
+            progress.Pack(new DistractionSet { First = DistractionKind.Toy, Second = DistractionKind.Toy, Third = DistractionKind.Toy });
+            progress.Pack(bag);
+            Assert.IsTrue(progress.Save());
+            Assert.AreEqual(bag, new PlayerProgress(root).Bag);
+        }
+
+        [Test]
+        public void ASaveFromBeforeTheBagsStillLoads()
+        {
+            new SaveFile(Path.Combine(root, "player.save")).Save("{\"photos\":[],\"unlocked\":[\"camera-zoom\"],\"camera\":\"camera-zoom\"}");
+            var progress = new PlayerProgress(root);
+            Assert.AreEqual(SaveState.Loaded, progress.State);
+            Assert.AreSame(Unlocks.ZoomCamera, progress.Chosen(UnlockKind.Camera));
+            Assert.IsFalse(progress.Bag.IsFull);
+        }
+
+        [Test]
         public void ADamagedSaveLoadsTheOneBefore()
         {
             var progress = new PlayerProgress(root);

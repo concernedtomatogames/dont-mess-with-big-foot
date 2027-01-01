@@ -61,9 +61,10 @@ namespace DontMess.Playtest
             }
 
             test.Check(Progress.Player.Has(Unlocks.ZoomCamera) && Progress.Player.Has(Unlocks.YogurtSkin), "a new camera and a new skin");
-            yield return ChooseNext(test, "Studio/Camera");
+            yield return GoToPack(test);
+            yield return ChooseNext(test, "Packing/Camera");
             CheckProgress(test);
-            yield return test.SharedShot("studio-after-three-matches");
+            yield return test.SharedShot("packing-after-three-matches");
         }
 
         static void CheckProgress(PlaytestRunner test)

@@ -78,9 +78,13 @@ namespace DontMess.Editor
                 AssetDatabase.CreateAsset(art, ArtPath);
             }
 
-            art.looks = Array.ConvertAll(Models, one => new DistractionArt.Look
+            art.looks = Array.ConvertAll(Models, one =>
             {
-                kind = one.Kind, model = BuildModel(one), inHand = one.InHand,
+                GameObject model = BuildModel(one);
+                return new DistractionArt.Look
+                {
+                    kind = one.Kind, model = model, inHand = one.InHand, picture = DistractionPictures.Take(one.Kind, model),
+                };
             });
             art.squeak = Sound("squeak");
             art.slip = Sound("slip");

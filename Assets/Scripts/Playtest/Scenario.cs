@@ -53,6 +53,7 @@ namespace DontMess.Playtest
             ["no-cameras"] = new LossScenario(false),
             ["light"] = new LightScenario(),
             ["studio"] = new StudioScenario(),
+            ["packing"] = new PackingScenario(),
             ["progression"] = new ProgressionScenario(false),
             ["progression-restart"] = new ProgressionScenario(true),
             ["voice"] = new VoiceScenario(),

@@ -13,6 +13,7 @@ namespace DontMess
         const float RaiseTime = 0.2f;
         const float NormalView = 60f;
         const float ViewfinderView = 55f;
+        const CameraKind Unknown = (CameraKind)byte.MaxValue;
 
         /// <summary>How long the lens takes to close and open again after each photo.</summary>
         public const float LensTime = 1f;
@@ -22,7 +23,8 @@ namespace DontMess
 
         readonly NetworkVariable<bool> raised = new(writePerm: NetworkVariableWritePermission.Owner);
 
-        readonly NetworkVariable<CameraKind> kind = new(writePerm: NetworkVariableWritePermission.Owner);
+        // Whoever holds it says which one it is.
+        readonly NetworkVariable<CameraKind> kind = new(Unknown, writePerm: NetworkVariableWritePermission.Owner);
 
         PhotographerMovement movement;
         PhotographerStun stun;
@@ -39,7 +41,10 @@ namespace DontMess
         public bool IsRaised => raised.Value;
 
         /// <summary>The camera they brought. It doesn't change during a match.</summary>
-        public CameraModel Model => CameraModel.Of(kind.Value);
+        public CameraModel Model => CameraModel.Of(kind.Value != Unknown ? kind.Value : Packed);
+
+        // Until their computer says it, the others know it from the studio. So nobody sees another camera first.
+        CameraKind Packed => Studio.Current != null ? Studio.Current.CameraOf(OwnerClientId) : CameraKind.Standard;
 
         /// <summary>From 0, at the chest, to 1, at the eye. Only for the owner.</summary>
         public float Raising { get; private set; }

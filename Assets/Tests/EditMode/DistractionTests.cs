@@ -50,6 +50,30 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void WhoeverHasNeverPackedGetsABagThatHelpsTheGroup()
+        {
+            DistractionSet[] bags = Enumerable.Range(0, Session.MaxPlayers).Select(DistractionSet.ForPlace).ToArray();
+            Assert.That(bags.Select(one => one.IsFull), Is.All.True);
+            for (int i = 1; i < bags.Length; i++)
+            {
+                Assert.That(KindsOf(bags[i - 1]).Union(KindsOf(bags[i])), Is.EquivalentTo(Kinds), "players " + (i - 1) + " and " + i);
+            }
+        }
+
+        [Test]
+        public void ABagCanHaveTheSameThingMoreThanOnceButNoHoles()
+        {
+            var bag = new DistractionSet { First = DistractionKind.Banana, Second = DistractionKind.Banana };
+            Assert.IsFalse(bag.IsFull, "a hole");
+            bag.Third = DistractionKind.Toy;
+            Assert.IsTrue(bag.IsFull);
+            Assert.AreEqual(2, bag.CountOf(DistractionKind.Banana));
+            Assert.AreEqual(0, bag.CountOf(DistractionKind.Treat));
+            bag.Third = DistractionKind.Treat + 1;
+            Assert.IsFalse(bag.IsFull, "something that doesn't exist");
+        }
+
+        [Test]
         public void GoesFromOneToTheNextAndThroughTheEmptyHand()
         {
             DistractionSet set = DistractionSet.Without(DistractionKind.Treat);
@@ -106,6 +130,7 @@ namespace DontMess.Tests
                 DistractionArt.Look look = art.Of(kind);
                 Assert.IsNotNull(look.model, kind.ToString());
                 Assert.That(look.inHand, Is.InRange(0.01f, 1f), kind.ToString());
+                Assert.IsNotNull(look.picture, kind + " needs a photo for the page where they pack");
                 Assert.IsNotEmpty(look.model.GetComponentsInChildren<Renderer>(), kind.ToString());
                 Assert.IsEmpty(look.model.GetComponentsInChildren<Collider>(), kind + " stops nobody");
             }

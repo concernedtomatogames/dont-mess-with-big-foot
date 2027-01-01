@@ -32,6 +32,7 @@ namespace DontMess.Tests
                 .Concat(KeysOf(ScoreReason.Activity))
                 .Concat(KeysOf<BigFootActivity>())
                 .Concat(KeysOf(DistractionKind.None))
+                .Concat(KeysOf(DistractionKind.None).Select(one => one.Replace("DistractionKind.", "AboutDistraction.")))
                 .Concat(KeysOf(LossReason.None))
                 .Concat(Enumerable.Range(0, Session.MaxPlayers).Select(one => "Photographer." + one))
                 .Concat(Albums.All.Select(one => "Album." + one.Id))

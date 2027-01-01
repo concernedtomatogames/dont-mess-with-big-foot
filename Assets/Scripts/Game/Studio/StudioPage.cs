@@ -5,8 +5,8 @@ using UnityEngine.UI;
 namespace DontMess
 {
     /// <summary>
-    /// What the menu shows in the studio: who is there, the level, the photo wall and the albums. Until the studio has a model
-    /// of its own, it is a board over the forest. <see cref="Menu"/> goes from one page to another.
+    /// What the menu shows in the studio: who is there, the level, the photo wall and the albums. The photos
+    /// hang in <see cref="StudioRoom"/>, and the rest is on the screen. <see cref="Menu"/> goes from one page to another.
     /// </summary>
     public sealed class StudioPage : MonoBehaviour
     {

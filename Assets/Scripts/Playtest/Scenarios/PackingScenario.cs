@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// Everyone packs a camera that they have unlocked and three distractions, and has exactly that in the forest. With two
+    /// Everyone packs a camera that they have unlocked, clothes and three distractions, and has exactly that in the forest. With two
     /// players also: who is ready, going back to the wall, and a second trip in which the host doesn't wait.
     /// </summary>
     public sealed class PackingScenario : Scenario
@@ -35,9 +35,12 @@ namespace DontMess.Playtest
 
         static DistractionSet WantedBy(int place) => Wanted[place % Wanted.Length];
 
+        static Outfit ClothesOf(int place) => place % 2 == 0 ? Outfit.Hat : Outfit.Gardener;
+
         public override IEnumerator Run(PlaytestRunner test)
         {
             EarnTheZoomCamera(test);
+            EarnTheClothes(test);
             yield return MeetInStudio(test);
             yield return BeInStudio(test, 0, 1);
             yield return GoToPack(test);
@@ -84,6 +87,17 @@ namespace DontMess.Playtest
             yield return ArriveInForest(test);
             yield return HaveEverything(test);
             yield return test.SharedShot("packed-in-forest");
+            foreach (Photographer one in Photographer.All)
+            {
+                Outfit clothes = one.GetComponent<PhotographerLook>().Outfit;
+                test.Check(clothes == ClothesOf(one.Slot), "the photographer " + one.Slot + " with the clothes they packed, not " + clothes);
+                if (one != Photographer.Local)
+                {
+                    Transform body = one.transform;
+                    yield return test.CloseUp("clothes-" + clothes, body.TransformPoint(new Vector3(-0.9f, 1.5f, 1.9f)), body.position + 1.05f * Vector3.up);
+                }
+            }
+
             if (test.Players > 1)
             {
                 yield return LeaveWithoutWaiting(test);
@@ -104,9 +118,28 @@ namespace DontMess.Playtest
             test.Check(Progress.Player.Has(Unlocks.ZoomCamera) && !Progress.Player.Has(Unlocks.NightCamera), "only the Zoom camera unlocked");
         }
 
+        // The photos of Morning Jog and Green Thumb.
+        static void EarnTheClothes(PlaytestRunner test)
+        {
+            for (ulong i = 0; i < 6; i++)
+            {
+                Progress.Player.Bank(new BankedPhoto
+                {
+                    Match = 1, Id = i + 11, Author = 1, Activity = i < 3 ? BigFootActivity.Running : BigFootActivity.Watering, ShowsBigFoot = true, Points = 300, Stars = 3,
+                }, 1);
+            }
+
+            test.Check(Progress.Player.Has(Unlocks.SimpleHat) && Progress.Player.Has(Unlocks.Gardener), "the hat and the gardener outfit unlocked");
+        }
+
         static IEnumerator PackWithTheRows(PlaytestRunner test)
         {
             yield return ChooseNext(test, "Packing/Camera");
+            for (int i = 0; i < 2 && Outfits.Chosen != ClothesOf(test.Player); i++)
+            {
+                yield return ChooseNext(test, "Packing/Outfit");
+            }
+
             DistractionSet wanted = WantedBy(test.Player);
             for (int slot = 0; slot < DistractionSet.Slots; slot++)
             {
@@ -122,6 +155,7 @@ namespace DontMess.Playtest
         {
             yield return Press(test, "Packing/ZoomCamera");
             yield return Press(test, "Packing/NightCamera");
+            Progress.Player.Choose(Outfits.ItemOf(ClothesOf(test.Player)));
             test.Check(CameraModel.Chosen == CameraKind.Zoom, "the camera that they have, not " + CameraModel.Chosen);
             DistractionSet wanted = WantedBy(test.Player);
             for (int slot = 0; slot < DistractionSet.Slots; slot++)

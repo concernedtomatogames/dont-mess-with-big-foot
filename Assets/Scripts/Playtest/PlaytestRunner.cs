@@ -329,6 +329,17 @@ namespace DontMess.Playtest
             framesToSkip = FramesToSkipAfterHitch;
         }
 
+        /// <summary>A screenshot from nearer than the players get, to look at a model. For one frame, the eyes aren't theirs.</summary>
+        public IEnumerator CloseUp(string name, Vector3 from, Vector3 at)
+        {
+            var view = Photographer.Local.GetComponent<PhotographerView>();
+            bool wasOn = view.enabled;
+            view.enabled = false;
+            Camera.main.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+            yield return Shot(name);
+            view.enabled = wasOn;
+        }
+
         /// <summary>
         /// Every player takes a screenshot of the same moment. They must all ask for it, and the host decides when.
         /// </summary>

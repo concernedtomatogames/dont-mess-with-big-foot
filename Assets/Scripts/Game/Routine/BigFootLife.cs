@@ -34,6 +34,8 @@ namespace DontMess
         const float WalkCloseness = 1.2f;
         const float ExactCloseness = 0.45f;
         const float InterestCloseness = 1.7f;
+        // So that the head of his dog is under his hand and not between his feet.
+        const float DogCloseness = 2.1f;
         // A place to gather may be this many times further than the nearest one.
         const float MostWhim = 3f;
         /// <summary>
@@ -149,7 +151,8 @@ namespace DontMess
         /// <param name="evenAngry">True if it is better than whoever he chases.</param>
         /// <returns>True if he goes now.</returns>
         public bool GoSee(Vector3 place, float seconds, BigFootState how = BigFootState.Wander, bool evenAngry = false) =>
-            Begin(new Outing { Activity = how, Place = onGround(place), IsInterest = true, Closeness = InterestCloseness, Seconds = seconds + GetsUp },
+            Begin(new Outing { Activity = how, Place = onGround(place), IsInterest = true,
+                Closeness = how == BigFootState.PetDog ? DogCloseness : InterestCloseness, Seconds = seconds + GetsUp },
                 evenAngry);
 
         /// <summary>What he went to see isn't there any more.</summary>

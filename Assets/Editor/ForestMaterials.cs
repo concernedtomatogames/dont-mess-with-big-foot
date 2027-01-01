@@ -60,6 +60,10 @@ namespace DontMess.Editor
                 ["Autumn_Hole"] = Plain("Hole", Palette.barkDark, 0f),
                 ["Autumn_Cabin"] = Painted("Cabin", "Cabin"),
                 ["Autumn_Furniture"] = Painted("Furniture", "Furniture"),
+                ["Autumn_Things"] = Painted("Things", "Things"),
+                ["Autumn_Cutout"] = Painted("Cutout", "Cutout"),
+                ["Autumn_Van"] = Painted("Van", "Van"),
+                ["Autumn_Studio"] = Painted("Studio", "Studio"),
                 ["Autumn_Moss"] = Painted("Moss", "Grass"),
                 ["Autumn_Glass"] = Get("Glass", "Dont Mess/Painted Glass"),
             };
@@ -67,12 +71,13 @@ namespace DontMess.Editor
 
         /// <summary>
         /// Gives a model the shared materials. The other one is for its leaves, or for the caps of its mushrooms.
+        /// A model that already has them keeps them.
         /// </summary>
         public void Dress(GameObject model, Material other = null)
         {
             foreach (Renderer part in model.GetComponentsInChildren<Renderer>())
             {
-                part.sharedMaterials = part.sharedMaterials.Select(one => Shared(one.name, other)).ToArray();
+                part.sharedMaterials = part.sharedMaterials.Select(one => byModelMaterial.ContainsValue(one) ? one : Shared(one.name, other)).ToArray();
             }
         }
 

@@ -36,7 +36,7 @@ namespace DontMess.Playtest
             RoutineSpot tree = RoutineSpot.All.Where(one => one.Activity == BigFootState.Sleeping)
                 .OrderByDescending(one => Vector3.Distance(one.transform.position, couch.transform.position)).First();
 
-            yield return Do(test, him, garden, 9f, new Vector3(2.2f, 0f, 3.6f));
+            yield return Do(test, him, garden, 9f, new Vector3(3.9f, 0f, -0.2f));
             yield return Do(test, him, machine, 10f, new Vector3(2.1f, 0f, -1.9f));
             yield return Lure(test, him);
             yield return Photograph(test, him, couch, new Vector3(0.6f, 0f, 2.7f), 1.2f);
@@ -88,8 +88,17 @@ namespace DontMess.Playtest
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => !ScoreFeedback.Current.IsVisible, 8f, "the score to go away");
             test.Check(him.State == activity, "him to go on with " + activity + ", not " + him.State);
+            var tools = him.GetComponent<BigFootTools>();
+            if (activity == BigFootState.Watering)
+            {
+                test.Check(tools.InHand != null && tools.InHand.name == "WateringCan", "a watering can in his hand, not " + tools.InHand);
+                yield return test.CloseUp("can", him.transform.TransformPoint(new Vector3(1.9f, 1.7f, 1.3f)), him.transform.TransformPoint(new Vector3(0f, 1f, 0.9f)));
+            }
+
             if (activity == BigFootState.MakingYogurt)
             {
+                yield return test.WaitUntil(() => tools.InHand != null && tools.InHand.name == "Spoon", BigFootMoves.Yogurt, "the spoon in his hand");
+                yield return test.CloseUp("spoon", him.transform.TransformPoint(new Vector3(1.1f, 2.3f, 0.2f)), him.transform.TransformPoint(new Vector3(0.25f, 1.35f, 1.1f)));
                 yield return test.WaitUntil(() => BigFootMoves.HasCup(him.Since), BigFootMoves.Yogurt, "the cup in his hand");
             }
 

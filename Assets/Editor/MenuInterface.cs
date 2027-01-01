@@ -21,7 +21,7 @@ namespace DontMess.Editor
         static readonly Color Highlight = ForestPalette.Parse("E8843C");
         internal static readonly Color Teal = ForestPalette.Parse("2F7F79");
 
-        public static void Build(GameObject holder, Session session, Transform view)
+        public static void Build(GameObject holder, Session session, Transform view, StudioRoom room)
         {
             // Over everything else.
             AddCanvas(holder, 40);
@@ -44,6 +44,7 @@ namespace DontMess.Editor
             Fields.Set(menu, "session", session);
             Fields.Set(menu, "art", CameraAssets.Load<CameraArt>(CameraAssets.ArtPath));
             Fields.Set(menu, "view", view);
+            Fields.Set(menu, "room", room);
             Fields.Set(menu, "events", events);
             Fields.Set(menu, "title", title);
 
@@ -73,7 +74,7 @@ namespace DontMess.Editor
 
             Button back = BuildControls(menu, events);
             BuildSettings(menu, back);
-            StudioInterface.Build(menu);
+            StudioInterface.Build(menu, StudioRoomBuilder.BoardOf(room));
 
             Image message = Strip(holder.transform, "Message", -460f, new Vector2(700f, 92f), 0.8f);
             Text words = Write(message.transform, "Words", Hand, 34, Brown, TextAnchor.MiddleCenter);

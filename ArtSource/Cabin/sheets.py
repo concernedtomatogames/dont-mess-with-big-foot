@@ -47,7 +47,48 @@ PATCHES = {
 }
 
 
+# The same for everything else that is small, see ArtSource/Things. Every name belongs to only one texture.
+THINGS_SIZE = 1024
+SMALL = {
+    "rubber": (0, 0, 256, 256), "rubberRed": (256, 0, 128, 128), "rubberOrange": (384, 0, 128, 128), "bananaInside": (256, 128, 256, 128),
+    "biscuit": (512, 0, 256, 256), "flour": (768, 0, 128, 128), "eye": (896, 0, 128, 128), "ribbon": (768, 128, 256, 128),
+    "bananaSkin": (0, 256, 256, 256), "leather": (256, 256, 256, 256), "wicker": (512, 256, 256, 256), "straw": (768, 256, 256, 256),
+    "canvas": (0, 512, 256, 256), "leaf": (256, 512, 128, 256), "leafLight": (384, 512, 128, 256), "tomato": (512, 512, 128, 128),
+    "pumpkin": (640, 512, 128, 128), "petal": (512, 640, 128, 128), "carrot": (640, 640, 128, 128), "seeds": (768, 512, 128, 128),
+    "felt": (896, 512, 128, 256), "stalk": (768, 640, 128, 128), "soil": (0, 768, 512, 256), "cardboard": (512, 768, 512, 256),
+}
+
+
+# The van. Its first four patches are pictures of the whole thing from a side, 355 pixels for each meter: see ArtSource/Van.
+VAN_SIZE = 2048
+VAN = {
+    "side": (0, 0, 2048, 712), "top": (0, 712, 2048, 388), "front": (0, 1100, 756, 712), "back": (756, 1100, 756, 712),
+    "wheel": (1512, 1100, 400, 400), "headlight": (1512, 1500, 200, 200), "plate": (1712, 1500, 240, 120), "amber": (1712, 1620, 120, 80),
+    "tail": (1832, 1620, 120, 80), "chrome": (0, 1812, 512, 236), "tread": (512, 1812, 512, 118), "trim": (512, 1930, 256, 118),
+    "pipe": (1024, 1812, 512, 118), "coat": (768, 1930, 512, 118), "mirror": (1536, 1812, 200, 236), "under": (1280, 1930, 256, 118),
+}
+# What only the photographers' studio has, see ArtSource/Studio.
+STUDIO_SIZE = 1024
+STUDIO = {
+    "cork": (0, 0, 512, 384), "map": (512, 0, 384, 384), "pages": (896, 0, 128, 384), "rug": (0, 384, 512, 256), "moon": (512, 384, 256, 384),
+    "foot": (768, 384, 256, 384), "album": (0, 640, 256, 256), "albumRed": (256, 640, 256, 256), "shade": (0, 896, 256, 128), "film": (256, 896, 128, 128),
+    "bulb": (384, 896, 128, 128), "curtain": (512, 768, 256, 256), "print": (768, 768, 256, 256),
+}
+# The material, the size of its texture, and its patches.
+TABLES = (("Autumn_Furniture", FURNITURE_SIZE, PATCHES), ("Autumn_Things", THINGS_SIZE, SMALL), ("Autumn_Van", VAN_SIZE, VAN), ("Autumn_Studio", STUDIO_SIZE, STUDIO))
+
+
+def table(name):
+    return next(one for one in TABLES if name in one[2])
+
+
+def owner(name):
+    """The material with this row or patch."""
+    return "Autumn_Cabin" if isinstance(name, Row) else table(name)[0]
+
+
 def patch_uv(name, u, v):
-    x, y, wide, tall = PATCHES[name]
+    _, size, patches = table(name)
+    x, y, wide, tall = patches[name]
     inside = 5
-    return ((x + inside + u * (wide - 2 * inside)) / FURNITURE_SIZE, (y + inside + v * (tall - 2 * inside)) / FURNITURE_SIZE)
+    return ((x + inside + u * (wide - 2 * inside)) / size, (y + inside + v * (tall - 2 * inside)) / size)

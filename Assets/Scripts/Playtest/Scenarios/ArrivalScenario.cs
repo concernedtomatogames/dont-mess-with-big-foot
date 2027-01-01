@@ -64,6 +64,7 @@ namespace DontMess.Playtest
             test.Check(Flat(me.transform.position - start) > 0.8f, "to walk now, but only " + Flat(me.transform.position - start) + " m");
             yield return test.WaitForEveryone();
             yield return test.SharedShot("arrived");
+            yield return test.CloseUp("van", van.TransformPoint(new Vector3(3.9f, 1.8f, 4.9f)), van.TransformPoint(new Vector3(0f, 1.1f, 0.2f)));
         }
 
         static float Flat(Vector3 way) => new Vector2(way.x, way.z).magnitude;

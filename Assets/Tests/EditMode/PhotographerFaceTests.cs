@@ -27,7 +27,8 @@ namespace DontMess.Tests
         {
             Assert.IsNotNull(Prefab.GetComponent<PhotographerFace>());
             LOD[] levels = Prefab.GetComponentInChildren<LODGroup>().GetLODs();
-            foreach (SkinnedMeshRenderer body in levels.SelectMany(level => level.renderers).Cast<SkinnedMeshRenderer>())
+            // The body comes first, and then the clothes.
+            foreach (SkinnedMeshRenderer body in levels.Select(level => level.renderers[0]).Cast<SkinnedMeshRenderer>())
             {
                 Mesh mesh = body.sharedMesh;
                 foreach (string name in Expressions)

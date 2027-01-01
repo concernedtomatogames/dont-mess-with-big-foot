@@ -14,6 +14,8 @@ namespace DontMess
             public GameObject model;
             [Tooltip("How big it is in the hand, compared with the ground.")]
             public float inHand;
+            [Tooltip("How it is turned in front of the eyes of whoever holds it, in degrees.")]
+            public Vector3 viewTurn;
             [Tooltip("For the page where the players pack.")]
             public Sprite picture;
         }

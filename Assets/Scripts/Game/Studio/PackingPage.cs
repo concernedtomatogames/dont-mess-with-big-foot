@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DontMess
 {
     /// <summary>
-    /// What the menu shows before the van leaves: each player chooses one of their cameras and three distractions, and sees what
+    /// What the menu shows before the van leaves: each player chooses one of their cameras, what they wear and three distractions, and sees what
     /// the others bring. A card for each thing says what it is good for. <see cref="Menu"/> opens it.
     /// </summary>
     public sealed class PackingPage : MonoBehaviour
@@ -39,6 +39,7 @@ namespace DontMess
         [SerializeField] DistractionArt art;
         [SerializeField] MenuOption cameraRow;
         [SerializeField] MenuOption skinRow;
+        [SerializeField] MenuOption outfitRow;
         [Tooltip("One for each slot.")]
         [SerializeField] MenuOption[] slotRows;
         [SerializeField] Button readyButton;
@@ -54,6 +55,7 @@ namespace DontMess
 
         List<CameraModel> cameras;
         List<Unlock> skins;
+        List<Unlock> outfits;
         // Where the next card goes.
         int nextSlot;
 
@@ -69,6 +71,7 @@ namespace DontMess
         {
             cameraRow.Chosen += index => Take(cameras[index].Item);
             skinRow.Chosen += index => Take(skins[index]);
+            outfitRow.Chosen += index => Take(outfits[index]);
             for (int i = 0; i < slotRows.Length; i++)
             {
                 int slot = i;
@@ -182,6 +185,10 @@ namespace DontMess
             skins = Unlocks.All.Where(one => one.Kind == UnlockKind.CameraSkin && mine.Has(one)).ToList();
             skinRow.Show(skins.ConvertAll(GameText.Of), Mathf.Max(0, skins.IndexOf(CameraSkins.ItemOf(CameraSkins.Chosen))));
             skinRow.interactable = skins.Count > 1;
+
+            outfits = Unlocks.All.Where(one => one.Kind == UnlockKind.Outfit && mine.Has(one)).ToList();
+            outfitRow.Show(outfits.ConvertAll(GameText.Of), Mathf.Max(0, outfits.IndexOf(Outfits.ItemOf(Outfits.Chosen))));
+            outfitRow.interactable = outfits.Count > 1;
 
             DistractionSet bag = mine.Bag;
             string[] names = Kinds.Select(GameText.NameOf).ToArray();

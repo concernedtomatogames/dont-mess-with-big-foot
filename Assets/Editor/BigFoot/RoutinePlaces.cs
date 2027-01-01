@@ -66,7 +66,7 @@ namespace DontMess.Editor
                 Seat(Inside(activity, beforeCouch, 90f), cabin.TransformPoint(sits), cabin.rotation * Quaternion.Euler(0f, 90f, 0f));
             }
 
-            // There is no model of his garden yet. It would be on the west side of the cabin, in front of him.
+            // Between the cabin and his garden. See ForestBuilder.
             Vector2 garden = FindRoom(ground, layout.cabin + new Vector2(-7.2f, -0.6f), 5f, at => at.x < layout.cabin.x - 6.3f);
             Outside(BigFootState.Watering, garden, 270f);
 

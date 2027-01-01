@@ -330,9 +330,10 @@ class Kit:
 
     # ------------------------------------------------------------ round things
 
-    def lathe(self, profile, place=Vector(), axis=Vector((0, 1, 0)), sides=16, paint=("metal", 0, 1, 0, 1), material=THINGS, sharp=40, wave=0.0,
+    def lathe(self, profile, place=Vector(), axis=Vector((0, 1, 0)), sides=16, paint=("metal", 0, 1, 0, 1), material=None, sharp=40, wave=0.0,
               tone=1.0):
         """Turns an outline of radius and height around an axis. paint says which part of a texture it takes."""
+        material = material or sheets.owner(paint[0])
         axis = Vector(axis).normalized()
         turn = Vector((0, 1, 0)).rotation_difference(axis).to_matrix()
         lengths = [0.0]
@@ -373,8 +374,9 @@ class Kit:
             return sheets.patch_uv(name, clamp(u), clamp(v))
         return name.uv(u, v)
 
-    def tube(self, points, radius, paint=("metal", 0, 1, .2, .8), material=THINGS, sides=8, tone=1.0):
+    def tube(self, points, radius, paint=("metal", 0, 1, .2, .8), material=None, sides=8, tone=1.0):
         """A smooth pipe. radius may change along it."""
+        material = material or sheets.owner(paint[0])
         points = [Vector(p) for p in points]
         radii = radius if hasattr(radius, "__len__") else [radius] * len(points)
         name, u0, u1, v0, v1 = paint
@@ -403,9 +405,10 @@ class Kit:
                     corners.append(self.part.vertex(p, to_blender(way * sign)))
                 self.face(corners, [one[1] for one in ring[:-1]], material)
 
-    def pillow(self, center, half, paint, round_=3.2, turn=None, dent=None, across=18, rows=10, material=THINGS, tone=1.0, along=None):
+    def pillow(self, center, half, paint, round_=3.2, turn=None, dent=None, across=18, rows=10, material=None, tone=1.0, along=None):
         """A cushion, or anything else between a ball (2) and a box (8). dent(point) moves its points, before it is turned. With
         along, 0 for x or 2 for z, the ribs of its cloth run around it like around a roll that lies in that direction."""
+        material = material or sheets.owner(paint[0])
         center, half, turn = Vector(center), Vector(half), turn or Matrix.Identity(3)
         name, u0, u1, v0, v1 = paint
         across, rows = across if self.fine else across // 2, rows if self.fine else rows // 2

@@ -12,13 +12,22 @@ namespace DontMess.Editor
     public sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 12;
+        public override uint GetVersion() => 14;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
 
-        /// <summary>Bigfoot's dog, Yogurt. Not a Humanoid: it walks on four legs. It has no skeleton yet.</summary>
+        /// <summary>Bigfoot's dog, Yogurt. Not a Humanoid: it walks on four legs. ArtSource/Dog/rig_dog.py makes its skeleton.</summary>
         const string Dog = "Assets/Meshes/Characters/dog.blend";
+
+        const string Van = "Assets/Meshes/Van.blend";
+
+        /// <summary>Clothes for the photographers. They follow the bones of whoever wears them, so they need none of their own.</summary>
+        public static readonly string[] Outfits =
+        {
+            "Assets/Meshes/Characters/Photographer/Hat.blend",
+            "Assets/Meshes/Characters/Photographer/Gardener.blend",
+        };
 
         /// <summary>
         /// How much of the screen's height a thing fills when the next level of detail takes over, before the quality level
@@ -32,7 +41,7 @@ namespace DontMess.Editor
         public const float SmallestHeight = 0.012f;
 
         /// <summary>The same for the dog, which has more levels because it is small and often far away.</summary>
-        static readonly float[] DogLevelHeights = { 0.25f, 0.11f, 0.055f, 0.028f };
+        static readonly float[] DogLevelHeights = { 0.11f, 0.055f, 0.028f };
 
         /// <summary>
         /// The same for the trees of the forest. After the last one they go away, and their image takes over: see FarTrees.cs.
@@ -70,19 +79,25 @@ namespace DontMess.Editor
                 return;
             }
 
-            if (assetPath.Contains("/Characters/") && assetPath != StandIn && assetPath != Dog)
+            if (assetPath.Contains("/Characters/") && assetPath != StandIn && assetPath != Dog && !Outfits.Contains(assetPath))
             {
                 // Any clip made for a person then works on all of them. ArtSource/Adventurer/rig.py makes their skeleton.
                 importer.importVisibility = false;
                 MakeHumanoid(importer);
             }
+            else if (assetPath == Dog)
+            {
+                importer.animationType = ModelImporterAnimationType.Generic;
+                importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+                ImportClips(importer);
+            }
             else
             {
-                importer.animationType = assetPath == StandIn ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                importer.animationType = assetPath == StandIn || Outfits.Contains(assetPath) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             }
 
-            if (assetPath.Contains("/Environment/") || assetPath == Dog)
+            if (assetPath.Contains("/Environment/") || assetPath is Dog or Van)
             {
                 // The files open with only the best level of detail in view, like Bigfoot's.
                 importer.importVisibility = false;
@@ -99,6 +114,18 @@ namespace DontMess.Editor
             importer.isReadable = true;
         }
 
+        /// <summary>A .blend has one timeline, with all the clips one after another.</summary>
+        void ImportClips(ModelImporter importer)
+        {
+            context.DependsOnSourceAsset(DogClips.ListPath);
+            DogClips list = DogClips.Load();
+            importer.importAnimation = true;
+            importer.clipAnimations = System.Array.ConvertAll(list.clips, one => new ModelImporterClipAnimation
+            {
+                name = one.name, takeName = list.take, firstFrame = one.first, lastFrame = one.last, loopTime = one.loops,
+            });
+        }
+
         static void MakeHumanoid(ModelImporter importer)
         {
             importer.animationType = ModelImporterAnimationType.Human;
@@ -108,6 +135,11 @@ namespace DontMess.Editor
 
         void OnPostprocessModel(GameObject model)
         {
+            if (assetPath == Dog && model.TryGetComponent(out LODGroup dog))
+            {
+                SetLevels(dog, DogLevelHeights, 0.0001f);
+            }
+
             // The bones already carry the turn of a mesh with a skeleton.
             if (!IsBlend || model.GetComponentInChildren<SkinnedMeshRenderer>() != null)
             {
@@ -140,9 +172,7 @@ namespace DontMess.Editor
             if (model.TryGetComponent(out LODGroup group))
             {
                 bool isTree = assetPath.StartsWith("Assets/Meshes/Environment/") && model.name.StartsWith("Tree");
-                bool isDog = assetPath == Dog;
-                float[] heights = isTree ? TreeLevelHeights : isDog ? DogLevelHeights : LevelHeights;
-                SetLevels(group, heights, isTree ? TreeLevelHeights[^1] : isDog ? 0.0001f : SmallestHeight);
+                SetLevels(group, isTree ? TreeLevelHeights : LevelHeights, isTree ? TreeLevelHeights[^1] : SmallestHeight);
             }
 
             if (assetPath == Ground)

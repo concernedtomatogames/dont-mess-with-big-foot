@@ -258,6 +258,7 @@ AlbumNeeds.couch-potato = 4 photos of him watching TV, one of them at night
 AlbumNeeds.night-shift = 4 different activities at night
 AlbumNeeds.secret-life = Dancing, sleeping, making yogurt, petting his dog and stuck in a pit
 SkinRow = Look
+OutfitRow = Clothes
 LevelRow = Level
 WinForNextLevel = Win it to open the next one.
 NewLevelOpen = You opened a new level: {0}

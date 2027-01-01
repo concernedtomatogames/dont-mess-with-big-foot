@@ -15,6 +15,7 @@ namespace DontMess.Editor
     public static class BigFootCharacter
     {
         const string ModelFolder = "Assets/Meshes/Characters/BigFoot/";
+        const string Things = "Assets/Meshes/Interactables/";
         public const string ModelPath = ModelFolder + "BigFoot.blend";
         const string MaterialPath = ModelFolder + "BigFoot.mat";
         const string ControllerPath = "Assets/Animations/Controllers/BigFoot.controller";
@@ -223,7 +224,8 @@ namespace DontMess.Editor
             serialized.FindProperty("releasePoint").vector3Value = FindReleasePoint(cup.localPosition);
             serialized.FindProperty("stompPoint").vector3Value = FindStompPoint();
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            foreach (Transform one in instance.GetComponentsInChildren<Transform>())
+            PutToolsInHands(instance);
+            foreach (Transform one in instance.GetComponentsInChildren<Transform>(true))
             {
                 one.gameObject.layer = Layers.BigFoot;
             }
@@ -238,6 +240,47 @@ namespace DontMess.Editor
             cup.SetPositionAndRotation(hand.position + new Vector3(0.17f, -0.07f, 0f), Quaternion.Euler(180f, 0f, 0f));
             cup.SetParent(hand, true);
             return cup;
+        }
+
+        /// <summary>
+        /// Each thing is in his hand as his own animation needs it. Their origin is where he grips them, and ArtSource/Things/build_things.py
+        /// makes them.
+        /// </summary>
+        static void PutToolsInHands(GameObject instance)
+        {
+            var materials = new ForestMaterials();
+            var tools = instance.AddComponent<BigFootTools>();
+            // The spout looks at his plants.
+            Put("wateringCan", "WateringCan", HumanBodyBones.RightHand, "Water", 0f, new Vector3(24f, 0f, 0f));
+            Put("spoon", "Spoon", HumanBodyBones.RightHand, "Yogurt", 1f, Vector3.zero);
+            Put("basket", "Basket", HumanBodyBones.LeftHand, "Berries", 0.2f, Vector3.zero);
+
+            void Put(string field, string model, HumanBodyBones side, string clip, float time, Vector3 turn)
+            {
+                var figure = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+                try
+                {
+                    BigFootClips.Load(clip).SampleAnimation(figure, time);
+                    figure.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    var posed = figure.GetComponent<Animator>();
+                    bool isLeft = side == HumanBodyBones.LeftHand;
+                    Transform hand = posed.GetBoneTransform(side);
+                    Vector3 first = posed.GetBoneTransform(isLeft ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal).position;
+                    Vector3 last = posed.GetBoneTransform(isLeft ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal).position;
+                    Vector3 grip = Vector3.Lerp(hand.position, (first + last) * 0.5f, 0.9f);
+
+                    Transform own = instance.GetComponent<Animator>().GetBoneTransform(side);
+                    var tool = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Things + model + ".blend"), own);
+                    materials.Dress(tool);
+                    tool.transform.localPosition = hand.InverseTransformPoint(grip);
+                    tool.transform.localRotation = Quaternion.Inverse(hand.rotation) * Quaternion.Euler(turn);
+                    Fields.Set(tools, field, tool);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(figure);
+                }
+            }
         }
 
         /// <summary>Under the middle of his right foot when it hits the ground, from where he stands.</summary>

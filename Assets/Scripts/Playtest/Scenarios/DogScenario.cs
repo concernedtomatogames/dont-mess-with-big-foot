@@ -62,6 +62,7 @@ namespace DontMess.Playtest
             yield return test.LookAt(dog.transform.position + 0.4f * Vector3.up);
             yield return test.WaitUntil(() => dog.State == DogState.Bark && dog.Barks > 0, 25f, "the dog to bark");
             yield return test.Shot("bark");
+            yield return test.CloseUp("bark-near", dog.transform.TransformPoint(new Vector3(0.8f, 0.6f, 1.2f)), dog.transform.position + 0.3f * Vector3.up);
             yield return test.WaitUntil(() => dog.Barks >= 3, 6f, "more barks");
             if (test.Player == 0)
             {
@@ -79,7 +80,11 @@ namespace DontMess.Playtest
 
             yield return test.WaitUntil(() => dog.State == DogState.Eat, 20f, "the dog to eat");
             yield return test.LookAt(dog.transform.position + 0.3f * Vector3.up);
-            yield return test.Shot("treat");
+            yield return test.Wait(1.2f);
+            Transform figure = dog.Figure;
+            test.Check(Physics.Raycast(figure.position + Vector3.up, Vector3.down, out RaycastHit ground, 2f, 1 << Layers.World) && Mathf.Abs(ground.distance - 1f) < 0.05f,
+                "the dog on the ground, not " + (1f - ground.distance).ToString("0.00") + " m under it");
+            yield return test.CloseUp("treat", dog.transform.TransformPoint(new Vector3(0.9f, 0.6f, 1f)), dog.transform.TransformPoint(new Vector3(0f, 0.2f, 0.2f)));
             yield return test.WaitUntil(() => dog.IsFriendOf(friend), 6f, "a new friend");
             yield return test.Wait(1f);
             int barks = dog.Barks;
@@ -107,11 +112,13 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => bigFoot.State == BigFootState.PetDog, 20f, "him to pet the dog");
             Photographer.Local.GetComponent<PhotographerView>().enabled = false;
             Transform eyes = Camera.main.transform;
-            eyes.position = bigFoot.transform.TransformPoint(new Vector3(2.8f, 1.5f, 3.2f));
-            eyes.LookAt(Vector3.Lerp(bigFoot.transform.position, dog.transform.position, 0.5f) + 0.9f * Vector3.up);
+            eyes.position = bigFoot.transform.TransformPoint(new Vector3(1.9f, 1f, 3.2f));
+            eyes.LookAt(Vector3.Lerp(bigFoot.transform.position, dog.transform.position, 0.7f) + 0.75f * Vector3.up);
             yield return test.WaitUntil(() => bigFoot.Since > 1.6f, 3f, "him to bend down");
             test.Check(BigFootBody.Current.Activity == BigFootActivity.PettingDog, "a photo of him petting his dog, not " + BigFootBody.Current.Activity);
             test.Check(dog.State == DogState.Wait, "the dog to hold still, not " + dog.State);
+            float apart = Vector3.Distance(bigFoot.transform.position, dog.transform.position);
+            test.Check(apart is > 1.5f and < 2.1f, "the dog under his hand, not " + apart.ToString("0.00") + " m away");
             yield return test.Shot("pet");
             yield return test.WaitUntil(() => bigFoot.State != BigFootState.PetDog, 5f, "him to go on");
             if (test.Player == 0)

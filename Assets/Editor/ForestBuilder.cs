@@ -22,6 +22,9 @@ namespace DontMess.Editor
         const string Models = "Assets/Meshes/Environment/";
         internal const string ForestModels = Models + "AutumnForest-new-meshes/";
         const string VanModel = "Assets/Meshes/Van.blend";
+        const string GardenModel = Models + "Garden.blend";
+        /// <summary>Its middle, from the cabin.</summary>
+        static readonly Vector2 GardenPlace = new(-9.8f, -0.6f);
         const string NavMeshPath = "Assets/Scenes/Main/NavMesh.asset";
         const string GroundCoverPath = "Assets/Scenes/Main/GroundCover.asset";
         const string FarTreesPath = "Assets/Scenes/Main/FarTrees.asset";
@@ -637,10 +640,9 @@ namespace DontMess.Editor
                 }
             }
 
-            // Nothing grows through the floor of the cabin and its porch.
             foreach (List<Vector4> places_ in leaves.Append(grass).Append(stones))
             {
-                places_.RemoveAll(one => Mathf.Abs(one.x - layout.cabin.x) < 5.4f && one.z - layout.cabin.y is > -6.4f and < 3.9f);
+                places_.RemoveAll(one => IsBuiltOn(layout, one));
             }
 
             // In random order, because GroundCover draws only the first ones of each cell when they are far away.
@@ -719,13 +721,75 @@ namespace DontMess.Editor
         void CabinAndVan()
         {
             Cabin();
+            Garden(world, materials, layout);
 
             // Parked along the road, with its side to the forest.
             GameObject van = Place(world, VanModel, OnGround(layout.van));
+            materials.Dress(van);
             van.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             var body = van.AddComponent<BoxCollider>();
             body.center = new Vector3(0f, 1.15f, 0.2f);
             body.size = new Vector3(2.05f, 2.2f, 5.5f);
+        }
+
+        /// <summary>
+        /// His vegetables, on the west side of the cabin. He waters them from there, so its open side looks at the cabin.
+        /// </summary>
+        static void Garden(Transform world, ForestMaterials materials, ForestLayout layout)
+        {
+            var ground = world.Find("Ground").GetComponent<Collider>();
+            // The ground goes up a little towards the back, and it goes along.
+            Vector3 front = OnGround(ground, layout.cabin + GardenPlace + new Vector2(1.4f, 0f));
+            Vector3 back = OnGround(ground, layout.cabin + GardenPlace - new Vector2(1.4f, 0f));
+            GameObject garden = Place(world, GardenModel, (front + back) * 0.5f);
+            materials.Dress(garden);
+            garden.transform.localRotation = Quaternion.LookRotation(front - back);
+            // The earth between the logs, and the fence on its other three sides.
+            AddBox(new Vector3(0f, 0.1f, -0.05f), new Vector3(5.3f, 0.5f, 2.9f));
+            AddBox(new Vector3(0f, 0.55f, -1.85f), new Vector3(6f, 1.4f, 0.2f));
+            AddBox(new Vector3(-2.95f, 0.55f, -0.5f), new Vector3(0.2f, 1.4f, 2.9f));
+            AddBox(new Vector3(2.95f, 0.55f, -0.5f), new Vector3(0.2f, 1.4f, 2.9f));
+
+            void AddBox(Vector3 center, Vector3 size)
+            {
+                var box = garden.AddComponent<BoxCollider>();
+                box.center = center;
+                box.size = size;
+            }
+        }
+
+        /// <summary>Only the garden and the look of the van, in a forest that is already there.</summary>
+        public static void RenewGardenAndVan(Transform world)
+        {
+            var materials = new ForestMaterials();
+            materials.Dress(world.Find("Van").gameObject);
+            Transform old = world.Find("Garden");
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            ForestLayout layout = ForestLayout.Load();
+            Garden(world, materials, layout);
+            var places = AssetDatabase.LoadAssetAtPath<GroundCoverPlaces>(GroundCoverPath);
+            foreach (GroundCoverPlaces.Kind kind in places.kinds)
+            {
+                kind.places = kind.places.Where(one => !IsBuiltOn(layout, one)).ToArray();
+            }
+
+            EditorUtility.SetDirty(places);
+            Physics.SyncTransforms();
+            var surface = world.GetComponent<NavMeshSurface>();
+            surface.BuildNavMesh();
+            Save(surface.navMeshData, NavMeshPath);
+        }
+
+        /// <summary>Nothing grows through the floor of the cabin and its porch, or between his vegetables.</summary>
+        static bool IsBuiltOn(ForestLayout layout, Vector4 at)
+        {
+            Vector2 away = new Vector2(at.x, at.z) - layout.cabin;
+            Vector2 inGarden = away - GardenPlace;
+            return (Mathf.Abs(away.x) < 5.4f && away.y is > -6.4f and < 3.9f) || (Mathf.Abs(inGarden.x) < 1.7f && Mathf.Abs(inGarden.y) < 2.9f);
         }
 
         /// <summary>

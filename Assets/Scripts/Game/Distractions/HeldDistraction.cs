@@ -17,7 +17,6 @@ namespace DontMess
         const float TakeTime = 0.2f;
         static readonly Vector3 InView = new(-0.200f, -0.190f, 0.360f);
         static readonly Vector3 OutOfView = new(-0.260f, -0.460f, 0.280f);
-        static readonly Quaternion ViewTurn = Quaternion.Euler(6f, 158f, 4f);
         // From the chest, in the direction of the body.
         static readonly Vector3 AtTheChest = new(-0.200f, -0.060f, 0.300f);
 
@@ -122,7 +121,7 @@ namespace DontMess
             float up = Mathf.SmoothStep(0f, 1f, taken) * (1f - Mathf.SmoothStep(0f, 1f, cameraInHand.Raising));
             Vector3 place = Vector3.Lerp(OutOfView, InView, up);
             place.y += Mathf.Sin(Time.time * 1.6f) * 0.002f;
-            model.transform.SetLocalPositionAndRotation(place * Scale, ViewTurn);
+            model.transform.SetLocalPositionAndRotation(place * Scale, Quaternion.Euler(art.Of(shown).viewTurn));
         }
 
         // The palm looks up, with the thing on it.

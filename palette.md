@@ -136,6 +136,31 @@ dark wood around #4B2819.
 | `yogurtSticky` | #F2A052 | Sticky yogurt, with honey |
 | `yogurtExplosive` | #E8386E | Explosive yogurt. In the air it blinks between this and white |
 
+## Things to throw, tools and the garden
+
+From `ArtSource/Things/paint_things.py` and `draw_cutout.py`. The cardboard Bigfoot is drawn with the fur of Bigfoot and two
+lighter tones, #C98240 and #E0A560. Their wood
+is the one of the boat, and their metal is the one of his home.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| `banana` | #F4CB3C | The peel |
+| `bananaInside` | #F7EBBB | The peel from inside |
+| `rubber` | #F3DFA2 | The chicken that squeaks |
+| `biscuit` | #C98B4A | The treat of the dog |
+| `biscuitDark` | #8E5527 | Its baked edges |
+| `cardboard` | #C39A66 | The cardboard Bigfoot, from behind and at its edges |
+| `cardboardDark` | #94693E | Its folds |
+| `leather` | #8C5630 | Straps of the clothes |
+| `tomato` | #D8402C | Tomatoes |
+| `pumpkin` | #EE8326 | Pumpkins |
+| `carrot` | #F2923A | Carrots |
+| `petal` | #FBC531 | Sunflowers |
+| `leaf` | #4E9A34 | Leaves and stalks |
+| `leafLight` | #8CC63F | Cabbages and young leaves |
+| `soil` | #6B4429 | Wet earth |
+| `soilDark` | #43291A | Its furrows |
+
 The trees and bushes still open in Blender with their old autumn colors. In the game, Unity gives each one a color from the
 gradient.
 
@@ -209,17 +234,18 @@ From `ArtSource/Adventurer/textures.py`.
 
 ## Van
 
-From `ArtSource/Van/finish_van.py`.
+From `ArtSource/Van/paint_van.py`. The paint is worn, with the same brush strokes as the cabin.
 
-| Part | Hex |
-| --- | --- |
-| Copper paint | #B84F24 |
-| Stripes | #F2B233, #FFF2DB |
-| Hood and tires | #171414 |
-| Chrome | #CCCFD1 |
-| Windows | #29333B |
-| Turn signals | #FA8014 |
-| Tail lights | #B2140F |
+| Name | Hex | Use |
+| --- | --- | --- |
+| `vanCopper` | #B84F24 | Its paint |
+| `vanBlack` | #1E1A1B | Hood, tires and rubber |
+| `vanGlass` | #29333B | Windows |
+
+Its stripes are `cream`, `petal`, `enamel` and `cap`, its chrome is `metal`, and the sunset on its side goes from `petal` to `cap`.
+
+The studio, from `ArtSource/Studio/paint_studio.py`, has no colors of its own: its walls are planks of the same wood, and the rest
+comes from the tables above.
 
 ## Gray-box models
 

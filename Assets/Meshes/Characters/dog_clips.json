@@ -1,0 +1,61 @@
+{
+ "take": "Scene",
+ "clips": [
+  {
+   "name": "Idle",
+   "first": 1,
+   "last": 121,
+   "loops": true,
+   "stride": 0
+  },
+  {
+   "name": "Trot",
+   "first": 128,
+   "last": 148,
+   "loops": true,
+   "stride": 0.65
+  },
+  {
+   "name": "Run",
+   "first": 155,
+   "last": 175,
+   "loops": true,
+   "stride": 1.262
+  },
+  {
+   "name": "Bark",
+   "first": 182,
+   "last": 196,
+   "loops": false,
+   "stride": 0
+  },
+  {
+   "name": "Wait",
+   "first": 203,
+   "last": 233,
+   "loops": true,
+   "stride": 0
+  },
+  {
+   "name": "Eat",
+   "first": 240,
+   "last": 276,
+   "loops": true,
+   "stride": 0
+  },
+  {
+   "name": "Play",
+   "first": 283,
+   "last": 343,
+   "loops": true,
+   "stride": 0
+  },
+  {
+   "name": "Petted",
+   "first": 350,
+   "last": 422,
+   "loops": true,
+   "stride": 0
+  }
+ ]
+}

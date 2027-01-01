@@ -27,6 +27,11 @@ namespace DontMess
         const float Hop = 0.35f;
         const float BendTime = 0.6f;
         const float BendDepth = 0.9f;
+        // The top of them, from the dog.
+        static readonly Vector3 DogHead = new(0f, 0.50f, 0.17f);
+        static readonly Vector3 DogBack = new(0f, 0.40f, -0.08f);
+        const float PalmLength = 0.22f;
+        const float PalmHeight = 0.10f;
 
         BigFoot self;
         Transform hips;
@@ -119,12 +124,13 @@ namespace DontMess
             feet[0].rotation = leftTurn;
             feet[1].rotation = rightTurn;
 
-            // From its head to its back, again and again.
+            // From its head to its back, again and again. His palm goes on from the wrist.
             float stroke = 0.5f - 0.5f * Mathf.Cos(time * 5f);
             Vector3 fur = Dog.Current != null
-                ? Dog.Current.transform.TransformPoint(new Vector3(0f, 0.6f, Mathf.Lerp(0.2f, -0.1f, stroke)))
-                : transform.TransformPoint(new Vector3(0.2f, 0.6f, 1.3f));
-            arm.Reach(Vector3.Lerp(hand.position, fur, bent), transform.right - transform.forward * 0.4f);
+                ? Dog.Current.Figure.TransformPoint(Vector3.Lerp(DogHead, DogBack, stroke))
+                : transform.TransformPoint(new Vector3(0.2f, 0.5f, 1.3f));
+            Vector3 wrist = fur - transform.forward * PalmLength + Vector3.up * PalmHeight;
+            arm.Reach(Vector3.Lerp(hand.position, wrist, bent), transform.right - transform.forward * 0.4f);
         }
     }
 }

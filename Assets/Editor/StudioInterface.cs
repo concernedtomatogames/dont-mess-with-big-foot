@@ -23,7 +23,8 @@ namespace DontMess.Editor
             return saved.GetComponent<Studio>();
         }
 
-        public static void Build(Menu menu)
+        /// <param name="board">The cork in the studio, where the photos hang.</param>
+        public static void Build(Menu menu, Transform board)
         {
             var page = menu.gameObject.AddComponent<StudioPage>();
             Fields.Set(menu, "studio", page);
@@ -43,14 +44,13 @@ namespace DontMess.Editor
             Fields.Set(menu, "studioAddress", address.transform.parent.gameObject);
             Fields.Set(menu, "studioAddressLabel", address);
 
-            BuildWall(studio, page);
+            BuildWall(studio, board, page);
             BuildAlbums(menu, page);
             PackingInterface.Build(menu);
         }
 
-        static void BuildWall(Transform studio, StudioPage page)
+        static void BuildWall(Transform studio, Transform board, StudioPage page)
         {
-            ScrapbookPage(studio, new Vector2(BoardX, -34f), new Vector2(1070f, 1010f));
             Image list = Paper(studio, "People", new Vector2(BoardX, 482f), new Vector2(1080f, 76f));
             Text people = Write(list.transform, "Words", Hand, 32, Brown, TextAnchor.MiddleCenter);
             Shrinks(people, 32);
@@ -62,8 +62,8 @@ namespace DontMess.Editor
             for (int i = 0; i < frames.Length; i++)
             {
                 // Four in a row, none of them straight.
-                var place = new Vector2(BoardX + (i % 4 - 1.5f) * 262f, 280f - i / 4 * 314f);
-                Image paper = Paper(studio, "Photo" + i, place, new Vector2(240f, 296f));
+                var place = new Vector2((i % 4 - 1.5f) * 318f, (1 - i / 4) * 316f);
+                Image paper = Paper(board, "Photo" + i, place, new Vector2(240f, 296f));
                 paper.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (i * 7 % 5 - 2) * 1.1f);
                 RawImage picture = Child(paper.transform, "Picture").AddComponent<RawImage>();
                 picture.raycastTarget = false;
@@ -78,7 +78,7 @@ namespace DontMess.Editor
 
             Fields.Set(page, "frames", frames);
             Fields.Set(page, "frameLabels", labels);
-            Image empty = Paper(studio, "EmptyWall", new Vector2(BoardX, 0f), new Vector2(760f, 150f));
+            Image empty = Paper(board, "EmptyWall", Vector2.zero, new Vector2(760f, 150f));
             Text words = Write(empty.transform, "Words", Hand, 40, Brown, TextAnchor.MiddleCenter);
             Fill(words.rectTransform, 30f, 0f, 30f, 6f);
             words.horizontalOverflow = HorizontalWrapMode.Wrap;

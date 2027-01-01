@@ -44,6 +44,13 @@ namespace DontMess.Playtest
                 }
 
                 yield return RoutineScenario.Photograph(test, him, spot, ClearView(spot), 1.3f, what.ToString());
+                GameObject held = him.GetComponent<BigFootTools>().InHand;
+                test.Check(what == Ingredient.Honey ? held == null : held != null && held.name == "Basket", "a basket for everything but honey, not " + held);
+                if (held != null)
+                {
+                    yield return test.CloseUp("basket-" + what, him.transform.TransformPoint(new Vector3(-1.9f, 1.4f, 1.3f)), him.transform.TransformPoint(new Vector3(-0.2f, 0.9f, 0.3f)));
+                }
+
                 if (isHost)
                 {
                     test.Check(!him.Life.Has(what), "the " + what + " only when he is done");

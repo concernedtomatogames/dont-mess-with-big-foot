@@ -72,6 +72,7 @@ namespace DontMess.Editor
             Transform world = GameObject.Find("/World").transform;
             BuildLake(world, ForestLayout.Load());
             ForestBuilder.FitBushes(world);
+            ForestBuilder.RenewGardenAndVan(world);
             CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));
@@ -193,7 +194,7 @@ namespace DontMess.Editor
                 Quaternion.Euler(-4f, -27f, 0f));
             var session = GameObject.Find("/Session").GetComponent<Session>();
             Fields.Set(GetOrAdd<MatchLoop>(session.gameObject), "studioPrefab", StudioInterface.RebuildPrefab());
-            MenuInterface.Build(holder, session, view);
+            MenuInterface.Build(holder, session, view, StudioRoomBuilder.Build(Fresh("StudioRoom")));
         }
 
         /// <summary>

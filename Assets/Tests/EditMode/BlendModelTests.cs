@@ -45,7 +45,10 @@ namespace DontMess.Tests
             Bounds van = Bounds("Assets/Meshes/Van.blend", null);
             Assert.AreEqual(0f, van.min.y, 0.03f, "wheels on the ground");
             Assert.AreEqual(5.7f, van.size.z, 0.1f, "length");
-            Assert.Less(Bounds("Assets/Meshes/Van.blend", "VanRed").center.z, -2f, "tail lights at the back");
+            // The hood is lower than the box behind it.
+            var mesh = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Meshes/Van.blend").GetComponentInChildren<MeshFilter>().sharedMesh;
+            float Top(float from, float to) => mesh.vertices.Where(one => one.z > from && one.z < to).Max(one => one.y);
+            Assert.Less(Top(van.max.z - 0.5f, van.max.z), Top(van.min.z, van.min.z + 0.5f) - 0.5f, "its nose in front");
         }
 
         [Test]

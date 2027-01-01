@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.Netcode;
@@ -11,8 +12,7 @@ using Object = UnityEngine.Object;
 namespace DontMess.Editor
 {
     /// <summary>
-    /// Builds the photographer: the Adventurer, with the camera and the photos. More characters and clothes come with TO-DO
-    /// 3.15 and 4.4.
+    /// Builds the photographer: the Adventurer, with the camera, the photos and the clothes that they can wear.
     /// </summary>
     public static class PhotographerPrefab
     {
@@ -20,6 +20,13 @@ namespace DontMess.Editor
         const string ControllerPath = "Assets/Animations/Controllers/Photographer.controller";
         // Made for people, so they work on any Humanoid.
         const string Clips = "Assets/Animations/BigFoot/";
+        /// <summary>ArtSource/Outfits/build_outfits.py makes them, on the bones of the Adventurer.</summary>
+        static readonly (Outfit outfit, string model)[] Wardrobe =
+        {
+            (Outfit.Hat, BlendImport.Outfits[0]),
+            (Outfit.Gardener, BlendImport.Outfits[1]),
+        };
+
         const float Height = 1.75f;
         const float Radius = 0.3f;
 
@@ -86,7 +93,9 @@ namespace DontMess.Editor
             Fields.Set(body, "items", items);
             Fields.Set(body, "walkClipSpeed", SpeedOf("walking", animator));
             Fields.Set(body, "runClipSpeed", SpeedOf("run", animator));
-            Fields.Set(root.AddComponent<PhotographerLook>(), "items", items);
+            var look = root.AddComponent<PhotographerLook>();
+            Fields.Set(look, "items", items);
+            FillWardrobe(look, model);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
             Fields.Set(root.AddComponent<HeldDistraction>(), "art", CameraAssets.Load<DistractionArt>(DistractionAssets.ArtPath));
@@ -94,6 +103,43 @@ namespace DontMess.Editor
 
             PrefabUtility.SaveAsPrefabAsset(root, Path);
             Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Each outfit is one more mesh on the bones of the body, in all of its levels of detail.</summary>
+        static void FillWardrobe(PhotographerLook look, GameObject figure)
+        {
+            var materials = new ForestMaterials();
+            Dictionary<string, Transform> bones = figure.GetComponentInChildren<SkinnedMeshRenderer>(true).bones.ToDictionary(one => one.name);
+            var group = figure.GetComponent<LODGroup>();
+            LOD[] levels = group.GetLODs();
+            var serialized = new SerializedObject(look);
+            SerializedProperty list = serialized.FindProperty("wardrobe");
+            list.arraySize = Wardrobe.Length;
+            for (int i = 0; i < Wardrobe.Length; i++)
+            {
+                (Outfit outfit, string path) = Wardrobe[i];
+                var made = CameraAssets.Load<GameObject>(path).GetComponentInChildren<SkinnedMeshRenderer>();
+                var clothes = new GameObject(outfit.ToString());
+                clothes.transform.SetParent(figure.transform, false);
+                var skin = clothes.AddComponent<SkinnedMeshRenderer>();
+                skin.sharedMesh = made.sharedMesh;
+                skin.sharedMaterials = made.sharedMaterials.Select(one => materials.Shared(one.name)).ToArray();
+                skin.bones = Array.ConvertAll(made.bones, one => bones.TryGetValue(one.name, out Transform own) ? own
+                    : throw new InvalidDataException(path + " needs the bone " + one.name + ", which the Adventurer doesn't have"));
+                skin.rootBone = bones[made.rootBone.name];
+                skin.localBounds = made.localBounds;
+                for (int level = 0; level < levels.Length; level++)
+                {
+                    levels[level].renderers = levels[level].renderers.Append(skin).ToArray();
+                }
+
+                SerializedProperty one = list.GetArrayElementAtIndex(i);
+                one.FindPropertyRelative("outfit").intValue = (int)outfit;
+                one.FindPropertyRelative("model").objectReferenceValue = clothes;
+            }
+
+            group.SetLODs(levels);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Returns the body of every level.</summary>

@@ -15,7 +15,7 @@ comes next. If they disagree, the GDD wins and this file gets fixed. Suggestions
 4. Commit the feature, its evidence and this file together. Start the commit message with the feature number, for
    example `1.4: Add photographer movement`.
 
-The agent writes code and doesn't make 3D models. The ones it made are gray-box stand-ins until Santiago replaces them, so
+The agent writes code and doesn't make 3D models unless Santiago asks for them. Santiago may change or replace any model, so
 code must not depend on their shape. If a feature needs a model that doesn't exist, ask Santiago for it.
 
 A feature that is started but not finished stays `[ ]` with a **Partial** line saying what is missing. New work gets a
@@ -336,10 +336,14 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
 
 ### Added later
 
-- [ ] **1.25 Van model** `V`: the final van, following the reference photo linked in `Assets/Meshes/Van.blend`, as a single
+- [x] **1.25 Van model** `V`: the final van, following the reference photo linked in `Assets/Meshes/Van.blend`, as a single
   mesh. Not for the agent.
   - Partial 2026-12-29. The agent's version of it is only good enough as a gray-box stand-in. Santiago's block-out is in
     git, in commit `d8cef5a`.
+  - Done 2027-01-01, on Santiago's request. The orange van of the 1970s of the reference photo, with a sunset and Bigfoot painted on
+    its sides. One mesh, two levels of detail with 4,034 and 1,378 triangles, and a painted texture of its own. Made by
+    `ArtSource/Van/build_van.py` and `paint_van.py`. Santiago's block-out is still in git, in commit `d8cef5a`. Shot:
+    `Screenshots/1.25-van.png`.
 - [x] **1.26 Bigfoot as a .blend file**: Bigfoot only exists as an FBX and a script. Not for the agent, unless Santiago
   asks.
   - Done 2026-12-30, on Santiago's request. `BigFoot.blend` replaces the FBX, with the same GUID. First made by
@@ -581,13 +585,19 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Done 2026-12-31. `Routine` chooses by hour and place, and `BigFootLife` takes him there and back to it after every
     interruption. The host decides. Tests: `RoutineTests`. Scenario `routine` passed with 2 players on a perfect and on a bad
     connection.
-- [ ] **3.2 Watering plants** `N` `V`
+- [x] **3.2 Watering plants** `N` `V`
   - Partial 2026-12-31. He waters, with a clip made from poses in code. Missing: models of the garden with plants and of the
     watering can. Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot:
     `Screenshots/3.2-watering.png`.
-- [ ] **3.3 Making yogurt** `N` `V`: visible steps at the machine.
+  - Done 2027-01-01. A garden with cabbages, carrots, pumpkins, tomatoes and sunflowers next to the cabin (8,240 triangles, 2,806 from
+    far away), and a dented watering can of 483 in his hand. Made by `ArtSource/Things/build_things.py`. The garden leans with the
+    ground. `routine` passed with 2 players on a perfect and on a bad connection.
+- [x] **3.3 Making yogurt** `N` `V`: visible steps at the machine.
   - Partial 2026-12-31. He stirs, fills a cup and has it in his hand. Missing: models of a spoon and of the ingredients.
     Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.3-yogurt.png`.
+  - Done 2027-01-01. He stirs with a wooden spoon (224 triangles), and gathers berries and mushrooms in a basket (676). `routine` and
+    `gather` check what he has in his hand, and passed with 2 players on a perfect and on a bad connection. `gather` failed 1 of 7 on
+    the bad one, because of the clock of Netcode that 5.6 describes. Shots: `Screenshots/3.3-yogurt.png`, `Screenshots/3.3-spoon.png`.
 - [x] **3.4 Watching TV** `N` `V`: couch, glowing screen; players can turn the TV on to lure him.
   - Done 2026-12-31. He sits on his couch and the screen glows. A player next to the TV can turn it on, and he comes from
     where he is. Scenario `routine` passed with 2 players on a perfect and on a bad connection. Shot:
@@ -595,10 +605,13 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
 - [x] **3.5 Dancing and sleeping** `N` `V`: rare activities, worth the most.
   - Done 2026-12-31. He dances in the evening and sleeps at night. They are worth the most. Scenario `routine` passed with 2
     players on a perfect and on a bad connection. Shots: `Screenshots/3.5-dancing.png`, `Screenshots/3.5-sleeping.png`.
-- [ ] **3.6 His dog** `N` `V`: follows him, barks at photographers, gets petted.
+- [x] **3.6 His dog** `N` `V`: follows him, barks at photographers, gets petted.
   - Partial 2026-12-31. The dog follows him, barks at photographers according to how they walk, and gets petted. Missing: its
     real model with a skeleton and animations (3.26). Until then the model without a skeleton moves as a whole. Scenario `dog`
     passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.6-petting.png`.
+  - Done 2027-01-01. The dog has a skeleton and moves (3.26). It steps back when he pets it, so that its head is under his hand and
+    not between his feet, and it stands on the real ground: the surface it walks on is up to 20 cm higher. `dog` passed with 2 players
+    on a perfect and on a bad connection.
 - [x] **3.7 Bigfoot's face** `V`: blinks, looks at things, and has angry, happy and surprised expressions.
   - Partial 2026-12-30, asked by Santiago. A mad face while he chases and throws, and his usual one the rest of the time, also
     when he celebrates. He blinks every few seconds: his eyes disappear for a moment. Everyone sees the same blink. The faces
@@ -618,18 +631,31 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Done 2026-12-31. Three of the four kinds for each player, one use each. Keys 1 to 3, or LB and RB with a gamepad, and the
     photos are tucked away meanwhile. Scenario `distractions` passed with 2 players on a perfect and on a bad connection. It
     failed as it must with each `-BreakSync`. Shot: `Screenshots/3.8-slots.png`.
-- [ ] **3.9 Squeaky toy** `N` `V`
+- [x] **3.9 Squeaky toy** `N` `V`
   - Partial 2026-12-31. The toy squeaks where it lands and pulls him and the dog. Missing: its model. Scenario `distractions`
     passed with 2 players on a perfect and on a bad connection.
-- [ ] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
+  - Done 2027-01-01. Its model is a limp rubber chicken of 442 triangles. In first person they hold it by its legs. Shot: `Screenshots/3.9-toy.png`.
+    Only one level of detail, because it has so few triangles. Scenario `distractions` passed with 2 players on a perfect and on a bad
+    connection.
+- [x] **3.10 Banana** `N` `V`: Bigfoot and friends slip.
   - Partial 2026-12-31. He, the dog and the photographers slip on it. Missing: its model. Scenario `distractions` passed with
     2 players on a perfect and on a bad connection. Shot: `Screenshots/3.10-banana.png`.
-- [ ] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
+  - Done 2027-01-01. Its model is a banana skin of 192 triangles. New shot.
+    Only one level of detail, because it has so few triangles. Scenario `distractions` passed with 2 players on a perfect and on a bad
+    connection.
+- [x] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
   - Partial 2026-12-31. He admires it or argues with it. Missing: its model. Now it is a flat copy of his. Scenario
     `distractions` passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.11-cardboard.png`.
-- [ ] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
+  - Done 2027-01-01. Its model is a cardboard cutout of 308 triangles, 3.3 m tall, drawn by `ArtSource/Things/draw_cutout.py`. Whoever throws it sees
+    its back. New shot.
+    Only one level of detail, because it has so few triangles. Scenario `distractions` passed with 2 players on a perfect and on a bad
+    connection.
+- [x] **3.12 Dog treat** `N` `V`: the dog stops barking at whoever gave it.
   - Partial 2026-12-31. The dog eats it and stops barking at whoever threw it. Missing: its model. Scenario `dog` passed with
     2 players on a perfect and on a bad connection. Shot: `Screenshots/3.12-treat.png`.
+  - Done 2027-01-01. Its model is a biscuit of 128 triangles. New shot.
+    Only one level of detail, because it has so few triangles. Scenario `dog` passed with 2 players on a perfect and on a bad
+    connection.
 - [ ] **3.13 The real forest** `V` `P`: final trees with the color gradient from red through green to magenta, grass, rocks, bushes, lake
   and boat.
   - Partial 2026-12-30. In the style of `ArtSource/Forest/reference.png`: 4 tree models with 3 levels of detail, bushes,
@@ -654,7 +680,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     measure `forest-tour` again with nothing else running.
   - Changed 2026-12-30. The forest is a lot bigger and has less fog, see 3.27, which also has the new frame times. New
     screenshots. Still missing: Santiago's opinion on it.
-- [ ] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
+- [x] **3.14 Bigfoot's cabin** `V` `P`: chopped logs, couch, TV, yogurt machine, garden, windows with glare.
   - To rework, asked by Santiago on 2026-12-30. The cabin is still the gray-box one from 1.6, in a flat brown of its own. It
     must use the wood of Bigfoot's boat (3.24): same colors, same painted look. The colors are under "Wood" in
     [palette.md](palette.md).
@@ -675,6 +701,9 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-31, from a bug report. The tap of the yogurt machine and the yogurt that drips from it were inside out, and its
     lever is a single bent rod now. `InsideOutTests` looks for parts like that in every model, and
     `ArtSource/Props/fix_inside_out.py` turns them around. Shot: `Screenshots/3.14-machine.png`.
+  - Done 2027-01-01. The garden, see 3.2. Shot: `Screenshots/3.2-watering.png`. On Ultra at 1920x1080 on a calm computer, `forest-tour`:
+    average 14.4 ms, 95% under 17.5 ms, worst 32.7 ms. `routine`, in and around the cabin: average 16.7 ms, 95% under 20.7 ms, worst
+    37.7 ms.
 - [ ] **3.15 Final photographers and van** `V` `P`: characters, held camera, arrival by van.
   - Partial 2026-12-31. The van brings everyone in reverse, 4.5 seconds, so it is ready to flee. Nobody walks or shows
     meanwhile (`VanTrips`). Missing: the final van (1.25) and Santiago's review of the characters. Scenario `arrival` passed
@@ -682,6 +711,8 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-31, from a bug report: the van drove backwards. It comes up the road forwards now, turns around at its place, and
     stops ready to flee. It follows the ground on both trips, and never jerks back when the clock of the network is corrected. The rear
     wheels and the wheel arches were inside out.
+  - Partial 2027-01-01. The final van arrives (1.25). Missing: Santiago's review of the characters. `arrival` passed with 2 players on a
+    perfect and on a bad connection. New shot.
 - [ ] **3.16 Proximity voice** `N`: Vivox, fades with distance. Settings to choose the microphone, mute it, push to talk, and the volume of the
   voices. Needs Santiago to enable Vivox in Unity Cloud. Online check with real people.
 - [x] **3.17 Bigfoot hears voices** `L` `N`: each player sends only their volume; microphone calibration in settings. Bots
@@ -740,7 +771,7 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-30. The lake has a new place in the bigger map of 3.27, and the river uses the same water, which flows.
     The ground model now says where the sand is wet. Run `build_props.py -- Lake River --force` after any change to
     `Ground.blend`. On Ultra at 1920x1080: average 15.4 ms, 95% under 17.2 ms, worst 32.6 ms. New screenshots.
-- [ ] **3.26 Yogurt, the model of the dog** `V`: from Santiago's reference, with a skeleton and the animations 3.6 and 3.12 need.
+- [x] **3.26 Yogurt, the model of the dog** `V`: from Santiago's reference, with a skeleton and the animations 3.6 and 3.12 need.
   - Partial 2026-12-30. `Assets/Meshes/Characters/dog.blend`: 57 cm long, 54 cm tall, one object, 14,582 triangles, one
     material, 2048 px textures with smoothness in the alpha channel. Made by `ArtSource/Dog/build_dog.py` after
     `ArtSource/Dog/reference.jpg`: 15 landmarks measured through the two cameras of the photo are 6 px off on average and 13
@@ -754,6 +785,10 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Changed 2026-12-30: Santiago found 14,582 triangles too many. The dog was meshed again with fewer, even quads that bend
     well, so the levels now have 7,810, 3,405, 1,312, 402 and 164 triangles. The mesh is at most 5.6 mm away from the
     shape; the build script stops if it is more than 6 mm.
+  - Done 2027-01-01, on Santiago's request. A skeleton and eight clips: standing, trot, run, bark, wait, eat, play and being petted.
+    `ArtSource/Dog/rig_dog.py` makes them from the poses in `moves.py`. Its feet don't slide, and a test checks it. The level of 7,810
+    triangles is gone, because the one of 3,405 looks the same: now 3,405, 1,312, 402 and 164. Shot:
+    `Screenshots/3.26-dog-in-game.png`, which replaces the one of the old levels.
 - [x] **3.27 A bigger forest with natural limits** `V` `P`: twice as wide and deep, with a mountain, a cliff, a river and the
   road at its sides, more landmarks, and less fog.
   - Done 2026-12-30. Santiago asked for it. 272 x 248 m, with a mountain in the north, a 33 m cliff in the west, a river in
@@ -817,12 +852,21 @@ Goal: reasons to come back.
 - [ ] **4.4 Cosmetics** `N` `V`: outfits, camera models, camera skins and stun animations, visible to everyone.
   - Partial 2026-12-31. Camera skins that everyone sees: plain, yogurt and golden. Missing: models of the hat and the
     gardener's outfit, and more stun animations.
+  - Partial 2027-01-01. A felt hat (396 triangles) and a gardener outfit with straw hat, apron and gloves (1,228). They follow the bones
+    of the photographer, everyone sees them, and each player chooses them while packing, once the album is complete. Missing: more stun
+    animations. Scenario `packing` passed with 2 players on a perfect and on a bad connection. Shots: `Screenshots/4.4-hat.png`,
+    `Screenshots/4.4-gardener.png`.
 - [ ] **4.5 Studio** `N` `V`: the cabin lobby where players change outfits, choose cameras, see albums and leave in the van.
   - Partial 2026-12-31. A board over the forest where they choose camera, skin and level and see the albums. Missing: the
     cabin of the studio as a model, to walk around in it. Scenario `studio` passed with 2 players on a perfect and on a bad
     connection. Shot: `Screenshots/3.19-studio.png`.
   - 2027-01-01. Camera and skin are now chosen on the packing page, see 4.11. The studio page keeps the level, the wall and
     the albums.
+  - Partial 2027-01-01. The studio is a room of a log cabin next to the parked van, which shows through the window (8,616 triangles). The
+    best photos hang on its cork board, and the camera turns to the clothes for the albums and to pack. Made by
+    `ArtSource/Studio/build_studio.py`; `StudioRoomBuilder.cs` puts it in the scene. Missing: to walk around in it. Scenarios
+    `studio`, `packing` and `progression` passed with 2 players on a perfect and on a bad connection. On Ultra at 1920x1080, `studio`
+    averages 13.8 ms. Shots: `Screenshots/4.6-wall.png`, `Screenshots/3.19-studio.png`.
 - [x] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
   - Done 2026-12-31. The 12 best photos of the group. The host saves them and sends them to everyone who comes in. Scenario
     `progression` passed with 2 players. Shot: `Screenshots/4.6-wall.png`.

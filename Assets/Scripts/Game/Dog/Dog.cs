@@ -21,6 +21,9 @@ namespace DontMess
         const float EyeHeight = 0.45f;
         const float TreatRange = 25f;
         const float TurnSpeed = 420f;
+        // From the middle of Bigfoot to its own.
+        const float PettingDistance = 1.75f;
+        const float StepBackSpeed = 1f;
 
         struct Doing : INetworkSerializeByMemcpy
         {
@@ -55,6 +58,9 @@ namespace DontMess
 
         /// <summary>Bigfoot could pet it now. Only the host knows.</summary>
         public bool IsFree => IsSpawned && !IsPuppet && mind.State is DogState.Follow or DogState.Wait;
+
+        /// <inheritdoc cref="DogBody.Figure"/>
+        public Transform Figure => body.Figure;
 
         /// <summary>How many times it barked in this match.</summary>
         public int Barks { get; private set; }
@@ -262,6 +268,10 @@ namespace DontMess
                 agent.isStopped = true;
                 agent.velocity = Vector3.MoveTowards(agent.velocity, Vector3.zero, 30f * Time.deltaTime);
                 hasPath = false;
+                if (mind.State == DogState.Wait)
+                {
+                    MakeRoom(mind.Goal);
+                }
             }
 
             Vector3 way = agent.velocity.sqrMagnitude > 0.2f ? agent.velocity : mind.Goal - transform.position;
@@ -271,6 +281,19 @@ namespace DontMess
             if (turns)
             {
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), TurnSpeed * Time.deltaTime);
+            }
+        }
+
+        /// <summary>At his heel it is too near to be petted, so it steps back until its head is under his hand.</summary>
+        void MakeRoom(Vector3 master)
+        {
+            Vector3 away = transform.position - master;
+            away.y = 0f;
+            float missing = PettingDistance - away.magnitude;
+            if (missing > 0.02f)
+            {
+                Vector3 way = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
+                agent.Move(way * Mathf.Min(missing, StepBackSpeed * Time.deltaTime));
             }
         }
 

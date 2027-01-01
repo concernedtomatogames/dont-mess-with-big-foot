@@ -34,7 +34,7 @@ namespace DontMess.Tests
 
         static IEnumerable<string> Characters() => AssetDatabase.FindAssets("t:Model", new[] { "Assets/Meshes/Characters" })
             .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(path => path.EndsWith(".blend") && Load(path).transform.Find(Skeleton) != null);
+            .Where(path => path.EndsWith(".blend") && !BlendImport.Outfits.Contains(path) && Load(path).transform.Find(Skeleton) != null);
 
         [TearDown]
         public void Clean()

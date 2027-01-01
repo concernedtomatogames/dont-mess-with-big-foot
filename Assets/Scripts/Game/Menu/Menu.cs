@@ -43,6 +43,8 @@ namespace DontMess
         [SerializeField] CameraArt art;
         [Tooltip("Where the camera is while there is no match.")]
         [SerializeField] Transform view;
+        [Tooltip("Where it is between two matches.")]
+        [SerializeField] StudioRoom room;
         [Tooltip("What reads the mouse, the keyboard and the gamepad for the menu. It is off while the menu is closed.")]
         [SerializeField] GameObject events;
 
@@ -262,7 +264,19 @@ namespace DontMess
         // After the game had its say, because the player's view is gone but its last place isn't.
         void LateUpdate()
         {
-            if ((session.State != SessionStatus.Playing || IsInStudio) && Camera.main != null)
+            if (Camera.main == null)
+            {
+                return;
+            }
+
+            if (session.State == SessionStatus.Playing && IsInStudio)
+            {
+                room.Look(Camera.main, Page);
+                return;
+            }
+
+            room.Leave();
+            if (session.State != SessionStatus.Playing)
             {
                 Camera.main.transform.SetPositionAndRotation(view.position, view.rotation);
                 Camera.main.fieldOfView = viewAngle;

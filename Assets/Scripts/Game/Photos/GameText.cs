@@ -80,6 +80,7 @@ namespace DontMess
         public static string VoiceMeasured => Get();
         public static string VoiceNotHeard => Get();
         public static string SkinRow => Get();
+        public static string OutfitRow => Get();
         public static string WinForNextLevel => Get();
         static string NewLevelOpen => Get();
         public static string AlbumsTitle => Get();

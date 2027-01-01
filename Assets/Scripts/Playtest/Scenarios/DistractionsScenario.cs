@@ -91,6 +91,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => bigFoot.State == BigFootState.Suspicious, 5f, "him to look around there, not to be in " + bigFoot.State);
             yield return test.LookAt(toy + Vector3.up);
             yield return test.Shot("toy");
+            yield return test.CloseUp("toy-near", toy + new Vector3(0.5f, 0.45f, -0.7f), toy + 0.05f * Vector3.up);
             yield return Calm(test, bigFoot);
 
             // The banana makes him slip.
@@ -101,6 +102,8 @@ namespace DontMess.Playtest
 
             yield return test.WaitUntil(() => Landed(DistractionKind.Banana) != null, 15f, "the banana to land");
             Vector3 banana = Landed(DistractionKind.Banana).transform.position;
+            yield return test.Wait(0.5f);
+            yield return test.CloseUp("banana-near", banana + new Vector3(0.45f, 0.4f, -0.6f), banana + 0.04f * Vector3.up);
             yield return test.LookAt(banana + Vector3.up);
             yield return test.Wait(1f);
             if (test.Player == 0)
@@ -138,6 +141,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => bigFoot.State is BigFootState.Admire or BigFootState.Argue, 20f, "him to stop at the cardboard");
             yield return test.WaitUntil(() => bigFoot.Since > 0.8f, 2f, "him to do something there");
             yield return test.Shot("cutout");
+            yield return test.CloseUp("cutout-front", bigFoot.transform.TransformPoint(new Vector3(2.9f, 1.9f, -0.9f)), Vector3.Lerp(bigFoot.transform.position, friend, 0.75f) + 1.6f * Vector3.up);
             yield return Calm(test, bigFoot);
 
             // And they slip too.

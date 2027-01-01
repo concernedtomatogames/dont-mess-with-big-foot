@@ -4,6 +4,7 @@ using System.Linq;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -21,41 +22,19 @@ namespace DontMess.Editor
         const string Folder = "Assets/Prefabs/Distractions";
         const string DogModel = "Assets/Meshes/Characters/dog.blend";
         const string Sounds = "Assets/Sounds/";
-        const string Forest = "Assets/Meshes/Environment/AutumnForest-new-meshes/";
+        const string Models = "Assets/Meshes/Interactables/";
+        const string DogController = "Assets/Animations/Controllers/Dog.controller";
 
-        /// <summary>
-        /// None of them has its own model yet, so these are other things that look a bit like them. To replace one, write its
-        /// .blend file here, with 1 as thickness for the cardboard, and run "Rebuild Distractions".
-        /// </summary>
-        static readonly Model[] Models =
+        /// <summary>How big each one is in the hand, compared with the ground, and how it is turned in front of the eyes. ArtSource/Things/build_things.py makes the models.</summary>
+        static readonly (DistractionKind kind, float inHand, Vector3 viewTurn)[] Kinds =
         {
-            // Something small and round.
-            new(DistractionKind.Toy, Forest + "Mushrooms.blend", 0.34f, 0.5f),
-            // An empty cup of yogurt is also slippery.
-            new(DistractionKind.Banana, "Assets/Meshes/Interactables/YogurtCupEmpty.blend", 0.26f, 0.6f),
-            // Bigfoot himself, as thin as cardboard.
-            new(DistractionKind.Cutout, "Assets/Meshes/Characters/BigFoot/BigFoot.blend", 2.8f, 0.09f, 0.05f),
-            // Something like a stick.
-            new(DistractionKind.Treat, Forest + "LogCut.blend", 0.32f, 0.6f),
+            // By its legs, so that its silly face shows.
+            (DistractionKind.Toy, 0.5f, new Vector3(-62f, 40f, 0f)),
+            (DistractionKind.Banana, 0.6f, new Vector3(6f, 158f, 4f)),
+            // Otherwise whoever carries him would see nothing else.
+            (DistractionKind.Cutout, 0.09f, new Vector3(6f, 158f, 4f)),
+            (DistractionKind.Treat, 0.6f, new Vector3(-50f, 25f, 20f)),
         };
-
-        /// <summary>One of the things to throw.</summary>
-        sealed class Model
-        {
-            public readonly DistractionKind Kind;
-            public readonly string Path;
-            /// <summary>Its longest side on the ground, in meters.</summary>
-            public readonly float Size;
-            /// <summary>How big it is in the hand, compared with the ground.</summary>
-            public readonly float InHand;
-            /// <summary>1 is as it was made.</summary>
-            public readonly float Thickness;
-
-            public Model(DistractionKind kind, string path, float size, float inHand, float thickness = 1f)
-            {
-                (Kind, Path, Size, InHand, Thickness) = (kind, path, size, inHand, thickness);
-            }
-        }
 
         [MenuItem("Tools/Big Foot/Rebuild Distractions")]
         public static void Rebuild()
@@ -78,12 +57,13 @@ namespace DontMess.Editor
                 AssetDatabase.CreateAsset(art, ArtPath);
             }
 
-            art.looks = Array.ConvertAll(Models, one =>
+            var materials = new ForestMaterials();
+            art.looks = Array.ConvertAll(Kinds, one =>
             {
-                GameObject model = BuildModel(one);
+                GameObject model = BuildModel(one.kind, materials);
                 return new DistractionArt.Look
                 {
-                    kind = one.Kind, model = model, inHand = one.InHand, picture = DistractionPictures.Take(one.Kind, model),
+                    kind = one.kind, model = model, inHand = one.inHand, viewTurn = one.viewTurn, picture = DistractionPictures.Take(one.kind, model),
                 };
             });
             art.squeak = Sound("squeak");
@@ -98,60 +78,15 @@ namespace DontMess.Editor
 
         static AudioClip Sound(string name) => CameraAssets.Load<AudioClip>(Sounds + name + ".wav");
 
-        /// <summary>Only what can be seen, in its size and with its bottom in the middle at the origin.</summary>
-        static GameObject BuildModel(Model one)
+        /// <summary>Only what can be seen. It stands on its origin.</summary>
+        static GameObject BuildModel(DistractionKind kind, ForestMaterials materials)
         {
-            var root = new GameObject(one.Kind.ToString());
-            Transform holder = new GameObject("Model").transform;
-            holder.SetParent(root.transform, false);
-            var model = Object.Instantiate(CameraAssets.Load<GameObject>(one.Path), holder);
-            model.name = Path.GetFileNameWithoutExtension(one.Path);
-            KeepFarthestLevel(model);
-
-            Bounds bounds = BoundsOf(model);
-            float scale = one.Size / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-            holder.localScale = new Vector3(scale, scale, scale * one.Thickness);
-            Vector3 bottom = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-            holder.localPosition = -Vector3.Scale(bottom, holder.localScale);
-            GameObject made = PrefabUtility.SaveAsPrefabAsset(root, Folder + "/" + one.Kind + ".prefab");
+            var root = new GameObject(kind.ToString());
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(CameraAssets.Load<GameObject>(Models + kind + ".blend"), root.transform);
+            materials.Dress(model);
+            GameObject made = PrefabUtility.SaveAsPrefabAsset(root, Folder + "/" + kind + ".prefab");
             Object.DestroyImmediate(root);
             return made;
-        }
-
-        // They are small or simple, so one level is enough.
-        static void KeepFarthestLevel(GameObject model)
-        {
-            if (model.TryGetComponent(out LODGroup group))
-            {
-                Renderer[] kept = group.GetLODs().Last().renderers;
-                Object.DestroyImmediate(group);
-                foreach (Renderer part in model.GetComponentsInChildren<Renderer>().Except(kept))
-                {
-                    Object.DestroyImmediate(part.gameObject);
-                }
-            }
-
-            foreach (Component one in model.GetComponentsInChildren<Component>().Where(one => one is Collider or Animator))
-            {
-                Object.DestroyImmediate(one);
-            }
-        }
-
-        static Bounds BoundsOf(GameObject model)
-        {
-            Renderer[] parts = model.GetComponentsInChildren<Renderer>();
-            if (parts.Length == 0)
-            {
-                throw new InvalidDataException("Nothing to see in " + model.name);
-            }
-
-            Bounds bounds = parts[0].bounds;
-            foreach (Renderer part in parts)
-            {
-                bounds.Encapsulate(part.bounds);
-            }
-
-            return bounds;
         }
 
         static void BuildDistraction(DistractionArt art)
@@ -187,13 +122,71 @@ namespace DontMess.Editor
             // The host turns it on.
             agent.enabled = false;
 
-            Transform figure = new GameObject("Figure").transform;
-            figure.SetParent(root.transform, false);
-            PrefabUtility.InstantiatePrefab(CameraAssets.Load<GameObject>(DogModel), figure);
-            Fields.Set(root.AddComponent<DogBody>(), "figure", figure);
+            var figure = (GameObject)PrefabUtility.InstantiatePrefab(CameraAssets.Load<GameObject>(DogModel), root.transform);
+            figure.name = "Figure";
+            if (!figure.TryGetComponent(out Animator animator))
+            {
+                animator = figure.AddComponent<Animator>();
+            }
+
+            animator.runtimeAnimatorController = BuildDogController();
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullCompletely;
+            var body = root.AddComponent<DogBody>();
+            Fields.Set(body, "animator", animator);
+            DogClips clips = DogClips.Load();
+            Fields.Set(body, "trotStride", clips.Of("Trot").stride);
+            Fields.Set(body, "runStride", clips.Of("Run").stride);
             Fields.Set(root.AddComponent<Dog>(), "art", art);
             PrefabUtility.SaveAsPrefabAsset(root, DogPath);
             Object.DestroyImmediate(root);
+        }
+
+        /// <summary>One state for each thing it does, and <see cref="DogBody"/> chooses. On the move, Pace goes from 0, standing, to 1, a trot, and 2, a run.</summary>
+        static AnimatorController BuildDogController()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(DogController);
+            if (controller == null)
+            {
+                controller = AnimatorController.CreateAnimatorControllerAtPath(DogController);
+            }
+
+            AnimatorStateMachine states = controller.layers[0].stateMachine;
+            foreach (ChildAnimatorState old in states.states)
+            {
+                states.RemoveState(old.state);
+            }
+
+            foreach (BlendTree old in AssetDatabase.LoadAllAssetsAtPath(DogController).OfType<BlendTree>())
+            {
+                Object.DestroyImmediate(old, true);
+            }
+
+            controller.parameters = new[]
+            {
+                new AnimatorControllerParameter { name = DogBody.PaceName, type = AnimatorControllerParameterType.Float },
+                new AnimatorControllerParameter { name = DogBody.RateName, type = AnimatorControllerParameterType.Float, defaultFloat = 1f },
+            };
+            AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(DogModel).OfType<AnimationClip>().ToArray();
+            AnimationClip Clip(string name) => clips.FirstOrDefault(one => one.name == name)
+                ?? throw new InvalidDataException("dog.blend has no clip " + name + ". Run ArtSource/Dog/rig_dog.py");
+
+            AnimatorState move = controller.CreateBlendTreeInController(DogBody.MoveName, out BlendTree tree);
+            move.speedParameterActive = true;
+            move.speedParameter = DogBody.RateName;
+            tree.blendParameter = DogBody.PaceName;
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(Clip("Idle"), 0f);
+            tree.AddChild(Clip("Trot"), 1f);
+            tree.AddChild(Clip("Run"), 2f);
+            foreach (string name in new[] { "Bark", "Wait", "Eat", "Play", "Petted" })
+            {
+                states.AddState(name).motion = Clip(name);
+            }
+
+            states.defaultState = move;
+            EditorUtility.SetDirty(controller);
+            return controller;
         }
 
         // "Rebuild Character" also does it, but it makes everything of his again.

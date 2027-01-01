@@ -972,6 +972,8 @@ Goal: reasons to come back.
     1920x1080: average 21.4 ms, 95% under 26.9 ms. Shots: `Screenshots/4.14-painter-and-rocker.png`, `Screenshots/4.14-six-characters.png`.
   - Known: `character` with 6 players on one computer fails most times, and already did before these two. When the studio closes, some
     clients still have it open in the report, because six games at once stutter. What everyone wears arrives well. Not solved.
+  - 2027-01-01. Santiago asked for brown eyes for the Painter, which were gray-blue. Only the irises changed in `Painter_BaseColor.png`,
+    and the colors in `ArtSource/Painter/paint.py`; `Painter.blend` is the same.
   - Missing: the last two characters, and Santiago's review of the Disco Champion, the Explorer, the Painter and the Rocker.
 - [x] **4.15 Wheelchair** `N` `V` `P`: any character can go in a wheelchair instead of on their legs, and as many players at the
   same time as want to. It only changes how they look.

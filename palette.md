@@ -312,7 +312,7 @@ From `ArtSource/Painter/paint.py`. Mouth and teeth are the ones of the Adventure
 | Skin, cheeks and nose | #FACDB2, #E87660, #F0A084 |
 | Eyelids, lashes and lips | #E2A48A, #2A1A14, #C4625A |
 | Freckles and beauty mark | #B98468, #5A3426 |
-| Eyes, dark and light | #3E5F78, #9CC0CC |
+| Eyes, dark and light | #4A2614, #A8683A |
 | Hair and eyebrows, dark and light strands | #21120C, #7A4C32 |
 | Sweater and its stripes | #F0E4CC, #2E8078, #E8853D |
 | Dungarees. In the game they take the player's color | #3F74C4 |

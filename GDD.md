@@ -429,7 +429,7 @@ She is 30 and a mountain guide. She has climbed everything around the lake, but 
 
 Santiago asked for a very fair European woman with dark brown, subtly curly hair. The rest is a proposal. She is 26, and has started the same painting of the lake nine times. She has never finished it, because Bigfoot is in all of them.
 
-- **Face:** very fair skin with rosy cheeks, gray-blue eyes with long lashes, full dark brows, a beauty mark, and a smear of green paint that nobody has told her about.
+- **Face:** very fair skin with rosy cheeks, brown eyes with long lashes, full dark brows, a beauty mark, and a smear of green paint that nobody has told her about.
 - **Hair:** dark brown, parted on her left, in loose waves down to her shoulders. One thin lock always falls over her right eyebrow.
 - **Clothes:** wide dungarees in the player’s color, with spots of all the paint she has used, over a cream sweater with a rolled neck. Turned-up legs, mustard socks and red canvas shoes. A wet brush hangs from a loop on her thigh.
 - **Scared:** her eyes open wide under the lock of hair. **Calm:** one brow up, as if you were standing in front of her view.

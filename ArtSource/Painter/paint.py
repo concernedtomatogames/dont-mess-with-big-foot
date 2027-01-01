@@ -165,7 +165,7 @@ def pattern(name, d):
     elif name == "Bristle":
         height, tone = .0004 * noise(x * 900, y * 900), .85 + .15 * noise(x * 700, y * 700 + z * 40)
     elif name == "Eye":
-        color = kit.eye(u, v, y, COLORS["Eye"], "3E5F78", "9CC0CC")
+        color = kit.eye(u, v, y, COLORS["Eye"], "4A2614", "A8683A")
         shadow = .72 + .28 * np.clip(ao * 1.15, 0, 1)
     return color * (tone * shadow)[:, None], height, rough
 

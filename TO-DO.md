@@ -957,6 +957,22 @@ Goal: reasons to come back.
     because they are painted and not see-through.
   - 2027-01-01. The three are in the game, and the apron fits everyone: see 4.13. Missing: the other four characters, and Santiago's
     review of the Disco Champion and the Explorer.
+  - Partial 2027-01-01. Two more, asked by Santiago: a very fair woman with dark brown, subtly curly hair, and a blond man with a
+    pompadour. The Painter (14,796 triangles, and 5,798, 2,077 and 957 far away) and the Rocker (13,676, and 5,348, 1,918 and 879), made by
+    `build.py` in `ArtSource/Painter` and `ArtSource/Rocker`. Their names, stories, clothes and achievements are proposals, and both are
+    open for now, like the others. Her dungarees and his jacket take the player's color. `ArtSource/Adventurer/paint_kit.py` has the
+    paint that they share: skin, hair, eyes, knitting and denim. Use it for new characters.
+  - The pompadour doesn't fit under a hat, so his model has one more shape key, `UnderHat`, which flattens it, and `Figure` uses it with
+    any hat. Other characters with tall hair can have it too. `build_outfits.py` measures the hats on the flat hair.
+  - Every hat, outfit and pair of glasses was made again for the six and looked at on the two new ones, on foot and in the wheelchair.
+    `Tools/figure-sheets.ps1 -People Painter,Rocker` now draws only some characters.
+  - Tests: 800 edit mode and 1 play mode. `character` passed alone and with 2 players, who are the two new ones, on a perfect and on a
+    bad connection (100 ms, 2% loss), and failed as it must with `-BreakSync facts`. `packing` and `wheelchair` passed with 2
+    players. `wheelchair` fails if another match runs at the same time. `character-crowd`, the six with everyone different, on Ultra at
+    1920x1080: average 21.4 ms, 95% under 26.9 ms. Shots: `Screenshots/4.14-painter-and-rocker.png`, `Screenshots/4.14-six-characters.png`.
+  - Known: `character` with 6 players on one computer fails most times, and already did before these two. When the studio closes, some
+    clients still have it open in the report, because six games at once stutter. What everyone wears arrives well. Not solved.
+  - Missing: the last two characters, and Santiago's review of the Disco Champion, the Explorer, the Painter and the Rocker.
 - [x] **4.15 Wheelchair** `N` `V` `P`: any character can go in a wheelchair instead of on their legs, and as many players at the
   same time as want to. It only changes how they look.
   - Done 2027-01-01. Asked by Santiago. `Wheelchair.blend` is one mesh with a small skeleton (6,016, 1,684 and 600 triangles), made by
@@ -1114,5 +1130,7 @@ Kept here so the ideas aren't lost. Don't build them without asking.
    interface.
 5. Are the Birdwatcher and the Disco Champion good, and who are the other five characters? See "Characters" in the GDD. Partly
    answered 2027-01-01: the two are good, and the next one is an adventurer of about 30. Are her name (the Explorer), her story and
-   her achievement good, and who are the other four?
+   her achievement good, and who are the other four? Answered in part the same day: a very fair woman with dark brown, subtly curly
+   hair, and a blond man with a pompadour. Are their names (the Painter and the Rocker), stories, clothes and achievements good, and
+   who are the last two?
 6. Do the hat and the gardener outfit stay as clothes for every character? 4.13 and 4.14 assume that they do.

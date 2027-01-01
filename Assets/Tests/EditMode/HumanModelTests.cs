@@ -48,7 +48,7 @@ namespace DontMess.Tests
         [Test]
         public void TheTemplatesAndThePeopleHaveTheSkeleton()
         {
-            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "BodyTemplateFemale.blend", Folder + "Adventurer.blend", Folder + "Birdwatcher.blend", Folder + "DiscoChampion.blend", Folder + "Explorer.blend" }, Characters().ToArray());
+            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "BodyTemplateFemale.blend", Folder + "Adventurer.blend", Folder + "Birdwatcher.blend", Folder + "DiscoChampion.blend", Folder + "Explorer.blend", Folder + "Painter.blend", Folder + "Rocker.blend" }, Characters().ToArray());
         }
 
         [TestCaseSource(nameof(Characters))]
@@ -90,7 +90,8 @@ namespace DontMess.Tests
             foreach (SkinnedMeshRenderer body in levels)
             {
                 string[] face = Enumerable.Range(0, body.sharedMesh.blendShapeCount).Select(body.sharedMesh.GetBlendShapeName).ToArray();
-                CollectionAssert.AreEquivalent(new[] { "Blink_L", "Blink_R", "MouthClosed", "Fear", "Calm" }, face, body.name);
+                // Hair that no hat fits over has one more.
+                CollectionAssert.AreEquivalent(new[] { "Blink_L", "Blink_R", "MouthClosed", "Fear", "Calm" }, face.Where(one => one != FigureFace.UnderHatName), body.name);
             }
         }
 
@@ -98,6 +99,8 @@ namespace DontMess.Tests
         [TestCase("Birdwatcher")]
         [TestCase("DiscoChampion")]
         [TestCase("Explorer")]
+        [TestCase("Painter")]
+        [TestCase("Rocker")]
         public void GetsSimplerFarAway(string character)
         {
             LOD[] levels = Load(Folder + character + ".blend").GetComponent<LODGroup>().GetLODs();

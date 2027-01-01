@@ -19,8 +19,8 @@ namespace DontMess.Playtest
         // By place in the group. Two of the same are allowed.
         static readonly (Look Look, string Name)[] Wanted =
         {
-            (Of(CharacterKind.DiscoChampion, "purple", Hat.None, Glasses.Aviators, Outfit.Scarf, true), "Travolta"),
-            (Of(CharacterKind.Explorer, "sky", Hat.Bucket, Glasses.Hearts, Outfit.Plain), "Señora Ñandú"),
+            (Of(CharacterKind.Rocker, "purple", Hat.None, Glasses.Aviators, Outfit.Scarf, true), "Travolta"),
+            (Of(CharacterKind.Painter, "sky", Hat.Bucket, Glasses.Hearts, Outfit.Plain), "Señora Ñandú"),
             (Of(CharacterKind.Birdwatcher, "green", Hat.Straw, Glasses.Round, Outfit.Gardener, true), ""),
             (Of(CharacterKind.Adventurer, "red", Hat.Beanie, Glasses.Square, Outfit.Scarf), "Mr. Brave"),
             (Of(CharacterKind.Explorer, "burgundy", Hat.Felt, Glasses.CatEye, Outfit.Scarf, true), "Lost Lucy"),
@@ -230,18 +230,18 @@ namespace DontMess.Playtest
         {
             Look[] looks =
             {
-                Of(CharacterKind.Adventurer, "teal", Hat.None, Glasses.None, Outfit.Plain),
-                Of(CharacterKind.Birdwatcher, "yellow", Hat.None, Glasses.Round, Outfit.Plain),
-                Of(CharacterKind.DiscoChampion, "red", Hat.None, Glasses.Aviators, Outfit.Plain),
+                Of(CharacterKind.Painter, "teal", Hat.None, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.Rocker, "red", Hat.None, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.DiscoChampion, "yellow", Hat.None, Glasses.Aviators, Outfit.Plain),
                 Of(CharacterKind.Explorer, "blue", Hat.None, Glasses.None, Outfit.Plain),
                 Of(CharacterKind.Adventurer, "olive", Hat.Felt, Glasses.Square, Outfit.Scarf),
                 Of(CharacterKind.Birdwatcher, "burgundy", Hat.Beanie, Glasses.Hearts, Outfit.Scarf, true),
                 Of(CharacterKind.DiscoChampion, "sky", Hat.Bucket, Glasses.CatEye, Outfit.Plain),
                 Of(CharacterKind.Explorer, "green", Hat.Straw, Glasses.Aviators, Outfit.Gardener, true),
-                Of(CharacterKind.Adventurer, "cream", Hat.Bucket, Glasses.Aviators, Outfit.Gardener, true),
-                Of(CharacterKind.Birdwatcher, "navy", Hat.Felt, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.Painter, "cream", Hat.Bucket, Glasses.Square, Outfit.Gardener, true),
+                Of(CharacterKind.Rocker, "navy", Hat.Felt, Glasses.Aviators, Outfit.Plain),
                 Of(CharacterKind.DiscoChampion, "charcoal", Hat.Straw, Glasses.Hearts, Outfit.Gardener, true),
-                Of(CharacterKind.Explorer, "purple", Hat.Beanie, Glasses.Square, Outfit.Scarf),
+                Of(CharacterKind.Rocker, "purple", Hat.Beanie, Glasses.Square, Outfit.Scarf),
             };
             for (int i = 0; i < looks.Length; i++)
             {

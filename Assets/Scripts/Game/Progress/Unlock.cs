@@ -66,6 +66,8 @@ namespace DontMess
         public static readonly Unlock Birdwatcher = new("character-birdwatcher", UnlockKind.Character, true);
         public static readonly Unlock DiscoChampion = new("character-disco-champion", UnlockKind.Character, true);
         public static readonly Unlock Explorer = new("character-explorer", UnlockKind.Character, true);
+        public static readonly Unlock Painter = new("character-painter", UnlockKind.Character, true);
+        public static readonly Unlock Rocker = new("character-rocker", UnlockKind.Character, true);
 
         public static readonly Unlock PlainSkin = new("skin-plain", UnlockKind.CameraSkin, true);
         public static readonly Unlock YogurtSkin = new("skin-yogurt", UnlockKind.CameraSkin);
@@ -80,7 +82,7 @@ namespace DontMess
             PlainOutfit, Gardener, Scarf,
             NoHat, SimpleHat, StrawHat, Beanie, BucketHat,
             NoGlasses, RoundGlasses, Aviators, SquareGlasses, CatEyeGlasses, HeartGlasses,
-            Adventurer, Birdwatcher, DiscoChampion, Explorer,
+            Adventurer, Birdwatcher, DiscoChampion, Explorer, Painter, Rocker,
             PlainSkin, YogurtSkin, GoldenSkin,
             PlainStun,
         };

@@ -32,6 +32,8 @@ namespace DontMess.Tests
         [TestCase("Birdwatcher")]
         [TestCase("DiscoChampion")]
         [TestCase("Explorer")]
+        [TestCase("Painter")]
+        [TestCase("Rocker")]
         public void EveryCharacterSitsOnItAndLowersTheirHead(string character)
         {
             (float sitting, _) = Sit(character, 0f);

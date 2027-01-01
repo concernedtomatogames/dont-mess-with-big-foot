@@ -20,6 +20,8 @@ namespace DontMess
         public const string FearName = "Fear";
         public const string CalmName = "Calm";
         public const string MouthClosedName = "MouthClosed";
+        /// <summary>Only for hair that no hat fits over: it presses it flat.</summary>
+        public const string UnderHatName = "UnderHat";
         public static readonly IReadOnlyList<string> BlinkNames = new[] { "Blink_L", "Blink_R" };
 
         /// <summary>How calm they look when nothing happens. Whole, the eyelids are so heavy that they look asleep.</summary>
@@ -39,6 +41,19 @@ namespace DontMess
                     mesh.GetBlendShapeIndex(FearName), mesh.GetBlendShapeIndex(CalmName), mesh.GetBlendShapeIndex(MouthClosedName),
                     mesh.GetBlendShapeIndex(BlinkNames[0]), mesh.GetBlendShapeIndex(BlinkNames[1]),
                 }));
+            }
+        }
+
+        /// <summary>Makes room for a hat, or takes it away.</summary>
+        public void PressHair(bool isUnderHat)
+        {
+            foreach ((SkinnedMeshRenderer body, _) in levels)
+            {
+                int key = body.sharedMesh.GetBlendShapeIndex(UnderHatName);
+                if (key >= 0)
+                {
+                    body.SetBlendShapeWeight(key, isUnderHat ? 100f : 0f);
+                }
             }
         }
 

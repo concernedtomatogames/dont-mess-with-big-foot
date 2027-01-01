@@ -27,13 +27,15 @@ from kit import Kit, clamp, smooth, to_blender  # noqa: E402
 from things import AHEAD, THINGS, UP, sheet  # noqa: E402
 
 FOLDER = os.path.abspath(os.path.join(HERE, "..", "..", "Assets", "Meshes", "Characters", "Photographer"))
-CHARACTERS = ("Adventurer", "Birdwatcher", "DiscoChampion", "Explorer")
+CHARACTERS = ("Adventurer", "Birdwatcher", "DiscoChampion", "Explorer", "Painter", "Rocker")
 AWAY = .011         # how far the apron is from the clothes
 HATS = {"FeltHat": outfits.felt_hat, "StrawHat": outfits.straw_hat, "Beanie": outfits.beanie, "BucketHat": outfits.bucket_hat}
 # How high each hat sits. Lower would push the hair of this character through it.
 HIGH = {"FeltHat": 1.640, "StrawHat": 1.640, "Beanie": 1.622, "BucketHat": 1.632}
 HIGHER = {"Birdwatcher": {"Beanie": -.008}, "DiscoChampion": {"Beanie": -.030, "FeltHat": -.012, "StrawHat": -.012, "BucketHat": -.012},
-          "Explorer": {"Beanie": -.030, "FeltHat": -.014, "StrawHat": -.014, "BucketHat": -.014}}
+          "Explorer": {"Beanie": -.030, "FeltHat": -.014, "StrawHat": -.014, "BucketHat": -.014},
+          "Painter": {"Beanie": -.030, "FeltHat": -.014, "StrawHat": -.014, "BucketHat": -.014},
+          "Rocker": {"Beanie": -.030, "FeltHat": -.014, "StrawHat": -.014, "BucketHat": -.014}}
 
 
 def unity(p):
@@ -68,7 +70,8 @@ class Body:
         self.mesh = bpy.data.objects[name + "_LOD0"]
         data = self.mesh.data
         points = [unity(v.co) for v in data.vertices]
-        self.feather, loose, braid = None, set(), set()
+        self.feather, loose, braid, hanging = None, set(), set(), set()
+        head = self.group("Part_Head")
         for piece in islands(data):
             low, top = (Vector([f(points[i][a] for i in piece) for a in range(3)]) for f in (min, max))
             # What hangs in front of the chest stays over the cloth: the binoculars, and a braid.
@@ -77,20 +80,29 @@ class Body:
             # All of the braid, and not only its end. What is inside it starts behind the ear.
             if low.x < (-.07 if low.z > .07 else -.15) and top.x < -.03 and .8 < low.y < 1.3 and top.y < 1.4:
                 braid |= piece
+            # Hair down to the shoulders: the scarf and the strap of the apron go under it.
+            if low.y < 1.235 and top.y > 1.25 and piece <= head:
+                hanging |= piece
+            # What sticks out of a leg, like a brush. An apron that went around it would look like a tent.
+            if .3 < low.y and top.y < .75 and min(abs(low.x), abs(top.x)) > .09:
+                loose |= piece
             if low.x < -.27 and low.y > 1.5:
                 self.feather = math.atan2((low.z + top.z) / 2, (low.x + top.x) / 2)
                 loose |= piece
         of_body = self.group("Part_Body", "Part_Leg_L", "Part_Leg_R") - loose - braid
         self.tree = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in of_body for i in f.vertices)])
         everything = set(range(len(points))) - loose - self.group("Part_Arm_L", "Part_Arm_R", "Part_Hand_L", "Part_Hand_R")
-        below = {i for i in everything if points[i].y < 1.30}
+        below = {i for i in everything - hanging if points[i].y < 1.30}
         self.neck = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in below for i in f.vertices)])
         self.braid = braid
         # The strap of the apron goes under the braid, and the scarf goes around it.
         bare = below - braid
         self.strap = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in bare for i in f.vertices)])
         self.near_body = self.places(of_body)
-        self.hair = [points[i] for i in self.group("Part_Head") - loose if points[i].y > 1.5]
+        # Some hair gets flat under a hat.
+        keys = data.shape_keys.key_blocks
+        flat = [unity(one.co) for one in keys["UnderHat"].data] if "UnderHat" in keys else points
+        self.hair = [flat[i] for i in head - loose if flat[i].y > 1.5]
 
     def places(self, which):
         """To find the points near a place, out of some of them."""

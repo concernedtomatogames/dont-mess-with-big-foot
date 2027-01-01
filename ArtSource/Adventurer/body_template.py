@@ -642,7 +642,8 @@ def to_object(part, name, materials):
     if part.keys:
         obj.shape_key_add(name="Basis", from_mix=False)
         base = np.array(part.v)
-        for key in KEYS:
+        # Some characters have one more, for their hair under a hat.
+        for key in (*KEYS, *sorted(set(part.keys) - set(KEYS))):
             block = obj.shape_key_add(name=key, from_mix=False)
             co = base.copy()
             for i, p in part.keys.get(key, {}).items():

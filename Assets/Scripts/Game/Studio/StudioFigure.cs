@@ -129,6 +129,12 @@ namespace DontMess
                 case CharacterKind.Explorer:
                     BeLost(time);
                     break;
+                case CharacterKind.Painter:
+                    Measure(time);
+                    break;
+                case CharacterKind.Rocker:
+                    Comb(time);
+                    break;
                 default:
                     Worry(time);
                     break;
@@ -230,6 +236,47 @@ namespace DontMess
             bones.Right.Curl(46f, 52f, 4f, 2f);
             Hold(bones.Left, -1f, new Vector3(0.02f, -0.155f, 0.20f), new Vector3(1f, 0.1f, 0.05f), new Vector3(0f, 0.2f, 1f));
             bones.Left.Curl(24f, 28f, 14f, 8f);
+        }
+
+        /// <summary>The Painter measures you with her thumb and one eye closed. Your proportions could be better.</summary>
+        void Measure(float time)
+        {
+            float cycle = Mathf.Repeat(time, 9f);
+            float aims = Bump(cycle, 1.2f, 6.4f);
+            float doubts = Bump(cycle, 6.8f, 8.6f);
+            // The thumb goes up and down a little, as if you had a height.
+            float scan = Mathf.Sin(cycle * 2.4f) * 0.022f * aims;
+            head = new Vector3(5f * aims - 7f * doubts, 2f + 3f * doubts, 9f * aims - 10f * doubts);
+            gaze = new Vector2(3f * aims, 0f);
+            face.Calm = 0.30f + 0.30f * doubts;
+            face.LeftEyeClosed = Bump(cycle, 1.7f, 6.0f);
+            Hold(bones.Right, 1f, Vector3.Lerp(new Vector3(0.16f, -0.10f, 0.22f), new Vector3(0.105f, 0.155f + scan, 0.315f), aims),
+                new Vector3(-0.95f, 0.10f, 0.35f), new Vector3(0.30f, 0f, 1f));
+            bones.Right.Curl(74f, 82f, -18f, -8f);
+            OnHip(bones.Left, -1f);
+        }
+
+        /// <summary>The Rocker smooths his hair back, and then points at whoever is looking.</summary>
+        void Comb(float time)
+        {
+            float cycle = Mathf.Repeat(time, 8f);
+            float combs = Bump(cycle, 0.8f, 3.6f);
+            float points = Bump(cycle, 4.4f, 6.6f);
+            float stroke = Mathf.SmoothStep(0f, 1f, Mathf.PingPong(Mathf.Max(0f, cycle - 1.1f), 1.1f) / 1.1f);
+            head = new Vector3(-12f * combs + 6f * points, -5f * combs + 2f * points, -6f * combs + 7f * points);
+            gaze = new Vector2(9f * combs, -3f * combs);
+            face.Calm = 0.42f;
+            face.LeftEyeClosed = Bump(cycle, 5.0f, 5.9f);
+            Vector3 rest = new(0.20f, -0.17f, 0.17f);
+            // Next to his hair, or to the brim of a hat.
+            Vector3 temple = Vector3.Lerp(new Vector3(0.245f, 0.335f, 0.10f), new Vector3(0.255f, 0.345f, -0.06f), stroke);
+            Vector3 ahead = new(0.13f, 0.04f, 0.34f);
+            Vector3 wrist = Vector3.Lerp(Vector3.Lerp(rest, temple, combs), ahead, points);
+            Vector3 fingers = Vector3.Lerp(Vector3.Lerp(new Vector3(-0.5f, 0.1f, 0.8f), new Vector3(-0.30f, 0.80f, -0.35f), combs), new Vector3(-0.15f, 0.12f, 1f), points);
+            Vector3 back = Vector3.Lerp(new Vector3(0.9f, 0.3f, 0.2f), new Vector3(1f, 0.25f, 0.1f), Mathf.Max(combs, points));
+            Hold(bones.Right, 1f, wrist, fingers, back);
+            bones.Right.Curl(Mathf.Lerp(46f, 14f, combs), Mathf.Lerp(52f, 18f, combs), 8f, 4f);
+            OnHip(bones.Left, -1f);
         }
 
         void React(Transform root)

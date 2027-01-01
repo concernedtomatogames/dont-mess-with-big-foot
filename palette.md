@@ -303,6 +303,42 @@ From `ArtSource/Explorer/paint.py`. Mouth, teeth, pupils and the white of the ey
 | Boots, worn toes, collar, laces, seams and soles | #B9762F, #DDA868, #5A3A22, #CF3F2C, #E3C083, #33261D |
 | Hair tie | #C4452F |
 
+## Painter
+
+From `ArtSource/Painter/paint.py`. Mouth and teeth are the ones of the Adventurer.
+
+| Part | Hex |
+| --- | --- |
+| Skin, cheeks and nose | #FACDB2, #E87660, #F0A084 |
+| Eyelids, lashes and lips | #E2A48A, #2A1A14, #C4625A |
+| Freckles and beauty mark | #B98468, #5A3426 |
+| Eyes, dark and light | #3E5F78, #9CC0CC |
+| Hair and eyebrows, dark and light strands | #21120C, #7A4C32 |
+| Sweater and its stripes | #F0E4CC, #2E8078, #E8853D |
+| Dungarees. In the game they take the player's color | #3F74C4 |
+| Their stitches, buttons and turned-up legs | #E3B45A, #D8A440, #C9D6E2 |
+| Spots of paint | #2E8078, #F0B52E, #E8853D, #F3E6C8, #C4452F, #2F74C0, #6FA83A |
+| Brush: handle, metal and bristles | #D8A440, #A3ADB0, #2E8078 |
+| Socks | #D9A032 |
+| Shoes, their rubber, line and soles | #C4452F, #F3E9D6, #2C3E63, #E9DFC8 |
+
+## Rocker
+
+From `ArtSource/Rocker/paint.py`. Mouth and teeth are the ones of the Adventurer.
+
+| Part | Hex |
+| --- | --- |
+| Skin, cheeks and nose | #F2BA90, #D9765A, #E69470 |
+| Eyelids, lips and freckles | #D8946C, #C07460, #B97A54 |
+| Eyes, dark and light | #2E5E58, #8CC4A4 |
+| Hair, its dark and light strands | #A8752A, #FBDF8C |
+| Eyebrows, dark and light | #6E4C22, #B5873F |
+| Jacket. In the game it takes the player's color | #3F74C4 |
+| Its sleeves, stripes and buttons, and the letter | #F3E6C8, #C4452F |
+| T-shirt and socks | #F4EFE2 |
+| Jeans, where they are worn, stitches and turned-up legs | #2F4870, #7E9CC4, #E3A94A, #A9BCD0 |
+| Shoes and soles | #2A2426, #F4EFE2, #E9DFC8 |
+
 ## Glasses
 
 From `ArtSource/Glasses/paint_glasses.py`. Anyone can wear them. None is pink, which is only for yogurt.

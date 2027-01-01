@@ -11,6 +11,8 @@ namespace DontMess
         Birdwatcher,
         DiscoChampion,
         Explorer,
+        Painter,
+        Rocker,
     }
 
     /// <summary>What a photographer wears on their head. Every character can wear every one.</summary>
@@ -111,6 +113,8 @@ namespace DontMess
             CharacterKind.Birdwatcher => Unlocks.Birdwatcher,
             CharacterKind.DiscoChampion => Unlocks.DiscoChampion,
             CharacterKind.Explorer => Unlocks.Explorer,
+            CharacterKind.Painter => Unlocks.Painter,
+            CharacterKind.Rocker => Unlocks.Rocker,
             _ => Unlocks.Adventurer,
         };
 

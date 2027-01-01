@@ -391,7 +391,9 @@ There will be about 8 characters to choose from, each one a different person. Th
 | The Birdwatcher | A retired teacher who came for a woodpecker | **Field Guide:** 3 bullseyes of Bigfoot, each doing something different |
 | The Disco Champion | The best dancer of a very small town | **Dance Partner:** 1 photo of Bigfoot dancing |
 | The Explorer (*proposed*) | A mountain guide who never admits that she is lost | **Off the Map:** photos of Bigfoot at 3 different landmarks |
-| Four more | To be decided | To be decided |
+| The Painter (*proposed*) | She came to paint the lake, and somebody hairy keeps walking into it | **Still Life:** photos of Bigfoot doing 4 different things |
+| The Rocker (*proposed*) | The singer of a band that nobody has hired yet | **Fan Club:** a photo with Bigfoot looking straight at the camera |
+| Two more | To be decided | To be decided |
 
 #### The Birdwatcher
 
@@ -422,6 +424,26 @@ She is 30 and a mountain guide. She has climbed everything around the lake, but 
 - **Clothes:** an anorak in the player’s color, with its hood down and leather patches on the elbows, over a striped sailor shirt. A leather belt with a pouch and a coil of orange rope, khaki shorts, thick wool socks and big boots with red laces.
 - **Scared:** her brows go up and her mouth falls open. **Calm:** half-closed eyes and one raised brow, the one with the scar.
 - **From far away:** the braid, the hood and bare knees.
+
+#### The Painter (*proposed*)
+
+Santiago asked for a very fair European woman with dark brown, subtly curly hair. The rest is a proposal. She is 26, and has started the same painting of the lake nine times. She has never finished it, because Bigfoot is in all of them.
+
+- **Face:** very fair skin with rosy cheeks, gray-blue eyes with long lashes, full dark brows, a beauty mark, and a smear of green paint that nobody has told her about.
+- **Hair:** dark brown, parted on her left, in loose waves down to her shoulders. One thin lock always falls over her right eyebrow.
+- **Clothes:** wide dungarees in the player’s color, with spots of all the paint she has used, over a cream sweater with a rolled neck. Turned-up legs, mustard socks and red canvas shoes. A wet brush hangs from a loop on her thigh.
+- **Scared:** her eyes open wide under the lock of hair. **Calm:** one brow up, as if you were standing in front of her view.
+- **From far away:** dark waves, pale face, wide legs.
+
+#### The Rocker (*proposed*)
+
+Santiago asked for a blond boy with a pompadour. The rest is a proposal. He is 22, sings in a band, and it takes him two hours to comb his hair. He isn’t afraid of Bigfoot, only of the wind.
+
+- **Face:** fair skin with a few freckles, green eyes, straight brows, a dimple in his chin, and a smile that goes up on one side.
+- **Hair:** a golden pompadour as tall as his forehead, combed back at the sides like the tail of a duck, with one curl that falls on his forehead on purpose. Under a hat it gets flat, and he knows.
+- **Clothes:** a varsity jacket in the player’s color with cream leather sleeves, striped cuffs and a big red B that he says is for the band. A white T-shirt, blue jeans turned up at the bottom, and black and white shoes.
+- **Scared:** his brows go up and the smile is gone. **Calm:** half-closed eyes and his left brow raised.
+- **From far away:** the pompadour.
 
 ### Achievements
 

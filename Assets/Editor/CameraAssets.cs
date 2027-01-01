@@ -67,7 +67,7 @@ namespace DontMess.Editor
         }
 
         /// <summary>The materials of everyone that the players can be.</summary>
-        static void DressCharacters()
+        public static void DressCharacters()
         {
             foreach (CharacterKind one in System.Enum.GetValues(typeof(CharacterKind)))
             {

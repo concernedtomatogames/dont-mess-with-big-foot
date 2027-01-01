@@ -163,6 +163,31 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void APompadourGetsFlatUnderAHatAndComesBack()
+        {
+            GameObject made = UnityEngine.Object.Instantiate(Prefab);
+            try
+            {
+                var figure = made.GetComponent<Figure>();
+                foreach (Hat hat in new[] { Hat.None, Hat.Beanie, Hat.Felt, Hat.None })
+                {
+                    figure.Wear(new Look { Character = CharacterKind.Rocker, Hat = hat }, 0);
+                    SkinnedMeshRenderer[] hair = made.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Where(one => one.sharedMesh.GetBlendShapeIndex(FigureFace.UnderHatName) >= 0).ToArray();
+                    Assert.AreEqual(4, hair.Length, "levels of detail");
+                    foreach (SkinnedMeshRenderer one in hair)
+                    {
+                        Assert.AreEqual(hat == Hat.None ? 0f : 100f, one.GetBlendShapeWeight(one.sharedMesh.GetBlendShapeIndex(FigureFace.UnderHatName)), hat + ", " + one.name);
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(made);
+            }
+        }
+
+        [Test]
         public void TheWheelchairIsThereForWhoeverUsesIt()
         {
             GameObject instance = UnityEngine.Object.Instantiate(Prefab);

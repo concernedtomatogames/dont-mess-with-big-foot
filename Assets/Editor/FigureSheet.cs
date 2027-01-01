@@ -45,8 +45,14 @@ namespace DontMess.Editor
             eyes.nearClipPlane = 0.05f;
             placed = 0;
             string sheets = LaunchOptions.Current.Get("sheets", "clothes,angles");
+            string[] people = LaunchOptions.Current.Get("people", "").Split(',', StringSplitOptions.RemoveEmptyEntries);
             foreach (CharacterKind who in All<CharacterKind>())
             {
+                if (people.Length > 0 && Array.IndexOf(people, who.ToString()) < 0)
+                {
+                    continue;
+                }
+
                 if (sheets.Contains("clothes"))
                 {
                     Clothes(folder, who);

@@ -27,6 +27,7 @@ namespace DontMess.Editor
         [MenuItem("Tools/Big Foot/Rebuild Photographer")]
         public static void Rebuild()
         {
+            CameraAssets.DressCharacters();
             FigurePrefab.Rebuild();
             var root = new GameObject("Photographer");
             root.AddComponent<NetworkObject>();

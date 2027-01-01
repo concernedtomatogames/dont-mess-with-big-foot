@@ -81,6 +81,7 @@ namespace DontMess
                 isDressed = true;
                 Look = look;
                 chair.gameObject.SetActive(look.InWheelchair);
+                Face.PressHair(look.Hat != Hat.None);
                 bool hidesHands = false;
                 foreach (Garment one in wardrobe)
                 {

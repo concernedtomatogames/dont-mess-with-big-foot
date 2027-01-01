@@ -22,6 +22,9 @@ namespace DontMess.Editor
 
         const string Van = "Assets/Meshes/Van.blend";
 
+        /// <summary>Its skeleton only turns its wheels. ArtSource/Wheelchair/build_wheelchair.py makes it.</summary>
+        public const string Wheelchair = "Assets/Meshes/Interactables/Wheelchair.blend";
+
         /// <summary>Clothes for the photographers. They follow the bones of whoever wears them, so they need none of their own.</summary>
         public static readonly string[] Outfits =
         {
@@ -93,11 +96,11 @@ namespace DontMess.Editor
             }
             else
             {
-                importer.animationType = assetPath == StandIn || Outfits.Contains(assetPath) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                importer.animationType = assetPath is StandIn or Wheelchair || Outfits.Contains(assetPath) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             }
 
-            if (assetPath.Contains("/Environment/") || assetPath is Dog or Van)
+            if (assetPath.Contains("/Environment/") || assetPath is Dog or Van or Wheelchair)
             {
                 // The files open with only the best level of detail in view, like Bigfoot's.
                 importer.importVisibility = false;

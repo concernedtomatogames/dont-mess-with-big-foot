@@ -36,16 +36,20 @@ namespace DontMess
             }
         }
 
+        static bool IsLeg(HumanBodyBones bone) => bone is HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg
+            or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg;
+
         /// <summary>Call it every frame, after the animation.</summary>
         /// <param name="amount">0 leaves the pose as it is.</param>
         /// <param name="speed">1 while they fly and 0 when they lie still.</param>
-        public void Flop(float time, float amount, float speed)
+        /// <param name="legs">False keeps their legs as they are, like on a wheelchair.</param>
+        public void Flop(float time, float amount, float speed, bool legs = true)
         {
             // It slows down without jumping back: this is the integral of a speed that goes to zero.
             float phase = 9f * (time - 0.5f * (1f - speed) * time);
             for (int i = 0; i < bones.Length; i++)
             {
-                if (bones[i] == null)
+                if (bones[i] == null || (!legs && IsLeg(Joints[i].bone)))
                 {
                     continue;
                 }

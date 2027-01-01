@@ -74,8 +74,15 @@ STUDIO = {
     "foot": (768, 384, 256, 384), "album": (0, 640, 256, 256), "albumRed": (256, 640, 256, 256), "shade": (0, 896, 256, 128), "film": (256, 896, 128, 128),
     "bulb": (384, 896, 128, 128), "curtain": (512, 768, 256, 256), "print": (768, 768, 256, 256),
 }
+# The wheelchair that any character can use, see ArtSource/Wheelchair.
+WHEELCHAIR_SIZE = 1024
+WHEELCHAIR = {
+    "backrest": (0, 0, 512, 512), "cushion": (512, 0, 512, 512), "frame": (0, 512, 512, 256), "hub": (512, 512, 256, 256), "guard": (768, 512, 256, 256),
+    "steel": (0, 768, 512, 128), "knobs": (0, 896, 512, 128), "tire": (512, 768, 256, 128), "grip": (512, 896, 256, 128), "step": (768, 768, 256, 256),
+}
 # The material, the size of its texture, and its patches.
-TABLES = (("Autumn_Furniture", FURNITURE_SIZE, PATCHES), ("Autumn_Things", THINGS_SIZE, SMALL), ("Autumn_Van", VAN_SIZE, VAN), ("Autumn_Studio", STUDIO_SIZE, STUDIO))
+TABLES = (("Autumn_Furniture", FURNITURE_SIZE, PATCHES), ("Autumn_Things", THINGS_SIZE, SMALL), ("Autumn_Van", VAN_SIZE, VAN), ("Autumn_Studio", STUDIO_SIZE, STUDIO),
+          ("Autumn_Wheelchair", WHEELCHAIR_SIZE, WHEELCHAIR))
 
 
 def table(name):

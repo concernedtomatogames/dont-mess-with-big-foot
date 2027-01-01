@@ -96,6 +96,7 @@ namespace DontMess.Editor
             var look = root.AddComponent<PhotographerLook>();
             Fields.Set(look, "items", items);
             FillWardrobe(look, model);
+            WheelchairAssets.AddTo(root, model.transform);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
             Fields.Set(root.AddComponent<HeldDistraction>(), "art", CameraAssets.Load<DistractionArt>(DistractionAssets.ArtPath));
@@ -201,7 +202,7 @@ namespace DontMess.Editor
 
         static void SetLayer(GameObject root, int layer)
         {
-            foreach (Transform one in root.GetComponentsInChildren<Transform>())
+            foreach (Transform one in root.GetComponentsInChildren<Transform>(true))
             {
                 one.gameObject.layer = layer;
             }

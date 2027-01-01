@@ -35,6 +35,9 @@ param(
     [switch] $Online,
     # The folder of an earlier run in Logs/Playtests: each player goes on with the albums and the photo wall of that run.
     [string] $ProgressFrom = '',
+    # Who goes in a wheelchair, from 0, the host: -InWheelchair 0,1. Nobody can choose it in the game yet.
+    # Text, because "powershell -File" gives 0,1 as one value and as a number that would be 1.
+    [string[]] $InWheelchair = @(),
     # Use the last build even if the project changed.
     [switch] $NoBuild,
     # Plays the last build of Tools/build.ps1 -Kind Profiled. result.json then says what each slow frame spent its time on.
@@ -118,6 +121,7 @@ for ($i = 0; $i -lt $Players; $i++) {
     if ($Hour -ge 0) { $arguments += @('-hour', $Hour.ToString([Globalization.CultureInfo]::InvariantCulture)) }
     if ($Level -gt 1) { $arguments += @('-level', $Level) }
     if ($ProgressFrom) { $arguments += @('-progress', "`"$(Join-Path (Resolve-Path $ProgressFrom) "player$i\progress")`"") }
+    if (($InWheelchair -join ',') -split ',' -contains "$i") { $arguments += '-wheelchair' }
     if ($Players -gt 1) {
         $arguments += @('-latency', $Latency, '-loss', $Loss)
         # The host writes the code in that file. Each one needs a profile, or Unity takes them for the same person.

@@ -12,7 +12,8 @@ with open(os.path.join(HERE, "..", "Forest", "palette.json"), encoding="utf-8") 
     PALETTE = json.load(file)
 # The material, its texture, and how rough it is.
 PAINTED = {"Autumn_Cabin": ("Cabin", .85), "Autumn_Furniture": ("Furniture", .6), "Autumn_Things": ("Things", .7), "Autumn_Moss": ("Grass", .9),
-           "Autumn_Cutout": ("Cutout", .8), "Autumn_Van": ("Van", .5), "Autumn_Studio": ("Studio", .7)}
+           "Autumn_Cutout": ("Cutout", .8), "Autumn_Van": ("Van", .5), "Autumn_Studio": ("Studio", .7),
+           "Autumn_Wheelchair": ("Wheelchair", .6)}
 PLAIN = {"Autumn_Yogurt": ("yogurt", .35, 1), "Autumn_Berry": ("berry", .45, 1), "Autumn_Honey": ("honey", .15, 1), "Autumn_Glass": ("horizon", .1, .22)}
 
 

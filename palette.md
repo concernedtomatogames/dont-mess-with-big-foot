@@ -315,6 +315,9 @@ From `ArtSource/Van/paint_van.py`. The paint is worn, with the same brush stroke
 
 Its stripes are `cream`, `petal`, `enamel` and `cap`, its chrome is `metal`, and the sunset on its side goes from `petal` to `cap`.
 
+The wheelchair, from `ArtSource/Wheelchair/paint_wheelchair.py`, is as old as the van and has its colors: `vanCopper` and its
+stripes on the pipes, `leather` and `tan` on the seat, `vanBlack` on the tires and `metal` where the feet are.
+
 The studio, from `ArtSource/Studio/paint_studio.py`, has no colors of its own: its walls are planks of the same wood, and the rest
 comes from the tables above.
 

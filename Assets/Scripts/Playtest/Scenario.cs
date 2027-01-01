@@ -18,6 +18,7 @@ namespace DontMess.Playtest
             ["join"] = new JoinScenario(),
             ["circles"] = new CirclesScenario(),
             ["move"] = new MoveScenario(),
+            ["wheelchair"] = new WheelchairScenario(),
             ["forest-tour"] = new ForestTourScenario(),
             ["bigfoot"] = new BigFootScenario(),
             ["bigfoot-moves"] = new BigFootMovesScenario(),

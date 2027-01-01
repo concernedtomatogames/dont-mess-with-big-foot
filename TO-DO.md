@@ -929,6 +929,29 @@ Goal: reasons to come back.
     hips, see 4.13. Santiago asked for "a 30-year-old adventurer"; her name, story and achievement are proposals. Tests: 713 edit mode
     and 1 play mode. Shots, rendered in Blender: `Screenshots/4.14-disco-champion.png` and `Screenshots/4.14-explorer.png`. Missing:
     both in the game (4.13), frame times, and Santiago's review.
+- [x] **4.15 Wheelchair** `N` `V` `P`: any character can go in a wheelchair instead of on their legs, and as many players at the
+  same time as want to. It only changes how they look.
+  - Done 2027-01-01. Asked by Santiago. `Wheelchair.blend` is one mesh with a small skeleton (6,016, 1,684 and 600 triangles), made by
+    `ArtSource/Wheelchair/build_wheelchair.py`. Nobody pushes it: the wheels turn by themselves as far as the player goes, and it
+    leans with the ground. They sit by code (`PhotographerBody.Skeleton.Sit`), so every character on the shared skeleton can use it
+    with no work of their own. To crouch they curve their back and lower their head. Yogurt and the lake throw them together with the
+    chair. Speed, collider, steps, noise and the own view are the same as on foot.
+  - Nobody can choose it yet, see 4.16. `-InWheelchair 0,1` in `Tools/playtest.ps1` chooses who goes in one.
+  - Tests: 726 edit mode (`WheelchairTests` seats the four characters) and 1 play mode. New scenario `wheelchair` passed with 2
+    players, the host or the other one in the chair, on a perfect connection and with the other one on a bad one (100 ms, 2% loss),
+    and failed as it must with `-BreakSync facts` and `moves`. With both in one, `move` passed on both connections, and
+    `photos-shared`, `swim` and `distractions` on a perfect one. On Ultra at 1920x1080, `move` alone: average 16.3 ms, 95% under
+    18.3 ms, and 16.1 ms on foot. Two games on the same computer: 39.6 ms with both in one and 37.9 ms on foot, with more difference
+    than that between equal runs. Shots: `Screenshots/4.15-rolling.png`, `Screenshots/4.15-everyone.png`. Only the Adventurer was seen in the
+    game, because of 4.13. Missing: Santiago's review.
+- [ ] **4.16 Choosing the wheelchair** `L` `N` `V`: a variant of every character, next to 4.13.
+  - Plan 2027-01-01. `PhotographerWheelchair.IsChosen` is the only place that says what the player at this computer wants, and today it
+    only reads the launch option. Needs to be saved, shown on the packing page, and `Show` called when it changes. Proposal: nobody
+    has to unlock it.
+- [ ] **4.17 Prosthetic leg and missing hand** `N` `V` `P`: two more variants for every character.
+  - Plan 2027-01-01. Santiago has them in mind and hasn't asked for them yet. Both hands carry things, the camera in the right one and the
+    photos in the left one, so a missing hand needs a decision about how they hold them.
+
 ---
 
 ## Phase 5: Levels

@@ -381,6 +381,8 @@ There will be about 8 characters to choose from, each one a different person. Th
 - A character only changes how you look. They all move, hide and take photos the same way.
 - All of them are built on the same body: `BodyTemplate.blend` for men and `BodyTemplateFemale.blend` for women, which only differs in small things, like a softer jaw, a narrower waist and a small chest. So they share skeleton, height, animations and outfits. What makes each one different is the face, the hair, the skin and the clothes.
 - Friends must recognize each other from far away, so each character has an outline of their own and one big garment that takes the player’s color, like the Adventurer’s sweater. Two players can choose the same character, and the color tells them apart (*proposed*).
+- Every character can also be in a wheelchair, as a variant of them that nobody has to unlock (*proposed*). Any number of players can use one at the same time. It rolls by itself, as if they moved it with their mind, so their hands stay on the camera and the photos. It is only for the eyes: speed, size, jump, noise and what they see are the same as on foot. To crouch, they curve their back and lower their head.
+- Other variants that Santiago has in mind: a prosthetic leg, and a missing hand.
 - No pink, which is only for yogurt.
 
 | Character | Who they are | Achievement that unlocks them |

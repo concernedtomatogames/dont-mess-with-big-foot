@@ -533,6 +533,7 @@ GameObject:
   - component: {fileID: 8441451460329774145}
   - component: {fileID: 6041277445633953010}
   - component: {fileID: 4836955165879373611}
+  - component: {fileID: 3430401931232516143}
   - component: {fileID: 4351880562258517242}
   - component: {fileID: 5422325140662981701}
   m_Layer: 6
@@ -891,6 +892,20 @@ MonoBehaviour:
     model: {fileID: 8421594513655292190}
   - outfit: 2
     model: {fileID: 1205726424293484605}
+--- !u!114 &3430401931232516143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3359177352613976256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d6d3ca3130ecd84cbef2e33141a8b00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.PhotographerWheelchair
+  ShowTopMostFoldoutHeaderGroup: 1
+  chair: {fileID: 289142489285658178}
 --- !u!114 &4351880562258517242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1885,6 +1900,151 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: e429ef0b074a8d3429e1fc385e70503d, type: 3}
   m_PrefabInstance: {fileID: 2975094590591592208}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &3729819930298653941
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7318155601389538613}
+    m_Modifications:
+    - target: {fileID: 823137301921624060, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2056286352683963768, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488070014938278231, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4165431724888122374, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4185423025616874782, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5647562721605405393, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5661158358359970817, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5881644092146765098, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Name
+      value: Wheelchair
+      objectReference: {fileID: 0}
+    - target: {fileID: 5881644092146765098, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5881644092146765098, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6408272457127741352, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7181190233899557464, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7364752186782857755, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7470952388568128830, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8106293536924803474, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8189168854729380434, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8479156556235049066, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8494965576674127638, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8823474685351584598, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+--- !u!114 &289142489285658178 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4017711115185658551, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+  m_PrefabInstance: {fileID: 3729819930298653941}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43dd2800574ba96478b44ddcc069665f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DontMess.Game::DontMess.Wheelchair
+--- !u!4 &5447366960152011752 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8672266111146852125, guid: 77c3758e15f057e4eaa75ab43955b76b, type: 3}
+  m_PrefabInstance: {fileID: 3729819930298653941}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7063322905721350878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2290,6 +2450,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: beab659a691dd7846851eac7c3815433, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5145645814443474769}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: beab659a691dd7846851eac7c3815433, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5447366960152011752}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: beab659a691dd7846851eac7c3815433, type: 3}
       insertIndex: -1

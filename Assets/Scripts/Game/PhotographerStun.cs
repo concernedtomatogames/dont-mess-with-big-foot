@@ -64,6 +64,7 @@ namespace DontMess
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new();
 
         PhotographerMovement movement;
+        PhotographerWheelchair wheels;
         NetworkTransform sync;
         Transform figure;
         Vector3 figureRest;
@@ -112,6 +113,7 @@ namespace DontMess
         void Awake()
         {
             movement = GetComponent<PhotographerMovement>();
+            wheels = GetComponent<PhotographerWheelchair>();
             sync = GetComponent<NetworkTransform>();
             figure = transform.Find("Figure");
             figureRest = figure.localPosition;
@@ -251,7 +253,10 @@ namespace DontMess
             // Some whole turns and a quarter, fast at first.
             float angle = Mathf.Lerp(0f, turns + 90f, 1f - Mathf.Pow(1f - flight, 1.7f));
             float rise = Mathf.SmoothStep(0f, 1f, (time - (Seconds - RiseTime)) / RiseTime);
-            float height = Mathf.Lerp(Middle, LyingHeight, Mathf.SmoothStep(0f, 1f, (flight - 0.55f) / 0.45f));
+            // They fall over together with their wheelchair, and it keeps them higher above the ground.
+            bool sits = wheels.IsUsed;
+            float lying = sits ? Wheelchair.LyingHeight(Quaternion.Inverse(transform.rotation) * push) : LyingHeight;
+            float height = Mathf.Lerp(Middle, lying, Mathf.SmoothStep(0f, 1f, (flight - 0.55f) / 0.45f));
             // Shakes once when they hit the ground.
             float bump = flight >= 1f ? Mathf.Exp(-6f * (time - InTheAir)) * Mathf.Sin((time - InTheAir) * 22f) : 0f;
             angle += bump * 7f;
@@ -265,7 +270,7 @@ namespace DontMess
             figure.SetPositionAndRotation(
                 middle + turn * (transform.rotation * figureRest - Vector3.up * Middle),
                 turn * upright);
-            limbs.Flop(time, Mathf.Lerp(1f, 0.35f, flight) * (1f - rise), 1f - flight);
+            limbs.Flop(time, Mathf.Lerp(1f, 0.35f, flight) * (1f - rise), 1f - flight, !sits);
         }
 
         void MoveCamera(bool stunned)

@@ -160,6 +160,10 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     now `Tools/playtest.ps1` makes it forget. While a playtest runs, a normal launch can still open in a window.
   - Changed 2026-12-31. `build.bat` makes the development version for people, without bots and with the bug reports of F8, always in
     `Builds/Development`, and a desktop shortcut that always opens the newest one. The code is in `Tools/build-dev.ps1`.
+  - Changed 2027-01-01. Faster builds. The 2 threads of `Tools/build.ps1` were the two halves of one core, so every build ran on a
+    single core; now they are on different cores. A production build made Burst forget the development one, which then took 5 to
+    8 minutes more; now `Tools/build.ps1` puts the index of Burst back. After a small change in the code, the development version
+    took 1:36. With 4 threads the computer almost ran out of memory, so it stays at 2.
 - [x] **1.4 Host and join by address** `N`: start as host or client over a local address, spawn one photographer per
   player, handle a player leaving, end the match if the host leaves.
   - Done 2026-12-29. `-host`, `-join address` and `-port` on the command line, up to 6 players. Scenario `join` with 3

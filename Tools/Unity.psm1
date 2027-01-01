@@ -22,6 +22,18 @@ function Test-ProjectIsLocked {
     $false
 }
 
+# The processors to use for that many threads, as a bit mask. Windows lists the two halves of a core next to each other, so
+# the first threads go to different cores. With the first two processors, a whole build ran on a single core.
+function Get-ThreadMask([int] $Threads) {
+    $processors = [Environment]::ProcessorCount
+    $cores = (Get-CimInstance Win32_Processor | Measure-Object NumberOfCores -Sum).Sum
+    $order = @(0..($processors - 1))
+    if ($processors -eq 2 * $cores) { $order = @($order | Where-Object { $_ % 2 -eq 0 }) + @($order | Where-Object { $_ % 2 -eq 1 }) }
+    $mask = [long] 0
+    $order | Select-Object -First $Threads | ForEach-Object { $mask = $mask -bor ([long] 1 -shl $_) }
+    $mask
+}
+
 # Runs Unity in batch mode and returns its exit code. Prints compile errors, which Unity hides in the log.
 function Invoke-Unity {
     param(
@@ -47,7 +59,7 @@ function Invoke-Unity {
     $before = $self.ProcessorAffinity
     try {
         if ($Threads -gt 0 -and $Threads -lt [Environment]::ProcessorCount) {
-            $self.ProcessorAffinity = [IntPtr] ([long] [Math]::Pow(2, $Threads) - 1)
+            $self.ProcessorAffinity = [IntPtr] (Get-ThreadMask $Threads)
         }
         $process = Start-Process (Get-UnityPath) -ArgumentList $line -PassThru -WindowStyle Hidden
     }

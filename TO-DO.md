@@ -904,6 +904,9 @@ Goal: five levels, each harder than the last.
   - Done 2026-12-31. `Tools/build.ps1 -Kind Production` makes it in `Builds/Production`, 260 MB, and fails if any of the playtest
     code gets in. `-Kind Development` has it, and `build.bat` makes that one. The production build of 05f1591 ran for 20 seconds
     without a window. Its only errors were from the grass, which can't be drawn without graphics. Nobody has played it yet.
+  - Checked 2027-01-01. The production and the development build of 2d1569e each ran for 20 seconds in a window, without errors and with
+    Direct3D 11. With `-batchmode` they start with Direct3D 12, because Unity then skips its filter for integrated Intel chips, so
+    don't measure frame times that way.
 - [x] **5.10 The game's icon** `V`: Bigfoot's head at an angle, on a transparent background.
   - Done 2026-12-31. `ArtSource/BigFoot/render_icon.py` renders it from Bigfoot's `.blend` to `Assets/Textures/Icon/GameIcon.png`.
     Checked on the `.exe` of a build, from 256 down to 16 pixels. Shot: `Screenshots/5.10-icon.png`.

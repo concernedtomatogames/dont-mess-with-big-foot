@@ -379,24 +379,24 @@ Every level uses the same forest with harder conditions and a higher proof targe
 There will be about 8 characters to choose from, each one a different person. The man with the mustache, the Adventurer, is only the first. Everyone starts with him, and the others are unlocked with achievements (*proposed*: that he is the free one).
 
 - A character only changes how you look. They all move, hide and take photos the same way.
-- All of them are built on the same body, `BodyTemplate.blend`, so they share skeleton, height, animations and outfits. What makes each one different is the face, the hair, the skin and the clothes.
+- All of them are built on the same body: `BodyTemplate.blend` for men and `BodyTemplateFemale.blend` for women, which only differs in small things, like a softer jaw, a narrower waist and a small chest. So they share skeleton, height, animations and outfits. What makes each one different is the face, the hair, the skin and the clothes.
 - Friends must recognize each other from far away, so each character has an outline of their own and one big garment that takes the player’s color, like the Adventurer’s sweater. Two players can choose the same character, and the color tells them apart (*proposed*).
 - No pink, which is only for yogurt.
 
 | Character | Who they are | Achievement that unlocks them |
 | --- | --- | --- |
 | The Adventurer | The worried man with the mustache and the knitted sweater | None, everyone has him |
-| The Birdwatcher (*proposed*) | A retired teacher who came for a woodpecker | **Field Guide:** 3 bullseyes of Bigfoot, each doing something different |
+| The Birdwatcher | A retired teacher who came for a woodpecker | **Field Guide:** 3 bullseyes of Bigfoot, each doing something different |
 | The Disco Champion (*proposed*) | The best dancer of a very small town | **Dance Partner:** 1 photo of Bigfoot dancing |
 | Five more | To be decided | To be decided |
 
-#### The Birdwatcher (*proposed*)
+#### The Birdwatcher
 
 She is about 70 and has looked for the same woodpecker for eleven years. Bigfoot keeps scaring it away, so this is personal.
 
 - **Face:** pale, freckled skin with red cheeks, a small round nose, thin brows that are always raised, and huge round glasses.
-- **Hair:** a cloud of silver curls, wide at the sides and flat on top, with one small blue feather stuck in it that she hasn’t noticed.
-- **Clothes:** a puffy quilted vest in the player’s color over a checked shirt, olive trousers tucked into tall mustard socks, and hiking boots. Old binoculars hang from her neck, although Bigfoot is usually right behind her.
+- **Hair:** a cloud of silver curls, wide at the sides and low on top, with one blue feather stuck in it that she hasn’t noticed.
+- **Clothes:** a puffy quilted vest in the player’s color over a checked flannel shirt with a big collar, olive trousers tucked into tall mustard socks, and hiking boots. Old binoculars hang from her neck, although Bigfoot is usually right behind her.
 - **Scared:** her brows shoot up over the glasses. **Calm:** the look of a teacher who is waiting for silence.
 - **From far away:** round hair, round glasses, round vest.
 

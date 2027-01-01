@@ -904,7 +904,8 @@ Goal: reasons to come back.
   - Plan 2027-01-01. Until now every player is the Adventurer, with the color of the sweater and the outfit as the only difference.
     Needs a new kind of `Unlock`, the character next to the outfit in `PhotographerLook`, and one garment of each character that
     takes the player's color. Measure it with 6 different characters in view, because each one brings its own textures.
-- [ ] **4.14 Models of the other characters** `V` `P`: about 7 more people, each one made from `BodyTemplate.blend`.
+- [ ] **4.14 Models of the other characters** `V` `P`: about 7 more people, each one made from `BodyTemplate.blend`, or
+  `BodyTemplateFemale.blend` for women.
   - Plan 2027-01-01. The Birdwatcher and the Disco Champion are described in the GDD and wait for Santiago's approval. The other
     five are not decided. Don't make any model before Santiago asks for it.
   - What every character needs, so that the animations, faces and outfits work: the skeleton of the template without changes
@@ -913,7 +914,13 @@ Goal: reasons to come back.
     shape keys and the triangles.
   - Hair has to fit under the felt hat and the straw hat, and clothes under the gardener's apron. Glasses are only frames, because
     see-through lenses would need a second material.
-
+  - Partial 2027-01-01. `BodyTemplateFemale.blend`: the mesh of the other template with its points moved a little by
+    `ArtSource/Adventurer/female_template.py`, so skeleton, weights, expressions and hand edits are the same. And the Birdwatcher
+    (14,876 triangles, and 5,818, 2,063 and 937 far away), made by `ArtSource/Birdwatcher/build.py`, which says the four steps. Her vest
+    takes the player's color (`Birdwatcher_Dyed.png`). The felt hat fits. The gardener's apron doesn't, because it was cut for the
+    Adventurer's sweater and her vest is thicker: `build_outfits.py` has to make one on her clothes, see 4.13. Tests: 699 edit
+    mode and 1 play mode. Shots, rendered in Blender because nobody can choose her yet: `Screenshots/4.14-birdwatcher.png` and
+    `Screenshots/4.14-female-template.png`. Missing: her in the game (4.13), frame times, and Santiago's review.
 ---
 
 ## Phase 5: Levels
@@ -1008,5 +1015,6 @@ Kept here so the ideas aren't lost. Don't build them without asking.
 4. How does the player see the wristwatch? In first person there are no hands, on Santiago's request, and there is no model of a
    watch. It could float like the Polaroid, or the time could be on the camera. Answered 2026-12-31: no wristwatch, a clock in the
    interface.
-5. Are the Birdwatcher and the Disco Champion good, and who are the other five characters? See "Characters" in the GDD.
+5. Are the Birdwatcher and the Disco Champion good, and who are the other five characters? See "Characters" in the GDD. Partly
+   answered 2027-01-01: the two are good.
 6. Do the hat and the gardener outfit stay as clothes for every character? 4.13 and 4.14 assume that they do.

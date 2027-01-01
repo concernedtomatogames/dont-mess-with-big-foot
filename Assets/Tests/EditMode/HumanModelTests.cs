@@ -46,9 +46,9 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void TheTemplateAndTheAdventurerHaveTheSkeleton()
+        public void TheTemplatesAndThePeopleHaveTheSkeleton()
         {
-            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "Adventurer.blend" }, Characters().ToArray());
+            CollectionAssert.IsSubsetOf(new[] { Template, Folder + "BodyTemplateFemale.blend", Folder + "Adventurer.blend", Folder + "Birdwatcher.blend" }, Characters().ToArray());
         }
 
         [TestCaseSource(nameof(Characters))]
@@ -94,10 +94,11 @@ namespace DontMess.Tests
             }
         }
 
-        [Test]
-        public void TheAdventurerGetsSimplerFarAway()
+        [TestCase("Adventurer")]
+        [TestCase("Birdwatcher")]
+        public void GetsSimplerFarAway(string character)
         {
-            LOD[] levels = Load(Folder + "Adventurer.blend").GetComponent<LODGroup>().GetLODs();
+            LOD[] levels = Load(Folder + character + ".blend").GetComponent<LODGroup>().GetLODs();
             Assert.AreEqual(4, levels.Length);
             Mesh[] meshes = levels.Select(level => ((SkinnedMeshRenderer)level.renderers.Single()).sharedMesh).ToArray();
             for (int i = 1; i < meshes.Length; i++)

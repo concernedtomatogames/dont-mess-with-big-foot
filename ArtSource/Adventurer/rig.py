@@ -6,7 +6,8 @@ of them, and weights painted by hand on the template reach the characters the ne
 
 Run headless from the repository root. It saves the .blend file in place, and only touches its skeleton and weights:
   blender -b --factory-startup -P ArtSource/Adventurer/rig.py -- template [--replace]
-  blender -b --factory-startup -P ArtSource/Adventurer/rig.py -- FILE.blend [--replace]
+  blender -b --factory-startup -P ArtSource/Adventurer/rig.py -- FILE.blend [--female] [--replace]
+A woman is made around BodyTemplateFemale.blend, which has the same skeleton, so her file needs --female.
 Without --replace it stops if the file already has a skeleton. On the template, --replace loses weights painted by hand.
 
 A character is one mesh made around the template's body, in the same pose. Its Part_ vertex groups say which part of the
@@ -30,6 +31,7 @@ import body_template as body  # noqa: E402
 from body_template import ANKLE, CHIN, ELBOW, HIP, KNEE, SHOULDER, WRIST, smooth  # noqa: E402
 
 TEMPLATE = os.path.abspath(os.path.join(HERE, "../../Assets/Meshes/Characters/Photographer/BodyTemplate.blend"))
+FEMALE = TEMPLATE.replace("BodyTemplate", "BodyTemplateFemale")
 SKELETON = "HumanSkeleton"
 TAG = "Part_"
 PARTS = ["Head", "Jaw", "Body"] + [p + s for p in ("Eye", "Arm", "Hand", "Leg") for s in ("_L", "_R")]
@@ -323,8 +325,8 @@ def clear(obj, replace):
 def main(args):
     is_template = args[0] == "template"
     path = TEMPLATE if is_template else os.path.abspath(args[0])
-    if not is_template and os.path.normcase(path) == os.path.normcase(TEMPLATE):
-        sys.exit("Use the word template for BodyTemplate.blend")
+    if not is_template and os.path.normcase(path) in (os.path.normcase(TEMPLATE), os.path.normcase(FEMALE)):
+        sys.exit("Use the word template for BodyTemplate.blend, and female_template.py for the other one")
     bpy.ops.wm.open_mainfile(filepath=path)
     bpy.context.preferences.filepaths.save_version = 0
     if bpy.context.mode != "OBJECT":
@@ -336,7 +338,7 @@ def main(args):
         names = [bone.name for bone in skeleton.data.bones]
         table = template_weights(obj, names)
     else:
-        with bpy.data.libraries.load(TEMPLATE) as (there, here):
+        with bpy.data.libraries.load(FEMALE if "--female" in args else TEMPLATE) as (there, here):
             here.objects = list(there.objects)
         skeleton = next(o for o in here.objects if o.type == "ARMATURE")
         template = next(o for o in here.objects if o.type == "MESH")

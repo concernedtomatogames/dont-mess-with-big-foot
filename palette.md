@@ -232,6 +232,28 @@ From `ArtSource/Adventurer/textures.py`.
 | Trousers | #5F4A33 |
 | Boots and soles | #5A3320, #2E2018 |
 
+## Birdwatcher
+
+From `ArtSource/Birdwatcher/paint.py`. Eyes, mouth and teeth are the ones of the Adventurer.
+
+| Part | Hex |
+| --- | --- |
+| Skin | #E3BC9B |
+| Cheeks | #D0694A |
+| Eyelids | #CF9A78 |
+| Nose | #DB8E6C |
+| Lips | #B56A55 |
+| Hair, its dark and light strands | #84827F, #F1EEE6 |
+| Eyebrows, dark and light | #6B675F, #ABA69B |
+| Glasses, dark and light | #3A190C, #9C4E1E |
+| Vest. In the game it takes the player's color | #2F7F79 |
+| Shirt, its checks and its thin lines | #E8DCC0, #9A3B2A, #4A3A2C |
+| Trousers | #6B6A3A |
+| Socks and their stripes | #D9A032, #F0E3C4 |
+| Boots, laces and soles | #6B3F24, #D8B36A, #3A2A1E |
+| Binoculars, leather, metal and glass | #3A2418, #2B2A2C, #7FB0B8 |
+| Feather, its tip and its quill | #2F74C0, #1C2F55, #DCE6EE |
+
 ## Van
 
 From `ArtSource/Van/paint_van.py`. The paint is worn, with the same brush strokes as the cabin.

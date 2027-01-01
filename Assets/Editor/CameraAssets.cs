@@ -68,26 +68,42 @@ namespace DontMess.Editor
             EditorUtility.SetDirty(art);
         }
 
+        /// <summary>The materials of the characters that nobody can choose yet. See 4.13 in TO-DO.md.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Characters")]
+        public static void DressOthers()
+        {
+            AssetDatabase.Refresh();
+            DressCharacter("Birdwatcher", "Dyed");
+            AssetDatabase.SaveAssets();
+        }
+
         static void DressAdventurer()
         {
-            Import("Adventurer_Normal.png", TextureImporterType.NormalMap, true);
-            Import("Adventurer_Smoothness.png", TextureImporterType.Default, false);
-            Import("Adventurer_Sweater.png", TextureImporterType.Default, false);
-            Material material = MaterialAt("Adventurer", "Universal Render Pipeline/Lit");
-            material.SetTexture("_BaseMap", Load<Texture2D>(Characters + "Adventurer_BaseColor.png"));
-            material.SetTexture("_BumpMap", Load<Texture2D>(Characters + "Adventurer_Normal.png"));
-            material.SetTexture("_MetallicGlossMap", Load<Texture2D>(Characters + "Adventurer_Smoothness.png"));
-            material.SetFloat("_Smoothness", 0.8f);
-            material.EnableKeyword("_NORMALMAP");
-            material.EnableKeyword("_METALLICSPECGLOSSMAP");
-            Remap(AdventurerPath, "Adventurer", material);
+            DressCharacter("Adventurer", "Sweater");
             Material paint = MaterialAt("ClothesPaint", "Dont Mess/Clothes Paint");
             paint.SetTexture("_MainTex", Load<Texture2D>(Characters + "Adventurer_BaseColor.png"));
             paint.SetTexture("_Mask", Load<Texture2D>(Characters + "Adventurer_Sweater.png"));
+        }
 
-            static void Import(string name, TextureImporterType type, bool colors)
+        /// <param name="dyed">The texture that shows where the garment with the player's color is.</param>
+        static void DressCharacter(string character, string dyed)
+        {
+            string path = Characters + character;
+            Import(path + "_Normal.png", TextureImporterType.NormalMap, true);
+            Import(path + "_Smoothness.png", TextureImporterType.Default, false);
+            Import($"{path}_{dyed}.png", TextureImporterType.Default, false);
+            Material material = MaterialAt(character, "Universal Render Pipeline/Lit");
+            material.SetTexture("_BaseMap", Load<Texture2D>(path + "_BaseColor.png"));
+            material.SetTexture("_BumpMap", Load<Texture2D>(path + "_Normal.png"));
+            material.SetTexture("_MetallicGlossMap", Load<Texture2D>(path + "_Smoothness.png"));
+            material.SetFloat("_Smoothness", 0.8f);
+            material.EnableKeyword("_NORMALMAP");
+            material.EnableKeyword("_METALLICSPECGLOSSMAP");
+            Remap(path + ".blend", character, material);
+
+            static void Import(string texture, TextureImporterType type, bool colors)
             {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(Characters + name);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(texture);
                 if (importer.textureType != type || importer.sRGBTexture != colors)
                 {
                     importer.textureType = type;

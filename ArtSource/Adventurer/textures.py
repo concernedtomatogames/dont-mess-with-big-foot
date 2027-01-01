@@ -12,7 +12,7 @@ SKIN_SHARE = 1.05
 ROUGH = {"Skin": .62, "Lid": .58, "Lip": .45, "Nose": .50, "Mouth": .35, "Tongue": .30, "Teeth": .25, "Eye": .06, "Hair": .50,
          "Knit": .92, "Collar": .92, "Shirt": .92, "Pants": .88, "Boot": .48, "Sole": .80}
 COLOR = {"Skin": "D2A077", "Lid": "BF8259", "Lip": "B8745A", "Nose": "D4835C", "Mouth": "3A1411", "Tongue": "B5524C",
-         "Teeth": "F0E6D0", "Eye": "F3E9D6", "Hair": "2E261C", "Knit": "C4502B", "Collar": "C0A268", "Shirt": "A98A56",
+         "Teeth": "F0E6D0", "Eye": "F3E9D6", "Cheek": "CC7850", "Hair": "2E261C", "Knit": "C4502B", "Collar": "C0A268", "Shirt": "A98A56",
          "Pants": "5F4A33", "Boot": "5A3320", "Sole": "2E2018"}
 
 
@@ -40,7 +40,7 @@ def noise(x, y):
 
 # ---------------------------------------------------------------- layout
 
-def lay_out(obj, part):
+def lay_out(obj, part, share=SHARE, tight=True):
     """Give every face its place in the texture. Parts with pattern coordinates keep them as their shape."""
     mesh = obj.data
     pattern = mesh.uv_layers.new(name="Pattern")
@@ -66,14 +66,14 @@ def lay_out(obj, part):
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode="OBJECT")
-    size = np.array([SHARE.get(m, SKIN_SHARE) if uv else SKIN_SHARE for m, uv in zip(part.mat, part.uv)])
+    size = np.array([share.get(m, SKIN_SHARE) if uv else SKIN_SHARE for m, uv in zip(part.mat, part.uv)])
     uv = np.zeros(len(mesh.loops) * 2)
     mesh.uv_layers["UVMap"].data.foreach_get("uv", uv)
     per_loop = np.repeat(size, [p.loop_total for p in mesh.polygons])
     mesh.uv_layers["UVMap"].data.foreach_set("uv", (uv.reshape(-1, 2) * per_loop[:, None]).ravel())
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=0.0022)
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=0.0022, shape_method="CONCAVE" if tight else "AABB")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -107,8 +107,8 @@ def shade(part, rays=40, reach=0.22):
 
 # ---------------------------------------------------------------- painting
 
-def paint(obj, part, size):
-    """Returns color (sRGB), normal and roughness images as float arrays, bottom row first."""
+def paint(obj, part, size, pattern, dyed=None):
+    """Returns color (sRGB), normal, roughness and where the material `dyed` is, as float arrays, bottom row first."""
     mesh = obj.data
     mesh.calc_loop_triangles()
     count = len(mesh.loop_triangles)
@@ -166,23 +166,24 @@ def paint(obj, part, size):
 
     # Grow every island a few pixels so its edges don't pick up the background.
     filled = kind >= 0
+    dye = (kind == names.index(dyed)).astype(np.float32) if dyed else np.zeros((size, size), np.float32)
     for _ in range(10):
         for axis, move in ((0, 1), (0, -1), (1, 1), (1, -1)):
             from_there = np.roll(filled, move, axis) & ~filled
-            for image in (color, height, rough, scale):
+            for image in (color, height, rough, scale, dye):
                 image[from_there] = np.roll(image, move, axis)[from_there]
             filled |= from_there
     color[~filled] = linear(COLOR["Skin"])
     d_y, d_x = np.gradient(height)
     normal = np.dstack([-d_x * scale, -d_y * scale, np.ones_like(height)])
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-    return np.clip(color, 0, 1) ** (1 / 2.2), normal * .5 + .5, np.clip(rough, 0.04, 1)
+    return np.clip(color, 0, 1) ** (1 / 2.2), normal * .5 + .5, np.clip(rough, 0.04, 1), dye
 
 
-def pattern(name, d):
+def pattern(name, d, colors=COLOR):
     """Linear color, height in meters and roughness of one material, for pixels d = (u, v, x, y, z, openness)."""
     u, v, x, y, z, ao = d.T
-    base = np.tile(linear(COLOR[name]), (len(u), 1))
+    base = np.tile(linear(colors[name]), (len(u), 1))
     height, tone = np.zeros(len(u)), np.ones(len(u))
     rough = np.full(len(u), ROUGH[name])
     shadow = .40 + .60 * np.clip(ao * 1.12, 0, 1)
@@ -259,7 +260,7 @@ def pattern(name, d):
         shadow = .35 + .65 * ao
         if name == "Mouth":     # fades in from the lips
             inside = step(-.1535, -.1470, y)[:, None]
-            base = linear(COLOR["Lip"]) * (1 - inside) + base * inside
+            base = linear(colors["Lip"]) * (1 - inside) + base * inside
         if name == "Tongue":
             height = .0004 * noise(x * 500, y * 500)
         if name == "Teeth":
@@ -283,10 +284,10 @@ def pattern(name, d):
             lid = ((1 - step(1.03, 1.24, lid)) * front)[:, None]
             lip = np.hypot(x / .0472, (h - .050 + .004 * (x / .045) ** 2) / .0192)
             lip = ((1 - step(1.02, 1.22, lip)) * front)[:, None]
-            base = np.tile(linear(COLOR["Skin"]), (len(u), 1))
-            base = base * (1 - warm) + linear("CC7850") * warm
-            base = base * (1 - lid) + linear(COLOR["Lid"]) * lid
-            base = base * (1 - lip) + linear(COLOR["Lip"]) * lip
+            base = np.tile(linear(colors["Skin"]), (len(u), 1))
+            base = base * (1 - warm) + linear(colors["Cheek"]) * warm
+            base = base * (1 - lid) + linear(colors["Lid"]) * lid
+            base = base * (1 - lip) + linear(colors["Lip"]) * lip
             rough = np.full(len(u), ROUGH["Skin"]) - .15 * lip[:, 0]
             cell_x, cell_z = np.floor(x / .0125), np.floor(h / .0125)
             seed = TABLE[(cell_x.astype(int) * 7 + 90) % 256, (cell_z.astype(int) * 13 + 40) % 256]
@@ -316,10 +317,17 @@ def to_image(name, array, path, color):
     return image
 
 
-def dress(obj, part, name, folder, size):
-    """Lay out, paint and give the object its single material. Textures are written next to the .blend."""
-    lay_out(obj, part)
-    color, normal, rough = paint(obj, part, size)
+def dress(obj, part, name, folder, size, pattern=pattern, share=SHARE, dyed=None, tight=True):
+    """Lay out, paint and give the object its single material. Textures are written next to the .blend.
+
+    Another character can bring its own pattern() and its own share of the texture for each material. `dyed` is the material
+    that takes the color of the player. Where it is goes to <name>_Dyed.png.
+    Without `tight` the layout is much faster and wastes more of the texture, which is enough to try things.
+    """
+    lay_out(obj, part, share, tight)
+    color, normal, rough, dye = paint(obj, part, size, pattern, dyed)
+    if dyed:
+        to_image(name + "_Dyed", dye.reshape(size // 2, 2, size // 2, 2).mean(axis=(1, 3)), "%s/%s_Dyed.png" % (folder, name), False)
     images = [to_image("%s_%s" % (name, kind), array, "%s/%s_%s.png" % (folder, name, kind), kind == "BaseColor")
               for kind, array in (("BaseColor", color), ("Normal", normal), ("Roughness", rough))]
     mesh = obj.data

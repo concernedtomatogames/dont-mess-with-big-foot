@@ -375,6 +375,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     edit mode, 1 play mode, and the scenarios `photos-shared` (perfect connection, and 100 ms with 2% loss) and `yogurt` (100
     ms with 2% loss) with two players. Shot: `Screenshots/1.27-faces.png`, each player seen by the other. Missing: a shot of the
     scared face in the game, and Santiago's review.
+  - 2027-01-01. Santiago: the Adventurer is only one of about 8 characters, and `BodyTemplate.blend` is the base for the others.
+    See 4.12 to 4.14.
 
 ---
 
@@ -894,6 +896,23 @@ Goal: reasons to come back.
     `PlayerProgressTests`. Scenario `packing` passed alone with both devices, and with 2 players on a perfect and on a bad
     connection, and failed with each `-BreakSync`. On a busy computer, a stop of more than half a second while they choose
     may fail the comparison. Shots: `Screenshots/4.11-packing.png`, `Screenshots/4.11-in-the-forest.png`.
+- [ ] **4.12 Achievements** `L` `V`: each one asks for something specific, like certain photos of Bigfoot, and unlocks a character.
+  They are saved with the player's progress and visible in the studio.
+  - Plan 2027-01-01. An `Album` can already describe the two achievements proposed in the GDD. Winning a level, for example, needs
+    something new.
+- [ ] **4.13 Choosing a character** `L` `N` `V` `P`: about 8 characters, chosen while packing and visible to everyone.
+  - Plan 2027-01-01. Until now every player is the Adventurer, with the color of the sweater and the outfit as the only difference.
+    Needs a new kind of `Unlock`, the character next to the outfit in `PhotographerLook`, and one garment of each character that
+    takes the player's color. Measure it with 6 different characters in view, because each one brings its own textures.
+- [ ] **4.14 Models of the other characters** `V` `P`: about 7 more people, each one made from `BodyTemplate.blend`.
+  - Plan 2027-01-01. The Birdwatcher and the Disco Champion are described in the GDD and wait for Santiago's approval. The other
+    five are not decided. Don't make any model before Santiago asks for it.
+  - What every character needs, so that the animations, faces and outfits work: the skeleton of the template without changes
+    (`ArtSource/Adventurer/rig.py` copies it), one mesh and one material, under 15,000 triangles, the shape keys Blink_L,
+    Blink_R, MouthClosed, Fear and Calm, and three simpler meshes for far away. `HumanModelTests` checks the skeleton, the
+    shape keys and the triangles.
+  - Hair has to fit under the felt hat and the straw hat, and clothes under the gardener's apron. Glasses are only frames, because
+    see-through lenses would need a second material.
 
 ---
 
@@ -989,3 +1008,5 @@ Kept here so the ideas aren't lost. Don't build them without asking.
 4. How does the player see the wristwatch? In first person there are no hands, on Santiago's request, and there is no model of a
    watch. It could float like the Polaroid, or the time could be on the camera. Answered 2026-12-31: no wristwatch, a clock in the
    interface.
+5. Are the Birdwatcher and the Disco Champion good, and who are the other five characters? See "Characters" in the GDD.
+6. Do the hat and the gardener outfit stay as clothes for every character? 4.13 and 4.14 assume that they do.

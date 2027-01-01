@@ -1,6 +1,6 @@
 # Don’t Mess With Big Foot: game design document
 
-Last updated: December 29, 2026
+Last updated: January 1, 2027
 
 ## Overview
 
@@ -26,20 +26,20 @@ Numbers and details marked *proposed* are first guesses to tune in playtests.
 
 ## Player goals
 
-Each goal feeds the next: a good shot fills the proof meter, a won match fills albums, and full albums unlock cameras and cosmetics.
+Each goal feeds the next: a good shot fills the proof meter, a won match fills albums, full albums unlock cameras and cosmetics, and achievements unlock new characters.
 
 | Horizon | Goal | What the player is thinking |
 | --- | --- | --- |
 | Short: seconds | Get the shot, escape, pick up dropped photos, save a teammate | “He’s petting the dog. If I crawl a little closer…” |
 | Medium: one match | Fill the proof meter before 3 a.m. and take the best photo of the group | “We need one more great photo, and I have two shots left.” |
-| Long: many sessions | Complete every album, unlock every camera and outfit, beat the hardest level, cover the studio walls | “I still need him dancing to finish this album.” |
+| Long: many sessions | Complete every album, unlock every character, camera and outfit, beat the hardest level, cover the studio walls | “I still need him dancing to finish this album.” |
 
 ## Match flow
 
 A match is one trip to the forest, from the studio to the front page of the newspaper.
 
 1. **Studio.** The group meets in a cabin by the road, a little away from the forest. Players look at albums and the best photos on the walls, and choose a level.
-2. **Packing.** Everyone chooses one of the cameras they have unlocked, their looks, and three distractions, and sees what the others bring. The van leaves when everyone is ready, or when the host doesn't want to wait.
+2. **Packing.** Everyone chooses one of the cameras they have unlocked, their character and looks, and three distractions, and sees what the others bring. The van leaves when everyone is ready, or when the host doesn't want to wait.
 3. **Van.** Everyone gets in and arrives at the edge of the forest at 6 a.m.
 4. **Hunt.** Players find Bigfoot, photograph him, and escape.
 5. **Bank.** Photos count only when delivered to the van, which also refills film.
@@ -333,7 +333,7 @@ The gradient also helps navigation: players can shout “he’s in the red trees
 
 ## Progression
 
-Albums are the long-term goal. They unlock cosmetics and cameras, which change how you play and how you look but never make the proof meter fill faster by themselves.
+Albums and achievements are the long-term goal. Albums unlock cosmetics and cameras, and achievements unlock characters. They change how you play and how you look but never make the proof meter fill faster by themselves.
 
 ### Albums
 
@@ -374,9 +374,51 @@ Every level uses the same forest with harder conditions and a higher proof targe
 | 4 | Late start | The match begins at sunset, so most photos need the flash | ×1.6 |
 | 5 | Night storm | Rain, fog and darkness together | ×2 |
 
+### Characters
+
+There will be about 8 characters to choose from, each one a different person. The man with the mustache, the Adventurer, is only the first. Everyone starts with him, and the others are unlocked with achievements (*proposed*: that he is the free one).
+
+- A character only changes how you look. They all move, hide and take photos the same way.
+- All of them are built on the same body, `BodyTemplate.blend`, so they share skeleton, height, animations and outfits. What makes each one different is the face, the hair, the skin and the clothes.
+- Friends must recognize each other from far away, so each character has an outline of their own and one big garment that takes the player’s color, like the Adventurer’s sweater. Two players can choose the same character, and the color tells them apart (*proposed*).
+- No pink, which is only for yogurt.
+
+| Character | Who they are | Achievement that unlocks them |
+| --- | --- | --- |
+| The Adventurer | The worried man with the mustache and the knitted sweater | None, everyone has him |
+| The Birdwatcher (*proposed*) | A retired teacher who came for a woodpecker | **Field Guide:** 3 bullseyes of Bigfoot, each doing something different |
+| The Disco Champion (*proposed*) | The best dancer of a very small town | **Dance Partner:** 1 photo of Bigfoot dancing |
+| Five more | To be decided | To be decided |
+
+#### The Birdwatcher (*proposed*)
+
+She is about 70 and has looked for the same woodpecker for eleven years. Bigfoot keeps scaring it away, so this is personal.
+
+- **Face:** pale, freckled skin with red cheeks, a small round nose, thin brows that are always raised, and huge round glasses.
+- **Hair:** a cloud of silver curls, wide at the sides and flat on top, with one small blue feather stuck in it that she hasn’t noticed.
+- **Clothes:** a puffy quilted vest in the player’s color over a checked shirt, olive trousers tucked into tall mustard socks, and hiking boots. Old binoculars hang from her neck, although Bigfoot is usually right behind her.
+- **Scared:** her brows shoot up over the glasses. **Calm:** the look of a teacher who is waiting for silence.
+- **From far away:** round hair, round glasses, round vest.
+
+#### The Disco Champion (*proposed*)
+
+He is 25, won the dance contest of his town three times, and came straight from the party. He heard that somebody at the lake dances better than him.
+
+- **Face:** dark brown skin, a wide nose, long sideburns, thick brows and a gap between his front teeth. No mustache.
+- **Hair:** short, tight curls, with a striped sweatband around them.
+- **Clothes:** a shiny zipped jacket in the player’s color, with two cream stripes down the sleeves and a huge pointed shirt collar over it. Cream trousers, very wide from the knee down, tan boots and a gold medal from the contest.
+- **Scared:** all the confidence goes at once, with his mouth wide open. **Calm:** half-closed eyes, sure that everyone is looking at him.
+- **From far away:** big collar, and trousers like two bells.
+
+### Achievements
+
+An achievement asks for something specific and unlocks a character. Most ask for certain photos of Bigfoot, which count like the ones in albums: for whoever took them, once they are banked. Others can ask for something that happens in a match, like winning a level (*proposed*).
+
+Albums still unlock cameras and cosmetics. Both are always visible in the studio, so players know who they can unlock and how (*proposed*).
+
 ### Customization
 
-Players can change their outfit, camera model, camera skin and stun animation. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
+Players can change their character, outfit, camera model, camera skin and stun animation. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
 
 ### The studio
 
@@ -386,8 +428,8 @@ The studio walls fill with the group’s best photos, turning the lobby into a s
 
 | Saved on the host’s computer | Saved on each player’s computer |
 | --- | --- |
-| The group’s studio and wall photos | Album progress |
-| Levels unlocked by the group | Unlocked cameras and cosmetics |
+| The group’s studio and wall photos | Album and achievement progress |
+| Levels unlocked by the group | Unlocked characters, cameras and cosmetics |
 | | The bag they packed last time |
 
 A player who starts a new game, alone or with other friends, keeps everything they have unlocked.
@@ -471,7 +513,7 @@ The first playable should answer one question: is it fun to sneak up on Bigfoot,
 1. **Core loop, two players online:** movement, camera, scoring, Bigfoot walking, chasing and throwing plain yogurt, a van to bank photos, and a gray-box forest.
 2. **Full match:** day-night cycle, proof target, film, camera damage, all yogurts, ingredients, finale and newspaper.
 3. **Personality:** Bigfoot’s activities, his dog, distractions, proximity voice and the real forest.
-4. **Progression:** albums, cameras, cosmetics, studio and saves.
+4. **Progression:** albums, achievements, characters, cameras, cosmetics, studio and saves.
 5. **Levels:** rain, fog, late start and night storm.
 
 ### Later, not in the first version
@@ -486,3 +528,4 @@ The first playable should answer one question: is it fun to sneak up on Bigfoot,
 
 - [x] What happens if 3 a.m. arrives after the proof meter is full but before the van leaves? Nobody loses: the van can still leave.
 - [x] What is the dog’s name? Yogurt.
+- [ ] Who are the other five characters, and what unlocks them?

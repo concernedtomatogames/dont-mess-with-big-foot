@@ -60,10 +60,12 @@ namespace DontMess.Playtest
 
             if (speaks)
             {
+                // The host may have started later. The shout must not reach it while it still checks the normal voice.
+                yield return test.Wait(1f);
                 voice.Fake = VoiceLoudness.Shouting;
             }
 
-            yield return test.WaitUntil(() => bigFoot.State != BigFootState.Wander, 4f, "him to hear a shout");
+            yield return test.WaitUntil(() => bigFoot.State != BigFootState.Wander, 5f, "him to hear a shout");
             test.Check(bigFoot.State is BigFootState.Suspicious or BigFootState.Notice, "him to look for whoever shouted, not to " + bigFoot.State);
             if (speaks)
             {

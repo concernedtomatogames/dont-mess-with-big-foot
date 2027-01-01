@@ -871,11 +871,16 @@ Goal: five levels, each harder than the last.
 - [x] **5.6 Playtest of every level** `N` `V`
   - Partial 2026-12-31. `Tools/playtest.ps1 -Scenario full-match -Level 1` to `5`. Missing: play each one to the end.
   - Done 2027-01-01. Two bots won `full-match` on each level, on a perfect connection and with 100 ms and 2% loss. The clock runs
-    1.5 times as fast. Level 5 is the hardest: of four matches they won two and lost two when it was 3 a.m., one of them while
-    the bots still had the faults below. So `-Level 5` also accepts that loss. `full-match-loss` and, on level 3, `photos-late`
+    1.5 times as fast. Level 5 is the hardest: of five matches they won two, lost two when it was 3 a.m., and the test stopped one just
+    before that. One loss and the stopped one were while the bots still had the faults below. So `-Level 5` also accepts that loss. `full-match-loss` and, on level 3, `photos-late`
     passed too. Found and fixed: the bots never used the flash, so at night they had almost no points, and without a camera they
     walked up to Bigfoot again and again. The test gave late levels too short a day. And the TV going on twice in a match counted as the
     same event twice, so now each has a number. Shot: `Screenshots/5.6-last-level-won.png`.
+  - Checked 2027-01-01, with the same build: the other scenarios for two players passed with 100 ms and 2% loss, and those for one
+    player passed too. `dog` (moves), `routine` (all three), `studio` (facts, events), `light` and `voice` (facts) fail as they must
+    with `-BreakSync`. `voice` failed once because the speaker shouted while the host still checked the normal voice; now the
+    speaker waits. `gather` failed 1 of 5: Netcode set a client's clock back by 0.5 s in the same frame in which the test moved the
+    player. Nobody can see that in the game.
 - [x] **5.7 Final performance check** `P`: every level, on all four quality levels.
   - Partial 2026-12-31. On Ultra, `forest-tour` averages 14.3 ms in level 1, 15.3 in level 2, 14.3 in level 3 and 14.5 in
     level 5, and 95% stay under 20.1 ms. Level 1 on the other quality levels is in 3.22. Missing: levels 2 to 5 on those.
@@ -886,7 +891,7 @@ Goal: five levels, each harder than the last.
 
     | Level | Ultra | High | Medium | Low |
     | --- | --- | --- | --- | --- |
-    | 1 | 15.6, 21.7 | see 3.22 | see 3.22 | see 3.22 |
+    | 1 | 15.6, 21.7 | 12.4, 15.6 | 8.3, 10.6 | 6.6, 8.3 |
     | 2 | 14.8, 19.1 | 12.4, 16.5 | 8.5, 11.3 | 6.7, 9.0 |
     | 3 | 14.8, 19.1 | 12.3, 15.5 | 8.3, 10.2 | 6.9, 8.8 |
     | 4 | 14.8, 19.5 | 12.3, 15.6 | 8.5, 10.9 | 6.6, 8.6 |

@@ -85,6 +85,9 @@ namespace DontMess
         public static string NameRow => Get();
         public static string CharacterRow => Get();
         public static string ColorRow => Get();
+        public static string MovesRow => Get();
+        public static string OnFoot => Get();
+        public static string InWheelchair => Get();
         public static string ToTheClothes => Get();
         public static string ClothesTitle => Get();
         public static string HatRow => Get();

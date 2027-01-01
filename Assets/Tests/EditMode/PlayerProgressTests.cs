@@ -260,6 +260,7 @@ namespace DontMess.Tests
             Assert.IsFalse(progress.HasChosenCharacter);
             Assert.IsTrue(progress.Choose(Unlocks.Explorer) && progress.Choose(Unlocks.Beanie) && progress.Choose(Unlocks.Scarf));
             progress.Color = "navy";
+            progress.InWheelchair = true;
             progress.Name = " Iñaki\n";
             progress.Save();
 
@@ -269,6 +270,7 @@ namespace DontMess.Tests
             Assert.AreSame(Unlocks.Beanie, progress.Chosen(UnlockKind.Hat));
             Assert.AreSame(Unlocks.Scarf, progress.Chosen(UnlockKind.Outfit));
             Assert.AreEqual("navy", progress.Color);
+            Assert.IsTrue(progress.InWheelchair);
             Assert.AreEqual("Iñaki", progress.Name);
         }
 

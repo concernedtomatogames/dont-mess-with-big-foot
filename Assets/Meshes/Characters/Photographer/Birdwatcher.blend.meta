@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Birdwatcher
     second: {fileID: 2100000, guid: fe4778f0885efe74a899c8576a83b8d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Birdwatcher_Hands
+    second: {fileID: 2100000, guid: fe4778f0885efe74a899c8576a83b8d3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

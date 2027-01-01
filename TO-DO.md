@@ -934,7 +934,7 @@ Goal: reasons to come back.
   - What every character needs, so that the animations, faces and outfits work: the skeleton of the template without changes
     (`ArtSource/Adventurer/rig.py` copies it), one mesh and one material, under 15,000 triangles, the shape keys Blink_L,
     Blink_R, MouthClosed, Fear and Calm, and three simpler meshes for far away. `HumanModelTests` checks the skeleton, the
-    shape keys and the triangles.
+    shape keys and the triangles. `levels.py` also gives the hands their own place in the list of materials, for the gloves.
   - Hair has to fit under the felt hat and the straw hat, and clothes under the gardener's apron. Glasses are only frames, because
     see-through lenses would need a second material.
   - Partial 2027-01-01. `BodyTemplateFemale.blend`: the mesh of the other template with its points moved a little by
@@ -962,7 +962,7 @@ Goal: reasons to come back.
     leans with the ground. They sit by code (`PhotographerBody.Skeleton.Sit`), so every character on the shared skeleton can use it
     with no work of their own. To crouch they curve their back and lower their head. Yogurt and the lake throw them together with the
     chair. Speed, collider, steps, noise and the own view are the same as on foot.
-  - Nobody can choose it yet, see 4.16. `-InWheelchair 0,1` in `Tools/playtest.ps1` chooses who goes in one.
+  - Players choose it with their character, see 4.16. `-InWheelchair 0,1` in `Tools/playtest.ps1` chooses it for a playtest.
   - Tests: 726 edit mode (`WheelchairTests` seats the four characters) and 1 play mode. New scenario `wheelchair` passed with 2
     players, the host or the other one in the chair, on a perfect connection and with the other one on a bad one (100 ms, 2% loss),
     and failed as it must with `-BreakSync facts` and `moves`. With both in one, `move` passed on both connections, and
@@ -970,10 +970,29 @@ Goal: reasons to come back.
     18.3 ms, and 16.1 ms on foot. Two games on the same computer: 39.6 ms with both in one and 37.9 ms on foot, with more difference
     than that between equal runs. Shots: `Screenshots/4.15-rolling.png`, `Screenshots/4.15-everyone.png`. Only the Adventurer was seen in the
     game, because of 4.13. Missing: Santiago's review.
-- [ ] **4.16 Choosing the wheelchair** `L` `N` `V`: a variant of every character, next to 4.13.
+- [x] **4.16 Choosing the wheelchair** `L` `N` `V`: a variant of every character, next to 4.13.
   - Plan 2027-01-01. `PhotographerWheelchair.IsChosen` is the only place that says what the player at this computer wants, and today it
     only reads the launch option. Needs to be saved, shown on the packing page, and `Show` called when it changes. Proposal: nobody
     has to unlock it.
+  - Done 2027-01-01. Santiago asked for it on the selection screen: "Goes: on foot / in a wheelchair", below the color. Nobody has to
+    unlock it. It is part of `Look`, so it is saved, and everyone gets it together with the clothes. The chair is now in
+    `Figure.prefab`, for the forest and the studio, and everyone does their pose in it.
+  - Clothes, checked on the four characters in every hat and outfit, on foot and in the chair. New: `Tools/figure-sheets.ps1` draws all
+    120 combinations, every outfit from all sides and the hands from near, in `Logs/Figures`. Use it after changing a character, clothes
+    or a pose. What it showed is fixed in `build_outfits.py`: the gloves are made from the best hands and the game doesn't draw the hands
+    inside (`ArtSource/Adventurer/hands.py` gives them their own place in the list of materials); the cuffs fit each sleeve; the apron
+    lies on the legs of somebody who sits or crouches, and goes under the Explorer's braid.
+  - The Adventurer's hands went through each other in the studio. Now the tips of his fingers tap each other.
+  - `sheets.py` and `looks.py` had been on `main` with the marks of a Git conflict since 4.13, so no model script that uses them ran. Fixed.
+  - Tests: 762 edit mode and 1 play mode. `character`, where some now choose the wheelchair, passed alone with both devices and with 2 and
+    3 players, also on a bad connection (100 ms, 2% loss), and failed as it must with `-BreakSync facts`. `wheelchair` passed with the host
+    or the other one in the chair, and failed as it must with `-BreakSync moves`. `move` with both in one, `studio`, `packing` and `scared`
+    passed with 2 players, and `menu`, `progression` and `packing` alone. `character-crowd` on Ultra at 1920x1080, three of the six in
+    wheelchairs: average 21.1 ms, 95% under 26.6 ms. Shots: `Screenshots/4.16-selection.png`, `Screenshots/4.16-forest.png`.
+  - Open: `character` with 6 players on one computer often fails, because the clients get to the forest 0.6 to 0.7 s after the host and
+    the test allows 0.6 s. It isn't from this feature: without it, 2 of 3 runs failed in the same way. They stop for about 0.4 s when
+    the forest starts. Measure it with six computers, or make that moment lighter.
+  - Missing: Santiago's review.
 - [ ] **4.17 Prosthetic leg and missing hand** `N` `V` `P`: two more variants for every character.
   - Plan 2027-01-01. Santiago has them in mind and hasn't asked for them yet. Both hands carry things, the camera in the right one and the
     photos in the left one, so a missing hand needs a decision about how they hold them.

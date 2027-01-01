@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace DontMess
 {
     /// <summary>
-    /// What the menu shows while a player chooses who they are, in two pages: first the character, its color and their name, and then
-    /// what it wears. <see cref="LineUp"/> shows it, next to the friends. What they don't have yet can be tried on, but they leave
+    /// What the menu shows while a player chooses who they are, in two pages: first the character, its color, their name and if they go in a
+    /// wheelchair, and then what it wears. <see cref="LineUp"/> shows it, next to the friends. What they don't have yet can be tried on, but they leave
     /// with the last thing that is theirs. <see cref="Menu"/> opens the pages.
     /// </summary>
     public sealed class CharacterPage : MonoBehaviour
@@ -24,6 +24,7 @@ namespace DontMess
         [Tooltip("One for each color, in the order of ClothesColor.All.")]
         [SerializeField] Button[] swatches;
         [SerializeField] RectTransform swatchMark;
+        [SerializeField] MenuOption movesRow;
         [SerializeField] Button clothesButton;
         [SerializeField] Button doneButton;
 
@@ -62,6 +63,7 @@ namespace DontMess
             hatRow.Chosen += index => Try(shown.With((Hat)index), Looks.ItemOf((Hat)index));
             outfitRow.Chosen += index => Try(shown.With((Outfit)index), Looks.ItemOf((Outfit)index));
             colorRow.Chosen += Dye;
+            movesRow.Chosen += index => SitDown(index == 1);
             for (int i = 0; i < swatches.Length; i++)
             {
                 int color = i;
@@ -119,6 +121,14 @@ namespace DontMess
             WriteAgain();
         }
 
+        void SitDown(bool sits)
+        {
+            shown.InWheelchair = sits;
+            Progress.Player.InWheelchair = sits;
+            Studio.Current.Bring();
+            WriteAgain();
+        }
+
         void Rename(string wanted)
         {
             Progress.Player.Name = wanted;
@@ -143,6 +153,7 @@ namespace DontMess
             aboutCharacter.text = Progress.Player.Has(character) ? GameText.About(shown.Character) : PackingPage.NeedsFor(character);
             colorRow.Show(ClothesColor.All.Select(GameText.Of).ToArray(), shown.Color);
             swatchMark.position = swatches[shown.Color].transform.position;
+            movesRow.Show(new[] { GameText.OnFoot, GameText.InWheelchair }, shown.InWheelchair ? 1 : 0);
 
             hatRow.Show(All<Hat>().Select(one => Name(Looks.ItemOf(one))).ToArray(), (int)shown.Hat);
             outfitRow.Show(All<Outfit>().Select(one => Name(Looks.ItemOf(one))).ToArray(), (int)shown.Outfit);

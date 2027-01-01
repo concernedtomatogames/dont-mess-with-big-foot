@@ -16,13 +16,14 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 import outfits  # noqa: E402
 import looks  # noqa: E402
 import sheets  # noqa: E402
-from kit import Kit, clamp, smooth  # noqa: E402
+from kit import Kit, clamp, smooth, to_blender  # noqa: E402
 from things import AHEAD, THINGS, UP, sheet  # noqa: E402
 
 FOLDER = os.path.abspath(os.path.join(HERE, "..", "..", "Assets", "Meshes", "Characters", "Photographer"))
@@ -64,24 +65,49 @@ class Body:
 
     def __init__(self, name):
         self.name = name
-        self.mesh, self.hands = bpy.data.objects[name + "_LOD0"], bpy.data.objects[name + "_LOD1"]
+        self.mesh = bpy.data.objects[name + "_LOD0"]
         data = self.mesh.data
         points = [unity(v.co) for v in data.vertices]
-        self.feather, loose = None, set()
+        self.feather, loose, braid = None, set(), set()
         for piece in islands(data):
             low, top = (Vector([f(points[i][a] for i in piece) for a in range(3)]) for f in (min, max))
             # What hangs in front of the chest stays over the cloth: the binoculars, and a braid.
             if low.z > .115 and top.y < 1.0 and low.y > .8:
                 loose |= piece
+            # All of the braid, and not only its end. What is inside it starts behind the ear.
+            if low.x < (-.07 if low.z > .07 else -.15) and top.x < -.03 and .8 < low.y < 1.3 and top.y < 1.4:
+                braid |= piece
             if low.x < -.27 and low.y > 1.5:
                 self.feather = math.atan2((low.z + top.z) / 2, (low.x + top.x) / 2)
                 loose |= piece
-        of_body = self.group("Part_Body", "Part_Leg_L", "Part_Leg_R") - loose
+        of_body = self.group("Part_Body", "Part_Leg_L", "Part_Leg_R") - loose - braid
         self.tree = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in of_body for i in f.vertices)])
         everything = set(range(len(points))) - loose - self.group("Part_Arm_L", "Part_Arm_R", "Part_Hand_L", "Part_Hand_R")
         below = {i for i in everything if points[i].y < 1.30}
         self.neck = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in below for i in f.vertices)])
+        self.braid = braid
+        # The strap of the apron goes under the braid, and the scarf goes around it.
+        bare = below - braid
+        self.strap = BVHTree.FromPolygons(points, [tuple(f.vertices) for f in data.polygons if all(i in bare for i in f.vertices)])
+        self.near_body = self.places(of_body)
         self.hair = [points[i] for i in self.group("Part_Head") - loose if points[i].y > 1.5]
+
+    def places(self, which):
+        """To find the points near a place, out of some of them."""
+        tree = KDTree(len(which))
+        for index in which:
+            tree.insert(unity(self.mesh.data.vertices[index].co), index)
+        tree.balance()
+        return tree
+
+    def moved_like(self, p, tree=None):
+        """The bones that move the clothes of the character right under a point."""
+        total = {}
+        for _, index, far in (tree or self.near_body).find_n(p, 6):
+            for name, w in self.weights(index, self.mesh).items():
+                total[name] = total.get(name, 0) + w / (far + .004)
+        whole = sum(total.values())
+        return {name: w / whole for name, w in total.items() if w > .01 * whole}
 
     def group(self, *names):
         part = {g.index for g in self.mesh.vertex_groups if g.name in names}
@@ -90,7 +116,7 @@ class Body:
     @functools.lru_cache(maxsize=None)
     def far(self, angle, y, neck=False):
         way = Vector((-math.sin(angle), 0, math.cos(angle)))
-        hit = (self.neck if neck else self.tree).ray_cast(Vector((0, y, 0)) + way, -way, 1)[0]
+        hit = {False: self.tree, True: self.neck, "strap": self.strap}[neck].ray_cast(Vector((0, y, 0)) + way, -way, 1)[0]
         return Vector((hit.x, 0, hit.z)).length if hit else None
 
     def around(self, angle, y, away=AWAY, neck=False, least=.0, soft=1.0):
@@ -148,14 +174,13 @@ def size_of(name, body):
     raise SystemExit("No size of " + name + " fits " + body.name)
 
 
-def spine(p):
-    """The bones that move a piece of the apron."""
-    low, high = smooth(.66, .76, p.y), smooth(.80, .95, p.y)
-    weights = {"Hips": 1 - low, "Spine": low * (1 - high), "Spine2": low * high}
-    # Below the belt it follows both legs, and in the middle a little of each.
-    leg = .75 * smooth(.62, .40, p.y)
+def hanging(body, p):
+    """The bones that move a piece of cloth in front of or behind the body: those of what is under it, but between the legs it
+    follows a little of each. So it lies on the thighs of somebody who sits."""
+    weights = body.moved_like(p)
+    leg = sum(w for name, w in weights.items() if "Leg" in name)
     left = smooth(.09, -.09, p.x)
-    weights = {name: w * (1 - leg) for name, w in weights.items()}
+    weights = {name: w for name, w in weights.items() if "Leg" not in name}
     weights["LeftUpLeg"], weights["RightUpLeg"] = leg * left, leg * (1 - left)
     return {name: w for name, w in weights.items() if w > .001}
 
@@ -167,7 +192,7 @@ def apron(kit, body):
         rows.append([body.around(half * t, y, AWAY + .004) for t in (-1, -.6, -.2, .2, .6, 1)])
     sheet(kit, rows[::-1], ("canvas", 0, 1, .45, 1), AHEAD, ("canvas", .1, .9, .5, .9))
     rows = []
-    for y, more in ((.700, .002), (.60, .010), (.49, .022), (.37, .036)):
+    for y, more in ((.700, .002), (.60, .005), (.49, .010), (.37, .016)):
         line = []
         for t in (-1, -.66, -.33, 0, .33, .66, 1):
             angle = 1.35 * t
@@ -201,11 +226,11 @@ def apron(kit, body):
     count = 24
     belt = [[body.around(2 * math.pi * k / count, y, AWAY - .002 + (.004 if abs(k - count / 2) > 5 else 0), soft=.35) for k in range(count + 1)] for y in (.685, .715)]
     sheet(kit, belt, ("leather", .15, .85, .15, .5), body.around(math.pi, .7) - Vector((0, .7, 0)))
-    knot = body.around(math.pi, .70, AWAY + .014)
+    knot = body.around(math.pi, .70, AWAY + .004, soft=.35)
     for side in (-1, 1):
-        for end, wide in (((side * .070, .020, -.018), .020), ((side * .035, -.095, -.014), .013)):
+        for end, wide in (((side * .070, .020, -.006), .020), ((side * .035, -.095, -.004), .013)):
             tip = knot + Vector(end)
-            middle = knot.lerp(tip, .55) + Vector((0, .012 if end[1] > 0 else 0, -.012))
+            middle = knot.lerp(tip, .55) + Vector((0, .012 if end[1] > 0 else 0, -.008))
             up = (tip - knot).cross(AHEAD).normalized()
             sheet(kit, [[p - up * w, p + up * w] for p, w in ((knot, .005), (middle, wide), (tip, wide * .8))], ("canvas", .2, .5, .3, .7), -AHEAD, ("canvas", .2, .5, .3, .7))
     # One strap from corner to corner, over the collar and around the neck.
@@ -213,7 +238,8 @@ def apron(kit, body):
     path += [(2 * math.pi - a, y) for a, y in path[-2::-1]]
     rows = []
     for a, y in path:
-        p = body.around(a, y, AWAY + .003, True, .066, .5)
+        # Flat under a braid.
+        p = body.around(a, y, AWAY + (-.007 if body.braid and .5 < a < 1.7 else .003), "strap", .066, .5)
         way = Vector((p.x, 0, p.z)).normalized()
         # On the shoulders it lies flat, and behind the neck it stands.
         up = (UP - way * .35).normalized() if y > 1.13 else Vector((math.cos(a), 0, 0)).normalized()
@@ -283,7 +309,7 @@ def scarf(kit, body, weights):
                 line.append(body.around(angle, y, .010, y > 1.05))
             # It hangs straight down from the widest place, a little nearer with every centimeter.
             front = max(abs(p.z) for p in line)
-            far = max(front, far - .006)
+            far = max(front, far - (.006 if side > 0 else .012))
             round_ = (.0, .009, .012, .009, .0)
             rows.append([Vector((middle + half * (j / 2 - 1), y + .004 * (j - 2) * side, side * (max(abs(p.z), far - .012) + round_[j] + .020 * max(0, 1 - 6 * t))))
                          for j, p in enumerate(line)])
@@ -295,32 +321,51 @@ def scarf(kit, body, weights):
             tip = (a + b) / 2 + Vector((.006 * math.cos(j * 2.3), -.050 - .008 * math.cos(j * 4.1), .003 * side))
             rows_ = [[a, b], [a.lerp(tip, .6), b.lerp(tip, .6)], [tip - Vector((.002, 0, 0)), tip + Vector((.002, 0, 0))]]
             sheet(kit, rows_, ("tuft", .1 * j, .1 * j + .2, 1, 0), AHEAD * side, ("tuft", .1 * j, .1 * j + .2, 1, 0), "Autumn_Clothes")
-        dress(start, lambda p: {"Spine2": 1.0} if p.y > 1.0 else {k: w for k, w in spine(p).items() if "Leg" not in k})
+        dress(start, lambda p: {"Spine2": 1.0} if p.y > 1.1 else {k: w for k, w in body.moved_like(p).items() if "Leg" not in k and "Arm" not in k} or {"Hips": 1.0})
 
 
 def gloves(kit, body, weights):
-    """Their hands of the second level of detail, 5 mm bigger, and a cuff."""
-    mesh = body.hands
-    for side, name in ((1, "Part_Hand_R"), (-1, "Part_Hand_L")):
-        group = mesh.vertex_groups[name].index
-        own = [v.index for v in mesh.data.vertices if any(g.group == group and g.weight > .5 for g in v.groups)]
-        made = {}
-        for index in own:
-            v = mesh.data.vertices[index]
-            p, n = unity(v.co), unity(v.normal)
-            weights[len(kit.part.points)] = body.weights(index, mesh)
-            made[index] = (kit.vertex(p + n * .0055, n), p)
-        for f in mesh.data.polygons:
-            if all(i in made for i in f.vertices):
-                # The paint from the side of the hand. Below the cuff the leather has no stitches.
-                kit.face([made[i][0] for i in f.vertices], [sheets.patch_uv("bananaSkin", clamp(.5 + (made[i][1].z - .02) * 4.5), clamp(.20 + (made[i][1].y - .59) * 3.6)) for i in f.vertices], THINGS)
-        bone = "Right" if side > 0 else "Left"
+    """Their own hands, 4 mm bigger, and a cuff over the sleeve. The game doesn't draw the hands inside, so there can't be holes."""
+    mesh = body.mesh
+    for side, name, arm in ((1, "Part_Hand_R", "Part_Arm_R"), (-1, "Part_Hand_L", "Part_Arm_L")):
+        own, made = body.group(name), {}
         elbow, hand = Vector((side * .268, .895, -.012)), Vector((side * .372, .745, .010))
         way = (elbow - hand).normalized()
+        root = hand - way * .050
+
+        def point(index):
+            if index not in made:
+                v = mesh.data.vertices[index]
+                p, n = unity(v.co), unity(v.normal)
+                weights[len(kit.part.points)] = body.weights(index, mesh)
+                high = (p - root).dot(way)
+                # Narrow where the cuff is, so that it stays inside when the wrist bends.
+                place = p + n * .004 if high < -.016 else root + way * high + (p - root - way * high) * .5
+                made[index] = (kit.vertex(place, n), p)
+            return made[index]
+        for f in mesh.data.polygons:
+            if all(i in own for i in f.vertices):
+                ring = [point(i) for i in f.vertices]
+                # The paint from the side of the hand. Below the cuff the leather has no stitches.
+                kit.face([v for v, _ in ring], [sheets.patch_uv("bananaSkin", clamp(.5 + (p.z - .02) * 4.5), clamp(.20 + (p.y - .59) * 3.6)) for _, p in ring], THINGS)
         start = len(kit.part.points)
-        kit.lathe([(.027, -.022), (.036, .004), (.055, .066), (.049, .069)], hand - way * .050, way, 10, ("canvas", 0, 1, .15, .9))
+        both = own | body.group(arm)
+        kit.lathe([(.027, -.022), (.036, .004), (.055, .066), (.049, .069)], root, way, 14, ("canvas", 0, 1, .15, .9))
+        around = [(high, p - way * high) for p in (unity(mesh.data.vertices[i].co) - root for i in both) for high in (p.dot(way),) if -.05 < high < .11]
         for k in range(start, len(kit.part.points)):
-            weights[k] = {bone + "Hand": .5, bone + "ForeArm": .5}
+            # As wide as the glove and the sleeve are there.
+            p = unity(kit.part.points[k]) - root
+            high = p.dot(way)
+            out = (p - way * high).normalized()
+            near = [far.dot(out) for other, far in around if abs(other - high) < (.012 if high < -.01 else .024) and far.length > .001 and far.normalized().dot(out) > .6]
+            wide = max(near or [.030]) + (.006 if high < -.01 else .009 if high < .03 else .013 if high < .068 else .008)
+            kit.part.points[k] = Vector(to_blender(root + way * high + out * wide))
+        # One end goes with the hand, and the other one with the sleeve.
+        hand, both, sleeve = (body.places(one) for one in (own, both, body.group(arm)))
+        for k in range(start, len(kit.part.points)):
+            p = unity(kit.part.points[k])
+            high = (p - root).dot(way)
+            weights[k] = body.moved_like(p, hand if high < -.01 else both if high < .03 else sleeve)
 
 
 def rig(obj, weights, skeleton):
@@ -345,7 +390,7 @@ def make(name, body):
     elif name == "Gardener":
         apron(kit, body)
         for k in range(len(kit.part.points)):
-            weights[k] = spine(unity(kit.part.points[k]))
+            weights[k] = hanging(body, unity(kit.part.points[k]))
         gloves(kit, body, weights)
     else:
         scarf(kit, body, weights)

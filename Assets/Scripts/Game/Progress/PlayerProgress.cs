@@ -35,6 +35,7 @@ namespace DontMess
         public string hat = "";
         /// <summary>Of their clothes, by its id. Nothing is the one of their place in the group.</summary>
         public string color = "";
+        public bool wheelchair;
         /// <summary>What they have written. Nothing is their name on Steam.</summary>
         public string name = "";
         /// <summary>The names of the distractions in each slot, or nothing before they pack for the first time.</summary>
@@ -125,6 +126,12 @@ namespace DontMess
         {
             get => file.Data.color;
             set => file.Data.color = value;
+        }
+
+        public bool InWheelchair
+        {
+            get => file.Data.wheelchair;
+            set => file.Data.wheelchair = value;
         }
 
         /// <summary>What they want to be called, or nothing. See <see cref="PlayerName"/>.</summary>

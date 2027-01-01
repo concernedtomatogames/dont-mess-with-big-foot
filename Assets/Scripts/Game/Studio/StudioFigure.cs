@@ -23,6 +23,8 @@ namespace DontMess
         const float ChangeTime = 0.9f;
         // The music in their head, in beats for each second.
         const float Beat = 1.85f;
+        // In meters. So much lower is the head of somebody who sits.
+        const float SeatedLower = 0.10f;
 
         [SerializeField] Figure figure;
         [SerializeField] Animator animator;
@@ -36,6 +38,8 @@ namespace DontMess
         Change change;
         float changedAt = float.NegativeInfinity;
         bool isShown;
+        Transform nameTag;
+        float nameHeight;
 
         // What a pose decides every frame. Angles are in degrees: to their left, down and towards their left shoulder.
         Expression face;
@@ -49,11 +53,19 @@ namespace DontMess
 
         void Awake()
         {
-            bones = new PhotographerBody.Skeleton(animator.transform);
+            Prepare();
             // They stand in the same animation as in the forest. The bones are moved every frame from there, so it can't stop.
             animator.SetFloat("Rate", 1f);
             animator.updateMode = AnimatorUpdateMode.UnscaledTime;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+
+        /// <summary>Learns the bones. Call it before the animator does anything.</summary>
+        public void Prepare()
+        {
+            bones = new PhotographerBody.Skeleton(animator.transform);
+            nameTag = label.GetComponentInParent<Canvas>(true).transform;
+            nameHeight = nameTag.localPosition.y;
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             eyes = new[] { animator.GetBoneTransform(HumanBodyBones.LeftEye), animator.GetBoneTransform(HumanBodyBones.RightEye) };
         }
@@ -70,7 +82,7 @@ namespace DontMess
             label.text = name;
             if (isShown && !look.Equals(before))
             {
-                change = look.Character != before.Character ? Change.Character
+                change = look.Character != before.Character || look.InWheelchair != before.InWheelchair ? Change.Character
                     : look.Hat != before.Hat ? Change.Hat
                     : look.Outfit != before.Outfit || look.ColorFor(slot) != color ? Change.Clothes : change;
                 changedAt = Time.unscaledTime;
@@ -81,13 +93,29 @@ namespace DontMess
 
         void LateUpdate()
         {
-            float time = Time.unscaledTime + shift;
+            Pose(Time.unscaledTime + shift);
+            if (figure.Chair != null)
+            {
+                // The wheels turn when they turn around.
+                figure.Chair.Ride(animator.transform, false, false, Time.unscaledDeltaTime, true);
+            }
+        }
+
+        /// <summary>Everything that goes on top of the animation. It must run once for each update of the animator.</summary>
+        public void Pose(float time)
+        {
             bool blinks = BigFootFace.BlinksAt(time + shift * BlinkShift);
             face = new Expression { Calm = FigureFace.UsualCalm, MouthClosed = 1f };
             head = Vector3.zero;
             gaze = Vector2.zero;
             Transform root = animator.transform;
             root.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (figure.Chair != null)
+            {
+                bones.Sit(figure.Chair, 0f);
+            }
+
+            nameTag.localPosition = (nameHeight - (figure.Chair != null ? SeatedLower : 0f)) * Vector3.up;
             switch (figure.Look.Character)
             {
                 case CharacterKind.Birdwatcher:
@@ -131,10 +159,12 @@ namespace DontMess
             face.Calm *= 1f - face.Fear;
             face.MouthClosed = 1f - face.Fear;
             float rub = Mathf.Sin(time * 5.5f) * 0.014f * (1f - face.Fear);
-            Hold(bones.Left, -1f, new Vector3(-0.055f, -0.13f + rub, 0.235f), new Vector3(0.75f, 0.45f, 0.35f), new Vector3(-0.3f, 0.25f, 1f));
-            Hold(bones.Right, 1f, new Vector3(0.065f, -0.13f - rub, 0.215f), new Vector3(-0.75f, 0.45f, 0.35f), new Vector3(0.3f, 0.25f, 1f));
-            bones.Left.Curl(28f, 32f, 16f, 10f);
-            bones.Right.Curl(28f, 32f, 16f, 10f);
+            // The tips of their fingers tap each other.
+            foreach ((Arm arm, float side) in new[] { (bones.Left, -1f), (bones.Right, 1f) })
+            {
+                Hold(arm, side, new Vector3(side * (0.105f + rub), -0.150f, 0.205f), new Vector3(side * -0.62f, 0.70f, 0.35f), new Vector3(side * 0.75f, 0.60f, 0.15f));
+                arm.Curl(14f, 16f, 10f, 8f);
+            }
         }
 
         /// <summary>The Birdwatcher has asked for silence three times, with her hands on her hips.</summary>
@@ -160,7 +190,11 @@ namespace DontMess
             float up = cycle > 10f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.PingPong(cycle, 2f) * 1.6f - 0.3f);
             float sway = Mathf.Sin(beat * Mathf.PI);
             float bob = Mathf.Abs(Mathf.Cos(beat * Mathf.PI));
-            bones.Bend(0.10f + 0.12f * bob, 0f);
+            if (figure.Chair == null)
+            {
+                bones.Bend(0.10f + 0.12f * bob, 0f);
+            }
+
             Transform root = bones.Root;
             bones.Chest.rotation = Quaternion.AngleAxis(6f * sway, root.forward) * Quaternion.AngleAxis(-10f * sway, root.up) * bones.Chest.rotation;
             Vector3 chest = root.InverseTransformPoint(bones.Chest.position);

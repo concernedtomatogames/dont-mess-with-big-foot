@@ -75,6 +75,8 @@ namespace DontMess.Editor
             var group = root.GetComponent<LODGroup>();
             group.SetLODs(levels.Select((one, i) => new LOD(LevelHeights[i], one.ToArray())).ToArray());
 
+            // After the levels of detail: it has its own.
+            Fields.Set(figure, "chair", WheelchairAssets.AddTo(root.transform));
             PrefabUtility.SaveAsPrefabAsset(root, Path);
             Object.DestroyImmediate(root);
         }
@@ -84,6 +86,11 @@ namespace DontMess.Editor
         {
             GameObject model = character == CharacterKind.Adventurer ? root : CameraAssets.Load<GameObject>(CameraAssets.ModelOf(character));
             SkinnedMeshRenderer[] made = model.GetComponent<LODGroup>().GetLODs().Select(one => (SkinnedMeshRenderer)one.renderers.Single()).ToArray();
+            if (made.Any(one => one.sharedMesh.subMeshCount != 2 || one.sharedMesh.GetIndexCount(1) > one.sharedMesh.GetIndexCount(0) / 5))
+            {
+                throw new InvalidDataException(character + " needs its hands as the last part. Run ArtSource/Adventurer/hands.py");
+            }
+
             if (made.Length != LevelHeights.Length)
             {
                 throw new InvalidDataException(character + " has " + made.Length + " levels of detail. Run ArtSource/Adventurer/levels.py");
@@ -118,6 +125,7 @@ namespace DontMess.Editor
                     one.FindPropertyRelative("character").intValue = (int)character;
                     one.FindPropertyRelative("hat").intValue = (int)hat;
                     one.FindPropertyRelative("outfit").intValue = (int)outfit;
+                    one.FindPropertyRelative("hidesHands").boolValue = outfit == Outfit.Gardener;
                     one.FindPropertyRelative("model").objectReferenceValue = worn.gameObject;
                 }
             }

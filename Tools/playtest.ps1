@@ -35,7 +35,7 @@ param(
     [switch] $Online,
     # The folder of an earlier run in Logs/Playtests: each player goes on with the albums and the photo wall of that run.
     [string] $ProgressFrom = '',
-    # Who goes in a wheelchair, from 0, the host: -InWheelchair 0,1. Nobody can choose it in the game yet.
+    # Who goes in a wheelchair, from 0, the host: -InWheelchair 0,1. Players choose it with their character.
     # Text, because "powershell -File" gives 0,1 as one value and as a number that would be 1.
     [string[]] $InWheelchair = @(),
     # Use the last build even if the project changed.

@@ -42,6 +42,8 @@ namespace DontMess
         public byte Color;
         public Hat Hat;
         public Outfit Outfit;
+        /// <summary>They go in a wheelchair instead of on foot, whoever they are.</summary>
+        public bool InWheelchair;
 
         /// <summary>Somebody else's game could send anything.</summary>
         public bool IsValid => Enum.IsDefined(typeof(CharacterKind), Character) && Enum.IsDefined(typeof(Hat), Hat)
@@ -50,19 +52,36 @@ namespace DontMess
         /// <param name="slot">The place in the group of whoever has this look.</param>
         public int ColorFor(int slot) => Color == ColorOfPlace ? Mathf.Max(slot, 0) % ClothesColor.All.Count : Color;
 
-        public Look With(CharacterKind character) => new() { Character = character, Color = Color, Hat = Hat, Outfit = Outfit };
+        public Look With(CharacterKind character)
+        {
+            Look look = this;
+            look.Character = character;
+            return look;
+        }
 
-        public Look With(Hat hat) => new() { Character = Character, Color = Color, Hat = hat, Outfit = Outfit };
+        public Look With(Hat hat)
+        {
+            Look look = this;
+            look.Hat = hat;
+            return look;
+        }
 
-        public Look With(Outfit outfit) => new() { Character = Character, Color = Color, Hat = Hat, Outfit = outfit };
+        public Look With(Outfit outfit)
+        {
+            Look look = this;
+            look.Outfit = outfit;
+            return look;
+        }
 
-        public bool Equals(Look other) => Character == other.Character && Color == other.Color && Hat == other.Hat && Outfit == other.Outfit;
+        public bool Equals(Look other) => Character == other.Character && Color == other.Color && Hat == other.Hat && Outfit == other.Outfit
+            && InWheelchair == other.InWheelchair;
 
         public override bool Equals(object other) => other is Look look && Equals(look);
 
-        public override int GetHashCode() => HashCode.Combine(Character, Color, Hat, Outfit);
+        public override int GetHashCode() => HashCode.Combine(Character, Color, Hat, Outfit, InWheelchair);
 
-        public override string ToString() => $"{Character}, {(Color == ColorOfPlace ? "color of their place" : ClothesColor.All[Color].Id)}, {Hat}, {Outfit}";
+        public override string ToString() => $"{Character}, {(Color == ColorOfPlace ? "color of their place" : ClothesColor.All[Color].Id)}, {Hat}, {Outfit}"
+            + (InWheelchair ? ", in a wheelchair" : "");
     }
 
     /// <summary>What the person at this computer has chosen in the studio.</summary>
@@ -93,7 +112,7 @@ namespace DontMess
         };
 
         /// <summary>
-        /// For a playtest, "-character Explorer", "-color navy", "-hat Beanie" and "-outfit Scarf" choose instead.
+        /// For a playtest, "-character Explorer", "-color navy", "-hat Beanie", "-outfit Scarf" and "-wheelchair" choose instead.
         /// </summary>
         public static Look Chosen => new()
         {
@@ -101,6 +120,7 @@ namespace DontMess
             Hat = Asked<Hat>("hat", ItemOf, UnlockKind.Hat),
             Outfit = Asked<Outfit>("outfit", ItemOf, UnlockKind.Outfit),
             Color = ClothesColor.PlaceOf(LaunchOptions.Current.Get("color", Progress.Player.Color)),
+            InWheelchair = LaunchOptions.Current.Has("wheelchair") || Progress.Player.InWheelchair,
         };
 
         static T Asked<T>(string option, Func<T, Unlock> itemOf, UnlockKind kind) where T : struct, Enum

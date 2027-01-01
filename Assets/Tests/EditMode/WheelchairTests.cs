@@ -108,7 +108,7 @@ namespace DontMess.Tests
         public void ThePhotographerHasOneThatWaitsOutOfSight()
         {
             var photographer = AssetDatabase.LoadAssetAtPath<GameObject>(PhotographerPrefab.Path);
-            var own = (Wheelchair)new SerializedObject(photographer.GetComponent<PhotographerWheelchair>()).FindProperty("chair").objectReferenceValue;
+            var own = (Wheelchair)new SerializedObject(photographer.GetComponentInChildren<Figure>()).FindProperty("chair").objectReferenceValue;
             Assert.IsNotNull(own, "run Tools > Big Foot > Rebuild Photographer");
             Assert.IsTrue(own.transform.IsChildOf(photographer.transform.Find("Figure")), "it falls over with them");
             Assert.IsFalse(own.gameObject.activeSelf);

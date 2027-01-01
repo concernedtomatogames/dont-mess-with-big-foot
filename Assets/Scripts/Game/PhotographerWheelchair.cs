@@ -11,23 +11,16 @@ namespace DontMess
     [DefaultExecutionOrder(15)] // After everything has moved, and before PhotographerBody sits them down.
     public sealed class PhotographerWheelchair : NetworkBehaviour, IReportsFacts
     {
-        [SerializeField] Wheelchair chair;
-
-        readonly NetworkVariable<bool> uses = new(writePerm: NetworkVariableWritePermission.Owner);
+        [SerializeField] Figure figure;
 
         PhotographerMovement movement;
         PhotographerStun stun;
 
-        /// <summary>
-        /// What the person at this computer wants. Nobody can choose it yet: that comes with the characters, see 4.13 in TO-DO.md.
-        /// "-wheelchair" chooses it for a playtest.
-        /// </summary>
-        public static bool IsChosen => LaunchOptions.Current.Has("wheelchair");
-
-        public bool IsUsed => IsOwner ? IsChosen : uses.Value;
+        /// <summary>It is part of their <see cref="Look"/>, which everyone gets from <see cref="PhotographerLook"/>.</summary>
+        public bool IsUsed => figure.Look.InWheelchair;
 
         /// <summary>The one they sit on, or null if they go on foot.</summary>
-        public Wheelchair Chair => IsUsed ? chair : null;
+        public Wheelchair Chair => figure.Chair;
 
         void Awake()
         {
@@ -35,33 +28,16 @@ namespace DontMess
             stun = GetComponent<PhotographerStun>();
         }
 
-        public override void OnNetworkSpawn()
-        {
-            uses.OnValueChanged += OnChanged;
-            if (IsOwner)
-            {
-                uses.Value = IsChosen;
-            }
-
-            Show();
-        }
-
-        public override void OnNetworkDespawn() => uses.OnValueChanged -= OnChanged;
-
         public void ReportFacts(Dictionary<string, string> facts)
         {
             facts["wheelchair"] = IsUsed.ToString();
         }
 
-        void OnChanged(bool before, bool now) => Show();
-
-        void Show() => chair.gameObject.SetActive(IsUsed);
-
         void LateUpdate()
         {
             if (IsSpawned && IsUsed)
             {
-                chair.Ride(transform, movement.Stance == Stance.Airborne, stun.IsStunned, Time.deltaTime);
+                Chair.Ride(transform, movement.Stance == Stance.Airborne, stun.IsStunned, Time.deltaTime);
             }
         }
     }

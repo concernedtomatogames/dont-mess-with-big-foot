@@ -38,13 +38,13 @@ namespace DontMess.Editor
             Object.DestroyImmediate(root);
         }
 
-        /// <summary>Gives a photographer one that waits out of sight below their figure, until they use it.</summary>
-        public static void AddTo(GameObject photographer, Transform figure)
+        /// <summary>Gives a figure one that waits out of sight, until they use it.</summary>
+        public static Wheelchair AddTo(Transform figure)
         {
             Rebuild();
             var chair = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Path), figure);
             chair.SetActive(false);
-            Fields.Set(photographer.AddComponent<PhotographerWheelchair>(), "chair", chair.GetComponent<Wheelchair>());
+            return chair.GetComponent<Wheelchair>();
         }
     }
 }

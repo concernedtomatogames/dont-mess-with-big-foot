@@ -17,6 +17,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hands
+
 # The triangles of each level: the share of all of them, and the share of the ones around the eyes and the mouth. Those keep
 # more, because a dent in an eye shows from far away.
 LEVELS = ((0.40, 1.0), (0.14, 0.45), (0.065, 0.30))
@@ -165,6 +168,9 @@ def main():
         print(obj.name, triangles(obj), "triangles, bones per point", min(groups), "to", max(groups))
         # Only the best level shows when the file opens.
         obj.hide_set(True)
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.name.startswith(name + "_LOD"):
+            hands.separate(obj)
     bpy.context.view_layer.objects.active = best
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     out = ARGS[ARGS.index("--out") + 1] if "--out" in ARGS else bpy.data.filepath

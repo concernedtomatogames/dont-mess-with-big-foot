@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Adventurer
     second: {fileID: 2100000, guid: 6ee6be6cb7ebdcb418ba6118965a33d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Adventurer_Hands
+    second: {fileID: 2100000, guid: 6ee6be6cb7ebdcb418ba6118965a33d8, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

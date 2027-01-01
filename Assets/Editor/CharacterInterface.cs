@@ -53,8 +53,9 @@ namespace DontMess.Editor
             }
 
             Fields.Set(page, "swatches", swatches);
-            Fields.Set(page, "clothesButton", SmallButton(holder, "Clothes", nameof(GameText.ToTheClothes), 5));
-            Fields.Set(page, "doneButton", SmallButton(holder, "Back", nameof(GameText.Back), 6));
+            Fields.Set(page, "movesRow", MakeOption(holder, "Moves", nameof(GameText.MovesRow), 5));
+            Fields.Set(page, "clothesButton", SmallButton(holder, "Clothes", nameof(GameText.ToTheClothes), 6));
+            Fields.Set(page, "doneButton", SmallButton(holder, "Back", nameof(GameText.Back), 7));
         }
 
         static void BuildClothes(Menu menu, CharacterPage page)

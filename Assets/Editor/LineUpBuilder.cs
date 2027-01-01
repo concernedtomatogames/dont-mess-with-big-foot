@@ -37,7 +37,7 @@ namespace DontMess.Editor
             return lineUp;
         }
 
-        static StudioFigure BuildPerson(Transform parent, int index)
+        internal static StudioFigure BuildPerson(Transform parent, int index)
         {
             var person = new GameObject("Person" + index).AddComponent<StudioFigure>();
             person.transform.SetParent(parent, false);

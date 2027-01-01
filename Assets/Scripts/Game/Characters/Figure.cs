@@ -16,7 +16,7 @@ namespace DontMess
             public CharacterKind character;
             [Tooltip("Gives their clothes another color.")]
             public Material paint;
-            [Tooltip("From the nearest to the farthest level of detail.")]
+            [Tooltip("From the nearest to the farthest level of detail. The last part of each mesh is the hands.")]
             public SkinnedMeshRenderer[] levels;
         }
 
@@ -28,12 +28,15 @@ namespace DontMess
             public Hat hat;
             public Outfit outfit;
             public GameObject model;
+            [Tooltip("Nothing of the hands can be seen under it, so they aren't drawn: bent fingers would come out of a glove.")]
+            public bool hidesHands;
         }
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
 
         [SerializeField] Body[] bodies;
         [SerializeField] Garment[] wardrobe;
+        [SerializeField] Wheelchair chair;
 
         FigureFace face;
         RenderTexture dyed;
@@ -42,6 +45,9 @@ namespace DontMess
         bool isDressed;
 
         public Look Look { get; private set; }
+
+        /// <summary>The one they sit on, or null if they go on foot. Something else has to sit them down.</summary>
+        public Wheelchair Chair => Look.InWheelchair ? chair : null;
 
         /// <summary>The same for all of its bodies, so whoever comes next continues with the face of the last one.</summary>
         public FigureFace Face
@@ -70,18 +76,28 @@ namespace DontMess
             {
                 isDressed = true;
                 Look = look;
-                foreach (Body one in bodies)
-                {
-                    foreach (SkinnedMeshRenderer level in one.levels)
-                    {
-                        level.gameObject.SetActive(one.character == look.Character);
-                    }
-                }
-
+                chair.gameObject.SetActive(look.InWheelchair);
+                bool hidesHands = false;
                 foreach (Garment one in wardrobe)
                 {
-                    one.model.SetActive(one.character == look.Character
-                        && (one.hat != Hat.None ? one.hat == look.Hat : one.outfit == look.Outfit));
+                    bool isWorn = one.character == look.Character && (one.hat != Hat.None ? one.hat == look.Hat : one.outfit == look.Outfit);
+                    one.model.SetActive(isWorn);
+                    hidesHands |= isWorn && one.hidesHands;
+                }
+
+                foreach (Body one in bodies)
+                {
+                    bool isThem = one.character == look.Character;
+                    foreach (SkinnedMeshRenderer level in one.levels)
+                    {
+                        level.gameObject.SetActive(isThem);
+                        if (isThem)
+                        {
+                            // A part without a material isn't drawn.
+                            Material skin = level.sharedMaterial;
+                            level.sharedMaterials = hidesHands ? new[] { skin } : new[] { skin, skin };
+                        }
+                    }
                 }
             }
 

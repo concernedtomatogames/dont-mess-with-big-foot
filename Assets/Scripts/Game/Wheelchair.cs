@@ -88,7 +88,8 @@ namespace DontMess
         /// <param name="rider">Where they are and where they look. The chair must be on a child of it.</param>
         /// <param name="isInAir">The wheels don't touch the ground.</param>
         /// <param name="isDown">They fell over, and something else turns the chair.</param>
-        public void Ride(Transform rider, bool isInAir, bool isDown, float time)
+        /// <param name="isIndoors">On a flat floor, whatever the ground under it is like.</param>
+        public void Ride(Transform rider, bool isInAir, bool isDown, float time, bool isIndoors = false)
         {
             time = Mathf.Max(time, 0.0001f);
             Vector3 step = isRolling ? rider.position - lastPlace : Vector3.zero;
@@ -107,7 +108,7 @@ namespace DontMess
             turned = Mathf.LerpAngle(turned, isDown ? 0f : TurnTowards(going), 0.6f * share);
             Lean = Vector2.Lerp(Lean, isDown ? Vector2.zero
                 : new Vector2(1.2f * going.z, Mathf.Clamp(1.2f * going.x + 0.03f * yawSpeed, -9f, 9f)), share);
-            tilt = Quaternion.Slerp(tilt, isDown ? Quaternion.identity
+            tilt = Quaternion.Slerp(tilt, isDown || isIndoors ? Quaternion.identity
                 : isInAir ? Quaternion.AngleAxis(-NoseUp, Vector3.right) : Ground(rider), share);
             transform.localRotation = tilt * Quaternion.AngleAxis(turned, Vector3.up);
             Roll(isInAir || isDown, time);

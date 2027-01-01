@@ -95,6 +95,8 @@ namespace DontMess.Editor
             material.EnableKeyword("_NORMALMAP");
             material.EnableKeyword("_METALLICSPECGLOSSMAP");
             Remap(path + ".blend", character, material);
+            // From ArtSource/Adventurer/hands.py: the same paint, but gloves can leave them out.
+            Remap(path + ".blend", character + "_Hands", material);
 
             Material paint = MaterialAt(character + "Paint", "Dont Mess/Clothes Paint");
             paint.SetTexture("_MainTex", Load<Texture2D>(path + "_BaseColor.png"));

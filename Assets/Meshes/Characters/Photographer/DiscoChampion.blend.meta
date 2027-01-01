@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: DiscoChampion
     second: {fileID: 2100000, guid: a2f0428037a49a7469b048c67869c99a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DiscoChampion_Hands
+    second: {fileID: 2100000, guid: a2f0428037a49a7469b048c67869c99a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -86,6 +86,47 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void GlovesHideTheHands([ValueSource(nameof(Characters))] CharacterKind who)
+        {
+            GameObject instance = UnityEngine.Object.Instantiate(Prefab);
+            try
+            {
+                var figure = instance.GetComponent<Figure>();
+                foreach (Outfit outfit in new[] { Outfit.Gardener, Outfit.Plain, Outfit.Gardener, Outfit.Scarf })
+                {
+                    figure.Wear(new Look { Character = who, Outfit = outfit }, 0);
+                    SkinnedMeshRenderer[] levels = instance.GetComponentsInChildren<SkinnedMeshRenderer>().Where(one => one.name.StartsWith(who.ToString())).ToArray();
+                    Assert.AreEqual(4, levels.Length);
+                    Assert.IsTrue(levels.All(one => one.sharedMesh.subMeshCount == 2), "the hands are the second part");
+                    Assert.IsTrue(levels.All(one => one.sharedMaterials.Length == (outfit == Outfit.Gardener ? 1 : 2)), outfit.ToString());
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void TheWheelchairIsThereForWhoeverUsesIt()
+        {
+            GameObject instance = UnityEngine.Object.Instantiate(Prefab);
+            try
+            {
+                var figure = instance.GetComponent<Figure>();
+                figure.Wear(new Look { InWheelchair = true }, 0);
+                Assert.IsTrue(figure.Chair.gameObject.activeSelf);
+                figure.Wear(new Look(), 0);
+                Assert.IsNull(figure.Chair);
+                Assert.IsEmpty(instance.GetComponentsInChildren<Wheelchair>());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
         public void TheFigureShowsOnlyWhatItWears([ValueSource(nameof(Characters))] CharacterKind who)
         {
             GameObject instance = UnityEngine.Object.Instantiate(Prefab);

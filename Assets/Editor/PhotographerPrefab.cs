@@ -81,7 +81,7 @@ namespace DontMess.Editor
             var look = root.AddComponent<PhotographerLook>();
             Fields.Set(look, "items", items);
             Fields.Set(look, "figure", figure);
-            WheelchairAssets.AddTo(root, model.transform);
+            Fields.Set(root.AddComponent<PhotographerWheelchair>(), "figure", figure);
             Fields.Set(root.AddComponent<FirstPersonView>(), "itemsPrefab",
                 CameraAssets.Load<GameObject>(CameraAssets.HeldItemsPath).GetComponent<HeldItems>());
             Fields.Set(root.AddComponent<HeldDistraction>(), "art", CameraAssets.Load<DistractionArt>(DistractionAssets.ArtPath));

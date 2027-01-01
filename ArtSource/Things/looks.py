@@ -14,6 +14,8 @@ with open(os.path.join(HERE, "..", "Forest", "palette.json"), encoding="utf-8") 
 PAINTED = {"Autumn_Cabin": ("Cabin", .85), "Autumn_Furniture": ("Furniture", .6), "Autumn_Things": ("Things", .7), "Autumn_Moss": ("Grass", .9),
            "Autumn_Cutout": ("Cutout", .8), "Autumn_Van": ("Van", .5), "Autumn_Studio": ("Studio", .7),
            "Autumn_Wheelchair": ("Wheelchair", .6), "Autumn_Clothes": ("Clothes", .85)}
+# The ones that shine: only a texture, without bumps or shade in the vertices.
+SHINY = {"Autumn_Glasses": ("Glasses", .2)}
 PLAIN = {"Autumn_Yogurt": ("yogurt", .35, 1), "Autumn_Berry": ("berry", .45, 1), "Autumn_Honey": ("honey", .15, 1), "Autumn_Glass": ("horizon", .1, .22)}
 
 
@@ -45,6 +47,10 @@ def material(name):
         shader.inputs["Base Color"].default_value = linear(color)
         shader.inputs["Roughness"].default_value = rough
         shader.inputs["Alpha"].default_value = alpha
+        return made
+    if name in SHINY:
+        texture, shader.inputs["Roughness"].default_value = SHINY[name]
+        tree.links.new(picture(tree, texture, True).outputs["Color"], shader.inputs["Base Color"])
         return made
     texture, rough = PAINTED[name]
     shader.inputs["Roughness"].default_value = rough

@@ -10,11 +10,11 @@ from textures import linear, noise, step
 
 COLORS = {**textures.COLOR, "Skin": "E3BC9B", "Cheek": "D0694A", "Lid": "CF9A78", "Lip": "B56A55", "Nose": "DB8E6C",
           "Silver": "C9C6BE", "Cloud": "C9C6BE", "Brow": "8E8980", "Quilt": "2F7F79", "Check": "E8DCC0", "Collar": "E8DCC0", "Olive": "6B6A3A",
-          "Sock": "D9A032", "Boot": "6B3F24", "Sole": "2E2018", "Frame": "6A3216", "Metal": "2B2A2C", "Leather": "3A2418", "Glass": "7FB0B8",
+          "Sock": "D9A032", "Boot": "6B3F24", "Sole": "2E2018", "Metal": "2B2A2C", "Leather": "3A2418", "Glass": "7FB0B8",
           "Feather": "2F74C0"}
 SHARE = {"Silver": .95, "Cloud": 1.15, "Brow": 1.2, "Quilt": 1.05, "Check": 1.0, "Collar": 1.2, "Olive": .7, "Sock": 1.0, "Boot": .9, "Sole": .35, "Eye": 2.3,
-         "Frame": 1.1, "Feather": 1.5}
-ROUGH = {"Silver": .55, "Cloud": .55, "Brow": .6, "Quilt": .55, "Check": .92, "Collar": .92, "Olive": .88, "Sock": .93, "Boot": .5, "Sole": .8, "Frame": .22,
+         "Feather": 1.5}
+ROUGH = {"Silver": .55, "Cloud": .55, "Brow": .6, "Quilt": .55, "Check": .92, "Collar": .92, "Olive": .88, "Sock": .93, "Boot": .5, "Sole": .8,
          "Metal": .35, "Leather": .6, "Glass": .08, "Feather": .6}
 SEAM, FIRST = .066, .668        # of the vest, the same as in birdwatcher.py
 
@@ -125,10 +125,6 @@ def pattern(name, d):
         height = height + .0018 * lace * front
         sole = step(.0165, .0150, z)[:, None]
         base = base * (1 - sole) + linear("3A2A1E") * sole
-    elif name == "Frame":
-        # Tortoiseshell.
-        spot = np.clip(.5 + .9 * noise(x * 75 + 5, z * 75 + y * 60) + .4 * noise(x * 170, z * 170 + y * 90), 0, 1)[:, None]
-        base = linear("3A190C") * (1 - spot) + linear("9C4E1E") * spot
     elif name in ("Metal", "Leather"):
         grain = noise(x * 420, z * 420 + y * 300)
         height = (.0005 if name == "Leather" else .0001) * grain

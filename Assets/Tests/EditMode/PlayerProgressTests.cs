@@ -259,6 +259,8 @@ namespace DontMess.Tests
             var progress = new PlayerProgress(root);
             Assert.IsFalse(progress.HasChosenCharacter);
             Assert.IsTrue(progress.Choose(Unlocks.Explorer) && progress.Choose(Unlocks.Beanie) && progress.Choose(Unlocks.Scarf));
+            Assert.IsFalse(progress.HasChosenGlasses);
+            Assert.IsTrue(progress.Choose(Unlocks.Aviators));
             progress.Color = "navy";
             progress.InWheelchair = true;
             progress.Name = " Iñaki\n";
@@ -269,6 +271,8 @@ namespace DontMess.Tests
             Assert.AreSame(Unlocks.Explorer, progress.Chosen(UnlockKind.Character));
             Assert.AreSame(Unlocks.Beanie, progress.Chosen(UnlockKind.Hat));
             Assert.AreSame(Unlocks.Scarf, progress.Chosen(UnlockKind.Outfit));
+            Assert.AreSame(Unlocks.Aviators, progress.Chosen(UnlockKind.Glasses));
+            Assert.IsTrue(progress.Choose(Unlocks.NoGlasses) && progress.HasChosenGlasses, "none is a choice too");
             Assert.AreEqual("navy", progress.Color);
             Assert.IsTrue(progress.InWheelchair);
             Assert.AreEqual("Iñaki", progress.Name);

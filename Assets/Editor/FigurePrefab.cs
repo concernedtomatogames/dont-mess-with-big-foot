@@ -18,16 +18,22 @@ namespace DontMess.Editor
         const string Folder = "Assets/Meshes/Characters/Photographer/";
 
         /// <summary>
-        /// ArtSource/Outfits/build_outfits.py makes them. Each file has one mesh for each character, called for example Scarf_Explorer.
+        /// ArtSource/Outfits/build_outfits.py and ArtSource/Glasses/build_glasses.py make them. Each file has one mesh for each character,
+        /// called for example Scarf_Explorer.
         /// </summary>
-        static readonly (Hat Hat, Outfit Outfit, string File)[] Wardrobe =
+        static readonly (Hat Hat, Glasses Glasses, Outfit Outfit, string File)[] Wardrobe =
         {
-            (Hat.Felt, Outfit.Plain, "FeltHat"),
-            (Hat.Straw, Outfit.Plain, "StrawHat"),
-            (Hat.Beanie, Outfit.Plain, "Beanie"),
-            (Hat.Bucket, Outfit.Plain, "BucketHat"),
-            (Hat.None, Outfit.Gardener, "Gardener"),
-            (Hat.None, Outfit.Scarf, "Scarf"),
+            (Hat.Felt, Glasses.None, Outfit.Plain, "FeltHat"),
+            (Hat.Straw, Glasses.None, Outfit.Plain, "StrawHat"),
+            (Hat.Beanie, Glasses.None, Outfit.Plain, "Beanie"),
+            (Hat.Bucket, Glasses.None, Outfit.Plain, "BucketHat"),
+            (Hat.None, Glasses.Round, Outfit.Plain, "RoundGlasses"),
+            (Hat.None, Glasses.Aviators, Outfit.Plain, "Aviators"),
+            (Hat.None, Glasses.Square, Outfit.Plain, "SquareGlasses"),
+            (Hat.None, Glasses.CatEye, Outfit.Plain, "CatEyeGlasses"),
+            (Hat.None, Glasses.Hearts, Outfit.Plain, "HeartGlasses"),
+            (Hat.None, Glasses.None, Outfit.Gardener, "Gardener"),
+            (Hat.None, Glasses.None, Outfit.Scarf, "Scarf"),
         };
 
         /// <summary>
@@ -105,14 +111,14 @@ namespace DontMess.Editor
             var materials = new ForestMaterials();
             list.arraySize = Wardrobe.Length * Characters.Length;
             int count = 0;
-            foreach ((Hat hat, Outfit outfit, string file) in Wardrobe)
+            foreach ((Hat hat, Glasses glasses, Outfit outfit, string file) in Wardrobe)
             {
                 SkinnedMeshRenderer[] cuts = CameraAssets.Load<GameObject>(Folder + file + ".blend").GetComponentsInChildren<SkinnedMeshRenderer>(true);
                 foreach (CharacterKind character in Characters)
                 {
                     string name = file + "_" + character;
                     SkinnedMeshRenderer made = cuts.FirstOrDefault(one => one.name == name)
-                        ?? throw new InvalidDataException(file + ".blend has nothing for " + character + ". Run ArtSource/Outfits/build_outfits.py");
+                        ?? throw new InvalidDataException(file + ".blend has nothing for " + character + ". Run build_outfits.py or build_glasses.py");
                     SkinnedMeshRenderer worn = Copy(made, name, root.transform, bones,
                         made.sharedMaterials.Select(one => materials.Shared(one.name)).ToArray());
                     worn.gameObject.SetActive(false);
@@ -124,6 +130,7 @@ namespace DontMess.Editor
                     SerializedProperty one = list.GetArrayElementAtIndex(count++);
                     one.FindPropertyRelative("character").intValue = (int)character;
                     one.FindPropertyRelative("hat").intValue = (int)hat;
+                    one.FindPropertyRelative("glasses").intValue = (int)glasses;
                     one.FindPropertyRelative("outfit").intValue = (int)outfit;
                     one.FindPropertyRelative("hidesHands").boolValue = outfit == Outfit.Gardener;
                     one.FindPropertyRelative("model").objectReferenceValue = worn.gameObject;

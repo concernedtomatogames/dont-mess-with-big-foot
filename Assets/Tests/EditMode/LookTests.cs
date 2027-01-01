@@ -23,6 +23,7 @@ namespace DontMess.Tests
         {
             Assert.That(Characters.Select(Looks.ItemOf), Is.EquivalentTo(OfKind(UnlockKind.Character)));
             Assert.That(All<Hat>().Select(Looks.ItemOf), Is.EquivalentTo(OfKind(UnlockKind.Hat)));
+            Assert.That(All<Glasses>().Select(Looks.ItemOf), Is.EquivalentTo(OfKind(UnlockKind.Glasses)));
             Assert.That(All<Outfit>().Select(Looks.ItemOf), Is.EquivalentTo(OfKind(UnlockKind.Outfit)));
         }
 
@@ -42,6 +43,7 @@ namespace DontMess.Tests
             Assert.IsFalse(new Look { Color = (byte)ClothesColor.All.Count }.IsValid);
             Assert.IsFalse(new Look { Character = (CharacterKind)200 }.IsValid);
             Assert.IsFalse(new Look { Hat = (Hat)200 }.IsValid);
+            Assert.IsFalse(new Look { Glasses = (Glasses)200 }.IsValid);
             Assert.IsFalse(new Look { Outfit = (Outfit)200 }.IsValid);
         }
 
@@ -58,21 +60,74 @@ namespace DontMess.Tests
         }
 
         [Test]
-        public void TheFigureHasEveryHatAndOutfitForEveryone()
+        public void TheFigureHasEverythingForEveryone()
         {
             SerializedProperty wardrobe = new SerializedObject(Prefab.GetComponent<Figure>()).FindProperty("wardrobe");
-            var found = new List<(CharacterKind, Hat, Outfit)>();
+            var found = new List<(CharacterKind, Hat, Glasses, Outfit)>();
             for (int i = 0; i < wardrobe.arraySize; i++)
             {
                 SerializedProperty one = wardrobe.GetArrayElementAtIndex(i);
                 found.Add(((CharacterKind)one.FindPropertyRelative("character").intValue, (Hat)one.FindPropertyRelative("hat").intValue,
-                    (Outfit)one.FindPropertyRelative("outfit").intValue));
+                    (Glasses)one.FindPropertyRelative("glasses").intValue, (Outfit)one.FindPropertyRelative("outfit").intValue));
             }
 
-            IEnumerable<(CharacterKind, Hat, Outfit)> expected = Characters.SelectMany(who =>
-                All<Hat>().Skip(1).Select(hat => (who, hat, Outfit.Plain)).Concat(All<Outfit>().Skip(1).Select(outfit => (who, Hat.None, outfit))));
+            IEnumerable<(CharacterKind, Hat, Glasses, Outfit)> expected = Characters.SelectMany(who =>
+                All<Hat>().Skip(1).Select(hat => (who, hat, Glasses.None, Outfit.Plain))
+                    .Concat(All<Glasses>().Skip(1).Select(glasses => (who, Hat.None, glasses, Outfit.Plain)))
+                    .Concat(All<Outfit>().Skip(1).Select(outfit => (who, Hat.None, Glasses.None, outfit))));
             Assert.That(found, Is.EquivalentTo(expected), "run Tools > Big Foot > Rebuild Photographer");
         }
+
+        [Test]
+        public void OnlyTheBirdwatcherCameWithGlasses()
+        {
+            foreach (CharacterKind who in Characters)
+            {
+                Assert.AreEqual(who == CharacterKind.Birdwatcher ? Glasses.Round : Glasses.None, Looks.OwnGlasses(who), who.ToString());
+            }
+        }
+
+        [Test]
+        public void GlassesStayInFrontOfTheEyes([ValueSource(nameof(Characters))] CharacterKind who)
+        {
+            GameObject instance = UnityEngine.Object.Instantiate(Prefab);
+            try
+            {
+                var figure = instance.GetComponent<Figure>();
+                Transform[] eyes = { Bone(instance, HumanBodyBones.LeftEye), Bone(instance, HumanBodyBones.RightEye) };
+                foreach (Glasses glasses in All<Glasses>().Skip(1))
+                {
+                    figure.Wear(new Look { Character = who, Hat = Hat.Felt, Glasses = glasses }, 0);
+                    SkinnedMeshRenderer worn = instance.GetComponentsInChildren<SkinnedMeshRenderer>().Single(one => IsPair(one.name));
+                    Assert.Less(worn.sharedMesh.triangles.Length / 3, 1200, worn.name);
+                    Assert.IsTrue(worn.sharedMesh.boneWeights.All(one => worn.bones[one.boneIndex0].name == "Head" && one.weight0 > 0.99f), worn.name + " follows the head");
+                    var baked = new Mesh();
+                    worn.BakeMesh(baked, true);
+                    Vector3[] points = Array.ConvertAll(baked.vertices, worn.transform.TransformPoint);
+                    UnityEngine.Object.DestroyImmediate(baked);
+                    foreach (Transform eye in eyes)
+                    {
+                        // Around it on all sides, and nearer to whoever looks at them.
+                        Vector3[] near = points.Where(one => Mathf.Abs(one.x - eye.position.x) < 0.09f && one.z > eye.position.z + 0.02f).ToArray();
+                        Assert.Greater(near.Max(one => one.y), eye.position.y + 0.03f, worn.name);
+                        Assert.Less(near.Min(one => one.y), eye.position.y - 0.03f, worn.name);
+                        Assert.Greater(near.Max(one => one.x), eye.position.x + 0.045f, worn.name);
+                        Assert.Less(near.Min(one => one.x), eye.position.x - 0.045f, worn.name);
+                    }
+                }
+
+                figure.Wear(new Look { Character = who, Hat = Hat.Felt }, 0);
+                Assert.IsFalse(instance.GetComponentsInChildren<SkinnedMeshRenderer>().Any(one => IsPair(one.name)), "they can be taken off");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        static bool IsPair(string name) => name.Contains("Glasses_") || name.StartsWith("Aviators_");
+
+        static Transform Bone(GameObject person, HumanBodyBones bone) => person.GetComponent<Animator>().GetBoneTransform(bone);
 
         [Test]
         public void EverythingFollowsTheBonesOfTheFigure()
@@ -132,11 +187,11 @@ namespace DontMess.Tests
             GameObject instance = UnityEngine.Object.Instantiate(Prefab);
             try
             {
-                instance.GetComponent<Figure>().Wear(new Look { Character = who, Hat = Hat.Beanie, Outfit = Outfit.Scarf }, 0);
+                instance.GetComponent<Figure>().Wear(new Look { Character = who, Hat = Hat.Beanie, Glasses = Glasses.Aviators, Outfit = Outfit.Scarf }, 0);
                 string[] visible = instance.GetComponentsInChildren<SkinnedMeshRenderer>().Select(one => one.name).ToArray();
-                // Four levels of detail and the two things.
-                Assert.AreEqual(6, visible.Length, string.Join(", ", visible));
-                CollectionAssert.IsSubsetOf(new[] { "Beanie_" + who, "Scarf_" + who }, visible);
+                // Four levels of detail and the three things.
+                Assert.AreEqual(7, visible.Length, string.Join(", ", visible));
+                CollectionAssert.IsSubsetOf(new[] { "Beanie_" + who, "Aviators_" + who, "Scarf_" + who }, visible);
             }
             finally
             {

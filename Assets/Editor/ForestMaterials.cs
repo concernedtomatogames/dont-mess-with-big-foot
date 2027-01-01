@@ -66,6 +66,7 @@ namespace DontMess.Editor
                 ["Autumn_Studio"] = Painted("Studio", "Studio"),
                 ["Autumn_Wheelchair"] = Painted("Wheelchair", "Wheelchair"),
                 ["Autumn_Clothes"] = Painted("Clothes", "Clothes"),
+                ["Autumn_Glasses"] = Glossy(Pictured("Glasses"), 0.8f),
                 ["Autumn_Moss"] = Painted("Moss", "Grass"),
                 ["Autumn_Glass"] = Get("Glass", "Dont Mess/Painted Glass"),
             };
@@ -93,6 +94,13 @@ namespace DontMess.Editor
         {
             Material material = Plain(name, color, 0.1f);
             material.SetTexture("_BaseMap", Texture("LeafShade"));
+            return material;
+        }
+
+        static Material Pictured(string name)
+        {
+            Material material = Plain(name, "FFFFFF", 0.1f);
+            material.SetTexture("_BaseMap", Texture(name));
             return material;
         }
 

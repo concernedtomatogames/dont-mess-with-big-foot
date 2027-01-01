@@ -15,6 +15,7 @@ namespace DontMess
             None,
             Character,
             Hat,
+            Glasses,
             Clothes,
         }
 
@@ -84,6 +85,7 @@ namespace DontMess
             {
                 change = look.Character != before.Character || look.InWheelchair != before.InWheelchair ? Change.Character
                     : look.Hat != before.Hat ? Change.Hat
+                    : look.Glasses != before.Glasses ? Change.Glasses
                     : look.Outfit != before.Outfit || look.ColorFor(slot) != color ? Change.Clothes : change;
                 changedAt = Time.unscaledTime;
             }
@@ -257,6 +259,12 @@ namespace DontMess
                     root.localPosition = 0.04f * hop * Vector3.up;
                     head += new Vector3(0f, -12f, 5f) * there;
                     gaze += new Vector2(0f, -16f) * there;
+                    face.Calm *= rest;
+                    break;
+                case Change.Glasses:
+                    // First from one side, then from the other, like in front of a mirror.
+                    root.localPosition = 0.03f * hop * Vector3.up;
+                    head += new Vector3(30f * Mathf.Sin(age * 2f * Mathf.PI), -5f * there, 4f * there);
                     face.Calm *= rest;
                     break;
                 case Change.Clothes:

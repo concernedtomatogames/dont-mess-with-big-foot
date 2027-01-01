@@ -241,7 +241,7 @@ def nose():
 
 
 def brow():
-    """Thin and always raised, over the glasses."""
+    """Thin and always raised, over the glasses that she usually wears: see ArtSource/Glasses."""
     part = body.rounded_box((0, 0, 0), (.040, .008, .0085), (8, 2, 3), 3.0, None, "Brow", open_back=True)
     for i, q in enumerate(part.v):
         u = q[0] / .040
@@ -260,38 +260,6 @@ def brow():
     return part
 
 
-RIM = .0625         # the glasses, from the middle of the eye
-
-
-def glasses():
-    """Only frames: the game has no see-through material for a character."""
-    def front(x):
-        return float(face_y(min(abs(x), .138), EYE[1])) - .0175
-
-    whole = Part()
-    for side in (1, -1):
-        rows = []
-        for t in np.linspace(0, 2 * math.pi, 24, endpoint=False):
-            row = []
-            for s in np.linspace(0, 2 * math.pi, 5, endpoint=False):
-                r = RIM + .0068 * math.cos(s)
-                x = side * EYE[0] + r * math.cos(t)
-                row.append(whole.vert((x, front(x) - .0068 * math.sin(s), EYE[1] + r * math.sin(t))))
-            rows.append(row)
-        for a, b in zip(rows, rows[1:] + rows[:1]):
-            for m in range(5):
-                o = (m + 1) % 5
-                whole.face((a[m], b[m], b[o], a[o]), "Frame")
-        # From the frame to behind the ear.
-        x = EYE[0] + RIM
-        points = [(side * (x - .002), front(x) + .001, .232), (side * .176, -.105, .232), (side * .181, -.040, .226), (side * .178, .020, .212)]
-        whole.add(man.lock(points, [.0065, .006, .006, .005], .0045, 6, "Frame", lambda p: np.array([side, 0, 0]), 4))
-    y = front(0)
-    whole.add(man.lock([(-.037, y, .237), (-.014, y - .010, .249), (.014, y - .010, .249), (.037, y, .237)], [.006, .006, .006, .006], .0055, 7,
-                       "Frame", lambda p: np.array([0, -1.0, 0]), 5))
-    return whole
-
-
 def head():
     skin = body.head_part().without(lambda c, m: under_hair(c, m, .018))
     whole = Part().add(skin, (0, 0, CHIN))
@@ -299,7 +267,7 @@ def head():
     eye = body.sphere_front((EYE[0], body.EYE_Y, EYE[1]), body.EYE_BALL, [.26, .50, .72, .94, 1.15], 20, "Eye_L")
     one = brow()
     # Her curls cover the ears, so she has none.
-    for part in (eye, eye.mirrored(), nose(), body.teeth_and_tongue(), one, one.mirrored(), glasses(), hair(), feather()):
+    for part in (eye, eye.mirrored(), nose(), body.teeth_and_tongue(), one, one.mirrored(), hair(), feather()):
         whole.add(part, (0, 0, CHIN))
     return whole
 

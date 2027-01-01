@@ -91,6 +91,7 @@ namespace DontMess
         public static string ToTheClothes => Get();
         public static string ClothesTitle => Get();
         public static string HatRow => Get();
+        public static string GlassesRow => Get();
         public static string OutfitRow => Get();
         public static string Done => Get();
         public static string WinForNextLevel => Get();

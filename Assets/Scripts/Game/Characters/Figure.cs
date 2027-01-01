@@ -20,16 +20,20 @@ namespace DontMess
             public SkinnedMeshRenderer[] levels;
         }
 
-        /// <summary>A hat or an outfit, cut for one character. It has only one of the two.</summary>
+        /// <summary>A hat, glasses or an outfit, made for one character. It is only one of the three.</summary>
         [Serializable]
         struct Garment
         {
             public CharacterKind character;
             public Hat hat;
+            public Glasses glasses;
             public Outfit outfit;
             public GameObject model;
             [Tooltip("Nothing of the hands can be seen under it, so they aren't drawn: bent fingers would come out of a glove.")]
             public bool hidesHands;
+
+            public readonly bool IsPartOf(Look look) => character == look.Character && (hat != Hat.None ? hat == look.Hat
+                : glasses != Glasses.None ? glasses == look.Glasses : outfit == look.Outfit);
         }
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
@@ -80,7 +84,7 @@ namespace DontMess
                 bool hidesHands = false;
                 foreach (Garment one in wardrobe)
                 {
-                    bool isWorn = one.character == look.Character && (one.hat != Hat.None ? one.hat == look.Hat : one.outfit == look.Outfit);
+                    bool isWorn = one.IsPartOf(look);
                     one.model.SetActive(isWorn);
                     hidesHands |= isWorn && one.hidesHands;
                 }

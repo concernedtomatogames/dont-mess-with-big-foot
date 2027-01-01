@@ -30,6 +30,7 @@ namespace DontMess
 
         [Header("Clothes")]
         [SerializeField] MenuOption hatRow;
+        [SerializeField] MenuOption glassesRow;
         [SerializeField] MenuOption outfitRow;
         [SerializeField] GameObject clothesNote;
         [SerializeField] Text clothesNoteLabel;
@@ -59,8 +60,9 @@ namespace DontMess
 
         void Awake()
         {
-            characterRow.Chosen += index => Try(shown.With((CharacterKind)index), Looks.ItemOf((CharacterKind)index));
+            characterRow.Chosen += index => Become((CharacterKind)index);
             hatRow.Chosen += index => Try(shown.With((Hat)index), Looks.ItemOf((Hat)index));
+            glassesRow.Chosen += index => Try(shown.With((Glasses)index), Looks.ItemOf((Glasses)index));
             outfitRow.Chosen += index => Try(shown.With((Outfit)index), Looks.ItemOf((Outfit)index));
             colorRow.Chosen += Dye;
             movesRow.Chosen += index => SitDown(index == 1);
@@ -101,6 +103,9 @@ namespace DontMess
                 Progress.Player.Save();
             }
         }
+
+        void Become(CharacterKind character) =>
+            Try(shown.With(character).With(Looks.GlassesAs(character)), Looks.ItemOf(character));
 
         void Try(Look wanted, Unlock item)
         {
@@ -156,8 +161,10 @@ namespace DontMess
             movesRow.Show(new[] { GameText.OnFoot, GameText.InWheelchair }, shown.InWheelchair ? 1 : 0);
 
             hatRow.Show(All<Hat>().Select(one => Name(Looks.ItemOf(one))).ToArray(), (int)shown.Hat);
+            glassesRow.Show(All<Glasses>().Select(one => Name(Looks.ItemOf(one))).ToArray(), (int)shown.Glasses);
             outfitRow.Show(All<Outfit>().Select(one => Name(Looks.ItemOf(one))).ToArray(), (int)shown.Outfit);
-            Unlock[] missing = new[] { Looks.ItemOf(shown.Hat), Looks.ItemOf(shown.Outfit) }.Where(one => !Progress.Player.Has(one)).ToArray();
+            Unlock[] missing = new[] { Looks.ItemOf(shown.Hat), Looks.ItemOf(shown.Glasses), Looks.ItemOf(shown.Outfit) }
+                .Where(one => !Progress.Player.Has(one)).ToArray();
             clothesNote.SetActive(missing.Length > 0);
             clothesNoteLabel.text = string.Join("\n", missing.Select(PackingPage.NeedsFor).Distinct());
         }

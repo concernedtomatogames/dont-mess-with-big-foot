@@ -12,7 +12,7 @@ namespace DontMess.Editor
 {
     /// <summary>
     /// Pictures of everyone in everything they can wear, on foot and in the wheelchair, to see if something goes through something.
-    /// "-executeMethod DontMess.Editor.FigureSheet.Run -out folder -sheets clothes,angles,hands -quit". Needs a graphics device.
+    /// "-executeMethod DontMess.Editor.FigureSheet.Run -out folder -sheets clothes,angles,hands,glasses -quit". Needs a graphics device.
     /// </summary>
     public static class FigureSheet
     {
@@ -60,6 +60,11 @@ namespace DontMess.Editor
                 if (sheets.Contains("hands"))
                 {
                     Hands(folder, who);
+                }
+
+                if (sheets.Contains("glasses"))
+                {
+                    GlassesAndHats(folder, who);
                 }
             }
         }
@@ -135,6 +140,27 @@ namespace DontMess.Editor
             }
 
             Save(Path.Combine(folder, who + "-hands.png"), cells, 6);
+        }
+
+        /// <summary>The head from near: a row for each pair, without a hat from two sides and then with every hat.</summary>
+        static void GlassesAndHats(string folder, CharacterKind who)
+        {
+            var cells = new List<Texture2D>();
+            foreach (Glasses glasses in All<Glasses>())
+            {
+                foreach (Hat hat in All<Hat>())
+                {
+                    var look = new Look { Character = who, Hat = hat, Glasses = glasses, Color = 7 };
+                    Transform person = InForest(look, 0f);
+                    cells.Add(Picture(person, hat == Hat.None ? 0f : 28f, 1.5f, 1.7f, 340, 320));
+                    if (hat == Hat.None)
+                    {
+                        cells.Add(Picture(person, -80f, 1.5f, 1.7f, 340, 320));
+                    }
+                }
+            }
+
+            Save(Path.Combine(folder, who + "-glasses.png"), cells, All<Hat>().Length + 1);
         }
 
         static Transform InStudio(Look look, float time)

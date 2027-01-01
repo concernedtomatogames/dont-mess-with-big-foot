@@ -10,6 +10,7 @@ namespace DontMess
         StunAnimation,
         Character,
         Hat,
+        Glasses,
     }
 
     /// <summary>Something that a player can choose in the studio, once they have it.</summary>
@@ -53,6 +54,13 @@ namespace DontMess
         public static readonly Unlock Beanie = new("hat-beanie", UnlockKind.Hat, true);
         public static readonly Unlock BucketHat = new("hat-bucket", UnlockKind.Hat, true);
 
+        public static readonly Unlock NoGlasses = new("glasses-none", UnlockKind.Glasses, true);
+        public static readonly Unlock RoundGlasses = new("glasses-round", UnlockKind.Glasses, true);
+        public static readonly Unlock Aviators = new("glasses-aviators", UnlockKind.Glasses, true);
+        public static readonly Unlock SquareGlasses = new("glasses-square", UnlockKind.Glasses, true);
+        public static readonly Unlock CatEyeGlasses = new("glasses-cat-eye", UnlockKind.Glasses, true);
+        public static readonly Unlock HeartGlasses = new("glasses-hearts", UnlockKind.Glasses, true);
+
         // All of them are free for now. Later an album or an achievement will give the others: see 4.12 in TO-DO.md.
         public static readonly Unlock Adventurer = new("character-adventurer", UnlockKind.Character, true);
         public static readonly Unlock Birdwatcher = new("character-birdwatcher", UnlockKind.Character, true);
@@ -71,6 +79,7 @@ namespace DontMess
             StandardCamera, SteadyCamera, ZoomCamera, NightCamera,
             PlainOutfit, Gardener, Scarf,
             NoHat, SimpleHat, StrawHat, Beanie, BucketHat,
+            NoGlasses, RoundGlasses, Aviators, SquareGlasses, CatEyeGlasses, HeartGlasses,
             Adventurer, Birdwatcher, DiscoChampion, Explorer,
             PlainSkin, YogurtSkin, GoldenSkin,
             PlainStun,

@@ -33,6 +33,8 @@ namespace DontMess
         public string stunAnimation = "";
         public string character = "";
         public string hat = "";
+        /// <summary>Nothing is what their character came with, which for most of them is none.</summary>
+        public string glasses = "";
         /// <summary>Of their clothes, by its id. Nothing is the one of their place in the group.</summary>
         public string color = "";
         public bool wheelchair;
@@ -120,6 +122,9 @@ namespace DontMess
 
         /// <summary>They have been on the page where the characters are, and know that there is more than one.</summary>
         public bool HasChosenCharacter => file.Data.character.Length > 0;
+
+        /// <summary>Until then they have the ones of their character. Choosing none is choosing too.</summary>
+        public bool HasChosenGlasses => file.Data.glasses.Length > 0;
 
         /// <summary>The id of a <see cref="ClothesColor"/>, or nothing.</summary>
         public string Color
@@ -222,6 +227,8 @@ namespace DontMess
                     return ref file.Data.character;
                 case UnlockKind.Hat:
                     return ref file.Data.hat;
+                case UnlockKind.Glasses:
+                    return ref file.Data.glasses;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }

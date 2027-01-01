@@ -953,6 +953,8 @@ Goal: reasons to come back.
     hips, see 4.13. Santiago asked for "a 30-year-old adventurer"; her name, story and achievement are proposals. Tests: 713 edit mode
     and 1 play mode. Shots, rendered in Blender: `Screenshots/4.14-disco-champion.png` and `Screenshots/4.14-explorer.png`. Missing:
     both in the game (4.13), frame times, and Santiago's review.
+  - 2027-01-01. No character has glasses in their model any more, and new ones must not either: see 4.18. Dark lenses are possible,
+    because they are painted and not see-through.
   - 2027-01-01. The three are in the game, and the apron fits everyone: see 4.13. Missing: the other four characters, and Santiago's
     review of the Disco Champion and the Explorer.
 - [x] **4.15 Wheelchair** `N` `V` `P`: any character can go in a wheelchair instead of on their legs, and as many players at the
@@ -996,6 +998,25 @@ Goal: reasons to come back.
 - [ ] **4.17 Prosthetic leg and missing hand** `N` `V` `P`: two more variants for every character.
   - Plan 2027-01-01. Santiago has them in mind and hasn't asked for them yet. Both hands carry things, the camera in the right one and the
     photos in the left one, so a missing hand needs a decision about how they hold them.
+- [x] **4.18 Glasses** `L` `N` `V` `P`: for every character, chosen apart from the hat and the clothes.
+  - Done 2027-01-01. Asked by Santiago: aviators above all, also square ones and others, and nobody with glasses that can't be taken
+    off. Five pairs: round, aviators, square, cat-eye and hearts, free for everyone (*proposed*). The Birdwatcher's round ones are now a
+    pair like the others: she wears them until the player chooses something else, and they stay with her when the player becomes
+    somebody else. Only the glasses were taken out of `Birdwatcher.blend` (`ArtSource/Birdwatcher/take_off_glasses.py`, already run).
+  - Each pair is a `.blend` with one mesh per character, 684 to 1,036 triangles, made by `ArtSource/Glasses/build_glasses.py`. It
+    measures each face in every expression, so no lens touches an eye, a brow or the nose. The arms go under long hair and over
+    short hair. All share one texture and one material, `Glasses`, which shines, unlike the one of the clothes. Nothing is see-through:
+    dark lenses are solid with a painted reflection, and the other pairs are only frames.
+  - For a new character: add the name to `CHARACTERS` in `ArtSource/Outfits/build_outfits.py`, run `build_glasses.py -- --force`, then
+    `Tools/run-tests.ps1 -RebuildPeople`, and look at `Tools/figure-sheets.ps1 -Sheets glasses`. That new sheet draws every pair with every hat.
+  - Looked at on the four characters: each pair from the front, the side and with every hat, 120 pictures, and scared and calm in Blender.
+  - Tests: 777 edit mode and 1 play mode. `character` passed alone with both devices, and with 2 players on a perfect and on a
+    bad connection (100 ms, 2% loss), and failed as it must with `-BreakSync facts`. `studio`, `packing` and `scared` passed with 2
+    players, and `menu`, `packing` and `progression` alone. `character-crowd`, five of the six with glasses, on Ultra at 1920x1080:
+    average 21.4 ms, 95% under 25.7 and 27.9 ms in two runs. It now also takes the glasses off and on by turns in the same view and
+    writes both times in `player.log`: no difference that can be measured (22.07 and 22.13 ms, 20.16 and 20.12 ms).
+    Shots: `Screenshots/4.18-glasses.png`, `Screenshots/4.18-choosing.png`.
+  - Missing: Santiago's review.
 
 ---
 

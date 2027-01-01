@@ -19,12 +19,12 @@ namespace DontMess.Playtest
         // By place in the group. Two of the same are allowed.
         static readonly (Look Look, string Name)[] Wanted =
         {
-            (Of(CharacterKind.DiscoChampion, "purple", Hat.None, Outfit.Scarf, true), "Travolta"),
-            (Of(CharacterKind.Explorer, "sky", Hat.Bucket, Outfit.Plain), "Señora Ñandú"),
-            (Of(CharacterKind.Birdwatcher, "green", Hat.Straw, Outfit.Gardener, true), ""),
-            (Of(CharacterKind.Adventurer, "red", Hat.Beanie, Outfit.Scarf), "Mr. Brave"),
-            (Of(CharacterKind.Explorer, "burgundy", Hat.Felt, Outfit.Scarf, true), "Lost Lucy"),
-            (Of(CharacterKind.DiscoChampion, "teal", Hat.Beanie, Outfit.Gardener), ""),
+            (Of(CharacterKind.DiscoChampion, "purple", Hat.None, Glasses.Aviators, Outfit.Scarf, true), "Travolta"),
+            (Of(CharacterKind.Explorer, "sky", Hat.Bucket, Glasses.Hearts, Outfit.Plain), "Señora Ñandú"),
+            (Of(CharacterKind.Birdwatcher, "green", Hat.Straw, Glasses.Round, Outfit.Gardener, true), ""),
+            (Of(CharacterKind.Adventurer, "red", Hat.Beanie, Glasses.Square, Outfit.Scarf), "Mr. Brave"),
+            (Of(CharacterKind.Explorer, "burgundy", Hat.Felt, Glasses.CatEye, Outfit.Scarf, true), "Lost Lucy"),
+            (Of(CharacterKind.DiscoChampion, "teal", Hat.Beanie, Glasses.None, Outfit.Gardener), ""),
         };
 
         readonly bool isCrowd;
@@ -42,8 +42,8 @@ namespace DontMess.Playtest
 
         static LineUp LineUp => UnityEngine.Object.FindAnyObjectByType<LineUp>();
 
-        static Look Of(CharacterKind character, string color, Hat hat, Outfit outfit, bool sits = false) =>
-            new() { Character = character, Color = ClothesColor.PlaceOf(color), Hat = hat, Outfit = outfit, InWheelchair = sits };
+        static Look Of(CharacterKind character, string color, Hat hat, Glasses glasses, Outfit outfit, bool sits = false) =>
+            new() { Character = character, Color = ClothesColor.PlaceOf(color), Hat = hat, Glasses = glasses, Outfit = outfit, InWheelchair = sits };
 
         // The wheelchair is there for those who chose it, and only for them.
         static bool HasItsChair(Figure one) => one.GetComponentsInChildren<Wheelchair>().Length == (one.Look.InWheelchair ? 1 : 0);
@@ -67,6 +67,11 @@ namespace DontMess.Playtest
                 yield return MeetInStudio(test);
                 yield return test.WaitUntil(() => Menu.Current.Page == MenuPage.Character, 25f, "somebody new to choose first, not " + Menu.Current.Page);
                 yield return test.Wait(1f);
+                test.Check(Looks.OwnGlasses(CharacterKind.Birdwatcher) == Glasses.Round && LineUp.Mine.Figure.Look.Glasses == Glasses.None, "no glasses at first");
+                yield return Turn(test, "Character/Who", () => LineUp.Mine.Figure.Look.Character == CharacterKind.Birdwatcher);
+                test.Check(LineUp.Mine.Figure.Look.Glasses == Glasses.Round, "her own glasses, not " + LineUp.Mine.Figure.Look.Glasses);
+                yield return Turn(test, "Character/Who", () => LineUp.Mine.Figure.Look.Character == CharacterKind.Adventurer);
+                test.Check(LineUp.Mine.Figure.Look.Glasses == Glasses.None, "her glasses to stay with her");
                 yield return TryWhatIsLocked(test);
                 yield return Press(test, "Character/Back");
                 yield return BeInStudio(test, 0, 1);
@@ -89,6 +94,7 @@ namespace DontMess.Playtest
             yield return Press(test, "Character/Clothes");
             test.Check(Menu.Current.Page == MenuPage.Clothes, "the clothes after the character, not " + Menu.Current.Page);
             yield return Turn(test, "Clothes/Hat", () => Looks.Chosen.Hat == wanted.Hat);
+            yield return Turn(test, "Clothes/Glasses", () => Looks.Chosen.Glasses == wanted.Glasses);
             yield return Turn(test, "Clothes/Outfit", () => Looks.Chosen.Outfit == wanted.Outfit);
 
             yield return test.WaitUntil(() => Members.All(one => one.Look.Equals(Wanted[one.Slot].Look) && IsNameOf(one.Slot, one.Name.ToString())), 20f,
@@ -141,7 +147,8 @@ namespace DontMess.Playtest
             Progress.Player.Name = Wanted[0].Name;
             Progress.Player.Color = ClothesColor.All[mine.Color].Id;
             Progress.Player.InWheelchair = mine.InWheelchair;
-            test.Check(Progress.Player.Choose(Looks.ItemOf(mine.Character)) && Progress.Player.Choose(Looks.ItemOf(mine.Outfit)), "to be " + mine);
+            test.Check(Progress.Player.Choose(Looks.ItemOf(mine.Character)) && Progress.Player.Choose(Looks.ItemOf(mine.Glasses))
+                && Progress.Player.Choose(Looks.ItemOf(mine.Outfit)), "to be " + mine);
             Studio.Current.Bring();
             yield return Press(test, "Studio/Character");
             Transform crowd = new GameObject("Crowd").transform;
@@ -160,6 +167,8 @@ namespace DontMess.Playtest
                 yield return test.Shot("crowd-" + i);
             }
 
+            yield return CompareGlasses(test);
+
             // The words are longer, and must fit too.
             GameText.Language = Language.Spanish;
             yield return test.Wait(0.5f);
@@ -168,6 +177,37 @@ namespace DontMess.Playtest
             yield return test.Wait(1.5f);
             yield return test.Shot("clothes-in-spanish");
             GameText.Language = Language.English;
+        }
+
+        /// <summary>Takes everyone's glasses off and on again many times, so that whatever else the computer does slows both halves the same.</summary>
+        static IEnumerator CompareGlasses(PlaytestRunner test)
+        {
+            Renderer[] glasses = UnityEngine.Object.FindObjectsByType<Renderer>()
+                .Where(one => one.enabled && one.sharedMaterial != null && one.sharedMaterial.name == "Glasses").ToArray();
+            test.Check(glasses.Length == Wanted.Count(one => one.Look.Glasses != Glasses.None), "the glasses of everyone, not " + glasses.Length);
+            List<float>[] frames = { new(), new() };
+            for (int turn = 0; turn < 24; turn++)
+            {
+                int worn = turn % 2;
+                foreach (Renderer one in glasses)
+                {
+                    one.enabled = worn == 1;
+                }
+
+                // The first frames still belong to the other half.
+                yield return null;
+                yield return null;
+                yield return null;
+                for (float end = Time.unscaledTime + 0.5f; Time.unscaledTime < end;)
+                {
+                    yield return null;
+                    frames[worn].Add(1000f * Time.unscaledDeltaTime);
+                }
+            }
+
+            string Half(List<float> some) => some.Count + " frames, average " + some.Average().ToString("0.00") + " ms, half under "
+                + some.OrderBy(one => one).ElementAt(some.Count / 2).ToString("0.00") + " ms";
+            Debug.Log("Glasses off: " + Half(frames[0]) + ". Glasses on: " + Half(frames[1]) + ".");
         }
 
         /// <summary>It can be seen, with what has to be done for it, but whoever leaves keeps what they had.</summary>
@@ -190,12 +230,18 @@ namespace DontMess.Playtest
         {
             Look[] looks =
             {
-                Of(CharacterKind.Adventurer, "teal", Hat.None, Outfit.Plain), Of(CharacterKind.Birdwatcher, "yellow", Hat.None, Outfit.Plain),
-                Of(CharacterKind.DiscoChampion, "red", Hat.None, Outfit.Plain), Of(CharacterKind.Explorer, "blue", Hat.None, Outfit.Plain),
-                Of(CharacterKind.Adventurer, "olive", Hat.Felt, Outfit.Scarf), Of(CharacterKind.Birdwatcher, "burgundy", Hat.Beanie, Outfit.Scarf, true),
-                Of(CharacterKind.DiscoChampion, "sky", Hat.Bucket, Outfit.Plain), Of(CharacterKind.Explorer, "green", Hat.Straw, Outfit.Gardener, true),
-                Of(CharacterKind.Adventurer, "cream", Hat.Bucket, Outfit.Gardener, true), Of(CharacterKind.Birdwatcher, "navy", Hat.Felt, Outfit.Plain),
-                Of(CharacterKind.DiscoChampion, "charcoal", Hat.Straw, Outfit.Gardener, true), Of(CharacterKind.Explorer, "purple", Hat.Beanie, Outfit.Scarf),
+                Of(CharacterKind.Adventurer, "teal", Hat.None, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.Birdwatcher, "yellow", Hat.None, Glasses.Round, Outfit.Plain),
+                Of(CharacterKind.DiscoChampion, "red", Hat.None, Glasses.Aviators, Outfit.Plain),
+                Of(CharacterKind.Explorer, "blue", Hat.None, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.Adventurer, "olive", Hat.Felt, Glasses.Square, Outfit.Scarf),
+                Of(CharacterKind.Birdwatcher, "burgundy", Hat.Beanie, Glasses.Hearts, Outfit.Scarf, true),
+                Of(CharacterKind.DiscoChampion, "sky", Hat.Bucket, Glasses.CatEye, Outfit.Plain),
+                Of(CharacterKind.Explorer, "green", Hat.Straw, Glasses.Aviators, Outfit.Gardener, true),
+                Of(CharacterKind.Adventurer, "cream", Hat.Bucket, Glasses.Aviators, Outfit.Gardener, true),
+                Of(CharacterKind.Birdwatcher, "navy", Hat.Felt, Glasses.None, Outfit.Plain),
+                Of(CharacterKind.DiscoChampion, "charcoal", Hat.Straw, Glasses.Hearts, Outfit.Gardener, true),
+                Of(CharacterKind.Explorer, "purple", Hat.Beanie, Glasses.Square, Outfit.Scarf),
             };
             for (int i = 0; i < looks.Length; i++)
             {
@@ -205,7 +251,7 @@ namespace DontMess.Playtest
                 }
 
                 test.Check(Progress.Player.Choose(Looks.ItemOf(looks[i].Character)) && Progress.Player.Choose(Looks.ItemOf(looks[i].Hat))
-                    && Progress.Player.Choose(Looks.ItemOf(looks[i].Outfit)), "to have " + looks[i]);
+                    && Progress.Player.Choose(Looks.ItemOf(looks[i].Glasses)) && Progress.Player.Choose(Looks.ItemOf(looks[i].Outfit)), "to have " + looks[i]);
                 Progress.Player.Color = ClothesColor.All[looks[i].Color].Id;
                 Progress.Player.InWheelchair = looks[i].InWheelchair;
                 UnityEngine.Object.FindAnyObjectByType<CharacterPage>().Write();

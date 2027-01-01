@@ -246,7 +246,6 @@ From `ArtSource/Birdwatcher/paint.py`. Eyes, mouth and teeth are the ones of the
 | Lips | #B56A55 |
 | Hair, its dark and light strands | #84827F, #F1EEE6 |
 | Eyebrows, dark and light | #6B675F, #ABA69B |
-| Glasses, dark and light | #3A190C, #9C4E1E |
 | Vest. In the game it takes the player's color | #2F7F79 |
 | Shirt, its checks and its thin lines | #E8DCC0, #9A3B2A, #4A3A2C |
 | Trousers | #6B6A3A |
@@ -303,6 +302,21 @@ From `ArtSource/Explorer/paint.py`. Mouth, teeth, pupils and the white of the ey
 | Socks, their stripes and flecks | #E9DCC0, #C4452F, #2E8078, #8A7454 |
 | Boots, worn toes, collar, laces, seams and soles | #B9762F, #DDA868, #5A3A22, #CF3F2C, #E3C083, #33261D |
 | Hair tie | #C4452F |
+
+## Glasses
+
+From `ArtSource/Glasses/paint_glasses.py`. Anyone can wear them. None is pink, which is only for yogurt.
+
+| Part | Hex |
+| --- | --- |
+| Round ones, dark and light | #3A190C, #9C4E1E |
+| Aviators: wire, its shade and its shine | `gold`, `bark`, `sun` |
+| Aviators: lenses, from top to bottom | `screenDark`, `screen` |
+| Square ones | `vanBlack`, `barkDark` |
+| Cat-eye ones | `couch`, `couchDark` |
+| Hearts: frame | `cap`, `red` |
+| Hearts: lenses, from top to bottom | `barkDark`, `cap` |
+| The light in the lenses | `foam`, `horizon` |
 
 ## Van
 

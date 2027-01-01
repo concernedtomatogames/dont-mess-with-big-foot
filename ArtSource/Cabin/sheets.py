@@ -86,9 +86,16 @@ CLOTHES = {
     "wool": (0, 0, 512, 256), "woolFold": (0, 256, 512, 128), "tuft": (0, 384, 256, 256), "hem": (256, 384, 256, 256), "flowers": (512, 0, 512, 512),
     "stripes": (0, 640, 1024, 256),
 }
+# The glasses, see ArtSource/Glasses.
+GLASSES_SIZE = 512
+GLASSES = {
+    "lensGreen": (0, 0, 256, 256), "lensRed": (256, 0, 256, 256), "tortoise": (0, 256, 256, 128), "goldWire": (256, 256, 256, 128),
+    "frameBlack": (0, 384, 128, 128), "frameTeal": (128, 384, 128, 128), "frameRed": (256, 384, 128, 128),
+}
 # The material, the size of its texture, and its patches.
 TABLES = (("Autumn_Furniture", FURNITURE_SIZE, PATCHES), ("Autumn_Things", THINGS_SIZE, SMALL), ("Autumn_Van", VAN_SIZE, VAN), ("Autumn_Studio", STUDIO_SIZE, STUDIO),
-          ("Autumn_Wheelchair", WHEELCHAIR_SIZE, WHEELCHAIR), ("Autumn_Clothes", CLOTHES_SIZE, CLOTHES))
+          ("Autumn_Wheelchair", WHEELCHAIR_SIZE, WHEELCHAIR), ("Autumn_Clothes", CLOTHES_SIZE, CLOTHES),
+          ("Autumn_Glasses", GLASSES_SIZE, GLASSES))
 
 
 def table(name):

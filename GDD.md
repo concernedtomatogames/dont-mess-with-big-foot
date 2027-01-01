@@ -397,7 +397,7 @@ There will be about 8 characters to choose from, each one a different person. Th
 
 She is about 70 and has looked for the same woodpecker for eleven years. Bigfoot keeps scaring it away, so this is personal.
 
-- **Face:** pale, freckled skin with red cheeks, a small round nose, thin brows that are always raised, and huge round glasses.
+- **Face:** pale, freckled skin with red cheeks, a small round nose, thin brows that are always raised, and huge round glasses. They are a pair that anyone can wear, and she can take them off.
 - **Hair:** a cloud of silver curls, wide at the sides and low on top, with one blue feather stuck in it that she hasn’t noticed.
 - **Clothes:** a puffy quilted vest in the player’s color over a checked flannel shirt with a big collar, olive trousers tucked into tall mustard socks, and hiking boots. Old binoculars hang from her neck, although Bigfoot is usually right behind her.
 - **Scared:** her brows shoot up over the glasses. **Calm:** the look of a teacher who is waiting for silence.
@@ -431,7 +431,9 @@ Albums still unlock cameras and cosmetics. Both are always visible in the studio
 
 ### Customization
 
-Players can change their character, its color, hat, outfit, camera model, camera skin and stun animation. Every hat and outfit fits every character.
+Players can change their character, its color, hat, glasses, outfit, camera model, camera skin and stun animation. Every hat, every pair of glasses and every outfit fits every character.
+
+Glasses are chosen apart from the hat and go with all of them: round, aviators, square, cat-eye and hearts. Everyone has them from the start (*proposed*). The lenses of the aviators and the hearts are dark and hide the eyes; the others are only frames. The Birdwatcher came with the round ones, so she wears them until the player chooses something else, which can also be no glasses at all.
 
 The selection screen is in the studio. First each player chooses a character and a color, and writes their name, which is the one of Steam if they write nothing. Then they choose what to wear. The whole group poses there, each character in their own way, and everyone sees the others change. Bigfoot’s fur, cabin decor and yogurt colors come when he becomes playable.
 

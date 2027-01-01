@@ -34,6 +34,11 @@ namespace DontMess.Editor
             "Assets/Meshes/Characters/Photographer/BucketHat.blend",
             "Assets/Meshes/Characters/Photographer/Gardener.blend",
             "Assets/Meshes/Characters/Photographer/Scarf.blend",
+            "Assets/Meshes/Characters/Photographer/RoundGlasses.blend",
+            "Assets/Meshes/Characters/Photographer/Aviators.blend",
+            "Assets/Meshes/Characters/Photographer/SquareGlasses.blend",
+            "Assets/Meshes/Characters/Photographer/CatEyeGlasses.blend",
+            "Assets/Meshes/Characters/Photographer/HeartGlasses.blend",
         };
 
         /// <summary>

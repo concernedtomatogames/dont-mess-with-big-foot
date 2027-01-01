@@ -63,12 +63,13 @@ namespace DontMess.Editor
             Transform holder = Page(menu, "Clothes", "clothesPage");
             StudioInterface.Heading(holder, "Title", nameof(GameText.ClothesTitle));
             Fields.Set(page, "hatRow", MakeOption(holder, "Hat", nameof(GameText.HatRow), 0));
-            Fields.Set(page, "outfitRow", MakeOption(holder, "Outfit", nameof(GameText.OutfitRow), 1));
-            Text note = StudioInterface.RowNote(holder, "Needs", 2);
+            Fields.Set(page, "glassesRow", MakeOption(holder, "Glasses", nameof(GameText.GlassesRow), 1));
+            Fields.Set(page, "outfitRow", MakeOption(holder, "Outfit", nameof(GameText.OutfitRow), 2));
+            Text note = StudioInterface.RowNote(holder, "Needs", 3);
             Fields.Set(page, "clothesNote", note.transform.parent.gameObject);
             Fields.Set(page, "clothesNoteLabel", note);
-            Fields.Set(page, "clothesDoneButton", SmallButton(holder, "Done", nameof(GameText.Done), 3));
-            Fields.Set(page, "clothesBackButton", SmallButton(holder, "Back", nameof(GameText.Back), 4));
+            Fields.Set(page, "clothesDoneButton", SmallButton(holder, "Done", nameof(GameText.Done), 4));
+            Fields.Set(page, "clothesBackButton", SmallButton(holder, "Back", nameof(GameText.Back), 5));
         }
     }
 }

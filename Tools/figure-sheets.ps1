@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Draws every character in every hat and outfit, on foot and in the wheelchair, in Logs/Figures. Look at them after changing a
+Draws every character in every hat and outfit, on foot and in the wheelchair, and in all the glasses, in Logs/Figures. Look at them after changing a
 character, clothes or a pose.
 .EXAMPLE
 Tools/figure-sheets.ps1
@@ -9,7 +9,8 @@ Tools/figure-sheets.ps1 -Sheets hands
 #>
 param(
     # clothes: every combination. angles: each outfit from all sides, also in the forest. hands: from near, with and without gloves.
-    [ValidateSet('clothes', 'angles', 'hands')] [string[]] $Sheets = @('clothes', 'angles', 'hands')
+    # glasses: the head from near, each pair with every hat.
+    [ValidateSet('clothes', 'angles', 'hands', 'glasses')] [string[]] $Sheets = @('clothes', 'angles', 'hands', 'glasses')
 )
 
 $ErrorActionPreference = 'Stop'

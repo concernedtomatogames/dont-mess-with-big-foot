@@ -454,4 +454,5 @@ def main():
         looks.save(path)
 
 
-main()
+if __name__ == "__main__":      # ArtSource/Glasses uses the rest
+    main()

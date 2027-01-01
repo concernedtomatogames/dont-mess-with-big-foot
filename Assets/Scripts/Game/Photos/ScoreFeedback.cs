@@ -162,6 +162,24 @@ namespace DontMess
             Animate();
         }
 
+        /// <summary>Gets everything ready for the first photo. Nothing can be seen or heard, because nothing has landed yet.</summary>
+        public System.Collections.IEnumerator Rehearse(PhotoScore score, PhotoPrint print)
+        {
+            voice.mute = true;
+            Show(score, print, 0);
+            yield return new WaitForEndOfFrame();
+            Hide();
+            voice.Stop();
+            voice.mute = false;
+        }
+
+        void Hide()
+        {
+            canvas.enabled = false;
+            Photo = 0;
+            printImage.texture = null;
+        }
+
         void Write(string words, string value, Color wordsColor, Color valueColor)
         {
             Text name = NameOf(used);
@@ -187,9 +205,7 @@ namespace DontMess
             float leaving = Mathf.Clamp01((age - endsAt) / LeaveTime);
             if (leaving >= 1f)
             {
-                canvas.enabled = false;
-                Photo = 0;
-                printImage.texture = null;
+                Hide();
                 return;
             }
 

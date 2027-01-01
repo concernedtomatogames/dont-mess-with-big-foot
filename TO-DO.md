@@ -322,6 +322,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     air for someone who dodged it, on the other computer, and then jumped 3 m: now it waits 0.1 s instead of 0.15. And a game
     stopped inside Unity, in the call with which a bot moves its gamepad (`QueueInputEvent`, exit code 0x80000003), while Windows itself
     didn't answer for half a minute. It happened once in hundreds of runs, and no person's gamepad uses that call.
+  - Changed 2026-12-31. After that, one more match with 100 ms and 2% loss failed, again because of yogurts that waited for
+    someone who dodged them. Now they wait 0.05 s, and both series passed again, 10 of 10 each.
 - [x] **1.23 Performance check** `P`: the core loop on Ultra, with results written here.
   - Still to do, postponed with the tests of 1.22: `Tools/playtest.ps1 -Scenario core-loop -Quality Ultra -Width 1920 -Height 1080`
     with no other Unity, Blender or build running, and `move` the same way to compare.
@@ -871,6 +873,9 @@ Goal: five levels, each harder than the last.
 - [ ] **5.7 Final performance check** `P`: every level, on all four quality levels.
   - Partial 2026-12-31. On Ultra, `forest-tour` averages 14.3 ms in level 1, 15.3 in level 2, 14.3 in level 3 and 14.5 in
     level 5, and 95% stay under 20.1 ms. Level 1 on the other quality levels is in 3.22. Missing: levels 2 to 5 on those.
+  - Partial 2026-12-31. The first photo of a match stopped the game for 50 to 70 ms, because its code and shaders had never been
+    used. Each computer now makes one while the match loads that nobody sees or gets (`PhotoRehearsal`). In a whole match alone
+    on Ultra at 1920x1080 the worst frame went from 71 to 48 ms, with an average of 19.8 ms and 95% under 24.4 ms.
 - [ ] **5.8 Playtest with people**: difficulty curve across all levels.
 - [x] **5.9 Release build**: no test tools, bots or console commands included.
   - Done 2026-12-31. `Tools/build.ps1 -Kind Production` makes it in `Builds/Production`, 260 MB, and fails if any of the playtest

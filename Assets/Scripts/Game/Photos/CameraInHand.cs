@@ -113,6 +113,7 @@ namespace DontMess
             if (IsOwner)
             {
                 kind.Value = CameraModel.Chosen;
+                StartCoroutine(PhotoRehearsal.Run(art, rules));
             }
         }
 

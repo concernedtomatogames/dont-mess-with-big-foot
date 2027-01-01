@@ -324,26 +324,34 @@ namespace DontMess
                 yogurt.Smear(image, art.ink);
             }
 
-            RenderTexture small = RenderTexture.GetTemporary(SentSize, SentSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            Graphics.Blit(image, small);
+            Encode(image, bytes =>
+            {
+                if (this != null && IsSpawned)
+                {
+                    PhotoAlbum.AddFile(id, bytes);
+                    SendImageRpc(id, bytes);
+                }
+            });
             if (release)
             {
                 image.Release();
                 Destroy(image);
             }
+        }
 
+        /// <summary>Makes the small JPG file that the others get. It is ready a few frames later.</summary>
+        public static void Encode(Texture image, System.Action<byte[]> ready)
+        {
+            RenderTexture small = RenderTexture.GetTemporary(SentSize, SentSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Graphics.Blit(image, small);
             AsyncGPUReadback.Request(small, 0, TextureFormat.RGBA32, request =>
             {
                 RenderTexture.ReleaseTemporary(small);
-                if (request.hasError || this == null || !IsSpawned)
+                if (!request.hasError)
                 {
-                    return;
+                    using var file = ImageConversion.EncodeNativeArrayToJPG(request.GetData<byte>(), small.graphicsFormat, SentSize, SentSize, 0, SentQuality);
+                    ready(file.ToArray());
                 }
-
-                using var file = ImageConversion.EncodeNativeArrayToJPG(request.GetData<byte>(), small.graphicsFormat, SentSize, SentSize, 0, SentQuality);
-                byte[] bytes = file.ToArray();
-                PhotoAlbum.AddFile(id, bytes);
-                SendImageRpc(id, bytes);
             });
         }
 

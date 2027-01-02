@@ -73,8 +73,20 @@ namespace DontMess
         public float tooDark = 0.1f;
 
         [Header("The same activity again")]
-        [Tooltip("After banking it once, twice and so on. The last one stays.")]
+        [Tooltip("With one photo of it in the van or in their own hand, with two and so on. The last one stays.")]
         public float[] repeats = { 0.7f, 0.5f };
+
+        [Header("The same photo again, which is worth nothing")]
+        [Tooltip("He is less than this many meters away from where he was.")]
+        public float samePlace = 3f;
+        [Tooltip("From him, the camera is less than this many degrees to one side.")]
+        public float sameSide = 25f;
+        [Tooltip("He is less than this many times taller or smaller in it.")]
+        public float sameHeight = 1.35f;
+        [Tooltip("He is this near the same part of the photo, as a share of its side.")]
+        [Range(0f, 1f)] public float sameMiddle = 0.25f;
+        [Tooltip("It counts anyway if it is worth this many times as much as the first one.")]
+        public float sameUnlessTimes = 2f;
 
         [Header("Stars")]
         [Tooltip("Points for 2, 3, 4 and 5 stars.")]

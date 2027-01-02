@@ -17,6 +17,7 @@ namespace DontMess
         public bool IsBullseye;
         /// <summary>Taken at night. For the albums.</summary>
         public bool IsNight;
+        public PhotoView View;
 
         /// <summary>How many times it has changed hands. The host counts, so each move has its own number everywhere.</summary>
         public ushort Moves;
@@ -35,11 +36,13 @@ namespace DontMess
             serializer.SerializeValue(ref ShowsBigFoot);
             serializer.SerializeValue(ref IsBullseye);
             serializer.SerializeValue(ref IsNight);
+            serializer.SerializeValue(ref View);
             serializer.SerializeValue(ref Moves);
         }
 
         public bool Equals(PhotoInfo other) => Id == other.Id && Points == other.Points && Stars == other.Stars
-            && Activity == other.Activity && ShowsBigFoot == other.ShowsBigFoot && IsBullseye == other.IsBullseye && IsNight == other.IsNight;
+            && Activity == other.Activity && ShowsBigFoot == other.ShowsBigFoot && IsBullseye == other.IsBullseye && IsNight == other.IsNight
+            && View.Equals(other.View);
 
         public override bool Equals(object other) => other is PhotoInfo photo && Equals(photo);
 

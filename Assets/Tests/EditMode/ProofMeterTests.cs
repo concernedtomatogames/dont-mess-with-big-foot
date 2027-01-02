@@ -6,10 +6,10 @@ namespace DontMess.Tests
 {
     public sealed class ProofMeterTests
     {
-        [TestCase(1, 3000)]
-        [TestCase(2, 4500)]
-        [TestCase(4, 7500)]
-        [TestCase(6, 10500)]
+        [TestCase(1, 6000)]
+        [TestCase(2, 9000)]
+        [TestCase(4, 15000)]
+        [TestCase(6, 21000)]
         public void EveryPlayerRaisesTheTarget(int players, int target)
         {
             Assert.AreEqual(target, ProofMeter.TargetFor(players));
@@ -18,13 +18,13 @@ namespace DontMess.Tests
         [Test]
         public void AnEmptyMatchHasTheTargetOfOnePlayer()
         {
-            Assert.AreEqual(3000, ProofMeter.TargetFor(0));
+            Assert.AreEqual(6000, ProofMeter.TargetFor(0));
         }
 
-        [TestCase(2, 0, 4500, TestName = "Two players")]
-        [TestCase(1, 1000, 3000, TestName = "Whoever stays needs less")]
-        [TestCase(1, 4000, 4001, TestName = "But never nothing, or leaving would win the match")]
-        [TestCase(1, 2999, 3000, TestName = "One point is enough")]
+        [TestCase(2, 0, 9000, TestName = "Two players")]
+        [TestCase(1, 1000, 6000, TestName = "Whoever stays needs less")]
+        [TestCase(1, 8000, 8001, TestName = "But never nothing, or leaving would win the match")]
+        [TestCase(1, 5999, 6000, TestName = "One point is enough")]
         public void TheTargetFollowsWhoIsThere(int players, int points, int target) =>
             Assert.AreEqual(target, ProofMeter.TargetWith(players, points));
 

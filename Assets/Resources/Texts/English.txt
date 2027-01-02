@@ -11,6 +11,13 @@ Bank = BANK PHOTOS
 Refill = REFILL FILM
 Repair = HOLD TO REPAIR THE CAMERA
 RepairingNow = REPAIRING... {0}
+
+# In the middle of the viewfinder, with a broken camera.
+CameraBroken = CAMERA BROKEN
+TakeItToTheVan = The van can repair it
+BrokenForGood = It can't be repaired again, but photos can still be carried
+
+# More buttons that the prompt offers.
 StartTheVan = START THE VAN
 StayAtTheVan = STAY HERE UNTIL IT STARTS
 BackToMenu = BACK TO THE MENU
@@ -219,6 +226,7 @@ ScoreReason.Yogurt = YOGURT!
 ScoreReason.SunFlare = SUN FLARE
 ScoreReason.WindowGlare = WINDOW GLARE
 ScoreReason.TooDark = TOO DARK
+ScoreReason.SamePhoto = THE SAME PHOTO
 
 # What the photographers throw, on the strips of paper in the corner.
 DistractionKind.Toy = SQUEAKY TOY
@@ -247,7 +255,7 @@ StudioTitle = THE STUDIO
 CameraRow = Camera
 ToTheForest = TO THE FOREST!
 HostDecides = The host says when to pack
-PackTheBags = PACK THE BAGS
+ContinueToTheBags = CONTINUE TO THE BAGS
 PackingTitle = PACK YOUR BAG
 Ready = READY!
 NotReady = WAIT, NOT YET

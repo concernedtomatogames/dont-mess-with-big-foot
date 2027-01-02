@@ -4,19 +4,19 @@ using UnityEngine;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// A whole match from the van to the newspaper, with a faster clock. "full-match": the bots win. With three or more players the
-    /// last one goes away and comes back in the middle of it, and the second one's computer freezes until the host loses them.
-    /// "full-match-loss": the day is so short that nobody can win. The scenario "core-loop" is a match at normal speed.
+    /// A whole match from the van to the newspaper. "full-match": the bots win, if he doesn't break every camera before. With three or
+    /// more players the last one goes away and comes back in the middle of it, and the second one's computer freezes until the host
+    /// loses them. "full-match-loss": the day is so short that nobody can win. In the scenario "core-loop" nobody has distractions
+    /// and there is no dog.
     /// </summary>
     public sealed class FullMatchScenario : Scenario
     {
-        const float LongestMatch = 500f;
-        // A day of 12 minutes lasts 8, and 80 seconds if they have to lose. In 2 minutes they sometimes won.
-        const float FastDay = 1.5f;
+        const float LongestMatch = 780f;
+        // A day of 12 minutes lasts 80 seconds if they have to lose. In 2 minutes they sometimes won.
         const float ShortDay = 9f;
         // In hours. The news that the time is up can be a moment faster than the clock of the others.
         const float ClocksDiffer = 0.05f;
-        // Two bots can win this one, but not always before the fast clock says 3 a.m.
+        // Two bots can win this one, but not always before the clock says 3 a.m.
         const int HardestLevel = 5;
         const float LeavesAt = 15f;
         const float AwayFor = 30f;
@@ -43,7 +43,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntilSmooth();
             if (test.Player == 0)
             {
-                MatchClock.Current.Set(MatchClock.Current.Hour, MatchClock.Current.HoursPerSecond * (win ? FastDay : ShortDay));
+                MatchClock.Current.Set(MatchClock.Current.Hour, MatchClock.Current.HoursPerSecond * (win ? 1f : ShortDay));
             }
 
             bool someoneMisses = win && test.Players > 2;
@@ -85,7 +85,7 @@ namespace DontMess.Playtest
             MatchFlow flow = MatchFlow.Current;
             ProofMeter meter = ProofMeter.Current;
             Debug.Log($"Playtest: {flow.Stage} {flow.Why} at {MatchClock.Current.Hour:0.0} with {meter.Count} photos and {meter.Points} points. {before}{hunter.Story}");
-            if (win && !(flow.Why == LossReason.OutOfTime && MatchLevel.Current.Number == HardestLevel))
+            if (win && flow.Why != LossReason.NoCameras && !(flow.Why == LossReason.OutOfTime && MatchLevel.Current.Number == HardestLevel))
             {
                 test.Check(meter.Points >= meter.Target, "a full meter");
                 test.Check(!someoneMisses || Photographer.All.Count == test.Players - 1, "everyone but the one who was lost, not " + Photographer.All.Count);

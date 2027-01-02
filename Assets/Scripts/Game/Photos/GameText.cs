@@ -45,6 +45,9 @@ namespace DontMess
         public static string Bank => Get();
         public static string Refill => Get();
         public static string Repair => Get();
+        public static string CameraBroken => Get();
+        public static string TakeItToTheVan => Get();
+        public static string BrokenForGood => Get();
         public static string TurnOnTv => Get();
         public static string ProofMeter => Get();
         public static string ToTheVan => Get();
@@ -64,7 +67,7 @@ namespace DontMess
         public static string StudioTitle => Get();
         public static string CameraRow => Get();
         public static string ToTheForest => Get();
-        public static string PackTheBags => Get();
+        public static string ContinueToTheBags => Get();
         public static string PackingTitle => Get();
         /// <summary>The button of whoever has packed, and the stamp that the others see.</summary>
         public static string Ready => Get();

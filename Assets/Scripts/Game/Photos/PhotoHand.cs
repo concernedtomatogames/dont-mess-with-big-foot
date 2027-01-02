@@ -35,7 +35,7 @@ namespace DontMess
 
         public PhotoInfo this[int index] => carried[index];
 
-        /// <summary>They are looking at their photos, to choose one. Everyone knows.</summary>
+        /// <summary>They are looking at their photos, to choose one, while they hold the button. Everyone knows.</summary>
         public bool IsLooking
         {
             get => looking.Value;
@@ -185,15 +185,16 @@ namespace DontMess
             }
 
             PlayerControls controls = movement.Controls;
-            if (cameraInHand.IsRaised || carried.Count == 0 || distractions.IsHolding)
+            bool wantsToLook = controls.Photos.IsPressed() && !cameraInHand.IsRaised && carried.Count > 0 && !distractions.IsHolding;
+            if (wantsToLook != IsLooking)
             {
-                IsLooking = false;
-            }
-            else if (controls.Photos.WasPressedThisFrame())
-            {
-                IsLooking = !IsLooking;
-                Chosen = WorstOf(carried);
-                Effects.PlayAt(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
+                IsLooking = wantsToLook;
+                if (IsLooking)
+                {
+                    Chosen = WorstOf(carried);
+                }
+
+                Effects.PlayAt(art.paperSlide, transform.position + Vector3.up * 1.5f, IsLooking ? 0.5f : 0.3f);
             }
 
             FindInReach();
@@ -206,13 +207,11 @@ namespace DontMess
             if (CanBank && controls.Interact.WasPressedThisFrame())
             {
                 BankRpc();
-                IsLooking = false;
                 Effects.PlayAt(art.paperSlide, transform.position + Vector3.up * 1.5f, 0.5f);
             }
             else if (InReach != null && controls.Interact.WasPressedThisFrame())
             {
                 PickUpRpc(InReach.Photo.Id, IsLooking ? carried[Chosen].Id : 0);
-                IsLooking = false;
             }
 
             ShowPrompt(controls);
@@ -288,7 +287,7 @@ namespace DontMess
 
         /// <summary>Puts a new photo in the owner's hand and sends its image to the others.</summary>
         /// <param name="yogurt">What is on the lens, or null if it is clean.</param>
-        public PhotoPrint Take(PhotoScore score, RenderTexture image, YogurtLens yogurt)
+        public PhotoPrint Take(PhotoScore score, in PhotoView view, RenderTexture image, YogurtLens yogurt)
         {
             var photo = new PhotoInfo
             {
@@ -299,6 +298,7 @@ namespace DontMess
                 ShowsBigFoot = score.Base > 0,
                 IsBullseye = score.Has(ScoreReason.Bullseye),
                 IsNight = score.IsNight,
+                View = view,
             };
             PhotoPrint print = PhotoAlbum.PrintOf(art, photo);
             print.SetPicture(image);
@@ -391,7 +391,7 @@ namespace DontMess
             int index = IndexOf(id);
             if (rpc.Receive.SenderClientId == OwnerClientId && index >= 0)
             {
-                LetGo(index, InFront());
+                LetGo(index, Thrown(), true);
             }
         }
 
@@ -486,12 +486,25 @@ namespace DontMess
 
         Vector3 InFront() => transform.position + transform.rotation * new Vector3(Random.Range(-0.35f, 0.1f), 0f, Random.Range(0.9f, 1.2f));
 
-        void LetGo(int index, Vector3 place)
+        // Far enough to see it turn, and near enough to pick it up again without a step. Never through a wall.
+        Vector3 Thrown()
+        {
+            Vector3 way = transform.rotation * new Vector3(Random.Range(-0.15f, 0.15f), 0f, 1f).normalized;
+            float far = Random.Range(1.6f, 2f);
+            if (Physics.Raycast(transform.position + 1.1f * Vector3.up, way, out RaycastHit wall, far + 0.3f, 1 << Layers.World, QueryTriggerInteraction.Ignore))
+            {
+                far = Mathf.Max(wall.distance - 0.3f, 0.1f);
+            }
+
+            return transform.position + far * way;
+        }
+
+        void LetGo(int index, Vector3 place, bool isThrown = false)
         {
             PhotoInfo photo = carried[index];
             carried.RemoveAt(index);
             photo.Moves++;
-            DroppedPhoto.Drop(droppedPhoto, photo, transform.position + transform.rotation * new Vector3(-0.2f, 1.1f, 0.35f), place);
+            DroppedPhoto.Drop(droppedPhoto, photo, transform.position + transform.rotation * new Vector3(-0.2f, 1.1f, 0.35f), place, isThrown);
         }
 
         /// <summary>The one with the fewest points. Of two equal ones, the oldest.</summary>

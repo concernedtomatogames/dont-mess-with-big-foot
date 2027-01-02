@@ -205,7 +205,7 @@ namespace DontMess
                 if (Viewfinder.Current.IsVisible)
                 {
                     Vector2? sun = PhotoLight.TryFindSun(Camera.main, out Vector2 place) ? place : null;
-                    Viewfinder.Current.ShowCamera(film.Left, damage.Cracks, flash.IsOn, sun);
+                    Viewfinder.Current.ShowCamera(film.Left, damage.Cracks, damage.CanBeRepaired, flash.IsOn, sun);
                 }
             }
         }
@@ -215,12 +215,13 @@ namespace DontMess
             PhotoFacts facts = BigFootBody.Current != null ? BigFootBody.Current.Look(view) : default;
             facts.Stance = movement.Stance;
             facts.Shaking = Model.Shaking;
-            facts.TimesBanked = ProofMeter.Current != null ? ProofMeter.Current.TimesBanked(facts.Activity) : 0;
+            facts.TimesSeen = PhotoRepeats.TimesSeen(facts.Activity, OwnerClientId);
             YogurtLens yogurt = YogurtLens.Current != null && YogurtLens.Current.IsDirty ? YogurtLens.Current : null;
             facts.YogurtOnLens = yogurt != null;
             facts.Night = PhotoLight.IsNight;
             facts.TooDark = PhotoLight.IsTooDark(PhotoLight.Hour, flash.IsOn, facts.Distance, Model.FlashRange);
             facts.SunInLens = PhotoLight.TryFindSun(view, out Vector2 sun);
+            facts.PointsOfTheSame = PhotoRepeats.PointsOfTheSame(facts.View, facts.Activity, facts.Night, OwnerClientId, rules);
             LastScore = PhotoScore.Of(facts, rules);
 
             Vector2 blur = movement.Stance switch
@@ -231,7 +232,7 @@ namespace DontMess
             };
             RenderTexture image = PhotoCapture.Take(view, art.capture, blur * Model.Shaking, facts.SunInLens ? sun : null);
             film.Use();
-            PhotoPrint print = hand.Take(LastScore, image, yogurt);
+            PhotoPrint print = hand.Take(LastScore, facts.View, image, yogurt);
             shotAt = Time.time;
             PlayShutter(flash.IsOn);
             ShutterRpc(flash.IsOn);

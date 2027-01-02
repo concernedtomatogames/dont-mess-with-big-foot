@@ -110,9 +110,11 @@ namespace DontMess.Playtest
 
             // Choose the worst one of the hand, and swap it for the one on the ground.
             ulong worst = Enumerable.Range(0, 3).Select(i => hand[i]).OrderBy(one => one.Points).First().Id;
-            yield return test.Bot.Tap(BotButton.Photos);
-            test.Check(hand.IsLooking && hand[hand.Chosen].Id == worst, "to start with the worst photo");
+            test.Bot.Press(BotButton.Photos);
+            yield return test.WaitUntil(() => hand.IsLooking, 0.5f, "to look at the photos");
+            test.Check(hand[hand.Chosen].Id == worst, "to start with the worst photo");
             yield return test.Wait(0.5f);
+            test.Check(hand.IsLooking, "to go on looking while the button is down");
             yield return test.Shot("looking");
             yield return test.LookAt(DroppedPhoto.All[0].transform.position);
             yield return test.WaitUntil(() => hand.InReach != null && Prompt.Current.Action == GameText.Swap, 1f, "the offer to swap");
@@ -122,15 +124,23 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => DroppedPhoto.All.Count == 1 && DroppedPhoto.All[0].Photo.Id == worst, 1f, "to swap them");
             test.Check(hand.Count == 3 && hand.IndexOf(worst) < 0, "the other photo in the hand");
 
-            // Drop another one on purpose.
-            yield return test.Bot.Tap(BotButton.Photos);
+            // Throw another one on purpose, a little to the front.
+            test.Check(hand.IsLooking, "to still look at the photos");
             yield return test.Bot.Tap(BotButton.Next);
             ulong chosen = hand[hand.Chosen].Id;
             yield return test.Bot.Tap(BotButton.Primary);
             yield return test.WaitUntil(() => hand.Count == 2 && hand.IndexOf(chosen) < 0, 1f, "to drop the chosen one");
             test.Check(DroppedPhoto.All.Count == 2, "two photos on the ground");
-            yield return test.Bot.Tap(BotButton.Photos);
-            test.Check(!hand.IsLooking, "to put the photos back");
+            DroppedPhoto thrown = DroppedPhoto.Find(chosen);
+            yield return test.WaitUntil(() => thrown.Flown > 0.3f, 1f, "it to fly");
+            test.Check(thrown.IsFalling && Vector3.Angle(thrown.Facing, Vector3.up) < 20f, "a photo that flies face up");
+            yield return test.Shot("thrown");
+            yield return test.WaitUntil(() => !thrown.IsFalling, 1f, "it to land");
+            Vector3 away = thrown.transform.position - me.transform.position;
+            away.y = 0f;
+            test.Check(away.magnitude is > 1.2f and < 2.4f && Vector3.Angle(away, me.transform.forward) < 25f, "it to land a step ahead, not " + away.magnitude + " m away");
+            test.Bot.Release(BotButton.Photos);
+            yield return test.WaitUntil(() => !hand.IsLooking, 0.5f, "to put the photos back");
 
             // Half of him out of the photo. It must cost points, and show it.
             Place(me, bigFoot, new Vector3(1.6f, 0f, 6.4f));

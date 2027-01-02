@@ -60,10 +60,10 @@ namespace DontMess.Tests
             CollectionAssert.AreEqual(Levels(), Enumerable.Range(0, levels.arraySize).Select(i => levels.GetArrayElementAtIndex(i).objectReferenceValue).ToArray());
         }
 
-        [TestCase(1, 1f, 3000)]
-        [TestCase(1, 1.2f, 3600)]
-        [TestCase(2, 1.4f, 6300)]
-        [TestCase(4, 2f, 15000)]
+        [TestCase(1, 1f, 6000)]
+        [TestCase(1, 1.2f, 7200)]
+        [TestCase(2, 1.4f, 12600)]
+        [TestCase(4, 2f, 30000)]
         public void TheTargetGrowsWithTheLevel(int players, float level, int target)
         {
             Assert.AreEqual(target, ProofMeter.TargetFor(players, level));

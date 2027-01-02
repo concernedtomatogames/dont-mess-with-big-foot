@@ -34,13 +34,15 @@ namespace DontMess.Editor
             Heading(studio, "Title", nameof(GameText.StudioTitle));
             Fields.Set(page, "levelRow", MakeOption(studio, "Level", nameof(GameText.LevelRow), 0));
             Fields.Set(page, "levelNote", RowNote(studio, "LevelNote", 1));
-            (Button go, Text goLabel) = ChangingButton(studio, "Go", nameof(GameText.PackTheBags), 2);
+            Fields.Set(menu, "characterButton", SmallButton(studio, "Character", nameof(GameText.YourCharacter), 2));
+            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 3));
+            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 4));
+            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 5));
+            // Apart from the others, because nothing goes on without it.
+            (Button go, Text goLabel) = ChangingButton(studio, "Go", nameof(GameText.ContinueToTheBags), 6.8f);
+            MakePrimary(go);
             Fields.Set(page, "goButton", go);
             Fields.Set(page, "goLabel", goLabel);
-            Fields.Set(menu, "characterButton", SmallButton(studio, "Character", nameof(GameText.YourCharacter), 3));
-            Fields.Set(menu, "albumsButton", SmallButton(studio, "Albums", nameof(GameText.AlbumsTitle), 4));
-            Fields.Set(menu, "studioSettingsButton", SmallButton(studio, "Settings", nameof(GameText.Settings), 5));
-            Fields.Set(menu, "studioLeaveButton", SmallButton(studio, "Leave", nameof(GameText.LeaveGroup), 6));
             // Over the title.
             Text address = RowNote(studio, "HostAddress", -3);
             Fields.Set(menu, "studioAddress", address.transform.parent.gameObject);
@@ -122,7 +124,7 @@ namespace DontMess.Editor
 
         /// <summary>A button whose words change.</summary>
         /// <param name="key">What it says in the scene, before the game writes on it.</param>
-        internal static (Button, Text) ChangingButton(Transform page, string name, string key, int row)
+        internal static (Button, Text) ChangingButton(Transform page, string name, string key, float row)
         {
             Button button = SmallButton(page, name, key, row);
             Object.DestroyImmediate(button.GetComponentInChildren<GameLabel>());

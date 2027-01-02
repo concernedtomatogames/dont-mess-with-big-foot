@@ -5,13 +5,11 @@ using UnityEngine;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// Bigfoot celebrates near the van. Everyone takes a photo and banks it, then fills their hands and banks again, until
-    /// the meter is full and the finale begins.
+    /// Bigfoot celebrates near the van. Everyone takes a photo and banks it. The same photo again is worth nothing, and one with
+    /// more zoom is, but less. They bank both, and when the meter is full the finale begins.
     /// </summary>
     public sealed class PhotoAndBankScenario : Scenario
     {
-        const int MaxRounds = 5;
-
         // On the path, in front of where the players appear.
         static readonly Vector3 Stage = new(-4f, 0f, -91.5f);
 
@@ -39,7 +37,7 @@ namespace DontMess.Playtest
 
             // The first photo. Away from the van, the button does nothing.
             Vector3 start = Photographer.Local.transform.position;
-            yield return TakePhotos(test, bigFoot, 1, false);
+            yield return TakePhoto(test, bigFoot, 0, null);
             yield return test.WaitUntil(() => Hands().All(one => one.Count == 1), 15f, "a photo in every hand");
             yield return test.Bot.Tap(BotButton.Interact);
             yield return test.Wait(0.5f);
@@ -64,22 +62,24 @@ namespace DontMess.Playtest
             string words = GameText.Number(points) + " / " + GameText.Number(meter.Target);
             test.Check(ProofBar.Current.Words == words, "the bar to say " + words + ", not " + ProofBar.Current.Words);
 
-            for (int round = 0; !meter.IsFull; round++)
+            yield return test.GoTo(new Vector2(start.x, start.z));
+            yield return TakePhoto(test, bigFoot, 0, ScoreReason.SamePhoto);
+            yield return test.WaitUntil(() => ScoreFeedback.Current.IsComplete, 4f, "the whole score");
+            yield return test.Wait(0.4f);
+            yield return test.Shot("same-photo");
+            yield return TakePhoto(test, bigFoot, 2, ScoreReason.SeenIt);
+            yield return test.WaitUntil(() => Hands().All(one => one.Count == 2), 20f, "two photos in every hand");
+            points += Hands().Sum(one => one[0].Points + one[1].Points);
+            test.Check(Hands().All(one => one[0].Points == 0 && one[1].Points > 0), "one that is worth nothing and a new one in every hand");
+            yield return test.GoTo(atVan);
+            yield return test.WaitUntil(() => hand.CanBank, 1f, "the offer to bank");
+            yield return test.Bot.Tap(BotButton.Interact);
+            yield return test.WaitUntil(() => meter.Count == 3 * test.Players, 10f, "every photo in the van");
+            test.Check(meter.Points == points && !meter.IsFull, points + " points in the meter, not " + meter.Points);
+            yield return test.Wait(1f);
+            if (test.Player == 0)
             {
-                test.Check(round < MaxRounds, "to fill it in " + MaxRounds + " rounds, but the meter has " + meter.Points);
-                yield return test.GoTo(new Vector2(start.x, start.z));
-                yield return TakePhotos(test, bigFoot, PhotoHand.MaxPhotos, true);
-                // Together, so nobody misses the end while they take photos.
-                int before = meter.Count;
-                yield return test.WaitUntil(() => meter.Count > before || Hands().All(one => one.Count == PhotoHand.MaxPhotos), 20f, "full hands");
-                yield return test.GoTo(atVan);
-                yield return test.WaitUntil(() => hand.CanBank || meter.IsFull, 1f, "the offer to bank");
-                if (hand.CanBank)
-                {
-                    yield return test.Bot.Tap(BotButton.Interact);
-                }
-
-                yield return test.WaitUntil(() => meter.IsFull || Hands().All(one => one.Count == 0), 10f, "every photo in the van");
+                EndOfMatch.FillMeter();
             }
 
             // The end of the hunt. The scenario "finale" goes on from here.
@@ -94,25 +94,30 @@ namespace DontMess.Playtest
             yield return test.Wait(1f);
         }
 
-        /// <param name="seen">If a photo of the same thing is already in the van.</param>
-        static IEnumerator TakePhotos(PlaytestRunner test, BigFoot bigFoot, int count, bool seen)
+        /// <param name="zoom">How many steps.</param>
+        /// <param name="expected">The reason why it is worth less, or null if it is a new one.</param>
+        static IEnumerator TakePhoto(PlaytestRunner test, BigFoot bigFoot, int zoom, ScoreReason? expected)
         {
             var camera = Photographer.Local.GetComponent<CameraInHand>();
             test.Bot.Press(BotButton.Crouch);
             test.Bot.Press(BotButton.RaiseCamera);
-            yield return test.WaitUntil(() => camera.IsAtTheEye, 1f, "the camera at the eye");
-            for (int i = 0; i < count; i++)
+            yield return test.WaitUntil(() => camera.IsAtTheEye && !camera.IsLensBusy, 2f, "the lens to open");
+            for (int i = 0; i < zoom; i++)
             {
-                yield return test.WaitUntil(() => !camera.IsLensBusy, 2f, "the lens to open");
-                yield return test.LookAt(bigFoot.transform.position + 1.5f * Vector3.up);
-                PhotoScore before = camera.LastScore;
-                yield return test.Bot.Tap(BotButton.Primary);
-                yield return test.WaitUntil(() => camera.LastScore != before, 0.5f, "a photo");
-                PhotoScore score = camera.LastScore;
-                test.Check(score.Points > 0 && score.Activity == BigFootActivity.Celebrating, "a photo of him celebrating, not " + score.Activity);
-                test.Check(score.Lines.Any(one => one.Reason == ScoreReason.SeenIt) == seen, seen ? "SEEN IT on the photo" : "a new photo");
+                yield return test.Bot.Tap(BotButton.Next);
             }
 
+            yield return test.LookAt(bigFoot.transform.position + 1.5f * Vector3.up);
+            yield return test.Wait(0.3f);
+            PhotoScore before = camera.LastScore;
+            yield return test.Bot.Tap(BotButton.Primary);
+            yield return test.WaitUntil(() => camera.LastScore != before, 0.5f, "a photo");
+            PhotoScore score = camera.LastScore;
+            string lines = string.Join(", ", score.Lines.Select(one => one.Reason));
+            test.Check(score.Activity == BigFootActivity.Celebrating && score.Base > 0, "a photo of him celebrating, not " + score.Activity);
+            test.Check(score.Has(ScoreReason.SamePhoto) == (expected == ScoreReason.SamePhoto)
+                && score.Has(ScoreReason.SeenIt) == (expected == ScoreReason.SeenIt), (expected?.ToString() ?? "a new photo") + ", not " + lines);
+            test.Check(score.Points > 0 != (expected == ScoreReason.SamePhoto), "the right points, not " + score.Points);
             test.Bot.ReleaseEverything();
             yield return null;
         }

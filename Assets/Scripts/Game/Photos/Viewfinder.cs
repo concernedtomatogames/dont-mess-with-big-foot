@@ -13,6 +13,9 @@ namespace DontMess
         const float ClosedAt = 0.09f;
         const float OpensAt = 0.68f;
         const float FirstLookTime = 0.16f;
+        /// <summary>The note of a broken camera grows and shrinks this much, this many times per second.</summary>
+        const float NotePulse = 0.035f;
+        const float PulsesPerSecond = 1.1f;
 
         static readonly int Closed = Shader.PropertyToID("_Closed");
         static readonly int Sun = Shader.PropertyToID("_Sun");
@@ -29,6 +32,9 @@ namespace DontMess
         [SerializeField] Image flashIcon;
         [Tooltip("One for each hit.")]
         [SerializeField] RawImage[] cracks;
+        [Tooltip("In the middle while the camera is broken: what happened and what to do.")]
+        [SerializeField] CanvasGroup brokenNote;
+        [SerializeField] Text brokenAdvice;
 
         Canvas canvas;
         Material material;
@@ -37,6 +43,9 @@ namespace DontMess
         int shownFilm = -1;
 
         public bool IsVisible => canvas.enabled;
+
+        /// <summary>What the note of a broken camera says to do, or nothing. For the playtests.</summary>
+        public string Advice => canvas.enabled && brokenNote.gameObject.activeSelf ? brokenAdvice.text : "";
 
         void Awake()
         {
@@ -88,6 +97,8 @@ namespace DontMess
             zoomLabel.canvasRenderer.SetAlpha(1f - closed);
             filmLabel.canvasRenderer.SetAlpha(1f - closed);
             flashIcon.canvasRenderer.SetAlpha(1f - closed);
+            brokenNote.alpha = 1f - closed;
+            brokenNote.transform.localScale = Vector3.one * (1f + NotePulse * Mathf.Sin(shownFor * PulsesPerSecond * 2f * Mathf.PI));
             float rounded = Mathf.Round(zoom * 10f) / 10f;
             if (!Mathf.Approximately(rounded, shownZoom))
             {
@@ -97,8 +108,9 @@ namespace DontMess
         }
 
         /// <summary>The condition of the camera. Call it after <see cref="Show"/>.</summary>
+        /// <param name="canBeRepaired">The van can still repair it.</param>
         /// <param name="sun">Where the sun is in the photo, if it is in it.</param>
-        public void ShowCamera(int film, int damage, bool flash, Vector2? sun)
+        public void ShowCamera(int film, int damage, bool canBeRepaired, bool flash, Vector2? sun)
         {
             if (film != shownFilm)
             {
@@ -111,6 +123,17 @@ namespace DontMess
             for (int i = 0; i < cracks.Length; i++)
             {
                 cracks[i].enabled = i < damage;
+            }
+
+            bool isBroken = damage >= CameraDamage.Most;
+            if (isBroken != brokenNote.gameObject.activeSelf)
+            {
+                brokenNote.gameObject.SetActive(isBroken);
+            }
+
+            if (isBroken)
+            {
+                brokenAdvice.text = canBeRepaired ? GameText.TakeItToTheVan : GameText.BrokenForGood;
             }
 
             material.SetVector(Sun, ForShader(sun));

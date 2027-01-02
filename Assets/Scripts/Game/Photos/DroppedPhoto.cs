@@ -10,6 +10,11 @@ namespace DontMess
     public sealed partial class DroppedPhoto : NetworkBehaviour, IReportsFacts
     {
         const float FallTime = 0.75f;
+        /// <summary>The same for one that somebody throws on purpose, like a playing card.</summary>
+        const float ThrowTime = 0.8f;
+        const float ThrowTurns = 2f;
+        // How high it goes above the straight line between the hand and the ground.
+        const float ThrowRise = 0.45f;
         /// <summary>Bigger than in the hand, or nobody would find it in the grass.</summary>
         const float Scale = 2.4f;
         const float LiftTime = 0.15f;
@@ -23,7 +28,7 @@ namespace DontMess
 
         readonly NetworkVariable<PhotoInfo> photo = new();
         readonly NetworkVariable<Vector3> fallsFrom = new();
-
+        readonly NetworkVariable<bool> isThrown = new();
         readonly NetworkVariable<bool> ruined = new();
 
         float age;
@@ -37,14 +42,21 @@ namespace DontMess
         /// <summary>Bigfoot stomped on it. It stays there, but nobody can pick it up.</summary>
         public bool IsRuined => ruined.Value;
 
-        public bool IsFalling => age < FallTime;
+        /// <summary>How much of its way to the ground it has done, from 0 to 1.</summary>
+        public float Flown => Mathf.Clamp01(age / (isThrown.Value ? ThrowTime : FallTime));
+
+        /// <summary>Where its picture looks. For the playtests.</summary>
+        public Vector3 Facing => print.transform.forward;
+
+        public bool IsFalling => Flown < 1f;
 
         public static DroppedPhoto Find(ulong id) => Everything.Find(one => one.Photo.Id == id);
 
-        /// <summary>Only for the host. It lands on whatever is under the place, but never in the lake.</summary>
-        public static void Drop(NetworkObject prefab, PhotoInfo info, Vector3 from, Vector3 to)
+        /// <summary>Only for the host. It lands on whatever is under the place, but never in the water.</summary>
+        /// <param name="isThrown">On purpose, and not by a hit. It flies flat and face up.</param>
+        public static void Drop(NetworkObject prefab, PhotoInfo info, Vector3 from, Vector3 to, bool isThrown = false)
         {
-            to = Lake.Current != null ? Lake.Current.OutOfWater(to) : to;
+            to = Water.KeepDry(to);
             // The shore is higher than someone in the water.
             var above = new Vector3(to.x, Mathf.Max(from.y, to.y + 1f) + 0.6f, to.z);
             Vector3 up = Vector3.up;
@@ -61,6 +73,7 @@ namespace DontMess
             var dropped = instance.GetComponent<DroppedPhoto>();
             dropped.photo.Reset(info);
             dropped.fallsFrom.Reset(from);
+            dropped.isThrown.Reset(isThrown);
             instance.Spawn(true);
         }
 
@@ -123,11 +136,8 @@ namespace DontMess
         void Place()
         {
             Transform card = print.transform;
-            float fallen = Mathf.Clamp01(age / FallTime);
-            Vector3 place = Vector3.Lerp(fallsFrom.Value, transform.position, 1f - (1f - fallen) * (1f - fallen));
-            place.y = Mathf.Lerp(fallsFrom.Value.y, transform.position.y, fallen * fallen);
-            float swing = (1f - fallen) * Mathf.Sin(age * 13f + flutter);
-            Quaternion turn = transform.rotation * Quaternion.Euler(swing * 55f, swing * 30f, (1f - fallen) * 160f);
+            float fallen = Flown;
+            (Vector3 place, Quaternion turn) = isThrown.Value ? Spin(fallen) : Tumble(fallen);
             float size = Mathf.Lerp(1f, Scale, fallen);
 
             if (lift > 0f && Camera.main != null)
@@ -142,6 +152,23 @@ namespace DontMess
 
             card.SetPositionAndRotation(place, turn);
             card.localScale = Vector3.one * size;
+        }
+
+        (Vector3 place, Quaternion turn) Tumble(float fallen)
+        {
+            Vector3 place = Vector3.Lerp(fallsFrom.Value, transform.position, 1f - (1f - fallen) * (1f - fallen));
+            place.y = Mathf.Lerp(fallsFrom.Value.y, transform.position.y, fallen * fallen);
+            float swing = (1f - fallen) * Mathf.Sin(age * 13f + flutter);
+            return (place, transform.rotation * Quaternion.Euler(swing * 55f, swing * 30f, (1f - fallen) * 160f));
+        }
+
+        // In an arc, always with the picture up, and around like a record. It slows down and ends as it lies on the ground.
+        (Vector3 place, Quaternion turn) Spin(float flown)
+        {
+            Vector3 place = Vector3.Lerp(fallsFrom.Value, transform.position, 1f - Mathf.Pow(1f - flown, 1.5f));
+            place.y = Mathf.Lerp(fallsFrom.Value.y, transform.position.y, flown * flown) + 4f * ThrowRise * flown * (1f - flown);
+            float left = 1f - flown;
+            return (place, Quaternion.AngleAxis(-360f * ThrowTurns * left * left, Vector3.up) * transform.rotation);
         }
     }
 }

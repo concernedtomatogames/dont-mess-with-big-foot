@@ -26,6 +26,9 @@ When it is done, mark it `[x]`. Rejected ones stay here with the reason, so nobo
 | Slips on a banana | 10 photographers and 2 times Bigfoot, of 45 bananas |
 | Times that somebody turned his TV on | 1 |
 
+With the target and the repeats of 2027-01-01 (G1 and G13), two bots win between 11 a.m. and noon. One alone always lost, in 4
+matches, because its only repair was used up and the camera broke again.
+
 **Read it with care.** The bots always know where Bigfoot is, aim well and don't get scared, so they are faster than people. They
 also don't dodge, hide or talk. What people would do in each case is the common sense of the agents, not a measurement.
 
@@ -33,17 +36,17 @@ also don't dodge, hide or talk. What people would do in each case is the common 
 
 The five that would change most for the least work:
 
-1. **G1** The proof target is too low: most matches end in the morning.
+1. **G1** The proof target is too low: most matches end in the morning. Done.
 2. **G20** Plain yogurt flies too slowly from far away.
-3. **G13** Three photos of the same thing in one hand all pay in full.
+3. **G13** Three photos of the same thing in one hand all pay in full. Done.
 4. **G41** The special yogurts come too late.
 5. **G29** Bananas punish friends more than Bigfoot.
 
 ## 1. The shape of the match
 
-- [ ] **G1** `S` Raise the proof target, to about 6,000 for one player and 3,000 for each extra one, and measure again. *Why:*
+- [x] **G1** `S` Raise the proof target, to about 6,000 for one player and 3,000 for each extra one, and measure again. *Why:*
   two bots win at 9 a.m. The whole day cycle, the special yogurts, the flash and his best moments are after that, so most of the
-  game is never seen.
+  game is never seen. Asked by Santiago. Done in 2.8.
 - [ ] **G2** `M` Ask for variety too: the meter only fills to the end with photos of at least three different activities. *Why:*
   now the best plan is to annoy him next to the lake and photograph him running and celebrating. His daily life, which is the
   heart of the game, is optional.
@@ -78,9 +81,9 @@ The five that would change most for the least work:
 
 ## 4. Taking photos
 
-- [ ] **G13** `S` Count the photos in the hand for SEEN IT, and not only the ones in the van. *Why:* three photos of him
+- [x] **G13** `S` Count the photos in the hand for SEEN IT, and not only the ones in the van. *Why:* three photos of him
   celebrating, taken one after another, all pay in full if they are delivered together. That is the opposite of waiting for a
-  rare moment.
+  rare moment. Asked by Santiago. Done in 1.10, and practically the same photo is worth nothing now.
 - [ ] **G14** `S` Give 8 to 10 shots instead of 15, and the Zoom camera 6. *Why:* nobody ever used more than 6 shots of a full
   camera, so film decides nothing. With less, each click is a small bet, as the GDD wants.
 - [ ] **G15** `S` Celebrating should pay 150 instead of 250. *Why:* he celebrates a fifth of the match, in the open, standing
@@ -116,7 +119,8 @@ The five that would change most for the least work:
 - [ ] **G26** `M` Something to do on the ground: shout, wave to attract him, or roll to one side. *Why:* three to five seconds
   of waiting, every 15 seconds in a bad match, is the part that people will complain about.
 - [ ] **G27** `S` Scatter the photos in the direction of the flight, further for stronger yogurts. *Why:* now they fall around
-  the victim, who picks them all up. Having to choose which one to save, or asking a friend, is the better story.
+  the victim, who picks them all up. Having to choose which one to save, or asking a friend, is the better story. Santiago
+  thought of photos that an explosive yogurt ruins. This one costs as much, but people can still do something about it.
 - [ ] **G28** `S` Helping someone stand up halves the time on the ground. *Why:* it is the simplest cooperation there is, and it
   brings the rescuer into danger too.
 

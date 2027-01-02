@@ -62,7 +62,7 @@ namespace DontMess
             levelNote.text = studio.Levels < GroupProgress.LevelCount && studio.Level == studio.Levels
                 ? GameText.AboutLevel(studio.Level) + " " + GameText.WinForNextLevel
                 : GameText.AboutLevel(studio.Level);
-            goLabel.text = studio.IsServer ? GameText.PackTheBags : GameText.HostDecides;
+            goLabel.text = studio.IsServer ? GameText.ContinueToTheBags : GameText.HostDecides;
             people.text = string.Join("     ", Enumerable.Range(0, studio.Count).Select(i =>
                 GameText.NameOf(studio[i].Name, studio[i].Slot) + ": " + GameText.Of(CameraModel.Of(studio[i].Camera).Item)));
 

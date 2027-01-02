@@ -20,6 +20,7 @@ namespace DontMess.Editor
 
         static readonly Color Highlight = ForestPalette.Parse("E8843C");
         internal static readonly Color Teal = ForestPalette.Parse("2F7F79");
+        static readonly Color BrightTeal = ForestPalette.Parse("37958E");
 
         public static void Build(GameObject holder, Session session, Transform view, StudioRoom room)
         {
@@ -436,19 +437,32 @@ namespace DontMess.Editor
         }
 
         /// <summary>One line of a page with many: lower than the others, and higher on the screen.</summary>
-        internal static Image Row(Transform parent, string name, float width, int row)
+        internal static Image Row(Transform parent, string name, float width, float row)
         {
             // Under the proof meter, which stays there during a match.
-            return Strip(parent, name, 262f - row * 90f, new Vector2(width, 84f), TiltOf(row) * 0.5f);
+            return Strip(parent, name, 262f - row * 90f, new Vector2(width, 84f), TiltOf(Mathf.FloorToInt(row)) * 0.5f);
         }
 
-        internal static Button SmallButton(Transform parent, string name, string key, int row)
+        internal static Button SmallButton(Transform parent, string name, string key, float row)
         {
             Image paper = Row(parent, name, 520f, row);
             Text label = Write(paper.transform, "Label", Chunky, 38, Brown, TextAnchor.MiddleCenter);
             Fill(label.rectTransform, 0f, 0f, 0f, 6f);
             Say(label, key);
             return Selectable<Button>(paper);
+        }
+
+        /// <summary>The one that goes on, when a page has other buttons too: bigger, and in its own color, also while it is chosen.</summary>
+        internal static void MakePrimary(Button button)
+        {
+            var paper = (RectTransform)button.transform;
+            paper.sizeDelta = new Vector2(600f, 104f);
+            KeepLeft(paper);
+            ColorBlock colors = button.colors;
+            colors.normalColor = Teal;
+            colors.highlightedColor = colors.selectedColor = BrightTeal;
+            button.colors = colors;
+            button.GetComponentInChildren<Text>().color = CameraInterface.Cream;
         }
 
         /// <summary>A row with a name on the left. Its value goes on the right side.</summary>

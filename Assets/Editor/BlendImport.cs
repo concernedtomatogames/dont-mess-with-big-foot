@@ -12,7 +12,7 @@ namespace DontMess.Editor
     public sealed class BlendImport : AssetPostprocessor
     {
         /// <summary>Change it whenever this class changes, or Unity keeps the models as they were.</summary>
-        public override uint GetVersion() => 15;
+        public override uint GetVersion() => 16;
 
         /// <summary>The gray-box photographer only has a body and a head to turn, too few bones for a Humanoid.</summary>
         const string StandIn = "Assets/Meshes/Characters/Photographer/Photographer.blend";
@@ -20,6 +20,7 @@ namespace DontMess.Editor
         /// <summary>Bigfoot's dog, Yogurt. Not a Humanoid: it walks on four legs. ArtSource/Dog/rig_dog.py makes its skeleton.</summary>
         const string Dog = "Assets/Meshes/Characters/dog.blend";
 
+        /// <summary>Its skeleton only turns its wheels. ArtSource/Van/build_van.py makes it.</summary>
         const string Van = "Assets/Meshes/Van.blend";
 
         /// <summary>Its skeleton only turns its wheels. ArtSource/Wheelchair/build_wheelchair.py makes it.</summary>
@@ -105,7 +106,7 @@ namespace DontMess.Editor
             }
             else
             {
-                importer.animationType = assetPath is StandIn or Wheelchair || Outfits.Contains(assetPath) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                importer.animationType = assetPath is StandIn or Wheelchair or Van || Outfits.Contains(assetPath) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
                 importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             }
 
@@ -150,6 +151,11 @@ namespace DontMess.Editor
             if (assetPath == Dog && model.TryGetComponent(out LODGroup dog))
             {
                 SetLevels(dog, DogLevelHeights, 0.0001f);
+            }
+
+            if (assetPath == Van && model.TryGetComponent(out LODGroup van))
+            {
+                SetLevels(van, LevelHeights, SmallestHeight);
             }
 
             // The bones already carry the turn of a mesh with a skeleton.

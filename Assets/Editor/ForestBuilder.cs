@@ -877,8 +877,8 @@ namespace DontMess.Editor
         }
 
         /// <summary>
-        /// Walls that nobody sees, right where the mountain, the cliff and the river stop people anyway. In the south players
-        /// turn around long before the wall.
+        /// Walls that nobody sees, right where the mountain and the cliff stop people anyway, and along the middle of the river.
+        /// Nobody gets that far: the water throws them out before, see River.cs, and in the south they turn around.
         /// </summary>
         void Edges()
         {
@@ -893,28 +893,31 @@ namespace DontMess.Editor
             }
 
             var cliff = new List<Vector2>();
-            var bank = new List<Vector2>();
+            var river = new List<Vector2>();
             for (float y = south - 6f; y <= north; y += step)
             {
                 cliff.Add(new Vector2(CliffEdge(Mathf.Clamp(y, south, layout.half.y - 4f)) + 0.6f, y));
-                // Up to the knees in the water.
-                bank.Add(new Vector2(Bank(y), y));
+                river.Add(new Vector2(MiddleOfRiver(y), y));
             }
 
             Wall(foot);
             Wall(cliff);
-            Wall(bank);
+            Wall(river);
             Wall(new List<Vector2> { new(west, south), new(east, south) });
 
-            float Bank(float y)
+            // It goes from north to south.
+            float MiddleOfRiver(float y)
             {
-                float x = layout.half.x;
-                while (ForestLayout.DistanceTo(layout.river, new Vector2(x, y)) > layout.riverHalf - 0.6f)
+                for (int i = 1; i < layout.river.Length; i++)
                 {
-                    x += 0.25f;
+                    (Vector2 from, Vector2 to) = (layout.river[i - 1], layout.river[i]);
+                    if (y >= to.y)
+                    {
+                        return Mathf.Lerp(to.x, from.x, Mathf.InverseLerp(to.y, from.y, y));
+                    }
                 }
 
-                return x;
+                return layout.river[^1].x;
             }
 
             void Wall(List<Vector2> line)
@@ -930,6 +933,14 @@ namespace DontMess.Editor
                     wall.AddComponent<BoxCollider>().size = new Vector3(0.6f, 24f, way.magnitude + 0.4f);
                 }
             }
+        }
+
+        /// <summary>Only the walls that nobody sees. Bigfoot's map ends before them, so it stays as it is.</summary>
+        public static void RenewEdges(Transform world)
+        {
+            Object.DestroyImmediate(world.Find("Edges").gameObject);
+            var builder = new ForestBuilder(world) { ground = world.Find("Ground").GetComponent<Collider>() };
+            builder.Edges();
         }
 
         void BakeNavMesh()

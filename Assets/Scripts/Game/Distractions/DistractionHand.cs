@@ -127,7 +127,7 @@ namespace DontMess
                 }
             }
 
-            if (controls.Photos.WasPressedThisFrame() && !cameraInHand.IsRaised)
+            if (controls.Photos.IsPressed() && !cameraInHand.IsRaised)
             {
                 Choose(-1);
             }

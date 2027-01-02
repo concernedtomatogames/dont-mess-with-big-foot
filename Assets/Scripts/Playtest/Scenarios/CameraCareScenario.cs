@@ -39,6 +39,7 @@ namespace DontMess.Playtest
             yield return test.Bot.Tap(BotButton.Primary);
             yield return test.Wait(0.3f);
             test.Check(camera.LastScore == last && film.IsEmpty, "no photo without film");
+            test.Check(Viewfinder.Current.Advice == "", "nothing about a broken camera");
             yield return test.Shot("no-film");
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => All<Film>().All(one => one.IsEmpty), 20f, "everyone to have no film");
@@ -93,6 +94,7 @@ namespace DontMess.Playtest
             yield return test.Bot.Tap(BotButton.Primary);
             yield return test.Wait(0.3f);
             test.Check(camera.LastScore == last && film.IsFull, "no photo with a broken camera");
+            test.Check(Viewfinder.Current.Advice == GameText.TakeItToTheVan, "to be told to take it to the van, not: " + Viewfinder.Current.Advice);
             yield return test.Shot("broken");
             test.Bot.ReleaseEverything();
 

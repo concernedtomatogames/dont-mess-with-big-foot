@@ -55,8 +55,10 @@ namespace DontMess.Playtest
 
             yield return TakePhotos(test, 2);
             yield return test.Wait(0.5f);
-            yield return test.Bot.Tap(BotButton.Photos);
+            test.Bot.Press(BotButton.Photos);
+            yield return test.WaitUntil(() => Of(0).IsLooking, 0.5f, "to look at the photos");
             yield return test.Bot.Tap(BotButton.Primary);
+            test.Bot.Release(BotButton.Photos);
             yield return test.WaitUntil(() => DroppedPhoto.All.Count == 1, 2f, "a photo on the ground");
             BigFoot bigFoot = BigFoot.Current;
             bigFoot.ThrowAt(bigFoot.transform.position + bigFoot.transform.forward * 7f, YogurtKind.Sticky);

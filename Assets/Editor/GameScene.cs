@@ -26,7 +26,7 @@ namespace DontMess.Editor
             ForestBuilder.Build(world);
 
             ForestLayout layout = ForestLayout.Load();
-            BuildLake(world, layout);
+            BuildWater(world, layout);
             var ground = world.Find("Ground").GetComponent<Collider>();
             Transform spawn = new GameObject("Spawn").transform;
             spawn.SetParent(world, false);
@@ -70,7 +70,7 @@ namespace DontMess.Editor
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             ForestLight.Apply(ForestPalette.Load());
             Transform world = GameObject.Find("/World").transform;
-            BuildLake(world, ForestLayout.Load());
+            BuildWater(world, ForestLayout.Load());
             ForestBuilder.FitBushes(world);
             ForestBuilder.RenewGardenAndVan(world);
             CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
@@ -97,28 +97,40 @@ namespace DontMess.Editor
             EditorSceneManager.SaveScene(scene);
         }
 
-        /// <summary>Only what the water of the lake does to people.</summary>
-        [MenuItem("Tools/Big Foot/Rebuild Lake In Scene")]
-        public static void RebuildLake()
+        /// <summary>Only what is seen with the camera at the eye.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Viewfinder In Scene")]
+        public static void RebuildViewfinder()
         {
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            BuildLake(GameObject.Find("/World").transform, ForestLayout.Load());
+            CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
 
-        static void BuildLake(Transform world, ForestLayout layout)
+        /// <summary>Only what the water of the lake and the river does to people, and the walls at the limits of the forest.</summary>
+        [MenuItem("Tools/Big Foot/Rebuild Water In Scene")]
+        public static void RebuildWater()
         {
-            GameObject water = world.Find("Lake").gameObject;
-            if (!water.TryGetComponent(out Lake lake))
-            {
-                lake = water.AddComponent<Lake>();
-            }
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Transform world = GameObject.Find("/World").transform;
+            BuildWater(world, ForestLayout.Load());
+            ForestBuilder.RenewEdges(world);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
 
-            ForestPalette palette = ForestPalette.Load();
+        static void BuildWater(Transform world, ForestLayout layout)
+        {
+            var lake = GetOrAdd<Lake>(world.Find("Lake").gameObject);
             lake.Fill(layout.lakeHalf);
-            Fields.Set(lake, "ground", world.Find("Ground").GetComponent<Collider>());
-            Fields.Set(lake, "drops", Yogurt.TintFor(ForestPalette.Parse(palette.waterShallow), ForestPalette.Parse(palette.yogurt)));
+            var river = GetOrAdd<River>(world.Find("River").gameObject);
+            river.Fill(layout.river, layout.riverHalf);
+            ForestPalette palette = ForestPalette.Load();
+            foreach (Water water in new Water[] { lake, river })
+            {
+                Fields.Set(water, "ground", world.Find("Ground").GetComponent<Collider>());
+                Fields.Set(water, "drops", Yogurt.TintFor(ForestPalette.Parse(palette.waterShallow), ForestPalette.Parse(palette.yogurt)));
+            }
         }
 
         /// <summary>Only the sky, the fog and the light.</summary>

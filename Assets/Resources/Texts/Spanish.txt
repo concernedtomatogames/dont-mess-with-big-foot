@@ -12,6 +12,13 @@ Bank = ENTREGAR LAS FOTOS
 Refill = RECARGAR PELÍCULA
 Repair = MANTENER PARA REPARAR LA CÁMARA
 RepairingNow = REPARANDO... {0}
+
+# In the middle of the viewfinder, with a broken camera.
+CameraBroken = CÁMARA ROTA
+TakeItToTheVan = Hay que repararla en la camioneta
+BrokenForGood = Ya no tiene arreglo, pero todavía se pueden llevar fotos
+
+# More buttons that the prompt offers.
 StartTheVan = ARRANCAR LA CAMIONETA
 StayAtTheVan = ESPERAR AL LADO HASTA QUE ARRANQUE
 BackToMenu = VOLVER AL MENÚ
@@ -215,11 +222,12 @@ ScoreReason.CutOff = CORTADA
 ScoreReason.OnlyAFoot = ¿ESO ES UN PIE?
 ScoreReason.Shaky = TEMBLOROSA
 ScoreReason.Blurry = BORROSA
-ScoreReason.SeenIt = REPETIDA
+ScoreReason.SeenIt = YA VISTO
 ScoreReason.Yogurt = ¡YOGUR!
 ScoreReason.SunFlare = SOL DE FRENTE
 ScoreReason.WindowGlare = REFLEJO
 ScoreReason.TooDark = MUY OSCURA
+ScoreReason.SamePhoto = ¡LA MISMA FOTO!
 
 # What the photographers throw, on the strips of paper in the corner.
 DistractionKind.Toy = JUGUETE CHILLÓN
@@ -248,7 +256,7 @@ StudioTitle = EL ESTUDIO
 CameraRow = Cámara
 ToTheForest = ¡AL BOSQUE!
 HostDecides = El anfitrión dice cuándo empacar
-PackTheBags = PREPARAR LAS MOCHILAS
+ContinueToTheBags = CONTINUAR A LAS MOCHILAS
 PackingTitle = LA MOCHILA
 Ready = ¡TODO LISTO!
 NotReady = ESPERAR, FALTA ALGO

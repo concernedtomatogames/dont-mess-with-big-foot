@@ -16,10 +16,11 @@ namespace DontMess.Playtest
         public static void FillMeter()
         {
             ulong author = Meter.Count > 0 ? Meter[Meter.Count - 1].Author : NetworkManager.ServerClientId;
-            // Worth less than any real one, so the best photo has an image.
+            // Worth less than the best real one, so the best photo has an image, and not many, because the bar counts them one by one.
+            int points = Mathf.Max(100, Meter.Best.Points - 1);
             for (uint number = 1000; !Meter.IsFull; number++)
             {
-                Meter.Bank(new PhotoInfo { Id = PhotoInfo.MakeId(author, number), Points = 50, Stars = 1 });
+                Meter.Bank(new PhotoInfo { Id = PhotoInfo.MakeId(author, number), Points = points, Stars = 2 });
             }
         }
 

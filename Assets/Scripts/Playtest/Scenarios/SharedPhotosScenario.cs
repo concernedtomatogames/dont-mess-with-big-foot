@@ -73,8 +73,10 @@ namespace DontMess.Playtest
             ulong first = Of(0)[0].Id;
             if (test.Player == 0)
             {
-                yield return test.Bot.Tap(BotButton.Photos);
+                test.Bot.Press(BotButton.Photos);
+                yield return test.WaitUntil(() => hand.IsLooking, 0.5f, "to look at the photos");
                 yield return test.Bot.Tap(BotButton.Primary);
+                test.Bot.Release(BotButton.Photos);
             }
 
             yield return test.WaitUntil(() => Of(0).Count == 0 && DroppedPhoto.Find(first) != null, 5f, "the first photo on the ground");
@@ -90,9 +92,10 @@ namespace DontMess.Playtest
             // The same photo for two. Whoever is late gets nothing, and nobody loses anything.
             if (test.Player == 1)
             {
-                yield return test.Bot.Tap(BotButton.Photos);
+                test.Bot.Press(BotButton.Photos);
+                yield return test.WaitUntil(() => hand.IsLooking, 0.5f, "to look at the photos");
                 yield return test.Bot.Tap(BotButton.Primary);
-                yield return test.Bot.Tap(BotButton.Photos);
+                test.Bot.Release(BotButton.Photos);
             }
 
             yield return test.WaitUntil(() => DroppedPhoto.All.Count == 1, 5f, "a photo for two");

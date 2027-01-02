@@ -8,8 +8,8 @@ namespace DontMess
 {
     /// <summary>
     /// What happens to someone who gets a yogurt: they fly and lie on the ground, seen from outside, and stand up with
-    /// yogurt on their lens. The lake throws people out in the same way, but it doesn't count as a hit and their lens stays as it
-    /// was. The host decides who falls and every computer shows it.
+    /// yogurt on their lens. The lake and the river throw people out in the same way, but it doesn't count as a hit and their lens
+    /// stays as it was. The host decides who falls and every computer shows it.
     /// </summary>
     [DefaultExecutionOrder(200)] // After PhotographerView has put the camera and the body where they normally go.
     [RequireComponent(typeof(PhotographerMovement))]
@@ -17,8 +17,8 @@ namespace DontMess
     {
         /// <summary>Seconds that plain yogurt keeps them down.</summary>
         public const float Plain = 3f;
-        /// <summary>Seconds that a fall into the lake keeps them down.</summary>
-        public const float InLake = 3f;
+        /// <summary>Seconds that a fall into the water keeps them down.</summary>
+        public const float InWater = 3f;
         /// <summary>After standing up, nobody can hit them for this long.</summary>
         public const float Protection = 3f;
 
@@ -46,10 +46,10 @@ namespace DontMess
         {
             /// <summary>How many times they were hit. 0 is never.</summary>
             public int Hits;
-            /// <summary>How many times they went into the lake.</summary>
+            /// <summary>How many times they went into the lake or the river.</summary>
             public int Swims;
-            /// <summary>The last fall was in the lake, and this is where they land.</summary>
-            public bool IsLake;
+            /// <summary>The last fall was into the water, and this is where they land.</summary>
+            public bool IsWater;
             public Vector3 Shore;
             /// <summary>Server time.</summary>
             public double At;
@@ -95,17 +95,17 @@ namespace DontMess
         /// <summary>How many times they were hit in this match.</summary>
         public int Hits => fall.Value.Hits;
 
-        /// <summary>How many times they went into the lake in this match.</summary>
+        /// <summary>How many times they went into the lake or the river in this match.</summary>
         public int Swims => fall.Value.Swims;
 
         /// <summary>How long the last fall keeps them down.</summary>
-        public float Seconds => fall.Value.IsLake ? InLake : YogurtRecipe.Stun(fall.Value.Kind);
+        public float Seconds => fall.Value.IsWater ? InWater : YogurtRecipe.Stun(fall.Value.Kind);
 
         /// <summary>Where their things fall.</summary>
-        public Vector3 Lands => IsStunned && fall.Value.IsLake ? fall.Value.Shore : transform.position;
+        public Vector3 Lands => IsStunned && fall.Value.IsWater ? fall.Value.Shore : transform.position;
 
         // The higher they go, the longer they fly.
-        float InTheAir => fall.Value.IsLake ? PhotographerMovement.TossTime : FlightTime * YogurtRecipe.Lift(fall.Value.Kind);
+        float InTheAir => fall.Value.IsWater ? PhotographerMovement.TossTime : FlightTime * YogurtRecipe.Lift(fall.Value.Kind);
 
         /// <summary>Seconds since the last fall, on this computer's clock of the match.</summary>
         public float Since => (float)(NetworkManager.ServerTime.Time - fall.Value.At);
@@ -153,14 +153,14 @@ namespace DontMess
         void Update()
         {
             // Also just after another fall: nobody stays in the water.
-            if (IsSpawned && IsServer && !IsStunned && Lake.Current != null && Lake.Current.IsIn(transform.position))
+            if (IsSpawned && IsServer && !IsStunned && Water.With(transform.position) is { } water)
             {
-                Vector3 shore = Lake.Current.ShoreFrom(transform.position);
+                Vector3 shore = water.ShoreFrom(transform.position);
                 Vector3 way = shore - transform.position;
                 way.y = 0f;
                 fall.Value = new Fall
                 {
-                    Hits = Hits, Swims = Swims + 1, IsLake = true, Shore = shore, At = NetworkManager.ServerTime.Time,
+                    Hits = Hits, Swims = Swims + 1, IsWater = true, Shore = shore, At = NetworkManager.ServerTime.Time,
                     Push = way.normalized, Kind = fall.Value.Kind,
                 };
                 GetComponent<PhotoHand>().ScatterAll();
@@ -186,17 +186,17 @@ namespace DontMess
                 return;
             }
 
-            if (now.IsLake)
+            if (now.IsWater)
             {
-                SyncEvents.Raise("player " + GetComponent<Photographer>().Slot + " in the lake, " + now.Swims);
-                if (YogurtSplash.Current != null && Lake.Current != null)
+                SyncEvents.Raise("player " + GetComponent<Photographer>().Slot + " in the water, " + now.Swims);
+                Vector3 feet = transform.position;
+                if (YogurtSplash.Current != null && Water.Around(feet) is { } water)
                 {
-                    Vector3 feet = transform.position;
-                    YogurtSplash.Current.SplashWater(new Vector3(feet.x, Lake.Current.Level, feet.z), now.Push, Lake.Current.Drops);
+                    YogurtSplash.Current.SplashWater(new Vector3(feet.x, water.Level, feet.z), now.Push, water.Drops);
                 }
             }
 
-            if (IsOwner && now.IsLake)
+            if (IsOwner && now.IsWater)
             {
                 movement.Toss(now.Shore);
             }
@@ -249,7 +249,7 @@ namespace DontMess
             // They fall on their back, so they turn away from the yogurt.
             Vector3 axis = Vector3.Cross(Vector3.up, push);
             float flight = Mathf.Clamp01(time / InTheAir);
-            float turns = 360f * (fall.Value.IsLake ? 1 : YogurtRecipe.Turns(fall.Value.Kind));
+            float turns = 360f * (fall.Value.IsWater ? 1 : YogurtRecipe.Turns(fall.Value.Kind));
             // Some whole turns and a quarter, fast at first.
             float angle = Mathf.Lerp(0f, turns + 90f, 1f - Mathf.Pow(1f - flight, 1.7f));
             float rise = Mathf.SmoothStep(0f, 1f, (time - (Seconds - RiseTime)) / RiseTime);
@@ -313,7 +313,7 @@ namespace DontMess
         {
             float behind = Quaternion.LookRotation(-fall.Value.Push).eulerAngles.y;
             Vector3 starts = transform.position + Vector3.up * 0.8f;
-            Vector3 lies = fall.Value.IsLake
+            Vector3 lies = fall.Value.IsWater
                 ? fall.Value.Shore + Vector3.up * 0.8f
                 : starts + fall.Value.Push * (FlightLength * YogurtRecipe.Push(fall.Value.Kind) * YogurtRecipe.Lift(fall.Value.Kind));
             float best = 0f;

@@ -29,8 +29,11 @@ namespace DontMess
         public bool Night;
         /// <summary>It is night, and the flash is off or doesn't reach him.</summary>
         public bool TooDark;
-        /// <summary>How many photos of the same activity the group already banked.</summary>
-        public int TimesBanked;
+        /// <summary>How many photos of the same activity there are already, see <see cref="PhotoRepeats"/>.</summary>
+        public int TimesSeen;
+        public PhotoView View;
+        /// <summary>The points of the best photo that looks the same as this one. 0 if there is none.</summary>
+        public int PointsOfTheSame;
     }
 
     public enum ScoreReason : byte
@@ -51,6 +54,7 @@ namespace DontMess
         SunFlare,
         WindowGlare,
         TooDark,
+        SamePhoto,
     }
 
     /// <summary>One line of the list that appears after the click.</summary>
@@ -170,21 +174,33 @@ namespace DontMess
                 score.Add(ScoreReason.TooDark, rules.tooDark);
             }
 
-            if (photo.TimesBanked > 0)
+            // Whoever does it much better the second time keeps it, or a bad photo would be a punishment for the next one.
+            if (photo.PointsOfTheSame > 0 && score.Multiplied() < photo.PointsOfTheSame * rules.sameUnlessTimes)
             {
-                score.Add(ScoreReason.SeenIt, rules.repeats[Mathf.Min(photo.TimesBanked, rules.repeats.Length) - 1]);
+                // Nothing else matters now, and with a long list there would be no strip left to say it.
+                score.lines.Clear();
+                score.Add(ScoreReason.SamePhoto, 0f);
+            }
+            else if (photo.TimesSeen > 0)
+            {
+                score.Add(ScoreReason.SeenIt, rules.repeats[Mathf.Min(photo.TimesSeen, rules.repeats.Length) - 1]);
             }
 
+            score.Points = score.Multiplied();
+            score.Stars = StarsFor(score.Points, rules);
+            return score;
+        }
+
+        int Multiplied()
+        {
             // In decimals, because 100 x 1.5 x 1.65 x 1.45 x 1.25 must not depend on how a float rounds.
-            decimal points = score.Base;
-            foreach (ScoreLine line in score.lines)
+            decimal points = Base;
+            foreach (ScoreLine line in lines)
             {
                 points *= (decimal)line.Multiplier;
             }
 
-            score.Points = (int)decimal.Round(points, System.MidpointRounding.AwayFromZero);
-            score.Stars = StarsFor(score.Points, rules);
-            return score;
+            return (int)decimal.Round(points, System.MidpointRounding.AwayFromZero);
         }
 
         public static int StarsFor(int points, PhotoRules rules)

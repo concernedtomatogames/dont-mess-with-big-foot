@@ -242,11 +242,64 @@ namespace DontMess.Tests
         [TestCase(1, 70)]
         [TestCase(2, 50)]
         [TestCase(5, 50)]
-        public void TheSameActivityAgainIsWorthLess(int banked, int points)
+        public void TheSameActivityAgainIsWorthLess(int seen, int points)
         {
             PhotoFacts photo = Plain();
-            photo.TimesBanked = banked;
+            photo.TimesSeen = seen;
             Assert.AreEqual(points, Score(photo).Points);
+        }
+
+        [Test]
+        public void TheSamePhotoAgainIsWorthNothing()
+        {
+            PhotoFacts photo = Plain();
+            photo.Stance = Stance.Crouching;
+            photo.TimesSeen = 1;
+            photo.PointsOfTheSame = 100;
+            PhotoScore score = Score(photo);
+            Assert.AreEqual(0, score.Points);
+            CollectionAssert.AreEqual(new[] { ScoreReason.SamePhoto }, Reasons(photo), "the only reason that matters");
+        }
+
+        [TestCase(99, 0)]
+        [TestCase(51, 0)]
+        [TestCase(50, 70)]
+        [TestCase(10, 70)]
+        public void AMuchBetterOneStillCounts(int before, int points)
+        {
+            PhotoFacts photo = Plain();
+            photo.TimesSeen = 1;
+            photo.PointsOfTheSame = before;
+            Assert.AreEqual(points, Score(photo).Points);
+        }
+
+        static PhotoView View(float side = 0f, float away = 10f, float middle = 0.5f, float height = 0.5f, float moved = 0f) => new()
+        {
+            BigFoot = new Vector3(moved, 0f, 0f),
+            Camera = new Vector3(moved, 1.6f, 0f) + Quaternion.Euler(0f, side, 0f) * Vector3.forward * away,
+            Middle = new Vector2(middle, 0.5f),
+            Height = height,
+        };
+
+        // The last one is from a bug report: the same photo twice, once with him in the middle and once a bit to the left.
+        [TestCase(0f, 10f, 0.5f, 0.5f, 0f)]
+        [TestCase(20f, 10f, 0.5f, 0.5f, 0f)]
+        [TestCase(0f, 7f, 0.5f, 0.6f, 2.5f)]
+        [TestCase(2f, 10f, 0.35f, 0.5f, 0f)]
+        public void NobodyCouldTellThemApart(float side, float away, float middle, float height, float moved)
+        {
+            Assert.IsTrue(View().IsLike(View(side, away, middle, height, moved), rules));
+            Assert.IsTrue(View(side, away, middle, height, moved).IsLike(View(), rules), "the other way around");
+        }
+
+        [TestCase(40f, 10f, 0.5f, 0.5f, 0f, TestName = "FromAnotherSideItIsAnotherPhoto")]
+        [TestCase(0f, 10f, 0.5f, 0.8f, 0f, TestName = "WithMoreZoomItIsAnotherPhoto")]
+        [TestCase(0f, 10f, 0.8f, 0.5f, 0f, TestName = "AtTheOtherEndOfTheFrameItIsAnotherPhoto")]
+        [TestCase(0f, 10f, 0.5f, 0.5f, 6f, TestName = "InAnotherPlaceItIsAnotherPhoto")]
+        public void TheyAreDifferent(float side, float away, float middle, float height, float moved)
+        {
+            Assert.IsFalse(View().IsLike(View(side, away, middle, height, moved), rules));
+            Assert.IsFalse(View(side, away, middle, height, moved).IsLike(View(), rules), "the other way around");
         }
 
         [TestCase(0, 1)]

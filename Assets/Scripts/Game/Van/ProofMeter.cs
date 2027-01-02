@@ -11,8 +11,8 @@ namespace DontMess
     /// </summary>
     public sealed class ProofMeter : NetworkBehaviour, IReportsFacts
     {
-        const int TargetForOne = 3000;
-        const int TargetForEachOther = 1500;
+        const int TargetForOne = 6000;
+        const int TargetForEachOther = 3000;
 
         readonly NetworkList<PhotoInfo> banked = new();
         readonly NetworkVariable<int> target = new();
@@ -107,21 +107,6 @@ namespace DontMess
             facts["target"] = Target.ToString();
             facts["banked"] = Count.ToString();
             facts["full"] = IsFull.ToString();
-        }
-
-        /// <summary>How many photos of him doing this were banked. The next ones are worth less.</summary>
-        public int TimesBanked(BigFootActivity activity)
-        {
-            int times = 0;
-            for (int i = 0; i < banked.Count; i++)
-            {
-                if (banked[i].ShowsBigFoot && banked[i].Activity == activity)
-                {
-                    times++;
-                }
-            }
-
-            return times;
         }
 
         /// <summary>Only for the host.</summary>

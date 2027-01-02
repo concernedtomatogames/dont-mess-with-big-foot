@@ -30,6 +30,9 @@ namespace DontMess.Playtest
             Photographer me = Photographer.Local;
             Vector3 start = me.transform.position;
             float furthest = 0f;
+            var wheels = van.GetComponent<VanWheels>();
+            float driven = 0f;
+            float rolled = 0f;
             bool isShot = false;
             Vector3 before = van.position;
             float backwards = 0f;
@@ -40,7 +43,13 @@ namespace DontMess.Playtest
                 furthest = Mathf.Max(furthest, Vector3.Distance(van.position, parked));
                 if (Vector3.Distance(van.position, before) < 10f) // Not the jump to the beginning of its trip.
                 {
-                    backwards = Mathf.Max(backwards, -Vector3.Dot(van.position - before, van.forward));
+                    float step = Vector3.Dot(van.position - before, van.forward);
+                    backwards = Mathf.Max(backwards, -step);
+                    driven += step;
+                }
+                else
+                {
+                    (driven, rolled) = (0f, wheels.Rolled);
                 }
 
                 before = van.position;
@@ -54,6 +63,9 @@ namespace DontMess.Playtest
 
             test.Check(!flow.IsServer || furthest > 20f, "the van to come from far away, not from " + furthest + " m");
             test.Check(backwards < 0.05f, "the van to drive forwards, not " + backwards + " m backwards in a frame");
+            // 0.39 m from the axle to the road.
+            float onWheels = (wheels.Rolled - rolled) * Mathf.Deg2Rad * 0.39f;
+            test.Check(driven > 5f && Mathf.Abs(onWheels - driven) < 0.15f * driven, "the wheels to roll " + driven + " m, not " + onWheels);
             test.Check(Flat(me.transform.position - start) < 0.3f, "nobody to walk while they arrive");
             yield return null;
             yield return null;

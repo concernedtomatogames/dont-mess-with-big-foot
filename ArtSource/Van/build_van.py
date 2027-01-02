@@ -1,5 +1,6 @@
 """Makes Van.blend: the photographers' van from the seventies, a single mesh with two levels of detail. Its body is the outline of
 shape.py, from side to side, with round edges. paint_van.py draws nearly everything on it, and only what stands out has a shape.
+Its skeleton only turns its wheels. VanWheels.cs moves them.
 
 Run headless from the repository root, after paint_van.py:
   blender -b --factory-startup -P ArtSource/Van/build_van.py -- [--force] [--render FOLDER]
@@ -21,11 +22,15 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "Things"), os.path.join(HERE, "..
 import looks  # noqa: E402
 import sheets  # noqa: E402
 import shape  # noqa: E402
-from kit import Kit, clamp  # noqa: E402
+from kit import Kit, clamp, to_blender  # noqa: E402
 from things import AHEAD, RIGHT, UP, around, sheet  # noqa: E402
 
 VAN = "Autumn_Van"
 CAMBER = .045       # how much the roof and the front bulge in the middle
+SKELETON = "VanSkeleton"
+OUTER, WIDE = .975, .25     # the outer side of a wheel, from the middle of the van, and how wide it is
+# The bone of each wheel, its side and its axle.
+WHEELS = [(front + name, side, z) for front, z in zip(("Front", "Back"), shape.WHEELS) for name, side in (("Left", -1), ("Right", 1))]
 
 
 def project(name, p):
@@ -241,8 +246,7 @@ def front_z(x):
 
 def wheel(kit, side, z):
     sides = 20 if kit.fine else 10
-    outer, wide = .975, .25
-    center = Vector((side * outer, shape.AXLE, z))
+    center = Vector((side * OUTER, shape.AXLE, z))
     out = RIGHT * side
     # The face: the tire bulges, and the rim lies deep in it with its middle a little out.
     rings = [(1.0, -.035), (.93, .0), (.70, .006), (.645, -.012), (.56, -.045), (.20, -.030), (.0, -.012)] if kit.fine else [(1.0, -.02), (.66, .004), (.0, -.03)]
@@ -261,7 +265,7 @@ def wheel(kit, side, z):
     start = -.035 if kit.fine else -.02
     for k in range(sides):
         ring = []
-        for j, h in ((k, start), (k + 1, start), (k + 1, -wide), (k, -wide)):
+        for j, h in ((k, start), (k + 1, start), (k + 1, -WIDE), (k, -WIDE)):
             c, n = around(j % sides, sides)
             way = UP * n + AHEAD * c
             ring.append((center + way * shape.TIRE + out * h, way))
@@ -362,15 +366,51 @@ def details(kit):
         kit.pillow((.69, 2.80, .91), (.028, .028, .028), ("amber", .2, .5, .3, .8), 2, across=8, rows=6)
 
 
-def make(fine=True):
+def skeleton():
+    obj = bpy.data.objects.new(SKELETON, bpy.data.armatures.new(SKELETON))
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+
+    def bone(name, at, parent=None):
+        made = obj.data.edit_bones.new(name)
+        made.head, made.tail = to_blender(Vector(at)), to_blender(Vector(at) + UP * .2)
+        if parent:
+            made.parent = obj.data.edit_bones[parent]
+
+    bone("Body", (0, 0, 0))
+    for name, side, z in WHEELS:
+        bone(name, (side * (OUTER - WIDE / 2), shape.AXLE, z), "Body")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    obj.show_in_front = True
+    return obj
+
+
+def make(number, bones):
+    """Every wheel gets its shade alone, or the dark of the arch would turn with it."""
+    fine = number == 0
     kit = Kit(fine)
     body(kit)
-    for side in (-1, 1):
-        for z in shape.WHEELS:
-            wheel(kit, side, z)
     face(kit)
     details(kit)
-    return kit
+    made = [kit.finish("Body", looks.material, None, .8, .42)]
+    for name, side, z in WHEELS:
+        kit = Kit(fine)
+        wheel(kit, side, z)
+        made.append(kit.finish(name, looks.material, None, .12, .5, floor=False))
+    for obj in made:
+        obj.vertex_groups.new(name=obj.name).add(range(len(obj.data.vertices)), 1, "REPLACE")
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in made:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = made[0]
+    bpy.ops.object.join()
+    obj = made[0]
+    obj.name = obj.data.name = f"Van_LOD{number}"
+    obj["made"] = "ArtSource/Van/build_van.py"
+    obj.parent = bones
+    obj.modifiers.new("Skeleton", "ARMATURE").object = bones
+    return obj
 
 
 def main():
@@ -381,11 +421,8 @@ def main():
         print("KEPT", path)
         return
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    made = []
-    for number in (0, 1):
-        obj = make(number == 0).finish(f"Van_LOD{number}", looks.material, None, .8, .42)
-        obj["made"] = "ArtSource/Van/build_van.py"
-        made.append(obj)
+    bones = skeleton()
+    made = [make(number, bones) for number in (0, 1)]
     print("MADE Van", [looks.triangles(obj) for obj in made], "triangles", [round(x, 2) for x in made[0].dimensions])
     for number, obj in enumerate(made):
         obj.hide_set(number > 0)

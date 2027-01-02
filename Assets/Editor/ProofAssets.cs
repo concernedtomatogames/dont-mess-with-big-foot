@@ -73,6 +73,8 @@ namespace DontMess.Editor
         public static void BuildVan(GameObject van)
         {
             Ensure<Van>(van);
+            Ensure<VanWheels>(van);
+            new ForestMaterials().Dress(van);
             // It moves in the end, so Unity can't count on finding it always in the same place.
             GameObjectUtility.SetStaticEditorFlags(van, 0);
             var engine = Ensure<AudioSource>(van);

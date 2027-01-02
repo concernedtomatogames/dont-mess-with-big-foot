@@ -74,7 +74,7 @@ namespace DontMess
             new PlayerAction("Previous", null, false, nameof(GameText.Previous)),
             new PlayerAction("Flash", null, false, nameof(GameText.Flash)),
             new PlayerAction("Interact", null, false, nameof(GameText.Interact)),
-            new PlayerAction("Photos", null, false, nameof(GameText.Photos)),
+            new PlayerAction("Photos", null, true, nameof(GameText.Photos)),
             new PlayerAction("WipeLens", null, false, nameof(GameText.WipeTheLens)),
             new PlayerAction("Slot1", null, false, nameof(GameText.FirstSlot), false),
             new PlayerAction("Slot2", null, false, nameof(GameText.SecondSlot), false),

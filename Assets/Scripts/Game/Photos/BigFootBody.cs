@@ -92,15 +92,18 @@ namespace DontMess
             }
 
             const int handsAndFeet = (1 << (int)BodyPart.Hand) | (1 << (int)BodyPart.Foot);
+            Vector2 middle = seen > 0 ? (low + high) / 2f : Vector2.zero;
+            float height = seen > 0 ? high.y - low.y : 0f;
             return new PhotoFacts
             {
                 Activity = Activity,
                 Visible = points.Length > 0 ? (float)seen / points.Length : 0f,
                 OnlyHandsOrFeet = seen > 0 && (PartsSeen & ~handsAndFeet) == 0,
-                Middle = seen > 0 ? (low + high) / 2f : Vector2.zero,
-                Height = seen > 0 ? high.y - low.y : 0f,
+                Middle = middle,
+                Height = height,
                 Distance = nearest,
                 ThroughGlass = glazed * 2 > seen,
+                View = new PhotoView { Camera = eye, BigFoot = transform.position, Middle = middle, Height = height },
             };
         }
 

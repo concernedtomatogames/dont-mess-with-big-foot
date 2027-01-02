@@ -52,7 +52,20 @@ namespace DontMess.Editor
             flash.raycastTarget = false;
             Place(flash.rectTransform, new Vector2(52f - HalfPhoto, 110f - HalfPhoto), new Vector2(52f, 52f));
 
+            // Over the cracks, where whoever aims looks.
+            Image note = Paper(holder.transform, "Broken", new Vector2(0f, 20f), new Vector2(720f, 190f));
+            note.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+            Text title = Write(note.transform, "Title", Chunky, 64, Penalty, TextAnchor.MiddleCenter);
+            Fill(title.rectTransform, 30f, 74f, 30f, 14f);
+            Say(title, nameof(GameText.CameraBroken));
+            Text advice = Write(note.transform, "Advice", Hand, 40, Brown, TextAnchor.MiddleCenter);
+            MenuInterface.Shrinks(advice, 40);
+            Fill(advice.rectTransform, 36f, 18f, 36f, 106f);
+            advice.text = GameText.TakeItToTheVan;
+
             var viewfinder = holder.AddComponent<Viewfinder>();
+            Fields.Set(viewfinder, "brokenNote", note.GetComponent<CanvasGroup>());
+            Fields.Set(viewfinder, "brokenAdvice", advice);
             Fields.Set(viewfinder, "glass", BuildGlass(holder));
             Fields.Set(viewfinder, "filmLabel", film);
             Fields.Set(viewfinder, "flashIcon", flash);
@@ -63,6 +76,8 @@ namespace DontMess.Editor
             }));
             Fields.Set(viewfinder, "view", view);
             Fields.Set(viewfinder, "zoomLabel", zoom);
+            note.transform.SetAsLastSibling();
+            note.gameObject.SetActive(false);
         }
 
         /// <summary>One for each hit that a camera takes.</summary>

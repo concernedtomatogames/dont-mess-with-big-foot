@@ -5,11 +5,13 @@ namespace DontMess.Playtest
 {
     /// <summary>
     /// The whole match, with a Bigfoot who lives his own life: everyone finds him, photographs him, gets hit, picks up the
-    /// photos, banks them until the meter is full and escapes in the van. Nothing is arranged, so every run is different.
+    /// photos, banks them until the meter is full and escapes in the van. Nothing is arranged, so every run is different, and
+    /// sometimes he breaks every camera first. Then they lose, as people would.
     /// </summary>
     public sealed class CoreLoopScenario : Scenario
     {
-        const float LongestMatch = 540f;
+        // The whole day, and the finale.
+        const float LongestMatch = 780f;
 
         public override float TimeLimit => LongestMatch + 60f;
 
@@ -39,12 +41,13 @@ namespace DontMess.Playtest
 
             test.Bot.ReleaseEverything();
             Debug.Log($"Playtest: {flow.Stage} {flow.Why} in {hunter.Seconds:0} s with {meter.Count} photos and {meter.Points} points. {hunter.Story}");
-            test.Check(meter.Points >= meter.Target, "a full meter");
+            bool lost = flow.Why == LossReason.NoCameras;
+            test.Check(lost || meter.Points >= meter.Target, "a full meter or no camera left, not " + flow.Why);
             test.Check(Hunter.SomeoneWasHit, "someone to be hit on the way");
             test.Check(Hunter.BankedFromTheGround, "a photo from the ground in the van");
 
             // The end.
-            yield return EndOfMatch.ReadNewspaper(test, MatchStage.Won, "win");
+            yield return EndOfMatch.ReadNewspaper(test, lost ? MatchStage.Lost : MatchStage.Won, lost ? "loss" : "win");
             yield return EndOfMatch.GoBackToMenu(test);
         }
     }

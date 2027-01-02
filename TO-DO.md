@@ -216,6 +216,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     danger bonus, up to x1.5, rewards being near him whatever the zoom. The GDD examples are now 30, 449 and 2,531 points.
     Run together with 1.15 to 1.18: `photo` passed on Ultra at 1280x720, and `photos-shared` and `photos-late` with 2 players
     on both connections. New shots for 1.11 and 1.12, with Bigfoot's pose from 1.15.
+  - Changed 2027-01-01, from a bug report. Practically the same photo again is worth nothing, THE SAME PHOTO: he does the
+    same in the same place, seen from the same side, as big and in the same part of the frame. It compares with the van
+    and with the photographer's own photos (`PhotoRepeats`, `PhotoView`), and SEEN IT counts those too. It counts anyway
+    if it is worth twice as much as the first one. The limits are in `PhotoRules.asset`. `photo-and-bank` passed alone,
+    and with 2 players on a perfect and on a bad connection. Shot: `Screenshots/1.10-same-photo.png`.
 - [x] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
   frame, and which body parts show.
   - Done 2026-12-30. 90 points on Bigfoot's skin, each one tested against the frame and whatever is in front. Tests:
@@ -235,7 +240,11 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     taken in the last moment before the hit falls too. Checked in `ruined-photos` (see 2.12).
 - [x] **1.14 Drop, swap and pick up photos** `N` `V`: choose which photo to drop, and take one from the ground.
   - Done 2026-12-30. Two players who reach for the same photo: only one gets it. `PhotoHand.ScatterAll` is ready for the yogurt.
-    Tested in `photo` and `photos-shared`. Shots: `Screenshots/1.14-choose.png`, `Screenshots/1.14-swap.png`.
+    Tested in `photo` and `photos-shared`. Shots: `Screenshots/1.14-swap.png`.
+  - Changed 2027-01-01, from a bug report. A photo dropped on purpose flies a step ahead, face up and spinning. Photos are
+    looked at while Tab is held, instead of pressing it twice. `photo`, `photos-shared` and `photos-late` passed, and
+    `photos-shared` failed as it must with each `-BreakSync`. Shot: `Screenshots/1.14-thrown.png`, which replaces
+    `1.14-choose.png`.
 
 ### Bigfoot
 
@@ -348,6 +357,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     its sides. One mesh, two levels of detail with 4,034 and 1,378 triangles, and a painted texture of its own. Made by
     `ArtSource/Van/build_van.py` and `paint_van.py`. Santiago's block-out is still in git, in commit `d8cef5a`. Shot:
     `Screenshots/1.25-van.png`.
+  - Changed 2027-01-01, from a bug report. Its wheels turn as far as it drives, and the front ones steer. They are still
+    one mesh, now with a skeleton of five bones, see `VanWheels`. Tests: `VanWheelsTests`. `arrival` passed alone and with
+    2 players on a bad connection.
 - [x] **1.26 Bigfoot as a .blend file**: Bigfoot only exists as an FBX and a script. Not for the agent, unless Santiago
   asks.
   - Done 2026-12-30, on Santiago's request. `BigFoot.blend` replaces the FBX, with the same GUID. First made by
@@ -424,7 +436,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
   - Done 2026-12-31. `CameraDamage`: each hit cracks the lens, the cracks show in the viewfinder, and the third one breaks the
     camera. The repair takes 8 seconds holding Interact at the van, once per match for each player, also for a camera that is
     only cracked. Scenario `camera-care` passed, and `no-cameras` with 2 players on a perfect and on a bad connection. Shots:
-    `Screenshots/2.5-cracks.png`, `Screenshots/2.5-repair.png`.
+    `Screenshots/2.5-repair.png`.
+  - Changed 2027-01-01, from a bug report. Whoever aims with a broken camera reads in the middle of the viewfinder that
+    the van can repair it, or that it no longer can. `camera-care` passed. Shot: `Screenshots/2.5-broken.png`, which
+    replaces `2.5-cracks.png`.
 - [x] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
   - Done 2026-12-31. `Flash`: it lights up to 11 m (18 with the Night camera), and at night Bigfoot notices it up to 55 m away
@@ -439,6 +454,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
     matches have a real start.
   - Done 2026-12-31. 3,000 points and 1,500 more for each extra player, multiplied by the level. When someone leaves, the
     target goes down for those who stay, but they always need at least one more point. Tests: `ProofMeterTests`.
+  - Changed 2027-01-01, from a bug report: Santiago won with three photos. Twice as much, 6,000 points and 3,000 more for
+    each extra player, before the multiplier of the level. That is G1 of `GAMEPLAY-TO-DO.md`. Two bots now win between 11
+    a.m. and noon with 22 to 27 photos, and not at 9 a.m. One bot alone lost 4 of 4 matches, with 683 to 1,650 points: it
+    never dodges, and he broke its camera for good after about 3 minutes. Missing: to see how people do alone.
 - [ ] **2.9 Ingredients** `N` `V`: berries, honey and mushrooms around the forest; Bigfoot gathers one of each to make
   three special yogurts at his machine.
   - Partial 2026-12-31. Santiago asked for the models to be made here, as detailed as the others, with few triangles and levels of
@@ -499,6 +518,9 @@ Goal: a complete match, from arriving in the van to the newspaper.
     events), and failed as it must with each `-BreakSync`. `yogurt` and `ruined-photos` passed with 2 players on a bad
     connection. On Ultra at 1920x1080: average 15.8 ms, 95% under 18.5 ms, worst 62.0 ms, the only slow frame, after a photo. Missing: the sound of the splash, for 3.18. Shots: `Screenshots/2.14-thrown-out.png` and
     `Screenshots/2.14-shore.png`.
+  - Changed 2027-01-01, from a bug report. The river throws people back to the shore too. `Water` has what `Lake` and the
+    new `River` share, and the menu command is now Rebuild Water In Scene. Tests: `RiverTests`. Scenario `river` passed
+    alone, and with 2 players on a perfect and on a bad connection. `2.14-thrown-out.png` shows the river now.
 - [x] **2.15 Finale** `N` `V`: Bigfoot goes berserk with giant yogurt; the van takes 15 seconds to start and its noise draws
   him; one player aboard is enough.
   - Partial 2026-12-31. `MatchFlow`: with a full meter somebody starts the van and it needs 15 seconds in total with someone
@@ -557,6 +579,11 @@ Goal: a complete match, from arriving in the van to the newspaper.
     newspaper, but the sync test fails: people are 0.32 m off instead of 0.3 m, and some news come later than 0.5 s. All the
     copies share one laptop, with frames of 0.1 s, also when they draw almost nothing. To know if the game is at fault, it has to
     be played on two or more computers.
+  - Changed 2027-01-01. With the new target of 2.8, `full-match` plays at normal speed, and it also accepts that they lose
+    because every camera is broken. The bots no longer take the same photo twice, and run away when their camera is
+    broken. Fixed: a bot repeated a step forever in one frame when the meter filled, and its game froze. `full-match`
+    passed with 2 players on a perfect and on a bad connection, both won, and so did `core-loop`; `full-match-loss`,
+    `no-cameras`, `finale`, `ruined-photos` and `swim` passed with 2 players.
 - [x] **2.21 Performance check** `P`: day, night and finale on Ultra.
   - Done 2026-12-31. On Ultra at 1920x1080, with nothing else running. `forest-tour` by day: average 14.3 ms, 95% under 16.8
     ms, worst 33.2 ms. At 11 p.m.: 14.7, 19.4 and 45.1 ms. `finale` at 11 p.m.: 13.4, 18.5 and 102.8 ms. `routine`: 16.6, 19.5
@@ -811,6 +838,8 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     the camera still. Runs now save when and where every frame over 33 ms happened, in `slowFrames` of `result.json`. Not
     measured: the other quality levels, which 3.22 checks. Shots: `Screenshots/3.27-cliff.png` and
     `Screenshots/3.27-mountain.png`, and the map in `Screenshots/3.13-map.png`.
+  - Changed 2027-01-01, from a bug report. The invisible wall at the shore of the river is gone. People can go in, and the
+    water throws them out, see 2.14. The wall is now in the middle of the river, where nobody gets.
 - [x] **3.28 Nobody leaves by the road** `V` `N`: whoever walks out thinks of Bigfoot, turns around and walks back.
   - Done 2026-12-30. Santiago asked for it. 16 m south of the van the player says "I can't leave yet. I still have to prove
     that Bigfoot exists!", turns to the forest and walks 3 m back, without control meanwhile. `ForestExit.cs` has the line and
@@ -879,6 +908,8 @@ Goal: reasons to come back.
     `studio`, `packing` and `progression` passed with 2 players on a perfect and on a bad connection. On Ultra at 1920x1080, `studio`
     averages 13.8 ms. Shots: `Screenshots/4.6-wall.png`, `Screenshots/3.19-studio.png`.
   - 2027-01-01. Players choose their character and their clothes here, on pages of their own, see 4.13.
+  - Changed 2027-01-01, from a bug report. The button that goes on is at the bottom of the studio, apart from the others,
+    bigger and in teal, and it says CONTINUE TO THE BAGS. `studio` passed alone and with 2 players.
 - [x] **4.6 Photo wall** `N` `V`: the group's best photos, saved by the host and sent to everyone.
   - Done 2026-12-31. The 12 best photos of the group. The host saves them and sends them to everyone who comes in. Scenario
     `progression` passed with 2 players. Shot: `Screenshots/4.6-wall.png`.

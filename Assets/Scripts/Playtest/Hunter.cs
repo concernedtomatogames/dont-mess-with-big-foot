@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace DontMess.Playtest
 {
@@ -21,6 +22,7 @@ namespace DontMess.Playtest
         const float LongestStop = 40f;
         // Without a camera it stays this far from him, near enough to fetch what the others lose.
         const float SafeDistance = 26f;
+        const float RunsAway = 30f;
         // Nobody throws everything at once.
         const float BetweenThrows = 12f;
         // Photos move once when they fall, again when someone picks them up, and again at the van.
@@ -43,6 +45,11 @@ namespace DontMess.Playtest
         int hits;
         bool showedRecovery;
         float mayThrowAt;
+        // To which side it goes around him, when there is nothing new to see from here.
+        float around = 50f;
+        // Where it runs to without a camera.
+        Vector3 refuge;
+        float refugeUntil;
         Vector3 lastPlace;
         float lastMoved = Time.time;
 
@@ -87,12 +94,16 @@ namespace DontMess.Playtest
         bool HasEnoughTogether =>
             Meter.Points + Photographer.All.Select(one => one.GetComponent<PhotoHand>()).Sum(PointsIn) >= Meter.Target;
 
+        // For the rest of the match, so what they have is all that they will have.
+        bool CannotShoot => damage.IsBroken && !damage.CanBeRepaired;
+
         // One crack doesn't matter yet, and there is only one repair.
         bool NeedsVan => film.IsEmpty || (damage.CanBeRepaired && damage.Cracks >= CameraDamage.Most - 1);
 
         /// <summary>Does the next small thing. Call it until the match is over.</summary>
         public IEnumerator Next()
         {
+            int frame = Time.frameCount;
             CheckProgress();
             if (me.Stun.Hits != hits)
             {
@@ -121,7 +132,7 @@ namespace DontMess.Playtest
             {
                 yield return PickUp(photo);
             }
-            else if (hand.Count > 0 && MayBank && (hand.Count == PhotoHand.MaxPhotos || HasEnoughTogether))
+            else if (hand.Count > 0 && MayBank && (hand.Count == PhotoHand.MaxPhotos || HasEnoughTogether || CannotShoot))
             {
                 yield return Bank();
             }
@@ -131,11 +142,25 @@ namespace DontMess.Playtest
             }
             else if (!damage.IsBroken && hand.Count < PhotoHand.MaxPhotos && CanPhotograph(Reach(PhotoRange - 3f * (me.Slot % 2))))
             {
-                yield return Photograph();
+                if (IsNew())
+                {
+                    yield return Photograph();
+                }
+                else
+                {
+                    yield return GoAround();
+                }
             }
             else if (damage.IsBroken && Vector3.Distance(BigFoot.transform.position, me.transform.position) < SafeDistance)
             {
-                guide.Step(vanSide, true);
+                // Not to the van, where he would hit everyone who stands there.
+                if (Time.time > refugeUntil || Vector3.Distance(refuge, me.transform.position) < 3f)
+                {
+                    refuge = FindRefuge();
+                    refugeUntil = Time.time + 6f;
+                }
+
+                guide.Step(refuge, true, 0.5f);
                 yield return null;
             }
             else
@@ -145,6 +170,31 @@ namespace DontMess.Playtest
                 guide.Step(BigFoot.transform.position, isFar || hand.Count == PhotoHand.MaxPhotos);
                 yield return null;
             }
+
+            if (Time.frameCount == frame)
+            {
+                // Something interrupted it at once. Without a new frame it would try again forever, and no news would arrive.
+                yield return null;
+            }
+        }
+
+        /// <summary>A place that people can walk to, as straight away from him as possible.</summary>
+        Vector3 FindRefuge()
+        {
+            Vector3 at = me.transform.position;
+            Vector3 away = at - BigFoot.transform.position;
+            away.y = 0f;
+            for (int i = 0; i < 12; i++)
+            {
+                // First straight, and then more and more to one side and to the other.
+                float turn = (i + 1) / 2 * (i % 2 == 0 ? 30f : -30f);
+                if (NavMesh.SamplePosition(at + Quaternion.Euler(0f, turn, 0f) * away.normalized * RunsAway, out NavMeshHit free, 5f, NavMesh.AllAreas))
+                {
+                    return free.position;
+                }
+            }
+
+            return vanSide;
         }
 
         // Nothing keeps a bot in one place for long. If something does, a person would be trapped there too.
@@ -412,12 +462,54 @@ namespace DontMess.Playtest
                     if (camera.LastScore != last)
                     {
                         Tell(camera.LastScore.Activity + " for " + camera.LastScore.Points);
+                        // The next one from here would be the same.
+                        break;
                     }
                 }
             }
 
             bot.ReleaseEverything();
             yield return null;
+        }
+
+        /// <summary>
+        /// There is no photo yet of him doing this, here and from this side. A person remembers that, and nobody takes the same photo
+        /// twice, because the second one is worth nothing.
+        /// </summary>
+        bool IsNew()
+        {
+            PhotoRules rules = camera.Rules;
+            Vector3 he = BigFoot.transform.position;
+            Vector3 side = me.transform.position - he;
+            side.y = 0f;
+            return PhotoRepeats.Known(me.OwnerClientId).All(one =>
+            {
+                Vector3 before = one.View.Camera - one.View.BigFoot;
+                before.y = 0f;
+                return one.Activity != BigFootBody.Current.Activity || one.IsNight != PhotoLight.IsNight
+                    || Vector3.Distance(one.View.BigFoot, he) > rules.samePlace || Vector3.Angle(before, side) > rules.sameSide;
+            });
+        }
+
+        /// <summary>To another side of him.</summary>
+        IEnumerator GoAround()
+        {
+            Vector3 he = BigFoot.transform.position;
+            Vector3 side = me.transform.position - he;
+            side.y = 0f;
+            Vector3 goal = he + Quaternion.Euler(0f, around, 0f) * side.normalized * Mathf.Clamp(side.magnitude, 7f, PhotoRange - 4f);
+            Vector3 from = me.transform.position;
+            for (float limit = Time.time + 1.5f; Time.time < limit && !Interrupted;)
+            {
+                guide.Step(goal, false);
+                yield return null;
+            }
+
+            if (Vector3.Distance(from, me.transform.position) < 1f)
+            {
+                // Something is in the way on that side.
+                around = -around;
+            }
         }
 
         /// <summary>At night a photo is only good as far as the flash lights.</summary>

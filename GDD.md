@@ -91,7 +91,7 @@ Keyboard and gamepad are both supported from the first build. The gamepad column
 | Interact, pick up, bank | E | X |
 | Choose distraction | 1 to 3 | LB / RB, camera lowered |
 | Throw distraction | Left click, camera lowered | RT, camera lowered |
-| Look at photos | Tab | D-pad up |
+| Look at photos | Hold Tab | Hold D-pad up |
 | Drop or swap a photo | While looking at photos: mouse wheel to choose, left click to drop | While looking at photos: LB / RB to choose, RT to drop |
 | Wipe the lens | R | D-pad down |
 
@@ -113,6 +113,7 @@ Film limits how many attempts you get. Your hand limits how many photos you keep
 - A photographer can carry three photos, fanned out in the free hand and visible to everyone.
 - Every photo shows 1 to 5 stars on its front, with the exact points in smaller print, so its value is clear at a glance.
 - With a full hand, the newest photo replaces the worst one by default. The extra photo falls to the ground.
+- A photo dropped on purpose flies a step ahead like a playing card, face up and spinning, so whoever threw it sees where it lands.
 - Players can choose a different photo to drop at any time, or swap one for a photo on the ground. On the walk back to the van, a lucky encounter can still improve the set.
 - A stun scatters all carried photos. Anyone can pick them up and bank them, if they get there before Bigfoot stomps on them.
 
@@ -120,7 +121,7 @@ Film limits how many attempts you get. Your hand limits how many photos you keep
 
 - The view switches to third person so you see your floppy body fly, then returns to first person when you stand up.
 - Yogurt stays on the lens until you wipe it, and ends up in the photos you take until then.
-- Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos.
+- Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos. Whoever aims with a broken camera reads in the middle of the viewfinder that the van can repair it, or that it no longer can.
 - A player with a broken camera can still carry photos and distract Bigfoot. The van offers each player one slow repair per match.
 - After standing up, players can’t be stunned again for 3 seconds (*proposed*), so nobody gets stuck on the floor.
 
@@ -180,7 +181,10 @@ All values below are *proposed*.
 | Sun directly in the lens | SUN FLARE | ×0.6 |
 | Through a window | WINDOW GLARE | ×0.4 |
 | At night, beyond the flash range | TOO DARK | ×0.1 |
-| Same activity already banked | SEEN IT | ×0.7, then ×0.5 |
+| Same activity already in the van, or in another photo of the same photographer | SEEN IT | ×0.7, then ×0.5 |
+| Practically the same photo again | THE SAME PHOTO | ×0 |
+
+Two photos are the same when nobody could tell them apart: he does the same thing in the same place, it is day or night in both, and the camera is on the same side of him, with him about as tall and in about the same part of the frame (*proposed* limits: 3 m, 25°, 1.35 times as tall, a quarter of the frame). It compares with every photo in the van and with the photographer’s own ones, wherever they are. The photos that friends still carry don’t count, so two people who shoot at once are both right. Neither do ruined photos, and a photo worth at least twice as much as the first one always counts, so nobody is punished for improving a bad one. Another side, another distance or another moment of his day makes a new photo.
 
 Bullseye and rule of thirds never apply together. The danger bonus starts 14 m from him, where he can already hit you with yogurt, and is complete at 5 m (*proposed*). Zooming in from a safe place earns the close-up, but not the danger.
 
@@ -204,7 +208,7 @@ The score lands right after the click as a fast, crunchy list. Bonuses slam in o
 
 ### Proof target
 
-On the first level the target is 3,000 points for one player, plus 1,500 for each extra player (*proposed*). Four players need 7,500, or roughly four great photos.
+On the first level the target is 6,000 points for one player, plus 3,000 for each extra player (*proposed*). Four players need 15,000, or roughly two great photos each. It was half of that at first, and one good moment of his in front of three shots was enough to win.
 
 ## Bigfoot
 
@@ -311,7 +315,7 @@ The forest has no visible wall. Each side ends in something nobody would try to 
 
 - **North:** a very high mountain, impossible to climb.
 - **West:** a very steep cliff, with a valley far below.
-- **East:** a wide river.
+- **East:** a wide river. Like the lake, it throws whoever goes in back to the shore.
 - **South:** the road the van came from. Whoever walks out that way thinks “I can’t leave yet. I still have to prove that Bigfoot exists!”, turns around and walks back into the forest.
 
 ### Places
@@ -321,7 +325,7 @@ The forest has no visible wall. Each side ends in something nobody would try to 
 - **Pits:** deep enough to trap you for a moment, with a ramp on one side to walk out. Bigfoot can fall in too.
 - **Landmarks:** standing stones, a giant stump, a ring of huge mushrooms, a pile of logs or a giant boulder, so players can say where they are. They are all over the forest, with more of them near the cabin, like the fallen logs and the big rocks.
 - **Rocks and bushes:** big rocks block his view and his throws, small rocks get in your way, and bushes hide you.
-- **Lake:** whoever goes in deeper than their ankles gets thrown back to the shore, stunned, with their photos scattered around them. The boat is only decoration for now.
+- **Lake and river:** whoever goes in deeper than their ankles gets thrown back to the shore, stunned, with their photos scattered around them. The boat on the lake is only decoration for now.
 
 ### Color
 

@@ -211,7 +211,7 @@ The five that would change most for the least work:
 - [ ] **G57** `M` Names that the players write, instead of the color of the sweater. *Why:* "Maria took the photo of the day" is
   a memory. "Yellow photographer" isn't.
 - [ ] **G58** `S` Alone, give two repairs and make him lose interest sooner. *Why:* there is nobody to distract him, save the
-  photos or help, and the same yogurt costs much more.
+  photos or help, and the same yogurt costs much more. *Since 2027-01-02 repairs have no limit for now, so only the second half is left.*
 
 ## 16. The first match
 

@@ -5,12 +5,12 @@ using UnityEngine;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// Everyone uses all their film, refills it at the van, gets hit until their camera breaks and has it repaired, once.
+    /// Everyone uses all their film, refills it at the van, gets hit until their camera breaks and has it repaired, twice.
     /// Everyone checks that they see the same on the others.
     /// </summary>
     public sealed class CameraCareScenario : Scenario
     {
-        public override float TimeLimit => 140f;
+        public override float TimeLimit => 170f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -98,7 +98,7 @@ namespace DontMess.Playtest
             yield return test.Shot("broken");
             test.Bot.ReleaseEverything();
 
-            // One slow repair. Letting go starts it again.
+            // A slow repair. Letting go starts it again.
             yield return test.GoTo(atVan);
             yield return test.LookAt(Van.Current.transform.position + 1.3f * Vector3.up);
             var van = me.GetComponent<VanStop>();
@@ -117,7 +117,7 @@ namespace DontMess.Playtest
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => All<CameraDamage>().All(one => one.Cracks == 0 && !one.CanBeRepaired), 20f, "every camera repaired");
 
-            // It works, and the next crack stays.
+            // It works, and the van repairs the next crack too.
             yield return RaiseCamera(test, camera);
             last = camera.LastScore;
             yield return test.Bot.Tap(BotButton.Primary);
@@ -133,7 +133,22 @@ namespace DontMess.Playtest
             }
 
             yield return test.WaitUntil(() => All<CameraDamage>().All(one => one.Cracks == 1), 5f, "a new crack");
-            test.Check(!damage.CanBeRepaired, "no second repair");
+            yield return test.WaitUntil(() => !me.Stun.IsStunned && !me.Stun.IsSeenFromOutside, 6f, "to stand up");
+            test.Check(damage.CanBeRepaired, "a second repair");
+            yield return test.GoTo(atVan);
+            yield return test.LookAt(Van.Current.transform.position + 1.3f * Vector3.up);
+            // The last photo goes to the van first.
+            if (hand.CanBank || !film.IsFull)
+            {
+                yield return test.Bot.Tap(BotButton.Interact);
+                yield return test.WaitUntil(() => film.IsFull && hand.Count == 0, 3f, "the photo in the van and new film");
+            }
+
+            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.Repair, 3f, "the second offer to repair, not " + Prompt.Current.Action);
+            test.Bot.Press(BotButton.Interact);
+            yield return test.WaitUntil(() => damage.Cracks == 0, VanStop.RepairTime + 2f, "a camera repaired twice");
+            test.Bot.ReleaseEverything();
+            yield return test.WaitUntil(() => All<CameraDamage>().All(one => one.Cracks == 0), 20f, "every camera repaired twice");
             yield return test.Wait(1f);
         }
 

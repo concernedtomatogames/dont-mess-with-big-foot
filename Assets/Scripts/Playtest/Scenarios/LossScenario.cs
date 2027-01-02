@@ -5,8 +5,8 @@ using UnityEngine;
 namespace DontMess.Playtest
 {
     /// <summary>
-    /// The two ways to lose. "loss": 3 a.m. comes and the meter isn't full. "no-cameras": every camera breaks again after its
-    /// only repair. The front page shows the worst fall.
+    /// The two ways to lose. "loss": 3 a.m. comes and the meter isn't full. "no-cameras": with a limit of one repair, every
+    /// camera breaks again after it. The front page shows the worst fall.
     /// </summary>
     public sealed class LossScenario : Scenario
     {
@@ -25,6 +25,12 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => MatchFlow.Current != null, 10f, "the match");
             yield return test.WaitUntilSmooth();
             MatchFlow flow = MatchFlow.Current;
+            if (!byTime)
+            {
+                // Without a limit nobody can lose like this.
+                CameraDamage.RepairsPerMatch = 1;
+            }
+
             float start = Photographer.Local.transform.position.x;
             yield return Fall(test, 1);
             if (byTime)

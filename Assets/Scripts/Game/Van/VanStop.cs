@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DontMess
 {
     /// <summary>
-    /// What else the van does for whoever stands next to it: new film at once, one slow repair of their camera, and the way
+    /// What else the van does for whoever stands next to it: new film at once, slow repairs of their camera, and the way
     /// home. It uses the
     /// same button as the photos, which <see cref="PhotoHand"/> takes first.
     /// </summary>
@@ -15,6 +15,12 @@ namespace DontMess
         /// <summary>Seconds with the button down. Long enough for Bigfoot to come and see what is going on.</summary>
         public const float RepairTime = 8f;
 
+        /// <summary>
+        /// Seconds to wait for the host after asking for a repair. It says nothing if it refuses, for example because of a hit
+        /// at the last moment, and then the van offers the repair again.
+        /// </summary>
+        const float AnswerTime = 2f;
+
         [SerializeField] CameraArt art;
 
         PhotographerMovement movement;
@@ -23,7 +29,9 @@ namespace DontMess
         PhotoHand hand;
         Film film;
         CameraDamage damage;
-        bool asked;
+        float askedUntil;
+
+        bool IsWaitingForHost => Time.time < askedUntil;
 
         /// <summary>From 0 to 1.</summary>
         public float Repairing { get; private set; }
@@ -93,9 +101,12 @@ namespace DontMess
 
         void Repair(bool works)
         {
-            // The host may take a moment to answer.
-            asked &= damage.CanBeRepaired;
-            if (!works || !damage.CanBeRepaired || asked)
+            if (!damage.CanBeRepaired)
+            {
+                askedUntil = 0f;
+            }
+
+            if (!works || !damage.CanBeRepaired || IsWaitingForHost)
             {
                 Repairing = 0f;
                 return;
@@ -105,7 +116,7 @@ namespace DontMess
             if (Repairing >= 1f)
             {
                 Repairing = 0f;
-                asked = true;
+                askedUntil = Time.time + AnswerTime;
                 damage.Repair();
                 Effects.PlayAt(art.stamp, transform.position + Vector3.up * 1.5f, 0.7f);
             }
@@ -123,7 +134,7 @@ namespace DontMess
             {
                 Prompt.Current.Show(key, GameText.Refill);
             }
-            else if (damage.CanBeRepaired && !asked)
+            else if (damage.CanBeRepaired && !IsWaitingForHost)
             {
                 // Without a camera, a clean lens is worth nothing.
                 Prompt.Current.Show(key, Repairing > 0f ? GameText.Repairing(Repairing) : GameText.Repair, damage.IsBroken || Repairing > 0f);

@@ -440,6 +440,12 @@ Goal: a complete match, from arriving in the van to the newspaper.
   - Changed 2027-01-01, from a bug report. Whoever aims with a broken camera reads in the middle of the viewfinder that
     the van can repair it, or that it no longer can. `camera-care` passed. Shot: `Screenshots/2.5-broken.png`, which
     replaces `2.5-cracks.png`.
+  - Changed 2027-01-02. Santiago asked for repairs without a limit for now: `CameraDamage.RepairsPerMatch`. With it nobody can
+    lose because of the cameras; the rule stays, and `no-cameras` tests it with a limit of one. Also fixed: if the host refused a
+    repair because of a hit at the last moment, the van never offered it again. Tests: 824 edit mode, 1 play mode.
+    `camera-care` passed, now with a second repair, alone and with 2 players on a perfect and on a bad connection, and so
+    did `no-cameras` with 2 players on both, and `loss`, `full-match` and `full-match-loss`. Nothing looks different, so the
+    shots are the same.
 - [x] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
   - Done 2026-12-31. `Flash`: it lights up to 11 m (18 with the Night camera), and at night Bigfoot notices it up to 55 m away

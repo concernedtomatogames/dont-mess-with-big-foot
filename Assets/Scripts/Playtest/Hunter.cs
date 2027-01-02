@@ -97,7 +97,7 @@ namespace DontMess.Playtest
         // For the rest of the match, so what they have is all that they will have.
         bool CannotShoot => damage.IsBroken && !damage.CanBeRepaired;
 
-        // One crack doesn't matter yet, and there is only one repair.
+        // One crack doesn't matter yet, and a repair is slow.
         bool NeedsVan => film.IsEmpty || (damage.CanBeRepaired && damage.Cracks >= CameraDamage.Most - 1);
 
         /// <summary>Does the next small thing. Call it until the match is over.</summary>

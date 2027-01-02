@@ -14,10 +14,16 @@ namespace DontMess
         /// <summary>The hit that breaks it.</summary>
         public const int Most = 3;
 
+        /// <summary>
+        /// How often the van repairs the camera of each player in a match. For now there is no limit. Every computer needs the
+        /// same number.
+        /// </summary>
+        public static int RepairsPerMatch { get; set; } = int.MaxValue;
+
         struct Condition : INetworkSerializeByMemcpy
         {
             public int Cracks;
-            public bool WasRepaired;
+            public int Repairs;
         }
 
         readonly NetworkVariable<Condition> condition = new();
@@ -29,8 +35,8 @@ namespace DontMess
 
         public bool IsBroken => Cracks >= Most;
 
-        /// <summary>The van repairs the camera of each player only once per match.</summary>
-        public bool CanBeRepaired => Cracks > 0 && !condition.Value.WasRepaired;
+        /// <summary>It has a crack, and the van still has a repair for it.</summary>
+        public bool CanBeRepaired => Cracks > 0 && condition.Value.Repairs < RepairsPerMatch;
 
         /// <summary>The cracks after some more hits.</summary>
         public static int After(int cracks, int hits) => Mathf.Clamp(cracks + hits, 0, Most);
@@ -44,7 +50,7 @@ namespace DontMess
         public void ReportFacts(Dictionary<string, string> facts)
         {
             facts["cracks"] = Cracks.ToString();
-            facts["repaired"] = condition.Value.WasRepaired.ToString();
+            facts["repairs"] = condition.Value.Repairs.ToString();
         }
 
         void Update()
@@ -72,7 +78,7 @@ namespace DontMess
             if (rpc.Receive.SenderClientId == OwnerClientId && CanBeRepaired && !stun.IsStunned
                 && Van.Current != null && Van.Current.IsInReach(transform.position, 2f))
             {
-                condition.Value = new Condition { WasRepaired = true };
+                condition.Value = new Condition { Repairs = condition.Value.Repairs + 1 };
             }
         }
 
@@ -81,7 +87,7 @@ namespace DontMess
         {
             if (before.Cracks != now.Cracks)
             {
-                SyncEvents.Raise("the camera of player " + OwnerClientId + " has " + now.Cracks + " cracks" + (now.WasRepaired ? ", repaired" : ""));
+                SyncEvents.Raise("the camera of player " + OwnerClientId + " has " + now.Cracks + " cracks" + (now.Repairs > 0 ? ", repairs: " + now.Repairs : ""));
             }
         }
     }

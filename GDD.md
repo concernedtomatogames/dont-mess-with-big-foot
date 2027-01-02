@@ -60,7 +60,7 @@ At a 12-minute match (*proposed*), one in-game hour lasts about 34 seconds.
 
 - **Photographers win** by filling the proof meter and getting at least one player away in the van.
 - **Bigfoot wins** at 3 a.m. if the meter isn’t full. If it is full, the van can still leave after 3 a.m.
-- **Bigfoot also wins** if every camera is broken, no repairs remain, and no photos are left to bank.
+- **Bigfoot also wins** if every camera is broken, no repairs remain, and no photos are left to bank. For now repairs have no limit, so this can't happen.
 
 Photographers win or lose together, but the newspaper ranks who took the best photo, so there is always a little rivalry. Bigfoot should win slightly more often: aim for photographers winning about 40% of matches (*proposed*).
 
@@ -122,7 +122,7 @@ Film limits how many attempts you get. Your hand limits how many photos you keep
 - The view switches to third person so you see your floppy body fly, then returns to first person when you stand up.
 - Yogurt stays on the lens until you wipe it, and ends up in the photos you take until then.
 - Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos. Whoever aims with a broken camera reads in the middle of the viewfinder that the van can repair it, or that it no longer can.
-- A player with a broken camera can still carry photos and distract Bigfoot. The van offers each player one slow repair per match.
+- A player with a broken camera can still carry photos and distract Bigfoot. The van repairs cameras slowly, for now as many times as needed.
 - After standing up, players can’t be stunned again for 3 seconds (*proposed*), so nobody gets stuck on the floor.
 
 ### Escaping

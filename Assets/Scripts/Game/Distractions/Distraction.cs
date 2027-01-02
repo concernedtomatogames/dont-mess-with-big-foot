@@ -25,7 +25,7 @@ namespace DontMess
         // It is in the way of whoever threw it at their own feet for a moment.
         const float SlipperyAfter = 0.4f;
         const float FootOfPhotographer = 0.45f;
-        const float FootOfBigFoot = 0.95f;
+        const float FootOfBigFoot = 1.3f;
         const float StepHeight = 0.6f;
         const float SettleSpeed = 9f;
         const float GrowTime = 0.35f;
@@ -55,6 +55,7 @@ namespace DontMess
         readonly NetworkVariable<Start> start = new();
         readonly NetworkVariable<Rest> rest = new();
         Transform model;
+        ParticleSystem glint;
         float handScale = 1f;
         double leftAt;
         float flown;
@@ -96,6 +97,7 @@ namespace DontMess
             {
                 // Whoever joins later finds it on the ground.
                 transform.SetPositionAndRotation(rest.Value.Place, Quaternion.Euler(0f, rest.Value.Turn, 0f));
+                Shine();
                 return;
             }
 
@@ -196,6 +198,7 @@ namespace DontMess
             landedAt = Time.time;
             model.localScale = Vector3.one;
             SyncEvents.Raise(Kind + " " + NetworkObjectId + " landed at " + Describe(now.Place));
+            Shine();
             if (Kind != DistractionKind.Toy)
             {
                 Effects.PlayAt(art.land, now.Place, 0.7f);
@@ -203,6 +206,16 @@ namespace DontMess
         }
 
         // --- On the ground ---
+
+        /// <summary>For the people, who would step on it. Bigfoot doesn't look at the ground.</summary>
+        void Shine()
+        {
+            if (Kind == DistractionKind.Banana)
+            {
+                // It settles together with the banana, which is still turning.
+                glint = Instantiate(art.glint, transform);
+            }
+        }
 
         void Settle()
         {
@@ -316,6 +329,10 @@ namespace DontMess
         {
             isGone = true;
             model.gameObject.SetActive(false);
+            if (glint != null)
+            {
+                glint.gameObject.SetActive(false);
+            }
         }
 
         void Leave()

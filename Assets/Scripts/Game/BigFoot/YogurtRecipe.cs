@@ -5,9 +5,9 @@ namespace DontMess
     public enum YogurtKind : byte
     {
         Plain,
-        /// <summary>From noon. Leaves a puddle that slows everyone in it.</summary>
+        /// <summary>From <see cref="YogurtSupply.StickyFrom"/>. Leaves a puddle that slows everyone in it.</summary>
         Sticky,
-        /// <summary>From nightfall. Launches everyone near it.</summary>
+        /// <summary>From <see cref="YogurtSupply.ExplosiveFrom"/>. Launches everyone near it.</summary>
         Explosive,
         /// <summary>Only when he is berserk. Sends the whole group flying.</summary>
         Giant,

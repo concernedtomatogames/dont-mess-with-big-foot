@@ -43,6 +43,11 @@ namespace DontMess
         /// to find him there.
         /// </summary>
         public const int FirstWalks = 4;
+        // He washes his feet in the water, and throws stones from the shore.
+        const float InTheWater = -0.5f;
+        const float OnTheShore = 0.5f;
+        const int Stones = 3;
+        const int Washes = 2;
 
         /// <summary>One thing that he does, with the walk to its place.</summary>
         sealed class Outing
@@ -53,6 +58,8 @@ namespace DontMess
             public RoutineSpot Spot;
             /// <summary>He looks at the place itself, because there is something in it.</summary>
             public bool IsInterest;
+            /// <summary>What he looks at while he does it, if it isn't in the place itself.</summary>
+            public Vector3? Faces;
             /// <summary>Someone wants him to do it, so the hour doesn't matter.</summary>
             public bool IsAsked;
             public float Closeness;
@@ -82,6 +89,7 @@ namespace DontMess
         float seated;
         bool onlyWalks;
         int firstWalks = FirstWalks;
+        BigFootState nextAtTheLake;
 
         /// <summary>He has already got one of these for his next batch.</summary>
         public bool Has(Ingredient what) => routine.Has(what);
@@ -116,6 +124,7 @@ namespace DontMess
             BigFootState.Sleeping => 0f,
             // He only has eyes for the honey.
             BigFootState.Gathering => 0.7f,
+            BigFootState.WashFeet or BigFootState.SkipStone => 0.7f,
             _ => 1f,
         };
 
@@ -138,6 +147,7 @@ namespace DontMess
         public BigFootMind MakeMind(Func<bool, Vector3> walk, Func<Vector3, Vector3> ground)
         {
             walks = walk;
+            nextAtTheLake = Random.value < 0.5f ? BigFootState.WashFeet : BigFootState.SkipStone;
             onGround = ground;
             mind = new BigFootMind(NextPlace, RestTime);
             return mind;
@@ -323,12 +333,38 @@ namespace DontMess
 
             bool isEarly = firstWalks > 0 && !onlyWalks;
             firstWalks--;
+            // On every second one. On the others he just walks, and then he may pet his dog.
+            if (isEarly && firstWalks % 2 == 1 && AtTheLake(nextAtTheLake) is { } play)
+            {
+                nextAtTheLake = nextAtTheLake == BigFootState.WashFeet ? BigFootState.SkipStone : BigFootState.WashFeet;
+                return play;
+            }
+
             BigFootState activity = onlyWalks || isEarly ? BigFootState.Wander : routine.Next(Hour, DistanceTo, Random.value);
             float seconds = Routine.Seconds(activity, Random.value);
             return activity == BigFootState.Wander
                 ? new Outing { Activity = activity, Place = walks(isEarly), Closeness = WalkCloseness, Seconds = seconds }
                 : At(activity == BigFootState.Gathering ? NextToGather() : RoutineSpot.Nearest(activity, transform.position), seconds);
         }
+
+        /// <summary>Something at the edge of the water, near one of the places of his first walks. Null if there is no lake.</summary>
+        Outing AtTheLake(BigFootState activity)
+        {
+            bool washes = activity == BigFootState.WashFeet;
+            if (Lake.Current == null || !Lake.Current.TryFindEdge(walks(true), washes ? InTheWater : OnTheShore, out Vector3 edge))
+            {
+                return null;
+            }
+
+            return new Outing
+            {
+                Activity = activity, Place = onGround(edge), Faces = Lake.Current.transform.position, Closeness = ExactCloseness,
+                Seconds = (washes ? Washes * BigFootMoves.WashFeet : Stones * BigFootMoves.SkipStone) + GetsUp,
+            };
+        }
+
+        /// <summary>For playtests: he goes to the lake and does this there.</summary>
+        public void PlayAtTheLake(BigFootState activity) => Begin(AtTheLake(activity), false);
 
         /// <summary>
         /// Where he goes for something that he doesn't have yet. Not always the same place, because whoever knows where he goes
@@ -375,7 +411,7 @@ namespace DontMess
             {
                 now.Done += seconds;
                 // At the end of a walk he just rests, wherever he looks.
-                if (!now.IsReady && !now.GaveUp && (now.IsInterest || now.Spot != null))
+                if (!now.IsReady && !now.GaveUp && (now.IsInterest || now.Spot != null || now.Faces != null))
                 {
                     Settle(seconds);
                 }
@@ -399,7 +435,7 @@ namespace DontMess
             Vector3 off = now.IsInterest ? Vector3.zero : now.Place - transform.position;
             off.y = 0f;
             agent.Move(Vector3.ClampMagnitude(off, StepSpeed * seconds));
-            Vector3 way = now.IsInterest ? now.Place - transform.position : now.Spot.transform.forward;
+            Vector3 way = now.IsInterest ? now.Place - transform.position : now.Faces is { } seen ? seen - transform.position : now.Spot.transform.forward;
             way.y = 0f;
             Quaternion facing = way.sqrMagnitude > 0.01f ? Quaternion.LookRotation(way) : transform.rotation;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, TurnSpeed * seconds);

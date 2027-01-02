@@ -216,6 +216,30 @@ namespace DontMess.Tests
         }
 
         [Test]
+        public void LosesInterestSoonerInSomeoneWhoPlaysAlone()
+        {
+            float usual = SecondsOfAnger(1f);
+            float alone = SecondsOfAnger(BigFootMind.PatienceWithOne);
+            Assert.AreEqual(usual * BigFootMind.PatienceWithOne, alone, 0.3f);
+
+            // From the moment they hide until he goes on with his life.
+            float SecondsOfAnger(float patience)
+            {
+                Wake();
+                mind.Patience = patience;
+                StartChase();
+                sightings[0] = Someone(new Vector3(8f, 0f, 20f), 0f, share: 0f);
+                float time = 0f;
+                for (; mind.State != BigFootState.Wander && time < 30f; time += Frame)
+                {
+                    mind.Think(Frame, position, arrived, sightings);
+                }
+
+                return time;
+            }
+        }
+
+        [Test]
         public void ThrowsOnlyWithAClearWayAndCloseEnough()
         {
             StartChase();

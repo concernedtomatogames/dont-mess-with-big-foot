@@ -52,9 +52,9 @@ At a 12-minute match (*proposed*), one in-game hour lasts about 34 seconds.
 
 | Phase | In-game time | Real time | What changes |
 | --- | --- | --- | --- |
-| Morning | 6 a.m. to noon | about 3.5 min | Scouting. Bigfoot is relaxed and has only plain yogurt. |
-| Afternoon | Noon to 7 p.m. | 4 min | The hunt. Sticky yogurt unlocks, and low sun causes lens flare. |
-| Night | 7 p.m. to 3 a.m. | about 4.5 min | Chaos. Explosive yogurt unlocks. Photos need the flash, which gives you away. |
+| Morning | 6 a.m. to noon | about 3.5 min | Scouting. Bigfoot is relaxed. He has only plain yogurt until 9 a.m., when his first sticky ones are ready. |
+| Afternoon | Noon to 7 p.m. | 4 min | The hunt. Low sun causes lens flare, and explosive yogurt unlocks at 5 p.m. |
+| Night | 7 p.m. to 3 a.m. | about 4.5 min | Chaos. Photos need the flash, which gives you away. |
 
 ### Winning and losing
 
@@ -66,7 +66,7 @@ Photographers win or lose together, but the newspaper ranks who took the best ph
 
 ### The finale
 
-One survivor is enough. A player must reach the van and hold out for the 15 seconds it takes to start, while its noise draws Bigfoot and his giant yogurt.
+One survivor is enough. A player must reach the van and hold out for the 27 seconds it takes to start, while its noise draws Bigfoot and his giant yogurt. If a yogurt hits the van, it stalls: somebody has to start it again, and it goes on from where it was (*proposed*).
 
 When the van leaves, everyone wins, including players left behind. Those players only lose the photos in their hands, so there is still a good reason to get aboard.
 
@@ -109,7 +109,7 @@ These are the buttons a new player finds. Each one can be changed in the setting
 
 Film limits how many attempts you get. Your hand limits how many photos you keep.
 
-- Each camera holds 10 to 15 shots, refilled only at the van.
+- Each camera holds 6 to 10 shots, refilled only at the van.
 - A photographer can carry three photos, fanned out in the free hand and visible to everyone.
 - Every photo shows 1 to 5 stars on its front, with the exact points in smaller print, so its value is clear at a glance.
 - With a full hand, the newest photo replaces the worst one by default. The extra photo falls to the ground.
@@ -121,7 +121,7 @@ Film limits how many attempts you get. Your hand limits how many photos you keep
 
 - The view switches to third person so you see your floppy body fly, then returns to first person when you stand up.
 - Yogurt stays on the lens until you wipe it, and ends up in the photos you take until then.
-- Each hit damages the camera, shown as cracks. At zero it breaks and can’t take photos. Whoever aims with a broken camera reads in the middle of the viewfinder that the van can repair it, or that it no longer can.
+- Each hit damages the camera, shown as cracks. The third one breaks it, or the fourth one in a group of 1 or 2 (*proposed*), and then it can’t take photos. Whoever aims with a broken camera reads in the middle of the viewfinder that the van can repair it, or that it no longer can.
 - A player with a broken camera can still carry photos and distract Bigfoot. The van repairs cameras slowly, for now as many times as needed.
 - After standing up, players can’t be stunned again for 3 seconds (*proposed*), so nobody gets stuck on the floor.
 
@@ -132,7 +132,7 @@ Nobody outruns Bigfoot. Players break line of sight, hide in bushes, lure him in
 | Distraction | Effect (*proposed*) |
 | --- | --- |
 | Squeaky toy | Noise pulls him, and his dog, to where it lands |
-| Banana | He slips if he steps on it, and so do your friends |
+| Banana | He slips if he steps on it, and so do your friends. A small glint shows it to them, and his feet are so big that he hardly misses it |
 | Cardboard Bigfoot | He stops to admire or argue with it |
 | Dog treat | Befriends the dog so it stops barking at you |
 
@@ -156,9 +156,11 @@ All values below are *proposed*.
 | --- | --- |
 | Walking or standing | 100 |
 | Running or chasing you | 150 |
+| Celebrating a hit | 150 |
 | Gathering ingredients | 200 |
-| Celebrating a hit, or stuck in a pit | 250 |
+| Stuck in a pit | 250 |
 | Watering plants | 300 |
+| Washing his feet or skipping stones at the lake (*proposed*) | 300 |
 | Watching TV | 350 |
 | Making yogurt | 400 |
 | Petting his dog | 450 |
@@ -241,6 +243,8 @@ When he finds a photo on the ground, he walks to it and stomps on it. The ruined
 
 ### How he notices you
 
+Whoever plays alone has nobody to distract him, so he gives up a search or a chase sooner: after 60% of the usual time (*proposed*).
+
 - **Sight:** a vision cone, blocked by trees, rocks and bushes. It reaches 40 m by day and 26 m at night (*proposed*). Fog shortens it too.
 - **Sound:** sprinting is loud, walking is moderate, and crouching is nearly silent. The camera shutter carries too.
 - **Voice:** he hears players talking on voice chat and heads for the loudest one. Louder voices carry farther: about 8 m for normal talking and 25 m for shouting (*proposed*). Beyond that he hears nothing, so distant players can chat freely.
@@ -249,7 +253,7 @@ When he finds a photo on the ground, he walks to it and stomps on it. The ruined
 
 ### His day
 
-He moves between activities all over the map, so players learn his habits without being able to predict him exactly. He starts the day at the lake and walks around it for a while, so players can find him long before they find his cabin.
+He moves between activities all over the map, so players learn his habits without being able to predict him exactly. He starts the day at the lake and walks around it for a while, so players can find him long before they find his cabin. On those walks he already does things worth a photo.
 
 | Activity | Where | When (*proposed*) |
 | --- | --- | --- |
@@ -258,6 +262,7 @@ He moves between activities all over the map, so players learn his habits withou
 | Gathers ingredients | Forest | All day |
 | Makes yogurt | Cabin | After gathering |
 | Watches TV on the couch | Cabin | Afternoon and night |
+| Washes his feet, skips stones | Edge of the lake | His first walks of the day |
 | Dances | Lake shore | Rare, at sunset |
 | Sleeps | Couch or under a tree | Rare, any time |
 
@@ -267,14 +272,14 @@ The yogurt machine stays in the cabin, and he carries a limited supply. Special 
 
 | Yogurt | Unlocks | Effect (*proposed*) |
 | --- | --- | --- |
-| Plain | From the start | 3-second stun, covers the lens. Never runs out. |
-| Sticky | Noon | 3-second stun, and leaves a puddle for 30 seconds. Anyone in it, Bigfoot too, keeps 40% of their speed and can't sprint or jump |
-| Explosive | Nightfall | 5-second stun, launches everyone within 4.5 m of the blast. It blinks in the air |
+| Plain | From the start | 3-second stun, covers the lens. Never runs out. From more than 6 m it flies faster, up to 22 m/s at 14 m |
+| Sticky | 9 a.m. | 3-second stun, and leaves a puddle for 30 seconds. Anyone in it, Bigfoot too, keeps 40% of their speed and can't sprint or jump |
+| Explosive | 5 p.m. | 5-second stun, launches everyone within 4.5 m of the blast. It blinks in the air |
 | Giant | Finale only | Huge blast that sends the whole group flying: everyone within 7 m, with a 5-second stun |
 
 ### Ingredients
 
-Berries, honey and mushrooms are easy to find around the forest. One of each makes a batch of three special yogurts (*proposed*): sticky ones by day, explosive ones at night. What he makes in the morning is ready at noon. Interrupting him before he finishes gathering or cooking leaves him without them. Players can hide in the berry bushes. Ingredients exist to get him out of the cabin, never to leave him helpless, which is why plain yogurt is unlimited.
+Berries, honey and mushrooms are easy to find around the forest. One of each makes a batch of three special yogurts (*proposed*): sticky ones until 5 p.m., explosive ones after that. He made the first batch of each kind the day before, and what he makes before 9 a.m. is ready then. Interrupting him before he finishes gathering or cooking leaves him without them. Players can hide in the berry bushes. Ingredients exist to get him out of the cabin, never to leave him helpless, which is why plain yogurt is unlimited.
 
 ### Scary and funny at once
 
@@ -357,14 +362,14 @@ These albums are *proposed*.
 
 ### Cameras
 
-Cameras are sidegrades: every strength has a cost. The table’s values are *proposed*, except that the Zoom camera’s 10 shots are decided.
+Cameras are sidegrades: every strength has a cost. The table’s values are *proposed*, except the film of the standard and the Zoom camera, which is decided.
 
 | Camera | Zoom | Film | Strength | Weakness |
 | --- | --- | --- | --- | --- |
-| Standard | Medium | 15 | Good at everything | Best at nothing |
-| Zoom | High | 10 | Great framing from far away | Frequent trips to the van |
-| Steady | Low | 15 | Smaller penalty for shooting while running | You must get close |
-| Night | Medium | 12 | Longer flash range | The flash is seen from farther away |
+| Standard | Medium | 10 | Good at everything | Best at nothing |
+| Zoom | High | 6 | Great framing from far away | Frequent trips to the van |
+| Steady | Low | 10 | Smaller penalty for shooting while running | You must get close |
+| Night | Medium | 8 | Longer flash range | The flash is seen from farther away |
 
 ### Levels
 

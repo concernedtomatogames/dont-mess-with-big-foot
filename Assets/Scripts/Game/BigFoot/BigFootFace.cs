@@ -81,7 +81,8 @@ namespace DontMess
             BigFootState.Chase or BigFootState.Throw or BigFootState.Stomp or BigFootState.Argue or BigFootState.Rage
                 => BigFootExpression.Mad,
             BigFootState.Notice or BigFootState.Slip or BigFootState.InPit => BigFootExpression.Surprised,
-            BigFootState.Celebrate or BigFootState.Dancing or BigFootState.Admire or BigFootState.PetDog or BigFootState.Gathering => BigFootExpression.Happy,
+            BigFootState.Celebrate or BigFootState.Dancing or BigFootState.Admire or BigFootState.PetDog or BigFootState.Gathering
+                or BigFootState.WashFeet or BigFootState.SkipStone => BigFootExpression.Happy,
             _ => BigFootExpression.Usual,
         };
 

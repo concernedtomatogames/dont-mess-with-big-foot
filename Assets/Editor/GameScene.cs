@@ -45,6 +45,7 @@ namespace DontMess.Editor
             exit.localPosition = new Vector3(0f, 0f, layout.turnBack);
 
             BuildCaption();
+            BuildFirstNotes();
             CameraInterface.BuildViewfinder(Fresh("Viewfinder"));
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));
@@ -77,6 +78,7 @@ namespace DontMess.Editor
             CameraInterface.BuildScore(Fresh("ScoreFeedback"));
             CameraInterface.BuildPrompt(Fresh("Prompt"));
             BuildCaption();
+            BuildFirstNotes();
             WeatherAssets.BuildRain(Fresh("Rain"));
             BuildDistractions();
             BuildProofMeter();
@@ -254,6 +256,37 @@ namespace DontMess.Editor
 
             Text label = CameraInterface.Write(paper.transform, "Label", CameraInterface.Hand, 44, CameraInterface.Brown, TextAnchor.MiddleCenter);
             Fields.Set(holder.AddComponent<Caption>(), "label", label);
+        }
+
+        [MenuItem("Tools/Big Foot/Rebuild First Notes In Scene")]
+        public static void RebuildFirstNotes()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildFirstNotes();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>A note on the left, away from the clock, the prompt and the slots.</summary>
+        static void BuildFirstNotes()
+        {
+            GameObject holder = Fresh("FirstNotes");
+            CameraInterface.AddCanvas(holder, 4);
+            var all = holder.AddComponent<CanvasGroup>();
+            all.blocksRaycasts = all.interactable = false;
+            Image page = CameraInterface.ScrapbookPage(holder.transform, Vector2.zero, new Vector2(430f, 270f));
+            page.rectTransform.anchorMin = page.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            page.rectTransform.anchoredPosition = new Vector2(262f, 30f);
+            page.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 2.2f);
+            CameraInterface.Tape(page.transform, new Vector2(0f, 130f), -3f);
+            Text label = CameraInterface.Write(page.transform, "Label", CameraInterface.Hand, 38, CameraInterface.Brown, TextAnchor.MiddleCenter);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 24;
+            label.resizeTextMaxSize = 38;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            CameraInterface.Fill(label.rectTransform, 36f, 26f, 36f, 30f);
+            Fields.Set(holder.AddComponent<FirstNotes>(), "label", label);
         }
 
         /// <summary>When he goes for a walk, Bigfoot goes from one of these to another.</summary>

@@ -63,6 +63,7 @@ namespace DontMess.Playtest
             ["voice"] = new VoiceScenario(),
             ["dog"] = new DogScenario(),
             ["distractions"] = new DistractionsScenario(),
+            ["first-notes"] = new FirstNotesScenario(),
         };
 
         /// <summary>Real seconds. A bot that gets stuck fails when they run out.</summary>
@@ -78,7 +79,7 @@ namespace DontMess.Playtest
         public virtual bool DogIsFree => false;
 
         /// <summary>
-        /// True if the day goes by. Otherwise it is always 9 a.m., so every run has the same light, unless the level starts later
+        /// True if the day goes by. Otherwise it is always 8:30 a.m., so every run has the same light, unless the level starts later
         /// or the command line says another hour.
         /// </summary>
         public virtual bool ClockRuns => false;
@@ -91,6 +92,9 @@ namespace DontMess.Playtest
 
         /// <summary>The match begins with the van on the road. In the others everyone stands next to it at once.</summary>
         public virtual bool ShowsArrival => false;
+
+        /// <summary>The notes of the first match are there. Every run is the first match of its bots.</summary>
+        public virtual bool ShowsNotes => false;
 
         /// <summary>
         /// Yield null to wait a frame, or another IEnumerator to run it to the end. A failed check ends the scenario.

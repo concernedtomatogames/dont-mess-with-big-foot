@@ -34,6 +34,9 @@ namespace DontMess
         static readonly int Honey = Animator.StringToHash("Honey");
         static readonly int Mushrooms = Animator.StringToHash("Mushrooms");
 
+        static readonly int WashFeet = Animator.StringToHash("WashFeet");
+        static readonly int SkipStone = Animator.StringToHash("SkipStone");
+
         const float MovesOver = 0.35f;
         const float TurnsOver = 40f;
         // He scratches himself at most this often, in seconds.
@@ -198,6 +201,12 @@ namespace DontMess
                     return;
                 case BigFootState.Sleeping:
                     PlayOnce(Sleep, 0.6f);
+                    return;
+                case BigFootState.WashFeet:
+                    PlayOnce(WashFeet, 0.4f);
+                    return;
+                case BigFootState.SkipStone:
+                    PlayOnce(SkipStone, 0.4f);
                     return;
                 case BigFootState.Gathering:
                     // The place says what it is, so it doesn't have to go over the network.

@@ -15,6 +15,9 @@ namespace DontMess
         const float DogRange = 14f;
         const float PettingShortest = 45f;
         const float PettingLongest = 90f;
+        // The first time it is soon, while he still walks around the lake.
+        const float FirstPettingFrom = 10f;
+        const float FirstPettingUntil = 25f;
 
         /// <summary>The toys he already went to and the cardboard friends he already met.</summary>
         readonly HashSet<ulong> known = new();
@@ -94,7 +97,7 @@ namespace DontMess
 
             if (nextPetting < 0f)
             {
-                nextPetting = Time.time + Random.Range(PettingShortest, PettingLongest) * 0.5f;
+                nextPetting = Time.time + Random.Range(FirstPettingFrom, FirstPettingUntil);
             }
 
             Dog dog = Dog.Current;

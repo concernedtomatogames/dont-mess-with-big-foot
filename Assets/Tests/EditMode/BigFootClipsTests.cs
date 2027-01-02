@@ -10,7 +10,7 @@ namespace DontMess.Tests
 {
     public class BigFootClipsTests
     {
-        static readonly string[] Loops = { "Stand", "Idle", "Walk", "Run", "Step", "Search", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" };
+        static readonly string[] Loops = { "Stand", "Idle", "Walk", "Run", "Step", "Search", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms", "WashFeet", "SkipStone" };
 
         Puppet puppet;
 
@@ -152,6 +152,8 @@ namespace DontMess.Tests
             Assert.AreEqual(BigFootMoves.Notice, BigFootClips.Load("Notice").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Search, BigFootClips.Load("Search").length, 0.02f);
             Assert.AreEqual(BigFootMoves.Scratch, BigFootClips.Load("Scratch").length, 0.02f);
+            // The stone leaves his hand with it.
+            Assert.AreEqual(BigFootMoves.SkipStone, BigFootClips.Load("SkipStone").length, 0.02f);
             // The cup comes and goes with it.
             Assert.AreEqual(BigFootMoves.Yogurt, BigFootClips.Load("Yogurt").length, 0.02f);
         }
@@ -171,7 +173,7 @@ namespace DontMess.Tests
             Assert.IsFalse(animator.applyRootMotion);
             var controller = (AnimatorController)animator.runtimeAnimatorController;
             ChildAnimatorState[] states = controller.layers[0].stateMachine.states;
-            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Move", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" },
+            CollectionAssert.AreEquivalent(new[] { "Idle", "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Move", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms", "WashFeet", "SkipStone" },
                 states.Select(one => one.state.name));
             Assert.IsTrue(states.All(one => one.state.motion != null));
         }

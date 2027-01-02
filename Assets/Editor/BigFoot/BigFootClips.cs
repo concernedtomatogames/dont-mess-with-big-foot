@@ -20,7 +20,7 @@ namespace DontMess.Editor
         public static readonly string[] Names =
         {
             "Stand", "Idle", "Scratch", "Walk", "Run", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp",
-            "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms",
+            "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms", "WashFeet", "SkipStone",
         };
 
         [MenuItem("Tools/Big Foot/Rebuild Animations")]

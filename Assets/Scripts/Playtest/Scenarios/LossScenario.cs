@@ -14,7 +14,7 @@ namespace DontMess.Playtest
 
         public LossScenario(bool byTime) => this.byTime = byTime;
 
-        public override float TimeLimit => 150f;
+        public override float TimeLimit => 190f;
 
         // The scenario sets the hour itself.
         public override bool ClockRuns => byTime;
@@ -59,7 +59,8 @@ namespace DontMess.Playtest
         {
             Photographer me = Photographer.Local;
             var damage = me.GetComponent<CameraDamage>();
-            for (int hits = 2; hits <= CameraDamage.Most; hits++)
+            int limit = damage.Limit;
+            for (int hits = 2; hits <= limit; hits++)
             {
                 yield return Fall(test, hits);
             }
@@ -71,9 +72,9 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => damage.Cracks == 0, VanStop.RepairTime + 2f, "a repaired camera");
             test.Bot.ReleaseEverything();
             yield return test.WaitUntil(() => Photographer.All.All(one => one.GetComponent<CameraDamage>().Cracks == 0), 20f, "every camera repaired");
-            for (int hits = 1; hits <= CameraDamage.Most; hits++)
+            for (int hits = 1; hits <= limit; hits++)
             {
-                yield return Fall(test, CameraDamage.Most + hits);
+                yield return Fall(test, limit + hits);
             }
         }
 

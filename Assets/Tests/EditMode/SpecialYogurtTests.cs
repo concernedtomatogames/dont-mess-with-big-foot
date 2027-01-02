@@ -11,7 +11,7 @@ namespace DontMess.Tests
         public void InTheMorningThereIsOnlyPlainYogurt()
         {
             var supply = new YogurtSupply();
-            supply.Reach(DayPhase.Morning);
+            supply.Reach(8.9f);
             for (int i = 0; i < 20; i++)
             {
                 Assert.AreEqual(YogurtKind.Plain, supply.Take(0f));
@@ -22,38 +22,42 @@ namespace DontMess.Tests
         public void EachBatchIsOfTheBestKindOfThatHour()
         {
             var supply = new YogurtSupply();
-            supply.Reach(DayPhase.Morning);
+            supply.Reach(DayTime.Start);
             supply.Make();
             Assert.AreEqual((0, 0, 3), (supply.Sticky, supply.Explosive, supply.Waiting));
-            Assert.AreEqual(YogurtKind.Plain, supply.Take(0f), "not ready before noon");
-            supply.Reach(DayPhase.Afternoon);
-            supply.Reach(DayPhase.Afternoon);
-            Assert.AreEqual((3, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+            Assert.AreEqual(YogurtKind.Plain, supply.Take(0f), "not ready before 9 a.m.");
+            supply.Reach(9f);
+            supply.Reach(9.1f);
+            Assert.AreEqual((6, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting), "these and the ones of the day before");
             supply.Make();
-            Assert.AreEqual((6, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
-            supply.Reach(DayPhase.Night);
-            Assert.AreEqual(0, supply.Explosive, "he has to make them");
+            Assert.AreEqual((9, 0, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+            supply.Reach(17f);
+            supply.Reach(17.1f);
+            Assert.AreEqual((9, 3, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
             supply.Make();
-            Assert.AreEqual((6, 3, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
+            Assert.AreEqual((9, 6, 0), (supply.Sticky, supply.Explosive, supply.Waiting));
         }
 
         [Test]
-        public void WithoutIngredientsThereAreNoSpecialYogurts()
+        public void WithoutIngredientsHeOnlyHasTheFirstBatchOfEachKind()
         {
             var supply = new YogurtSupply();
-            foreach (DayPhase phase in new[] { DayPhase.Morning, DayPhase.Afternoon, DayPhase.Night })
+            int special = 0;
+            for (float hour = DayTime.Start; hour < DayTime.End; hour += 0.1f)
             {
-                supply.Reach(phase);
-                Assert.AreEqual(YogurtKind.Plain, supply.Take(0f), phase.ToString());
+                supply.Reach(hour);
+                special += supply.Take(0f) == YogurtKind.Plain ? 0 : 1;
             }
+
+            Assert.AreEqual(2 * YogurtSupply.Batch, special);
         }
 
         [Test]
         public void InALevelThatStartsLaterHeHasAlreadyMadeSome()
         {
             var supply = new YogurtSupply();
-            supply.Reach(DayPhase.Afternoon);
-            supply.Reach(DayPhase.Afternoon);
+            supply.Reach(14f);
+            supply.Reach(14f);
             Assert.AreEqual((3, 0), (supply.Sticky, supply.Explosive));
         }
 
@@ -61,7 +65,7 @@ namespace DontMess.Tests
         public void WhenTheSpecialOnesRunOutHeStillHasPlainOnes()
         {
             var supply = new YogurtSupply();
-            supply.Reach(DayPhase.Night);
+            supply.Reach(20f);
             Assert.AreEqual(YogurtKind.Plain, supply.Take(0.99f), "he keeps some for later");
             for (int i = 0; i < 6; i++)
             {

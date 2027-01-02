@@ -20,6 +20,9 @@ namespace DontMess.Editor
                 Make(puppet, name, BigFootMoves.Gather, true, time => Apply(puppet, Gather(keys, time)));
             }
 
+            Make(puppet, "WashFeet", BigFootMoves.WashFeet, true, time => Apply(puppet, WashFeet(time)));
+            Make(puppet, "SkipStone", BigFootMoves.SkipStone, true, time => Apply(puppet, At(SkipStoneKeys, time)));
+
             float seat = SeatHeight(puppet);
             Make(puppet, "WatchTv", BigFootMoves.WatchTv, true, time => Sit(puppet, seat, WatchTv(time)));
             Make(puppet, "Sleep", BigFootMoves.Sleep, true, time => Sit(puppet, seat, Sleep(time)));
@@ -73,6 +76,76 @@ namespace DontMess.Editor
             pose.Head += likes * new Vector3(0f, 0f, 9f * Mathf.Sin((time - full) * 2f * Mathf.PI * 1.8f));
             pose.Hips += likes * new Vector3(0.05f * Mathf.Sin((time - full) * 2f * Mathf.PI * 1.8f), 0f, 0f);
             return pose;
+        }
+
+        // --- At the lake ---
+
+        /// <summary>He lifts one foot out of the water, scrubs it, and then the other one.</summary>
+        static Pose WashFeet(float time)
+        {
+            const float half = BigFootMoves.WashFeet / 2f;
+            bool isRight = time >= half;
+            float own = isRight ? time - half : time;
+            float up = During(own, 0.1f, half - 0.1f, 0.55f);
+            float scrubs = During(own, 0.55f, half - 0.55f, 0.25f) * Mathf.Sin((own - 0.55f) * 2f * Mathf.PI * 2.5f);
+            // 1 for the right foot, which is on his right.
+            float side = isRight ? 1f : -1f;
+            var scrubbing = new Vector3(side * 0.5f, 1.02f + 0.07f * scrubs, 1f + 0.06f * scrubs);
+            var balancing = new Vector3(-side * 1.02f, 1.75f, 0.2f);
+            var foot = new Vector3(side * 0.04f, 0.4f, 0.42f);
+            var still = new Pose();
+            Pose washing = still with
+            {
+                Hips = new Vector3(-side * 0.16f, -0.1f, -0.12f), HipsTurn = new Vector3(8f, 0f, side * 4f), Chest = new Vector3(26f, side * 10f, 0f),
+                Head = new Vector3(26f, side * 10f, side * -5f),
+                LeftHand = isRight ? balancing : scrubbing, RightHand = isRight ? scrubbing : balancing,
+                LeftElbow = new Vector3(-1f, 0.2f, -0.2f), RightElbow = new Vector3(1f, 0.2f, -0.2f),
+                LeftGrip = new Vector3(0f, 15f, 0.3f), RightGrip = new Vector3(0f, 15f, 0.3f),
+                LeftFoot = isRight ? Vector3.zero : foot, RightFoot = isRight ? foot : Vector3.zero,
+                Rolls = isRight ? new Vector2(0f, -14f + 8f * scrubs) : new Vector2(-14f + 8f * scrubs, 0f),
+            };
+            return Mix(still, washing, up);
+        }
+
+        static readonly (float, Pose)[] SkipStoneKeys = MakeSkipStone();
+
+        /// <summary>From the side and low, as it has to be, and then he watches it with a hand on his hip.</summary>
+        static (float, Pose)[] MakeSkipStone()
+        {
+            var looks = new Pose
+            {
+                Hips = new Vector3(0f, -0.06f, 0f), Chest = new Vector3(8f, 6f, 0f), Head = new Vector3(20f, 12f, 0f),
+                RightHand = new Vector3(0.5f, 1.6f, 0.9f), RightElbow = new Vector3(1f, -0.3f, 0f), RightGrip = new Vector3(-60f, 10f, 0.7f),
+            };
+            var back = new Pose
+            {
+                Hips = new Vector3(0.12f, -0.2f, -0.06f), HipsTurn = new Vector3(6f, 24f, -4f), Chest = new Vector3(14f, 44f, -10f), Head = new Vector3(4f, -40f, 4f),
+                LeftHand = new Vector3(-0.66f, 1.6f, 0.8f), LeftElbow = new Vector3(-1f, 0f, 0f),
+                RightHand = new Vector3(1.15f, 1.25f, -0.45f), RightElbow = new Vector3(1f, 0f, -0.6f), RightGrip = new Vector3(20f, 30f, 0.7f),
+                LeftFoot = new Vector3(0f, 0f, 0.3f),
+            };
+            var release = new Pose
+            {
+                Hips = new Vector3(-0.08f, -0.24f, 0.12f), HipsTurn = new Vector3(10f, -14f, -4f), Chest = new Vector3(20f, -18f, -10f), Head = new Vector3(0f, 14f, 4f),
+                LeftHand = new Vector3(-1f, 1.5f, -0.1f),
+                RightHand = new Vector3(0.9f, 1.1f, 0.95f), RightElbow = new Vector3(1f, 0f, -0.3f), RightGrip = new Vector3(0f, -10f, 0.2f),
+                LeftFoot = new Vector3(0f, 0f, 0.3f), Rolls = new Vector2(0f, 24f),
+            };
+            Pose through = release with
+            {
+                HipsTurn = new Vector3(10f, -26f, -2f), Chest = new Vector3(20f, -36f, -4f), Head = new Vector3(0f, 36f, 2f),
+                RightHand = new Vector3(0.2f, 1.5f, 1.2f), RightElbow = new Vector3(1f, 0.3f, 0.2f),
+            };
+            var watches = new Pose
+            {
+                Hips = new Vector3(0f, -0.05f, 0f), Chest = new Vector3(-3f, 0f, 0f), Head = new Vector3(-4f, 0f, 6f),
+                LeftHand = new Vector3(-0.8f, 1.18f, 0.02f), LeftElbow = new Vector3(-1f, 0.1f, -0.4f), LeftGrip = new Vector3(20f, 25f, 0.7f),
+            };
+            return new[]
+            {
+                (0f, looks), (0.3f, looks), (0.85f, back), (1f, back), (BigFootMoves.SkipRelease, release), (1.45f, through), (2f, watches),
+                (2.9f, watches), (BigFootMoves.SkipStone, looks),
+            };
         }
 
         // --- What he gathers ---

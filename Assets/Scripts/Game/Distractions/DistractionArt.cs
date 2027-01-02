@@ -22,6 +22,9 @@ namespace DontMess
 
         public Look[] looks;
 
+        [Tooltip("A small star that shines over a banana on the ground, so that friends see it.")]
+        public ParticleSystem glint;
+
         [Header("Sounds")]
         public AudioClip squeak;
         public AudioClip slip;

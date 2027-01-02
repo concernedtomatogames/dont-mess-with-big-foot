@@ -10,9 +10,19 @@ namespace DontMess.Tests
         [TestCase(0, 1, 1)]
         [TestCase(1, 1, 2)]
         [TestCase(0, 2, 2)]
-        [TestCase(CameraDamage.Most, 1, CameraDamage.Most)]
+        [TestCase(3, 1, 3)]
         public void EachHitIsACrackUntilItBreaks(int cracks, int hits, int expected) =>
-            Assert.AreEqual(expected, CameraDamage.After(cracks, hits));
+            Assert.AreEqual(expected, CameraDamage.After(cracks, hits, 3));
+
+        [TestCase(1, 4)]
+        [TestCase(2, 4)]
+        [TestCase(3, 3)]
+        [TestCase(6, 3)]
+        public void ACameraLastsLongerInASmallGroup(int people, int limit)
+        {
+            Assert.AreEqual(limit, CameraDamage.LimitFor(people));
+            Assert.LessOrEqual(limit, CameraDamage.Most, "there is a picture for each crack");
+        }
 
         [TestCase(9f, false, 40f, false, TestName = "By day nothing is too dark")]
         [TestCase(18.5f, false, 40f, false, TestName = "At sunset there is still light")]

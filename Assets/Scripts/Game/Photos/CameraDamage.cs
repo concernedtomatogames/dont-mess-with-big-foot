@@ -11,8 +11,11 @@ namespace DontMess
     [RequireComponent(typeof(PhotographerStun))]
     public sealed class CameraDamage : NetworkBehaviour, IReportsFacts
     {
-        /// <summary>The hit that breaks it.</summary>
-        public const int Most = 3;
+        /// <summary>The hit that breaks it, however many play.</summary>
+        public const int Most = 4;
+        const int MostInABigGroup = 3;
+        // With so few, whoever has no camera leaves half of the group without one.
+        const int SmallGroup = 2;
 
         /// <summary>
         /// How often the van repairs the camera of each player in a match. For now there is no limit. Every computer needs the
@@ -24,22 +27,29 @@ namespace DontMess
         {
             public int Cracks;
             public int Repairs;
+            /// <summary>The hit that breaks it, since its first crack. Somebody who joins or leaves doesn't change a cracked camera.</summary>
+            public int Limit;
         }
 
         readonly NetworkVariable<Condition> condition = new();
         PhotographerStun stun;
         int counted;
 
-        /// <summary>From 0, like new, to <see cref="Most"/>, broken.</summary>
+        /// <summary>From 0, like new, to <see cref="Limit"/>, broken.</summary>
         public int Cracks => condition.Value.Cracks;
 
-        public bool IsBroken => Cracks >= Most;
+        /// <summary>The hit that breaks it: one more in a small group.</summary>
+        public int Limit => Cracks > 0 ? condition.Value.Limit : LimitFor(Photographer.All.Count);
+
+        public bool IsBroken => Cracks >= Limit;
 
         /// <summary>It has a crack, and the van still has a repair for it.</summary>
         public bool CanBeRepaired => Cracks > 0 && condition.Value.Repairs < RepairsPerMatch;
 
         /// <summary>The cracks after some more hits.</summary>
-        public static int After(int cracks, int hits) => Mathf.Clamp(cracks + hits, 0, Most);
+        public static int After(int cracks, int hits, int limit) => Mathf.Clamp(cracks + hits, 0, limit);
+
+        public static int LimitFor(int people) => people <= SmallGroup ? Most : MostInABigGroup;
 
         void Awake() => stun = GetComponent<PhotographerStun>();
 
@@ -63,7 +73,8 @@ namespace DontMess
             }
 
             Condition now = condition.Value;
-            now.Cracks = After(now.Cracks, hits - counted);
+            now.Limit = Limit;
+            now.Cracks = After(now.Cracks, hits - counted, now.Limit);
             counted = hits;
             condition.Value = now;
         }

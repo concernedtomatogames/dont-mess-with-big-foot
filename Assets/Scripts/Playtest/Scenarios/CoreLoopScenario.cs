@@ -6,7 +6,7 @@ namespace DontMess.Playtest
     /// <summary>
     /// The whole match, with a Bigfoot who lives his own life: everyone finds him, photographs him, gets hit, picks up the
     /// photos, banks them until the meter is full and escapes in the van. Nothing is arranged, so every run is different, and
-    /// sometimes he breaks every camera first. Then they lose, as people would.
+    /// sometimes he breaks every camera first. Then they lose, as people would. Whoever plays alone can also run out of time.
     /// </summary>
     public sealed class CoreLoopScenario : Scenario
     {
@@ -41,8 +41,8 @@ namespace DontMess.Playtest
 
             test.Bot.ReleaseEverything();
             Debug.Log($"Playtest: {flow.Stage} {flow.Why} in {hunter.Seconds:0} s with {meter.Count} photos and {meter.Points} points. {hunter.Story}");
-            bool lost = flow.Why == LossReason.NoCameras;
-            test.Check(lost || meter.Points >= meter.Target, "a full meter or no camera left, not " + flow.Why);
+            bool lost = flow.Why == LossReason.NoCameras || (flow.Why == LossReason.OutOfTime && test.Players == 1);
+            test.Check(lost || meter.Points >= meter.Target, "a full meter or a loss that can happen, not " + flow.Why);
             test.Check(Hunter.SomeoneWasHit, "someone to be hit on the way");
             test.Check(Hunter.BankedFromTheGround, "a photo from the ground in the van");
 

@@ -66,7 +66,14 @@ namespace DontMess.Playtest
                     test.Bot.ReleaseEverything();
                     yield return null;
                 }
-                else if (!MatchFlow.IsAboard(me))
+                else if (flow.Stage == MatchStage.Finale && !flow.IsEngineRunning && Van.Current.IsInReach(me.transform.position))
+                {
+                    // He hit the van.
+                    test.Bot.ReleaseEverything();
+                    yield return test.Bot.Tap(BotButton.Interact);
+                    yield return test.Wait(0.3f);
+                }
+                else if (!(flow.IsEngineRunning ? MatchFlow.IsAboard(me) : Van.Current.IsInReach(me.transform.position)))
                 {
                     float turn = test.TurnTo(new Vector3(vanSide.x, Camera.main.transform.position.y, vanSide.y));
                     test.Bot.Press(BotButton.Sprint);

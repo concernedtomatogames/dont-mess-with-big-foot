@@ -66,6 +66,7 @@ namespace DontMess.Editor
                     kind = one.kind, model = model, inHand = one.inHand, viewTurn = one.viewTurn, picture = DistractionPictures.Take(one.kind, model),
                 };
             });
+            art.glint = BuildGlint();
             art.squeak = Sound("squeak");
             art.slip = Sound("slip");
             art.bark = Sound("bark");
@@ -74,6 +75,64 @@ namespace DontMess.Editor
             art.toss = Sound("paper");
             EditorUtility.SetDirty(art);
             return art;
+        }
+
+        [MenuItem("Tools/Big Foot/Rebuild Banana Glint")]
+        public static void RebuildGlint()
+        {
+            var art = CameraAssets.Load<DistractionArt>(ArtPath);
+            art.glint = BuildGlint();
+            EditorUtility.SetDirty(art);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>One small star every second or so. ArtSource/Things/paint_glint.py paints it.</summary>
+        static ParticleSystem BuildGlint()
+        {
+            const string picture = "Assets/Textures/Glint.png";
+            const string look = "Assets/Textures/Glint.mat";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(picture);
+            if (!importer.alphaIsTransparency)
+            {
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(look);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Dont Mess/Glint"));
+                AssetDatabase.CreateAsset(material, look);
+            }
+
+            material.SetTexture("_BaseMap", CameraAssets.Load<Texture2D>(picture));
+            EditorUtility.SetDirty(material);
+
+            var holder = new GameObject("Glint");
+            var system = holder.AddComponent<ParticleSystem>();
+            ParticleSystem.MainModule main = system.main;
+            main.startSpeed = 0f;
+            main.startLifetime = 0.55f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.3f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+            main.startColor = ForestPalette.Parse("FFF3DC");
+            main.maxParticles = 3;
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = 1.3f;
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.11f;
+            shape.position = new Vector3(0f, 0.22f, 0f);
+            ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f)));
+            var renderer = holder.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            GameObject made = PrefabUtility.SaveAsPrefabAsset(holder, Folder + "/Glint.prefab");
+            Object.DestroyImmediate(holder);
+            return made.GetComponent<ParticleSystem>();
         }
 
         static AudioClip Sound(string name) => CameraAssets.Load<AudioClip>(Sounds + name + ".wav");

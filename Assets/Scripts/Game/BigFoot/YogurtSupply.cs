@@ -8,49 +8,54 @@ namespace DontMess
         /// <summary>He doesn't use up the best ones at once.</summary>
         public const float SpecialShare = 0.6f;
 
-        DayPhase? phase;
+        /// <summary>The hour of the first sticky ones. Earlier than the afternoon, because many matches end before it.</summary>
+        public const float StickyFrom = 9f;
+        /// <summary>The hour of the first explosive ones.</summary>
+        public const float ExplosiveFrom = 17f;
+
+        float hour;
+        bool hasSticky;
+        bool hasExplosive;
 
         public int Sticky { get; private set; }
 
         public int Explosive { get; private set; }
 
-        /// <summary>What he made in the morning. They are sticky at noon, and not before.</summary>
+        /// <summary>What he made before <see cref="StickyFrom"/>. They are sticky then, and not before.</summary>
         public int Waiting { get; private set; }
 
-        /// <summary>It is this part of the day.</summary>
-        public void Reach(DayPhase now)
+        /// <summary>It is this hour. The first batch of each kind was made the day before, and the others he has to make.</summary>
+        public void Reach(float now)
         {
-            if (phase == null)
+            hour = now;
+            if (now >= StickyFrom && !hasSticky)
             {
-                // In the levels that start later, he has already worked for a while.
-                Sticky += now >= DayPhase.Afternoon ? Batch : 0;
-                Explosive += now >= DayPhase.Night ? Batch : 0;
-                phase = now;
-            }
-
-            if (now >= DayPhase.Afternoon)
-            {
-                Sticky += Waiting;
+                hasSticky = true;
+                Sticky += Batch + Waiting;
                 Waiting = 0;
             }
 
-            phase = now > phase ? now : phase;
+            if (now >= ExplosiveFrom && !hasExplosive)
+            {
+                hasExplosive = true;
+                Explosive += Batch;
+            }
         }
 
         /// <summary>He finished a batch at his machine: the best kind that he can make now.</summary>
         public void Make()
         {
-            switch (phase ?? DayPhase.Morning)
+            if (hour < StickyFrom)
             {
-                case DayPhase.Morning:
-                    Waiting += Batch;
-                    break;
-                case DayPhase.Afternoon:
-                    Sticky += Batch;
-                    break;
-                default:
-                    Explosive += Batch;
-                    break;
+                Waiting += Batch;
+            }
+            else if (hour < ExplosiveFrom)
+            {
+                Sticky += Batch;
+            }
+            else
+            {
+                Explosive += Batch;
             }
         }
 

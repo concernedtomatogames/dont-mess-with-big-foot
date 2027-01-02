@@ -33,6 +33,15 @@ namespace DontMess
             }
         }
 
+        /// <summary>The edge of the water on the side of this place.</summary>
+        /// <param name="further">Meters from the edge, outwards. Less than 0 is in the water.</param>
+        public bool TryFindEdge(Vector3 near, float further, out Vector3 edge)
+        {
+            Vector2 way = Offset(near);
+            way = way.sqrMagnitude > 0.0001f ? way.normalized : Vector2.up;
+            return FindShore(At(Vector2.Scale(way, half) * 0.5f), 0f, further, out edge);
+        }
+
         protected override bool IsNear(Vector3 place) => Offset(place).magnitude < Edge;
 
         // Straight out from the middle.

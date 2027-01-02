@@ -110,7 +110,7 @@ namespace DontMess
         /// <summary>The condition of the camera. Call it after <see cref="Show"/>.</summary>
         /// <param name="canBeRepaired">The van can still repair it.</param>
         /// <param name="sun">Where the sun is in the photo, if it is in it.</param>
-        public void ShowCamera(int film, int damage, bool canBeRepaired, bool flash, Vector2? sun)
+        public void ShowCamera(int film, int damage, bool isBroken, bool canBeRepaired, bool flash, Vector2? sun)
         {
             if (film != shownFilm)
             {
@@ -125,7 +125,6 @@ namespace DontMess
                 cracks[i].enabled = i < damage;
             }
 
-            bool isBroken = damage >= CameraDamage.Most;
             if (isBroken != brokenNote.gameObject.activeSelf)
             {
                 brokenNote.gameObject.SetActive(isBroken);

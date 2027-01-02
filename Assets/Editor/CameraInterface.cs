@@ -73,6 +73,7 @@ namespace DontMess.Editor
             Fields.Set(viewfinder, "cracks", Cracks(holder.transform, new[]
             {
                 new Vector3(250f, 210f, 620f), new Vector3(-270f, -120f, 760f), new Vector3(60f, -40f, 1150f),
+                new Vector3(-240f, 250f, 820f),
             }));
             Fields.Set(viewfinder, "view", view);
             Fields.Set(viewfinder, "zoomLabel", zoom);
@@ -138,6 +139,7 @@ namespace DontMess.Editor
             Put(((RawImage)cracks[0]).rectTransform, new Vector3(0.004f, top + 0.0018f, -0.003f), lies, new Vector2(0.05f, 0.05f));
             Put(((RawImage)cracks[1]).rectTransform, new Vector3(0.034f, 0.012f, back), Quaternion.Euler(0f, 0f, 70f), new Vector2(0.075f, 0.075f));
             Put(((RawImage)cracks[2]).rectTransform, new Vector3(0.012f, -0.026f, back), Quaternion.Euler(0f, 0f, 200f), new Vector2(0.1f, 0.1f));
+            Put(((RawImage)cracks[3]).rectTransform, new Vector3(-0.03f, 0.014f, back), Quaternion.Euler(0f, 0f, 310f), new Vector2(0.08f, 0.08f));
 
             var stains = new Object[5];
             for (int i = 0; i < stains.Length; i++)

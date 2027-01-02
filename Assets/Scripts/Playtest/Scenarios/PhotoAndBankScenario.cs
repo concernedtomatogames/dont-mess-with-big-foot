@@ -88,7 +88,7 @@ namespace DontMess.Playtest
             test.Check(meter.Points >= meter.Target && best.ShowsBigFoot, "a full meter with a photo of him");
             yield return test.WaitUntil(() => PhotoAlbum.Images.ContainsKey(best.Id), 5f, "the image of the best photo");
             test.Check(PictureCheck.ShowsSomething(PhotoAlbum.Images[best.Id]), "something in the best photo");
-            yield return test.WaitUntil(() => ProofBar.Current.IsSettled, 5f, "the bar to fill");
+            yield return test.WaitUntil(() => ProofBar.Current.IsSettled, 9f, "the bar to fill");
             yield return test.WaitUntil(() => ProofBar.Current.Title == GameText.ToTheVan, 5f, "the bar to show the van, not " + ProofBar.Current.Title);
             yield return test.SharedShot("full");
             yield return test.Wait(1f);

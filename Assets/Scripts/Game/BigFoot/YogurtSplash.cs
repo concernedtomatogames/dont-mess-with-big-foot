@@ -203,6 +203,23 @@ namespace DontMess
             }
         }
 
+        /// <summary>A few drops of water, where a stone touches the lake or a foot comes out of it.</summary>
+        public void Drip(Vector3 surface, Color tint, int amount)
+        {
+            for (int i = 0; i < amount; i++)
+            {
+                Vector3 out_ = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                drops.Emit(new ParticleSystem.EmitParams
+                {
+                    position = surface + out_ * 0.08f,
+                    velocity = out_ * Random.Range(0.3f, 1.1f) + Vector3.up * Random.Range(1f, 2.8f),
+                    startSize = Random.Range(0.06f, 0.17f),
+                    startLifetime = Random.Range(0.3f, 0.6f),
+                    startColor = Color.Lerp(tint, tint * new Color(0.55f, 0.75f, 0.9f, 1f), Random.value),
+                }, 1);
+            }
+        }
+
         /// <summary>A big puddle of sticky yogurt.</summary>
         /// <param name="number">The one of its yogurt.</param>
         public void Spread(Vector3 middle, float radius, float seconds, int number, Color tint)

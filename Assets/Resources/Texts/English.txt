@@ -31,6 +31,7 @@ ToTheVan = TO THE VAN!
 # What the photographer thinks.
 CanNotLeave = I can't leave yet. I still have to prove that Bigfoot exists!
 Finale = We have the proof! Somebody has to start the van!
+VanStalled = He hit the van and it stalled! Start it again!
 
 # The newspaper.
 NewspaperName = THE FOREST GAZETTE
@@ -248,6 +249,8 @@ BigFootActivity.MakingYogurt = Making yogurt
 BigFootActivity.PettingDog = Petting his dog
 BigFootActivity.Sleeping = Sleeping
 BigFootActivity.Dancing = Dancing
+BigFootActivity.WashingFeet = Washing his feet
+BigFootActivity.SkippingStones = Skipping stones
 
 # The studio, between two matches.
 BackToStudio = BACK TO THE STUDIO
@@ -271,10 +274,10 @@ AlbumsTitle = ALBUMS
 AlbumStamp = COMPLETE!
 LeaveGroup = LEAVE THE GROUP
 EmptyWall = The best photos of each match hang here. The wall is still empty.
-Camera.Standard = 15 shots, zoom x3. Good at everything.
-Camera.Zoom = 10 shots, zoom x4.8. More trips to the van.
-Camera.Steady = 15 shots, zoom x2. Forgives running and jumping.
-Camera.Night = 12 shots. Its flash reaches further, and is seen from further.
+Camera.Standard = 10 shots, zoom x3. Good at everything.
+Camera.Zoom = 6 shots, zoom x4.8. More trips to the van.
+Camera.Steady = 10 shots, zoom x2. Forgives running and jumping.
+Camera.Night = 8 shots. Its flash reaches further, and is seen from further.
 AlbumNeeds.morning-jog = 3 photos of him running
 AlbumNeeds.green-thumb = 3 photos of him watering plants
 AlbumNeeds.splash-zone = 3 photos of him celebrating a hit
@@ -338,3 +341,8 @@ PressToCalibrate = MEASURE
 TalkNow = TALK NOW...
 VoiceMeasured = MEASURED!
 VoiceNotHeard = NOT HEARD
+
+# Handwritten notes in the very first match. {0} and {1} are buttons.
+NotePhoto = Take a photo of Bigfoot! {0} raises the camera, {1} takes the photo.
+NoteVan = A photo is worth nothing until it is in the van. Take it there and press {0}!
+NoteCrouch = Crouch with {0}: he sees and hears you less, and the photo comes out steadier.

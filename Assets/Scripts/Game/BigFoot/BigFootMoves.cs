@@ -49,6 +49,16 @@ namespace DontMess
         public const float Dance = 4f;
         public const float Sleep = 5.2f;
 
+        /// <summary>One foot and then the other.</summary>
+        public const float WashFeet = 5f;
+
+        /// <summary>He looks at the stone, throws it low over the water, and watches it.</summary>
+        public const float SkipStone = 3.8f;
+
+        /// <summary>When the stone leaves his hand, and when he has the next one.</summary>
+        public const float SkipRelease = 1.25f;
+        public const float SkipNext = 3.3f;
+
         /// <summary>He takes one for the yogurt and one for himself. The same for the three <see cref="Ingredient"/>s.</summary>
         public const float Gather = 6f;
 

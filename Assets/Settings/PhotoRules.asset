@@ -24,7 +24,7 @@ MonoBehaviour:
   - activity: 4
     points: 200
   - activity: 5
-    points: 250
+    points: 150
   - activity: 6
     points: 250
   - activity: 7
@@ -39,6 +39,10 @@ MonoBehaviour:
     points: 500
   - activity: 12
     points: 500
+  - activity: 13
+    points: 300
+  - activity: 14
+    points: 300
   bullseyeNeeds: 0.8
   cutOffBelow: 0.65
   almostNothingBelow: 0.08

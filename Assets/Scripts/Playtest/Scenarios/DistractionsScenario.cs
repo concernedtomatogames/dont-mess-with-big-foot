@@ -103,6 +103,12 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => Landed(DistractionKind.Banana) != null, 15f, "the banana to land");
             Vector3 banana = Landed(DistractionKind.Banana).transform.position;
             yield return test.Wait(0.5f);
+            var glint = Landed(DistractionKind.Banana).GetComponentInChildren<ParticleSystem>();
+            // Unity stops it while nobody looks at it.
+            ParticleSystem.MainModule shine = glint.main;
+            shine.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            var stars = new ParticleSystem.Particle[4];
+            yield return test.WaitUntil(() => glint.GetParticles(stars) > 0 && stars[0].remainingLifetime is > 0.25f and < 0.42f, 5f, "a glint on the banana");
             yield return test.CloseUp("banana-near", banana + new Vector3(0.45f, 0.4f, -0.6f), banana + 0.04f * Vector3.up);
             yield return test.LookAt(banana + Vector3.up);
             yield return test.Wait(1f);

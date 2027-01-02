@@ -54,6 +54,15 @@ namespace DontMess
         public static string StartTheVan => Get();
         public static string StayAtTheVan => Get();
         public static string Finale => Get();
+        public static string VanStalled => Get();
+
+        static string NotePhoto => Get();
+        static string NoteVan => Get();
+        static string NoteCrouch => Get();
+
+        public static string PhotoNote(string raise, string shoot) => string.Format(NotePhoto, raise, shoot);
+        public static string VanNote(string interact) => string.Format(NoteVan, interact);
+        public static string CrouchNote(string crouch) => string.Format(NoteCrouch, crouch);
         public static string CanNotLeave => Get();
 
         // The newspaper.

@@ -28,7 +28,7 @@ namespace DontMess.Playtest
                 him.MakePuppet(false);
                 MatchClock.Current.Set(14f, 0f);
                 yield return test.Wait(0.3f);
-                test.Check(him.SpecialYogurts == 0, "no special yogurt before he works for it, not " + him.SpecialYogurts);
+                test.Check(him.SpecialYogurts == YogurtSupply.Batch, "only the batch of the day before, not " + him.SpecialYogurts);
             }
 
             RoutineSpot machine = RoutineSpot.All.First(one => one.Activity == BigFootState.MakingYogurt);
@@ -72,7 +72,7 @@ namespace DontMess.Playtest
             if (isHost)
             {
                 him.Life.Finish();
-                test.Check(him.SpecialYogurts == YogurtSupply.Batch, "a batch of special yogurts, not " + him.SpecialYogurts);
+                test.Check(him.SpecialYogurts == 2 * YogurtSupply.Batch, "another batch of special yogurts, not " + him.SpecialYogurts);
                 test.Check(!Routine.Recipe.Any(him.Life.Has), "nothing left of what he took");
             }
 

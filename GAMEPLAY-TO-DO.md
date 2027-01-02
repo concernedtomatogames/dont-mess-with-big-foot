@@ -37,10 +37,10 @@ also don't dodge, hide or talk. What people would do in each case is the common 
 The five that would change most for the least work:
 
 1. **G1** The proof target is too low: most matches end in the morning. Done.
-2. **G20** Plain yogurt flies too slowly from far away.
+2. **G20** Plain yogurt flies too slowly from far away. Done.
 3. **G13** Three photos of the same thing in one hand all pay in full. Done.
-4. **G41** The special yogurts come too late.
-5. **G29** Bananas punish friends more than Bigfoot.
+4. **G41** The special yogurts come too late. Done.
+5. **G29** Bananas punish friends more than Bigfoot. Done.
 
 ## 1. The shape of the match
 
@@ -84,10 +84,10 @@ The five that would change most for the least work:
 - [x] **G13** `S` Count the photos in the hand for SEEN IT, and not only the ones in the van. *Why:* three photos of him
   celebrating, taken one after another, all pay in full if they are delivered together. That is the opposite of waiting for a
   rare moment. Asked by Santiago. Done in 1.10, and practically the same photo is worth nothing now.
-- [ ] **G14** `S` Give 8 to 10 shots instead of 15, and the Zoom camera 6. *Why:* nobody ever used more than 6 shots of a full
-  camera, so film decides nothing. With less, each click is a small bet, as the GDD wants.
-- [ ] **G15** `S` Celebrating should pay 150 instead of 250. *Why:* he celebrates a fifth of the match, in the open, standing
-  still and paying no attention. It is the safest photo and pays more than gathering.
+- [x] **G14** `S` Give 8 to 10 shots instead of 15, and the Zoom camera 6. *Why:* nobody ever used more than 6 shots of a full
+  camera, so film decides nothing. With less, each click is a small bet, as the GDD wants. Done in 2.4.
+- [x] **G15** `S` Celebrating should pay 150 instead of 250. *Why:* he celebrates a fifth of the match, in the open, standing
+  still and paying no attention. It is the safest photo and pays more than gathering. Done in 1.10.
 - [ ] **G16** `M` A bonus for two things at once: a teammate flying behind him, the dog in the photo, his reflection in the
   lake. *Why:* the funniest photos are the ones with something else in them, and now the score ignores that.
 - [ ] **G17** `S` When a photo scores little, say the one thing that would have helped most, for example "closer" or "wait until
@@ -100,9 +100,9 @@ The five that would change most for the least work:
 - [ ] **G19** `M` Show how much he suspects with his body, readable from 30 m: ears up, then a tall sniff, then the head
   turning. *Why:* he already stops and searches when he glimpses someone, but from far away or through the viewfinder that is
   hard to tell from his normal walk. People should be able to think "stop now", or being caught feels like bad luck.
-- [ ] **G20** `S` Throw plain yogurt faster from far away: 15 m/s up to 6 m, rising to 22 m/s at 14 m. *Why:* from 14 m it flies
+- [x] **G20** `S` Throw plain yogurt faster from far away: 15 m/s up to 6 m, rising to 22 m/s at 14 m. *Why:* from 14 m it flies
   for almost a second. Somebody who steps aside when he lets go needs a third of a second to be safe, so beyond 9 m it is too
-  easy to dodge. Close up it should stay as it is.
+  easy to dodge. Close up it should stay as it is. Done in 1.18.
 - [ ] **G21** `S` Make him wait longer, 2.2 s instead of 1.6, after a yogurt that misses. *Why:* it goes with G20. If the yogurt
   is harder to dodge, a good dodge has to buy time to run.
 - [ ] **G22** `S` Let him lose people sooner if they crouch in a bush that he didn't see them enter. *Why:* hiding is the only
@@ -114,8 +114,9 @@ The five that would change most for the least work:
 
 ## 6. Getting hit and standing up
 
-- [ ] **G25** `S` Four cracks instead of three before the camera breaks with 1 or 2 players. *Why:* more than half of the
+- [x] **G25** `S` Four cracks instead of three before the camera breaks with 1 or 2 players. *Why:* more than half of the
   cameras broke at some moment. In a small group, that leaves somebody with nothing to do for a good part of a short match.
+  Done in 2.5.
 - [ ] **G26** `M` Something to do on the ground: shout, wave to attract him, or roll to one side. *Why:* three to five seconds
   of waiting, every 15 seconds in a bad match, is the part that people will complain about.
 - [ ] **G27** `S` Scatter the photos in the direction of the flight, further for stronger yogurts. *Why:* now they fall around
@@ -126,8 +127,9 @@ The five that would change most for the least work:
 
 ## 7. Distractions
 
-- [ ] **G29** `S` Show the banana to friends with a small glint, and make him step on it more: 1.3 m instead of 0.95 m for his
+- [x] **G29** `S` Show the banana to friends with a small glint, and make him step on it more: 1.3 m instead of 0.95 m for his
   foot. *Why:* five times as many friends slipped as Bigfoots. A trap that almost never works on him is only a prank.
+  Done in 3.10.
 - [ ] **G30** `S` Throw the toy and the cardboard Bigfoot further, 20 m instead of 12 at most. *Why:* they pull him to where
   they land. So close to whoever threw them, they bring him nearer to the person who wanted to get rid of him.
 - [ ] **G31** `S` Let the cardboard Bigfoot be picked up and used again. *Why:* he only falls for each one once, and it is the
@@ -141,9 +143,9 @@ The five that would change most for the least work:
 
 ## 8. Bigfoot's life and his dog
 
-- [ ] **G35** `M` Give him something to do on his first four walks around the lake: pet the dog, wash his feet, skip a stone.
+- [x] **G35** `M` Give him something to do on his first four walks around the lake: pet the dog, wash his feet, skip a stone.
   *Why:* he spends about 2% of the match on the things worth the most, because his normal day only begins after those walks, and
-  by then the bots have almost won.
+  by then the bots have almost won. Done in 3.30.
 - [ ] **G36** `M` Let players provoke moments: water his plants, leave berries by the machine, put on music at the lake. *Why:*
   dancing and sleeping happen once a day at random. An album that depends on luck frustrates, one that depends on a plan makes
   people come back.
@@ -161,8 +163,9 @@ The five that would change most for the least work:
 
 ## 10. The day
 
-- [ ] **G41** `S` First batch of sticky yogurt at 9 a.m., and explosive at 5 p.m. *Why:* in 85 matches only 24 sticky and
+- [x] **G41** `S` First batch of sticky yogurt at 9 a.m., and explosive at 5 p.m. *Why:* in 85 matches only 24 sticky and
   explosive yogurts hit someone. Even with G1, the best jokes of the game shouldn't wait until half of the match is over.
+  Done in 2.10.
 - [ ] **G42** `S` Announce noon, sunset and the last hour with a sound in the whole forest, like a bell or an owl. *Why:* the
   clock jumps in a corner, and someone who hides with the camera at the eye doesn't see it.
 - [ ] **G43** `M` Make the night better paid: 1.25 times the points for photos with the flash. *Why:* the flash gives you away
@@ -170,8 +173,8 @@ The five that would change most for the least work:
 
 ## 11. The finale
 
-- [ ] **G44** `S` The van should need 25 to 30 seconds to start, and stop if he hits it. *Why:* it ends after 24 seconds, often
-  before he arrives. It should be the moment that everyone remembers.
+- [x] **G44** `S` The van should need 25 to 30 seconds to start, and stop if he hits it. *Why:* it ends after 24 seconds, often
+  before he arrives. It should be the moment that everyone remembers. Done in 2.15.
 - [ ] **G45** `S` Show the giant yogurt half a second longer before he lets go, with a shadow where it will fall. *Why:* 94% of
   them hit. Being hit is funny when you could have avoided it.
 - [ ] **G46** `M` Give the others a job: push the van, hold the door, attract him. Each one makes it start faster. *Why:* one
@@ -210,13 +213,14 @@ The five that would change most for the least work:
   everyone has a microphone, and he hears the ones who do.
 - [ ] **G57** `M` Names that the players write, instead of the color of the sweater. *Why:* "Maria took the photo of the day" is
   a memory. "Yellow photographer" isn't.
-- [ ] **G58** `S` Alone, give two repairs and make him lose interest sooner. *Why:* there is nobody to distract him, save the
+- [x] **G58** `S` Alone, give two repairs and make him lose interest sooner. *Why:* there is nobody to distract him, save the
   photos or help, and the same yogurt costs much more. *Since 2027-01-02 repairs have no limit for now, so only the second half is left.*
+  Done in 1.17.
 
 ## 16. The first match
 
-- [ ] **G59** `M` Three handwritten notes in the first match only: take a photo, bring it to the van, crouch. *Why:* nothing
-  says that a photo is worth nothing until it is in the van, which is the rule that the whole game stands on.
+- [x] **G59** `M` Three handwritten notes in the first match only: take a photo, bring it to the van, crouch. *Why:* nothing
+  says that a photo is worth nothing until it is in the van, which is the rule that the whole game stands on. Done in 4.19.
 - [ ] **G60** `S` In the first match, he throws to the side once before he hits anyone. *Why:* it teaches the danger with a
   fright instead of a penalty.
 

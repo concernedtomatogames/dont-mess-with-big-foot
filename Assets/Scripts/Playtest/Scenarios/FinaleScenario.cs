@@ -13,7 +13,7 @@ namespace DontMess.Playtest
         // On the path, in front of where the players appear.
         static readonly Vector3 Stage = new(-4f, 0f, -91.5f);
 
-        public override float TimeLimit => 130f;
+        public override float TimeLimit => 170f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -68,7 +68,7 @@ namespace DontMess.Playtest
             }
 
             yield return test.WaitUntil(() => flow.IsEngineRunning, 3f, "the van to start");
-            yield return test.WaitUntil(() => flow.Leaving > 0.25f, 8f, "a quarter of the time");
+            yield return test.WaitUntil(() => flow.Leaving > 0.25f, 0.25f * MatchFlow.EngineTime + 3f, "a quarter of the time");
             yield return test.WaitUntil(() => ProofBar.Current.Title == GameText.ToTheVan, 25f, "the bar to show the van");
             yield return test.SharedShot("engine");
 
@@ -82,6 +82,27 @@ namespace DontMess.Playtest
 
             yield return test.GoTo(atVan);
             yield return test.WaitUntil(() => flow.IsEngineRunning, 5f, "the van to go on by itself");
+
+            // A yogurt on the roof stops it, and it doesn't go on by itself.
+            yield return test.Wait(0.5f);
+            if (test.Player == 0)
+            {
+                BigFoot.Current.ThrowAt(Roof(), YogurtKind.Plain);
+            }
+
+            yield return test.WaitUntil(() => !flow.IsEngineRunning, 4f, "the yogurt to stop the van");
+            before = flow.Leaving;
+            yield return test.WaitUntil(() => Caption.Current.Text == GameText.VanStalled, 1f, "to be told that it stalled, not " + Caption.Current.Text);
+            yield return test.WaitUntil(() => Prompt.Current.Action == GameText.StartTheVan, 2f, "the offer to start it again");
+            yield return test.Wait(1f);
+            test.Check(!flow.IsEngineRunning && flow.Leaving > 0.25f && Mathf.Abs(flow.Leaving - before) < 0.02f, "a van that waits for somebody at " + before);
+            yield return test.SharedShot("stalled");
+            if (test.Player == 0)
+            {
+                yield return test.Bot.Tap(BotButton.Interact);
+            }
+
+            yield return test.WaitUntil(() => flow.IsEngineRunning, 3f, "the van to start again");
             yield return test.WaitUntil(() => flow.Stage == MatchStage.Won, MatchFlow.EngineTime, "the van to leave");
             yield return test.WaitUntil(() => flow.IsPassenger(me.Slot), 1f, "to be in the van");
             yield return test.Wait(1.8f);
@@ -95,6 +116,12 @@ namespace DontMess.Playtest
 
             yield return EndOfMatch.ReadNewspaper(test, MatchStage.Won, "front-page");
             yield return EndOfMatch.GoBackToMenu(test);
+        }
+
+        static Vector3 Roof()
+        {
+            Vector3 van = Van.Current.transform.position;
+            return Physics.Raycast(van + 6f * Vector3.up, Vector3.down, out RaycastHit hit, 8f, 1 << Layers.World, QueryTriggerInteraction.Ignore) ? hit.point : van;
         }
     }
 }

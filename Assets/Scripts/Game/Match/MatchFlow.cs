@@ -30,7 +30,7 @@ namespace DontMess
     public sealed class MatchFlow : NetworkBehaviour, IReportsFacts
     {
         /// <summary>Seconds that the van needs with somebody next to it.</summary>
-        public const float EngineTime = 15f;
+        public const float EngineTime = 27f;
 
         /// <summary>How long the van needs to bring everyone, in seconds.</summary>
         public const float ArrivalTime = 4.5f;
@@ -42,6 +42,8 @@ namespace DontMess
         const float HopelessFor = 2f;
         // Around the van a little further than for the photos, so nobody stops it by one step.
         const float Slack = 1.5f;
+        // A splash this close to the van is a hit.
+        const float StallsWithin = 1.5f;
 
         struct Moment : INetworkSerializeByMemcpy
         {
@@ -58,6 +60,8 @@ namespace DontMess
             public float Ran;
             /// <summary>Server time.</summary>
             public double At;
+            /// <summary>How often a yogurt has stopped it.</summary>
+            public int Stalls;
         }
 
         readonly NetworkVariable<Moment> moment = new();
@@ -122,6 +126,7 @@ namespace DontMess
         {
             Current = this;
             moment.OnValueChanged += OnMomentChanged;
+            engine.OnValueChanged += OnEngineChanged;
             if (IsServer && !SkipsArrival)
             {
                 spawnedAt = Time.time;
@@ -132,6 +137,7 @@ namespace DontMess
         public override void OnNetworkDespawn()
         {
             moment.OnValueChanged -= OnMomentChanged;
+            engine.OnValueChanged -= OnEngineChanged;
             if (Current == this)
             {
                 Current = null;
@@ -201,6 +207,17 @@ namespace DontMess
             }
         }
 
+        /// <summary>A yogurt landed there. If that is on the van, somebody has to start it again. Only on the host.</summary>
+        public void Splash(Vector3 place)
+        {
+            if (Stage == MatchStage.Finale && wasStarted && Van.Current != null && Van.Current.DistanceTo(place) <= StallsWithin)
+            {
+                wasStarted = false;
+                // What it has already run stays, or they might never leave.
+                engine.Value = new Engine { Ran = Leaving * EngineTime, At = NetworkManager.ServerTime.Time, Stalls = engine.Value.Stalls + 1 };
+            }
+        }
+
         // It stops when nobody is there, and goes on from the same point when somebody comes back.
         void RunEngine()
         {
@@ -208,7 +225,7 @@ namespace DontMess
             Engine now = engine.Value;
             if (runs != now.IsRunning)
             {
-                engine.Value = new Engine { IsRunning = runs, Ran = Leaving * EngineTime, At = NetworkManager.ServerTime.Time };
+                engine.Value = new Engine { IsRunning = runs, Ran = Leaving * EngineTime, At = NetworkManager.ServerTime.Time, Stalls = now.Stalls };
             }
 
             if (runs && Time.time >= nextNoise)
@@ -256,6 +273,18 @@ namespace DontMess
             }
 
             return Photographer.All.Count > 0;
+        }
+
+        static void OnEngineChanged(Engine before, Engine now)
+        {
+            if (now.Stalls != before.Stalls)
+            {
+                SyncEvents.Raise("the van stalled, " + now.Stalls);
+                if (Caption.Current != null)
+                {
+                    Caption.Current.Show(GameText.VanStalled, 4f);
+                }
+            }
         }
 
         // Every computer notices each change once.

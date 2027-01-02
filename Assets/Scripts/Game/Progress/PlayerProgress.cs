@@ -42,6 +42,8 @@ namespace DontMess
         public string name = "";
         /// <summary>The names of the distractions in each slot, or nothing before they pack for the first time.</summary>
         public List<string> bag = new();
+        /// <summary>The handwritten notes of the first match. They never come back.</summary>
+        public bool sawNotes;
     }
 
     /// <summary>
@@ -137,6 +139,13 @@ namespace DontMess
         {
             get => file.Data.wheelchair;
             set => file.Data.wheelchair = value;
+        }
+
+        /// <summary>They have played with the notes that explain the rules.</summary>
+        public bool SawNotes
+        {
+            get => file.Data.sawNotes;
+            set => file.Data.sawNotes = value;
         }
 
         /// <summary>What they want to be called, or nothing. See <see cref="PlayerName"/>.</summary>

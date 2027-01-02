@@ -30,7 +30,7 @@ param(
     # From 1, the clear day, to 5, the night storm. It works even if it is locked.
     [ValidateRange(1, 5)] [int] $Level = 1,
     # The scenario's own time limit ends a stuck bot. This one ends a game that stopped responding.
-    [int] $TimeoutSeconds = 660,
+    [int] $TimeoutSeconds = 900,
     # The players meet over the internet, with a code, instead of over 127.0.0.1. Needs the project linked to Unity Cloud.
     [switch] $Online,
     # The folder of an earlier run in Logs/Playtests: each player goes on with the albums and the photo wall of that run.

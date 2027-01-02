@@ -21,7 +21,7 @@ namespace DontMess
         public float MaxZoom { get; private set; } = 3f;
 
         /// <summary>The shots of a full camera.</summary>
-        public int Film { get; private set; } = 15;
+        public int Film { get; private set; } = 10;
 
         /// <summary>How far the flash lights well enough for a photo, in meters.</summary>
         public float FlashRange { get; private set; } = 11f;
@@ -42,9 +42,9 @@ namespace DontMess
         public static readonly IReadOnlyList<CameraModel> All = new[]
         {
             new CameraModel(CameraKind.Standard, Unlocks.StandardCamera),
-            new CameraModel(CameraKind.Zoom, Unlocks.ZoomCamera) { MaxZoom = 4.8f, Film = 10 },
+            new CameraModel(CameraKind.Zoom, Unlocks.ZoomCamera) { MaxZoom = 4.8f, Film = 6 },
             new CameraModel(CameraKind.Steady, Unlocks.SteadyCamera) { MaxZoom = 2f, Shaking = 0.4f },
-            new CameraModel(CameraKind.Night, Unlocks.NightCamera) { Film = 12, FlashRange = 18f, FlashSeen = 80f },
+            new CameraModel(CameraKind.Night, Unlocks.NightCamera) { Film = 8, FlashRange = 18f, FlashSeen = 80f },
         };
 
         public static CameraModel Of(CameraKind kind) => All[(int)kind];

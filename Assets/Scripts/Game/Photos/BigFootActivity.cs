@@ -16,5 +16,7 @@ namespace DontMess
         PettingDog,
         Sleeping,
         Dancing,
+        WashingFeet,
+        SkippingStones,
     }
 }

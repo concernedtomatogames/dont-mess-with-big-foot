@@ -22,6 +22,8 @@ namespace DontMess
             BigFootState.Admire => BigFootActivity.Celebrating,
             BigFootState.PetDog => BigFootActivity.PettingDog,
             BigFootState.InPit => BigFootActivity.InPit,
+            BigFootState.WashFeet => BigFootActivity.WashingFeet,
+            BigFootState.SkipStone => BigFootActivity.SkippingStones,
             _ => null,
         };
     }

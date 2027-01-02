@@ -323,6 +323,11 @@ namespace DontMess
                 puddle.Value = new Puddle { IsThere = true, Middle = ground.point, At = NetworkManager.ServerTime.Time };
             }
 
+            if (MatchFlow.Current != null)
+            {
+                MatchFlow.Current.Splash(point);
+            }
+
             SplashRpc(point, normal, slots);
             Landed?.Invoke(victims.Count > 0);
         }

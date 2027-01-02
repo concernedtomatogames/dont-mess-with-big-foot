@@ -33,6 +33,7 @@ MonoBehaviour:
     inHand: 0.6
     viewTurn: {x: -50, y: 25, z: 20}
     picture: {fileID: 21300000, guid: 96f65480712b4734ba93a805774c8a48, type: 3}
+  glint: {fileID: 140102408784658233, guid: 6b58221a3c2e61147ace76c4bab2a2f8, type: 3}
   squeak: {fileID: 8300000, guid: c4925088ab214db09701a8fe9cca8262, type: 3}
   slip: {fileID: 8300000, guid: a99f3f7c5018437ab452da2629b4889c, type: 3}
   bark: {fileID: 8300000, guid: 31cddeab43454d86badfc0995d579f75, type: 3}

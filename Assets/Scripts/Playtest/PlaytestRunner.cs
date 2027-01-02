@@ -22,7 +22,8 @@ namespace DontMess.Playtest
         // Loading and taking a screenshot are slow on purpose. They say nothing about how the game runs.
         const int FramesToSkipAfterHitch = 3;
         const float FrameBudget = 33f;
-        const float UsualHour = 9f;
+        // Before he has special yogurts, which would surprise the scenarios about other things.
+        const float UsualHour = 8.5f;
 
         readonly PlaytestResult result = new();
         readonly List<float> frames = new(8192);
@@ -92,6 +93,7 @@ namespace DontMess.Playtest
             if (Scenario.All.TryGetValue(result.scenario, out scenario))
             {
                 MatchFlow.SkipsArrival = !scenario.ShowsArrival;
+                FirstNotes.AreOff = !scenario.ShowsNotes;
                 PrepareMenu();
                 timeLimit = scenario.TimeLimit;
                 steps.Push(PlayThenPart());

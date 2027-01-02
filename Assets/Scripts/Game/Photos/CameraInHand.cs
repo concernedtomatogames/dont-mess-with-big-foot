@@ -205,7 +205,7 @@ namespace DontMess
                 if (Viewfinder.Current.IsVisible)
                 {
                     Vector2? sun = PhotoLight.TryFindSun(Camera.main, out Vector2 place) ? place : null;
-                    Viewfinder.Current.ShowCamera(film.Left, damage.Cracks, damage.CanBeRepaired, flash.IsOn, sun);
+                    Viewfinder.Current.ShowCamera(film.Left, damage.Cracks, damage.IsBroken, damage.CanBeRepaired, flash.IsOn, sun);
                 }
             }
         }

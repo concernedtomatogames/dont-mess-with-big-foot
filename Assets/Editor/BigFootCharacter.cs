@@ -120,7 +120,7 @@ namespace DontMess.Editor
             };
 
             states.defaultState = AddState(states, "Idle", BigFootClips.Load("Idle"));
-            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms" })
+            foreach (string name in new[] { "Scratch", "Step", "Search", "Notice", "Throw", "Celebrate", "Stomp", "Water", "Yogurt", "WatchTv", "Dance", "Sleep", "Berries", "Honey", "Mushrooms", "WashFeet", "SkipStone" })
             {
                 AddState(states, name, BigFootClips.Load(name));
             }
@@ -225,6 +225,7 @@ namespace DontMess.Editor
             serialized.FindProperty("stompPoint").vector3Value = FindStompPoint();
             serialized.ApplyModifiedPropertiesWithoutUndo();
             PutToolsInHands(instance);
+            PutStoneInHand(instance);
             foreach (Transform one in instance.GetComponentsInChildren<Transform>(true))
             {
                 one.gameObject.layer = Layers.BigFoot;
@@ -283,6 +284,27 @@ namespace DontMess.Editor
             }
         }
 
+        /// <summary>One of the flat stones of the paths, in the size of his hand, or nobody would see it on the water.</summary>
+        static void PutStoneInHand(GameObject instance)
+        {
+            const float size = 0.34f;
+            var inHand = new Vector3(0.17f, -0.07f, 0f);
+            var stone = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Meshes/Environment/AutumnForest-new-meshes/PathStone.blend"), instance.transform);
+            stone.name = "Stone";
+            new ForestMaterials().Dress(stone);
+            Vector3 whole = stone.GetComponentInChildren<Renderer>().bounds.size;
+            stone.transform.localScale *= size / Mathf.Max(whole.x, whole.z);
+            var lake = instance.AddComponent<BigFootAtTheLake>();
+            Fields.Set(lake, "stone", stone.transform);
+            var serialized = new SerializedObject(lake);
+            Vector3 palm = instance.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand)
+                .InverseTransformVector(instance.transform.TransformVector(inHand));
+            serialized.FindProperty("inHand").vector3Value = palm;
+            serialized.FindProperty("releasePoint").vector3Value = FindReleasePoint(palm, "SkipStone", BigFootMoves.SkipRelease);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>Under the middle of his right foot when it hits the ground, from where he stands.</summary>
         static Vector3 FindStompPoint()
         {
@@ -303,12 +325,12 @@ namespace DontMess.Editor
         }
 
         /// <summary>Where the throw has his hand when he lets go, from his feet.</summary>
-        static Vector3 FindReleasePoint(Vector3 inHand)
+        static Vector3 FindReleasePoint(Vector3 inHand, string clip = "Throw", float time = BigFootMoves.ThrowRelease)
         {
             var figure = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
             try
             {
-                BigFootClips.Load("Throw").SampleAnimation(figure, BigFootMoves.ThrowRelease);
+                BigFootClips.Load(clip).SampleAnimation(figure, time);
                 figure.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 return figure.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand).TransformPoint(inHand);
             }

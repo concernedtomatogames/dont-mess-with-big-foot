@@ -10,7 +10,7 @@ namespace DontMess.Playtest
     /// </summary>
     public sealed class CameraCareScenario : Scenario
     {
-        public override float TimeLimit => 170f;
+        public override float TimeLimit => 200f;
 
         public override IEnumerator Run(PlaytestRunner test)
         {
@@ -64,7 +64,7 @@ namespace DontMess.Playtest
             yield return test.WaitUntil(() => film.IsFull && hand.Count == 0, 3f, "new film again");
 
             // Hits until it breaks.
-            for (int hit = 1; hit <= CameraDamage.Most; hit++)
+            for (int hit = 1; hit <= damage.Limit; hit++)
             {
                 yield return test.WaitUntil(() => All<PhotographerStun>().All(one => !one.IsStunned), 10f, "everyone on their feet");
                 yield return test.Wait(0.5f);

@@ -24,10 +24,11 @@ namespace DontMess.Tests
         [Test]
         public void EveryStrengthHasACost()
         {
+            Assert.AreEqual(10, Standard.Film);
             CameraModel zoom = CameraModel.Of(CameraKind.Zoom), steady = CameraModel.Of(CameraKind.Steady), night = CameraModel.Of(CameraKind.Night);
-            Assert.IsTrue(zoom.MaxZoom > Standard.MaxZoom && zoom.Film == 10, "zoom");
+            Assert.IsTrue(zoom.MaxZoom > Standard.MaxZoom && zoom.Film == 6, "zoom");
             Assert.IsTrue(steady.Shaking < Standard.Shaking && steady.MaxZoom < Standard.MaxZoom, "steady");
-            Assert.IsTrue(night.FlashRange > Standard.FlashRange && night.FlashSeen > Standard.FlashSeen && night.Film == 12, "night");
+            Assert.IsTrue(night.FlashRange > Standard.FlashRange && night.FlashSeen > Standard.FlashSeen && night.Film == 8, "night");
         }
 
         [Test]

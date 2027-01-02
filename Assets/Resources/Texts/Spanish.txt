@@ -32,6 +32,7 @@ ToTheVan = ¡A LA CAMIONETA!
 # What the photographer thinks.
 CanNotLeave = Todavía no me puedo ir. ¡Falta demostrar que Bigfoot existe!
 Finale = ¡Tenemos las pruebas! ¡Alguien tiene que arrancar la camioneta!
+VanStalled = ¡Le pegó a la camioneta y se apagó! ¡Hay que arrancarla de nuevo!
 
 # The newspaper.
 NewspaperName = LA GACETA DEL BOSQUE
@@ -249,6 +250,8 @@ BigFootActivity.MakingYogurt = Haciendo yogur
 BigFootActivity.PettingDog = Mimando a su perro
 BigFootActivity.Sleeping = Durmiendo
 BigFootActivity.Dancing = Bailando
+BigFootActivity.WashingFeet = Lavándose los pies
+BigFootActivity.SkippingStones = Haciendo sapito
 
 # The studio, between two matches.
 BackToStudio = VOLVER AL ESTUDIO
@@ -272,10 +275,10 @@ AlbumsTitle = ÁLBUMES
 AlbumStamp = ¡COMPLETO!
 LeaveGroup = DEJAR EL GRUPO
 EmptyWall = Acá se cuelgan las mejores fotos de cada partida. Todavía no hay ninguna.
-Camera.Standard = 15 fotos, zoom x3. Buena para todo.
-Camera.Zoom = 10 fotos, zoom x4,8. Más viajes a la camioneta.
-Camera.Steady = 15 fotos, zoom x2. Perdona correr y saltar.
-Camera.Night = 12 fotos. Su flash llega más lejos, y también se ve desde más lejos.
+Camera.Standard = 10 fotos, zoom x3. Buena para todo.
+Camera.Zoom = 6 fotos, zoom x4,8. Más viajes a la camioneta.
+Camera.Steady = 10 fotos, zoom x2. Perdona correr y saltar.
+Camera.Night = 8 fotos. Su flash llega más lejos, y también se ve desde más lejos.
 AlbumNeeds.morning-jog = 3 fotos de él corriendo
 AlbumNeeds.green-thumb = 3 fotos de él regando las plantas
 AlbumNeeds.splash-zone = 3 fotos de él festejando un golpe
@@ -339,3 +342,8 @@ PressToCalibrate = MEDIR
 TalkNow = HABLÁ AHORA...
 VoiceMeasured = ¡MEDIDA!
 VoiceNotHeard = NO SE OYÓ
+
+# Handwritten notes in the very first match. {0} and {1} are buttons.
+NotePhoto = ¡Saquen una foto de Bigfoot! {0} levanta la cámara y {1} saca la foto.
+NoteVan = Una foto no vale nada hasta que está en la camioneta. ¡Llévenla y aprieten {0}!
+NoteCrouch = Agáchense con {0}: los ve y los oye menos, y la foto sale más firme.

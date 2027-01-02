@@ -20,6 +20,9 @@ namespace DontMess
             this.withOnePress = withOnePress;
         }
 
+        /// <summary>To show its name.</summary>
+        public InputAction Button => action;
+
         public bool IsPressed() => withOnePress() ? on : action.IsPressed();
 
         /// <summary>The button went down.</summary>

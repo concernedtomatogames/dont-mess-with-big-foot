@@ -36,6 +36,9 @@ namespace DontMess
         InPit,
         /// <summary>They have the proof, so he goes berserk.</summary>
         Rage,
+        // On the first walks of the day, at the edge of the lake. For the mind they are Wander too.
+        WashFeet,
+        SkipStone,
     }
 
     /// <summary>A photographer that Bigfoot could go after now.</summary>
@@ -62,6 +65,8 @@ namespace DontMess
         public const float CloseEnough = 3.5f;
         /// <summary>He still knows where someone is for this long after they get out of sight.</summary>
         public const float Memory = 1.2f;
+        /// <summary>His <see cref="Patience"/> with someone who plays alone, because nobody else can distract him.</summary>
+        public const float PatienceWithOne = 0.6f;
         /// <summary>A glimpse of someone makes him look. At 1 he is sure.</summary>
         public const float Glimpse = 0.3f;
 
@@ -111,6 +116,9 @@ namespace DontMess
 
         /// <summary>Seconds since he started what he does now.</summary>
         public float Since { get; private set; }
+
+        /// <summary>How long he looks for someone that he doesn't see any more, compared with usual.</summary>
+        public float Patience { get; set; } = 1f;
 
         /// <summary>Who he is after, if <see cref="HasTarget"/>.</summary>
         public ulong Target { get; private set; }
@@ -281,7 +289,7 @@ namespace DontMess
             foreach (Sighting one in sightings)
             {
                 forgotten.Remove(one.Id);
-                float change = one.ShareSeen > 0f ? one.Suspicion * (mood > 0f ? 0.4f : 1f) : -Forgets;
+                float change = one.ShareSeen > 0f ? one.Suspicion * (mood > 0f ? 0.4f : 1f) : -Forgets / Patience;
                 suspicion[one.Id] = Mathf.Clamp01(SuspicionOf(one.Id) + change * seconds);
             }
 
@@ -419,7 +427,7 @@ namespace DontMess
             if (searching)
             {
                 Speed = 0f;
-                if (lookingSince >= LookTime)
+                if (lookingSince >= LookTime * Patience)
                 {
                     GoHome();
                 }
@@ -438,7 +446,7 @@ namespace DontMess
                 return;
             }
 
-            if ((arrived && lookingSince > 0.5f) || Since > LongestSearch)
+            if ((arrived && lookingSince > 0.5f) || Since > LongestSearch * Patience)
             {
                 LookAround();
             }
@@ -502,12 +510,12 @@ namespace DontMess
                 }
 
                 unseen += seconds;
-                if (!isThere || unseen > Memory)
+                if (!isThere || unseen > Memory * Patience)
                 {
                     Goal = lastPlace;
                 }
 
-                if (!isThere || (unseen > Memory && arrived) || unseen > LongestChaseUnseen)
+                if (!isThere || (unseen > Memory * Patience && arrived) || unseen > LongestChaseUnseen * Patience)
                 {
                     Enter(BigFootState.Suspicious);
                     LookAround();

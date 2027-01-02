@@ -22,7 +22,7 @@ namespace DontMess
             new() { activity = BigFootActivity.Running, points = 150 },
             new() { activity = BigFootActivity.Chasing, points = 150 },
             new() { activity = BigFootActivity.Gathering, points = 200 },
-            new() { activity = BigFootActivity.Celebrating, points = 250 },
+            new() { activity = BigFootActivity.Celebrating, points = 150 },
             new() { activity = BigFootActivity.InPit, points = 250 },
             new() { activity = BigFootActivity.Watering, points = 300 },
             new() { activity = BigFootActivity.WatchingTv, points = 350 },
@@ -30,6 +30,8 @@ namespace DontMess
             new() { activity = BigFootActivity.PettingDog, points = 450 },
             new() { activity = BigFootActivity.Sleeping, points = 500 },
             new() { activity = BigFootActivity.Dancing, points = 500 },
+            new() { activity = BigFootActivity.WashingFeet, points = 300 },
+            new() { activity = BigFootActivity.SkippingStones, points = 300 },
         };
 
         [Header("How much of his body shows, from 0 to 1")]

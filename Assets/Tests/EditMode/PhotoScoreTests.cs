@@ -110,7 +110,7 @@ namespace DontMess.Tests
         [TestCase(BigFootActivity.Running, 150)]
         [TestCase(BigFootActivity.Chasing, 150)]
         [TestCase(BigFootActivity.Gathering, 200)]
-        [TestCase(BigFootActivity.Celebrating, 250)]
+        [TestCase(BigFootActivity.Celebrating, 150)]
         [TestCase(BigFootActivity.InPit, 250)]
         [TestCase(BigFootActivity.Watering, 300)]
         [TestCase(BigFootActivity.WatchingTv, 350)]
@@ -118,6 +118,8 @@ namespace DontMess.Tests
         [TestCase(BigFootActivity.PettingDog, 450)]
         [TestCase(BigFootActivity.Sleeping, 500)]
         [TestCase(BigFootActivity.Dancing, 500)]
+        [TestCase(BigFootActivity.WashingFeet, 300)]
+        [TestCase(BigFootActivity.SkippingStones, 300)]
         public void EveryActivityHasThePointsOfTheDesign(BigFootActivity activity, int points)
         {
             Assert.AreEqual(points, Score(Plain(activity)).Points);

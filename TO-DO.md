@@ -221,6 +221,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     and with the photographer's own photos (`PhotoRepeats`, `PhotoView`), and SEEN IT counts those too. It counts anyway
     if it is worth twice as much as the first one. The limits are in `PhotoRules.asset`. `photo-and-bank` passed alone,
     and with 2 players on a perfect and on a bad connection. Shot: `Screenshots/1.10-same-photo.png`.
+  - Changed 2027-01-02, from suggestion G15, which Santiago chose. Celebrating a hit pays 150 instead of
+    250: he does it a fifth of the match, in the open and standing still. Number in `PhotoRules.asset`.
 - [x] **1.11 What the photo sees** `L` `V`: measure how much of Bigfoot is in frame and not hidden, where he is in the
   frame, and which body parts show.
   - Done 2026-12-30. 90 points on Bigfoot's skin, each one tested against the frame and whatever is in front. Tests:
@@ -266,6 +268,9 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
     Scenario `chase` measures how it feels to flee after a photo 12 m behind him. Whoever runs straight is hit after 5 s, by the
     first throw. Whoever runs from side to side was hit after 5, 14 and 22 s, after 1, 3 and 5 throws. In the other scenarios he
     stands still, unless they say `BigFootIsFree`.
+  - Changed 2027-01-02, from suggestion G58, which Santiago chose. Whoever plays alone has nobody to
+    distract him, so he gives up searches and chases after 60% of the usual time: `BigFootMind.PatienceWithOne`. The other half
+    of the suggestion, a second repair, came with the repairs without a limit of 2.5. Test: `BigFootMindTests`.
 - [x] **1.18 Plain yogurt** `N` `V`: aimed throw, splash, 3 second stun, third person tumble, photos scatter, yogurt on
   the lens until wiped, 3 seconds of protection after standing up.
   - Done 2026-12-30. Everyone calculates the same flight from the moment of the throw, and the host decides who is hit. Wipe the
@@ -276,6 +281,8 @@ Goal: answer the GDD's question, *is it fun to sneak up on Bigfoot, take a photo
   - Changed 2026-12-31, from a bug report. The yogurt on the lens also ends up in the photo, where it covered the view, and
     takes half of the points: YOGURT! x0.5. The number is in `PhotoRules.asset`. Tests: `PhotoScoreTests`, and `ruined-photos`.
     New shot for the lens, with a dirty photo.
+  - Changed 2027-01-02, from suggestion G20, which Santiago chose. Plain yogurt flies at 15 m/s up to 6 m
+    and faster from further away, up to 22 m/s at 14 m. The special ones stay at 15. Code: `YogurtFlight`. Test: `YogurtTests`.
 
 ### Loop
 
@@ -432,6 +439,8 @@ Goal: a complete match, from arriving in the van to the newspaper.
     in the viewfinder. Interact at the van banks the photos and refills the film with one press. An empty camera only clicks.
     Tests: `CameraCareTests`. Scenario `camera-care` passed, and `photo-and-bank` with 2 players. Shot:
     `Screenshots/2.4-no-film.png`.
+  - Changed 2027-01-02, from suggestion G14, which Santiago chose. 10 shots instead of 15, 8 with the Night
+    camera instead of 12 and 6 with the Zoom one instead of 10. Numbers in `CameraModel`.
 - [x] **2.5 Camera damage and repair** `N` `V`: cracks per hit, breaks at zero, one slow repair per player at the van.
   - Done 2026-12-31. `CameraDamage`: each hit cracks the lens, the cracks show in the viewfinder, and the third one breaks the
     camera. The repair takes 8 seconds holding Interact at the van, once per match for each player, also for a camera that is
@@ -446,6 +455,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
     `camera-care` passed, now with a second repair, alone and with 2 players on a perfect and on a bad connection, and so
     did `no-cameras` with 2 players on both, and `loss`, `full-match` and `full-match-loss`. Nothing looks different, so the
     shots are the same.
+  - Changed 2027-01-02, from suggestion G25, which Santiago chose. With 1 or 2 players the camera breaks
+    at the fourth crack, and at the third one with more. Its limit no longer changes after the first crack, whoever comes or
+    goes. The viewfinder and the camera have a picture for the fourth one. Code: `CameraDamage.LimitFor`. New shot:
+    `Screenshots/2.5-broken.png`.
 - [x] **2.6 Flash** `N` `V`: on the controls page too (`KeyBindings.Shown`); turns on and off, lights the night photo up to its range, small yellow light on the camera,
   reveals the player to Bigfoot.
   - Done 2026-12-31. `Flash`: it lights up to 11 m (18 with the Night camera), and at night Bigfoot notices it up to 55 m away
@@ -490,6 +503,10 @@ Goal: a complete match, from arriving in the van to the newspaper.
     while another Unity used the computer (a client froze for 1.3 s in one of them), and then three in a row passed. On Ultra at
     1920x1080: average 15.0 ms, 95% under 17.8 ms, worst 33.0 ms.
     Shot: `Screenshots/2.10-sticky.png`.
+  - Changed 2027-01-02, from suggestion G41, which Santiago chose. The first batch of sticky yogurt is
+    ready at 9 a.m. instead of noon, and the first explosive one of 2.11 at 5 p.m. instead of nightfall. He made both the day
+    before; the others he has to make. Hours in `YogurtSupply`. Tests: `SpecialYogurtTests`. The playtests now start at 8:30 a.m.,
+    when he only has plain yogurt.
 - [x] **2.11 Explosive yogurt** `N` `V`: unlocks at nightfall, 5 second stun, launches everyone near it.
   - Done 2026-12-31. It blinks in the air, and launches everyone up to 4.5 m from the blast. Same tests and scenario as 2.10.
     Fixed with 2.14: a splat on uneven ground stood out of it, because it took the slope under its middle. Now it follows the
@@ -545,6 +562,11 @@ Goal: a complete match, from arriving in the van to the newspaper.
   - The sync test had wrong alarms: Netcode corrects the clock of someone who has just joined by up to 0.3 s in 20 seconds, and
     the comparison took that for a wrong place. It now knows how wrong the clock was at each moment. Of 140 earlier comparisons, 6 change from
     failed to passed, none from passed to failed, and 39 still fail as before.
+  - Changed 2027-01-02, from suggestion G44, which Santiago chose. The van takes 27 seconds to start instead
+    of 15, and a yogurt that lands on it or within 1.5 m stalls it. Somebody has to start it again, and it goes on from where it
+    was. Code: `MatchFlow.Splash`. `finale` throws one at its roof. It found
+    an older fault: while the engine shook the van, some yogurts went through its roof. Fixed in `YogurtFlight.Hits`, with a
+    test. `finale` and `berserk` passed alone and with 2 players on both connections. Shot: `Screenshots/2.15-stalled.png`.
 - [x] **2.16 Winning and losing** `L` `N`: every end condition in the GDD. With the proof meter full, 3 a.m. isn't a loss.
   - Done 2026-12-31. Winning when the van leaves; losing at 3 a.m. without a full meter, or when every camera is broken
     without a repair left and there are no photos to deliver. With a full meter 3 a.m. changes nothing (Santiago's answer to
@@ -590,6 +612,14 @@ Goal: a complete match, from arriving in the van to the newspaper.
     broken. Fixed: a bot repeated a step forever in one frame when the meter filled, and its game froze. `full-match`
     passed with 2 players on a perfect and on a bad connection, both won, and so did `core-loop`; `full-match-loss`,
     `no-cameras`, `finale`, `ruined-photos` and `swim` passed with 2 players.
+  - Changed 2027-01-02. All scenarios again after the ten suggestions of 1.10, 1.17, 1.18, 2.4, 2.5, 2.10, 2.15, 3.10, 3.30 and 4.19:
+    everything that can be played alone, and the shared ones with 2 players on a perfect and on a bad connection. Two bots won
+    all five matches, between 3 and 10 minutes long; the van stalled once in two of them. One bot alone won `full-match` once and lost
+    `core-loop` at 3 a.m. with a third of the meter. One `full-match` on a bad connection failed the comparison, because of how a
+    player stood for a moment at 6 s, and passed when repeated. On Ultra at 1920x1080: `first-walks` 14.8 ms on average, 95%
+    under 18.7 and 51.1 at worst; `distractions` 17.2, 20.7 and 33.5.
+    `core-loop` now accepts that whoever plays alone runs out of time, because with repairs without a limit nothing else ends that
+    match, and `Tools/playtest.ps1` waits 15 minutes for a game instead of 11. Tests: 838 edit mode and 1 play mode.
 - [x] **2.21 Performance check** `P`: day, night and finale on Ultra.
   - Done 2026-12-31. On Ultra at 1920x1080, with nothing else running. `forest-tour` by day: average 14.3 ms, 95% under 16.8
     ms, worst 33.2 ms. At 11 p.m.: 14.7, 19.4 and 45.1 ms. `finale` at 11 p.m.: 13.4, 18.5 and 102.8 ms. `routine`: 16.6, 19.5
@@ -682,6 +712,9 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
   - Done 2027-01-01. Its model is a banana skin of 192 triangles. New shot.
     Only one level of detail, because it has so few triangles. Scenario `distractions` passed with 2 players on a perfect and on a bad
     connection.
+  - Changed 2027-01-02, from suggestion G29, which Santiago chose. A small star glints over a banana on
+    the ground, for the people, and Bigfoot steps on it from 1.3 m instead of 0.95. New small shader, `Glint`, because Unity's for
+    particles makes the builds much slower. New shot.
 - [x] **3.11 Cardboard Bigfoot** `N` `V`: he stops to admire it or argue with it.
   - Partial 2026-12-31. He admires it or argues with it. Missing: its model. Now it is a flat copy of his. Scenario
     `distractions` passed with 2 players on a perfect and on a bad connection. Shot: `Screenshots/3.11-cardboard.png`.
@@ -871,6 +904,14 @@ Goal: Bigfoot has a life worth photographing, and the forest is beautiful.
     of 19.0 and `forest-tour` 18.2 instead of 17.9. In both maps 95% of the frames were under 28 ms, with a few single frames
     over 33 ms, and one of 199 ms in the tour of the new map. The other quality levels weren't measured.
     Shots: `Screenshots/3.29-lake-first.png` and `Screenshots/3.29-cabin.png`. New `Screenshots/3.13-map.png`.
+- [x] **3.30 Something to do at the lake** `N` `V`: on his first four walks he pets the dog, washes his feet or skips a stone.
+  Suggestion G35, chosen by Santiago.
+  - Done 2027-01-02. On every second of those walks he goes to the edge of the lake and, in turns, washes his feet or skips a stone. He
+    pets the dog for the first time 10 to 25 s after the start. Both new things pay 300 points, which is a proposal. Code:
+    `BigFootLife.AtTheLake` and `BigFootAtTheLake`; the poses are in `BigFootRoutineClips`. The stone is the one of the paths.
+    `first-walks` waits until he does one, and then looks at both from near. It
+    passed alone and with 2 players on a perfect and on a bad connection, and so did `routine`.
+    Shots: `Screenshots/3.30-feet.png` and `Screenshots/3.30-stone.png`.
 
 ---
 
@@ -1076,6 +1117,13 @@ Goal: reasons to come back.
     writes both times in `player.log`: no difference that can be measured (22.07 and 22.13 ms, 20.16 and 20.12 ms).
     Shots: `Screenshots/4.18-glasses.png`, `Screenshots/4.18-choosing.png`.
   - Missing: Santiago's review.
+- [x] **4.19 Notes of the first match** `L` `V`: three handwritten notes, only in the first match: take a photo, bring it to the
+  van, crouch. Suggestion G59, chosen by Santiago.
+  - Done 2027-01-02. Each one stays until the player has done what it says, and names the buttons of the device in use. The
+    save file remembers that they were seen. Each player sees only their own. Code: `FirstNotes`. New scenario `first-notes`; the
+    others run without them. To change only the notes, use Tools > Big Foot > Rebuild First Notes In Scene.
+    `first-notes` passed alone and with 2 players on both connections.
+    Shot: `Screenshots/4.19-note.png`.
 
 ---
 

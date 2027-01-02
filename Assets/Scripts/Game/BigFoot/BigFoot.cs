@@ -149,7 +149,7 @@ namespace DontMess
             // What he has at the start depends on the hour, so it can't wait until he moves.
             if (MatchClock.Current != null)
             {
-                supply.Reach(MatchClock.Current.Phase);
+                supply.Reach(MatchClock.Current.Hour);
             }
 
             agent.speed = pace * (Yogurt.IsSticky(transform.position) ? Speeds.InStickyYogurt : 1f);
@@ -192,6 +192,9 @@ namespace DontMess
             Vector3 eyes = transform.position + Vector3.up * BigFootSenses.EyeHeight;
             Vector3 looks = figure.Looks;
             float sight = Sight;
+            mind.Patience = Photographer.All.Count == 1 ? BigFootMind.PatienceWithOne : 1f;
+            // Which one he takes is only known when he throws it, but a slower one isn't worth another look.
+            YogurtKind kind = IsBerserk ? YogurtKind.Giant : YogurtKind.Plain;
             foreach (Photographer one in Photographer.All)
             {
                 Vector3 feet = one.transform.position;
@@ -221,7 +224,7 @@ namespace DontMess
                     ShareSeen = share,
                     Suspicion = BigFootSenses.Suspicion(share, distance, stance, sight) * Life.Eyes,
                     CanHit = !HoldsFire && share > 0f && distance <= BigFootMind.ThrowRange && FacesTo(feet, 35f)
-                        && YogurtFlight.IsClear(HandAtRelease(), Aim(one, 0f, Vector2.zero)),
+                        && YogurtFlight.IsClear(HandAtRelease(), Aim(one, kind, 0f, Vector2.zero), kind),
                 });
             }
         }
@@ -395,13 +398,13 @@ namespace DontMess
         Vector3 HandAtRelease() => transform.TransformPoint(figure.ReleasePoint);
 
         /// <summary>Where someone will be when the yogurt gets there. He isn't perfect, so changing direction helps.</summary>
-        Vector3 Aim(Photographer who, float lead, Vector2 error)
+        Vector3 Aim(Photographer who, YogurtKind kind, float lead, Vector2 error)
         {
             Vector3 at = who.transform.position + Vector3.up * (who.Movement.Stance == Stance.Crouching ? 0.5f : Chest);
             Vector3 velocity = followed.TryGetValue(who.OwnerClientId, out var one) ? one.velocity : Vector3.zero;
             velocity.y = 0f;
-            float time = YogurtFlight.Duration(HandAtRelease(), at);
-            time = YogurtFlight.Duration(HandAtRelease(), at + velocity * (time * lead));
+            float time = YogurtFlight.Duration(HandAtRelease(), at, kind);
+            time = YogurtFlight.Duration(HandAtRelease(), at + velocity * (time * lead), kind);
             return at + velocity * (time * lead) + new Vector3(error.x, 0f, error.y);
         }
 
@@ -414,8 +417,8 @@ namespace DontMess
                 return;
             }
 
-            Vector3 aim = Aim(target, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f);
-            Throw(aim, IsBerserk ? YogurtKind.Giant : supply.Take(Random.value));
+            YogurtKind kind = IsBerserk ? YogurtKind.Giant : supply.Take(Random.value);
+            Throw(Aim(target, kind, Random.Range(0.75f, 1.05f), Random.insideUnitCircle * 0.3f), kind);
         }
 
         void RuinPhoto()
@@ -438,7 +441,7 @@ namespace DontMess
             Vector3 hand = HandAtRelease();
             Yogurt yogurt = Instantiate(yogurtPrefab, hand, transform.rotation);
             thrown++;
-            yogurt.Launch(thrown, kind, hand, YogurtFlight.Velocity(hand, aim), NetworkManager.ServerTime.Time);
+            yogurt.Launch(thrown, kind, hand, YogurtFlight.Velocity(hand, aim, kind), NetworkManager.ServerTime.Time);
             yogurt.Landed += mind.Landed;
             yogurt.NetworkObject.Spawn(true);
         }
